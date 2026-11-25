@@ -6,118 +6,162 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Foot Scout prototype</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE jeu, sobre : la tablette d'un scout, un soir de match
-   IDEA l'écran de la tablette du scout : fiche joueur, notes horodatées, fourchettes surlignées
-   PICTURE les notes qui tombent pendant le match, et les barres de fourchettes qui se resserrent
-   COLOUR nuit de stade vert très sombre, encre claire, surligneur citron, corail (mauvais), ambre (possible), cyan (sûr)
-   TYPE Barlow Condensed (tableau d'affichage) + Barlow
-   LAYOUT une seule colonne façon tablette (560 px max), barre d'état en haut, action principale en bas */
-:root{color-scheme:dark;--bg:#07130e;--scr:#0f1d17;--card:#16271f;--line:#27402f;--ink:#eef4ea;--mut:#9fb3a6;--lime:#c8f04a;--coral:#ff7a59;--amber:#ffc44d;--cyan:#62d5f5;--grey:#7d8f84}
+/* VOICE jeu, moderne et précis, avec la main du scout par-dessus (repris de la maquette « Tablette du scout »)
+   IDEA la tablette du scout : dossier numérique propre, annoté au stylet
+   PICTURE le terrain tactique et la cage, où les actions de Kofi se dessinent au stylet pendant le match
+   COLOUR écran graphite ou papier, vert terrain, encre du stylet, rouge pour Kofi, bleu pour ce qui est réussi
+   TYPE Inter pour l'interface + Caveat pour l'écriture au stylet
+   LAYOUT une tablette au cadre sombre, barre d'état et onglets en haut, action principale en bas */
+:root{color-scheme:light dark;--bg:light-dark(#c9ccc8,#08090b);--frame:#1d2024;--screen:light-dark(#f4f5f2,#15181c);--card:light-dark(#ffffff,#1e2228);--line:light-dark(#dfe2de,#2c323a);--ink:light-dark(#1b1d20,#eef0ec);--soft:light-dark(#6b7079,#959ba5);--pitch:light-dark(#2f7d53,#1e5b3c);--pline:#e9f5ec;--pen:light-dark(#1b1d20,#ffffff);--red:light-dark(#d93a2b,#ff6f5e);--blue:light-dark(#1f63c7,#6fb3ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
 button{font:inherit;color:inherit}
-.dev{max-width:560px;margin:0 auto;min-height:100%;background:var(--scr);display:flex;flex-direction:column;border-left:1px solid var(--line);border-right:1px solid var(--line)}
-.bar{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));background:#0a1611;border-bottom:1px solid var(--line);font:600 15px/1.2 'Barlow Condensed',sans-serif;color:var(--mut)}
-.bar b{color:var(--ink)}
-.main{flex:1;padding:18px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
-.foot{position:sticky;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--scr) 30%);display:flex;gap:10px}
-h1,h2,h3{font-family:'Barlow Condensed',sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
-h1{font-size:44px;font-weight:800}
-h2{font-size:30px;font-weight:700;margin-bottom:6px}
-h3{font-size:20px;font-weight:700;margin:22px 0 8px}
-p{margin:0 0 12px}
-.mut{color:var(--mut)}
-.small{font-size:14px}
-.btn{flex:1;min-height:50px;border:0;border-radius:12px;background:var(--lime);color:#0d1a08;font:700 19px 'Barlow Condensed',sans-serif;cursor:pointer;padding:0 16px}
-.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
-.btn:active{transform:translateY(1px)}
-.btn:disabled{opacity:.4}
+.device{max-width:640px;margin:0 auto;background:var(--frame);border-radius:26px;padding:8px}
+.screen{background:var(--screen);border-radius:19px;overflow:clip;min-height:calc(100svh - 32px);display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:5;background:var(--screen);border-bottom:1px solid var(--line)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 16px 6px;font-size:13px;color:var(--soft)}
+.bar b{color:var(--ink);font-weight:600}
+.tabs{display:flex;gap:4px;padding:0 12px 10px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;font:600 13px Inter,sans-serif;min-height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:transparent;color:var(--soft)}
+.tabs button.on{background:var(--ink);color:var(--screen);border-color:var(--ink)}
+.tabs button.go{color:var(--ink);cursor:pointer}
+.main{flex:1;padding:16px 16px 20px}
+.foot{position:sticky;bottom:0;z-index:5;display:flex;gap:8px;padding:10px 16px 14px;background:linear-gradient(transparent,var(--screen) 35%)}
+.foot:empty{display:none}
+h1{font:700 30px/1.1 Inter,sans-serif;letter-spacing:-.02em;margin:0}
+h2{font:600 14px Inter,sans-serif;margin:0 0 10px;color:var(--soft)}
+h3{font:700 19px/1.2 Inter,sans-serif;letter-spacing:-.01em;margin:20px 0 10px}
+p{margin:0 0 10px}
+.meta{color:var(--soft);margin:4px 0 14px;font-size:14px}
+.soft{color:var(--soft)}
+.small{font-size:13px}
+.ink{font-family:Caveat,cursive;font-weight:700;color:var(--pen)}
+.ink.r{color:var(--red)}.ink.b{color:var(--blue)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-.row{display:flex;gap:10px;align-items:center}
-.sp{justify-content:space-between}
-.tag{display:inline-block;font:600 13px/1 Barlow,sans-serif;padding:4px 7px;border-radius:6px;background:#22382c;color:var(--mut);white-space:nowrap}
-.t-flou{color:var(--grey)}.t-correct{color:var(--amber)}.t-solide{color:var(--lime)}.t-sur{color:var(--cyan)}
-.pos{color:var(--lime)}.neg{color:var(--coral)}.amb{color:var(--amber)}
-/* agenda */
-.day{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.day .d{font:700 22px 'Barlow Condensed',sans-serif;color:var(--mut)}
-.day.now .d{color:var(--lime)}
-.day.done{opacity:.55}
-.day .what{font-weight:600}
+.btn{flex:1;min-height:50px;border-radius:25px;border:1px solid var(--ink);background:var(--ink);color:var(--screen);font:700 16px Inter,sans-serif;cursor:pointer;padding:0 18px}
+.btn.alt{background:var(--card);color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.35}
+.btn:focus-visible,.q:focus-visible,.fam:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:12px;background:color-mix(in srgb,var(--ink) 8%,transparent);white-space:nowrap}
+.tag.r{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
+.tag.b{background:color-mix(in srgb,var(--blue) 16%,transparent);color:var(--blue)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+/* dossier */
+.who{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center}
+.ava{width:84px;height:84px;border-radius:50%;overflow:hidden;background:#cfc6b4}
+.ava.s{width:56px;height:56px}
+.ava svg{display:block;width:100%;height:100%}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:14px 0 0}
+dt{color:var(--soft)}dd{margin:0;font-weight:500}
+.wants{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.wants li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:10px;align-items:baseline}
+.wants b{font-size:13px;color:var(--soft);font-weight:600}
+.wants .ink{font-size:22px;line-height:1.15}
+/* semaine */
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);align-items:center}
+.tl li:last-child{border:0}
+.tl .d{font-weight:800;color:var(--soft)}
+.tl li.now .d{color:var(--red)}
+.tl li.done{opacity:.5}
 /* match */
-.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;text-align:center;font:700 18px/1.1 'Barlow Condensed',sans-serif}
-.score .sc{font-size:40px;color:var(--ink);white-space:nowrap}
-.clock{height:6px;border-radius:3px;background:#22382c;overflow:hidden;margin:10px 0 4px}
-.clock i{display:block;height:100%;background:var(--lime);width:0}
-.notes{display:flex;flex-direction:column;gap:10px;margin-top:14px}
-.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;animation:in .35s ease-out}
-.note .m{font:800 26px/1 'Barlow Condensed',sans-serif;color:var(--lime)}
-.note .tx{font-size:18px;line-height:1.35}
-.note .tg{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
-.note.old{padding:8px 12px;grid-template-columns:40px minmax(0,1fr);animation:none}
-.note.old .m{font-size:18px;color:var(--mut)}
-.note.old .tx{font-size:15px}
-@keyframes in{from{opacity:0;transform:translateY(-8px)}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.note{animation:none}}
-.overlay{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
-.overlay .card{max-width:420px;width:100%}
-/* fiche */
-.att{display:grid;grid-template-columns:96px minmax(0,1fr) 62px;gap:8px;align-items:center;padding:5px 0;font-size:15px}
-.att .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.att .vl{text-align:right;font:700 16px 'Barlow Condensed',sans-serif;white-space:nowrap}
-.trk{position:relative;height:14px;border-radius:7px;background:#1f3328}
-.trk .rg{position:absolute;top:0;bottom:0;border-radius:7px}
-.trk .gh{position:absolute;top:5px;height:4px;border-radius:2px;background:#ffffff33}
-.trk .tv{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1px;background:#fff;border-radius:2px}
-.fam{font:700 17px 'Barlow Condensed',sans-serif;color:var(--mut);margin:12px 0 2px;display:flex;justify-content:space-between}
-.new{color:var(--lime);font-size:12px;font-weight:700;margin-left:4px}
-.hdr{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
-.ava{width:64px;height:64px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
-.big{font:800 34px/1 'Barlow Condensed',sans-serif}
-.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:8px;margin-top:10px}
-.kv div{background:#132219;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;color:var(--mut)}
-.kv b{display:block;color:var(--ink);font-size:16px}
+.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;text-align:center;font-weight:700;font-size:14px}
+.score .sc{font:800 32px/1 Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.clock{height:4px;border-radius:2px;background:var(--line);margin:10px 0 4px;overflow:hidden}
+.clock i{display:block;height:100%;width:0;background:var(--red)}
+.fig svg{display:block;width:100%;height:auto;overflow:visible}
+.fig{padding:10px}
+svg text{font-family:Caveat,cursive;font-weight:700}
+.pen{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke:var(--pen)}
+.pen.red{stroke:var(--red)}.pen.blue{stroke:var(--blue)}
+.draw{stroke-dasharray:var(--l);stroke-dashoffset:var(--l);animation:draw var(--t,.6s) ease-out forwards;animation-delay:var(--d,0s)}
+@keyframes draw{to{stroke-dashoffset:0}}
+.fade{opacity:0;animation:fade .3s forwards;animation-delay:var(--d,0s)}
+@keyframes fade{to{opacity:1}}
+g.old{opacity:.28;transition:opacity .6s}
+#kofi{transition:transform .6s ease-in-out}
+.feed{list-style:none;margin:0;padding:0}
+.feed li{display:grid;grid-template-columns:2.8em minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--line);animation:fade .3s}
+.feed li:last-child{border:0}
+.feed .m{font-weight:700;color:var(--soft);font-variant-numeric:tabular-nums}
+.feed .ink{font-size:21px;margin-left:6px;white-space:nowrap}
+.feed li.hot{font-size:17px}
+.feed li.hot .m{color:var(--red)}
+.feed li.hot .ink{font-size:24px}
+@media(prefers-reduced-motion:reduce){.draw{animation:none;stroke-dashoffset:0}.fade,.feed li{animation:none;opacity:1}}
+.overlay{position:fixed;inset:0;z-index:20;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}
+.overlay .card{max-width:440px;width:100%;max-height:85vh;overflow:auto}
+/* fiche : carte à 4 familles */
+.lvl{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center}
+.lvl .v{font:800 30px/1 Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap;text-align:right}
+.fams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fam{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left;cursor:pointer;position:relative}
+.fam.open{border-color:var(--ink)}
+.fam .nm{font-weight:600;font-size:13px;color:var(--soft)}
+.fam .rv{font:800 30px/1.1 Inter,sans-serif;letter-spacing:-.02em;margin:2px 0 8px;white-space:nowrap}
+.fam .rv.unk{color:var(--soft)}
+.fam .cx{font-size:12px;color:var(--soft);margin-top:6px;display:flex;justify-content:space-between;gap:6px}
+.fam .nw{position:absolute;top:8px;right:10px;font-size:22px;line-height:1}
+.track{position:relative;height:12px;border-radius:6px;background:var(--line)}
+.band{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--red)}
+.was{position:absolute;top:-3px;bottom:-3px;border:1.5px dashed var(--soft);border-radius:8px}
+.tv{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink)}
+.detail{background:var(--card);border:1px solid var(--ink);border-radius:14px;padding:6px 14px;margin-top:10px}
+.rg{display:grid;grid-template-columns:6.6em minmax(0,1fr) 4.4em;gap:10px;align-items:center;padding:7px 0;font-size:14px}
+.rg b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rg .un{color:var(--soft)}
+.chars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.chars div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px;color:var(--soft)}
+.chars b{display:block;color:var(--ink);font-size:16px;white-space:nowrap}
+.legend{font-size:12px;color:var(--soft);margin:8px 0 0}
 /* entretien */
-.q{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer;font-size:17px}
+.chat{display:grid;gap:10px}
+.qb,.ab{max-width:88%;padding:9px 13px;border-radius:14px;line-height:1.4}
+.qb{justify-self:end;background:var(--ink);color:var(--screen);border-bottom-right-radius:4px}
+.ab{background:color-mix(in srgb,var(--ink) 7%,transparent);border-bottom-left-radius:4px}
+.ab .ink{display:block;font-size:21px;margin-top:2px;line-height:1.1}
+.trust{display:flex;gap:6px;align-items:center}
+.trust i{width:22px;height:22px;border-radius:50%;border:2px solid var(--blue)}
+.trust i.on{background:var(--blue)}
+.trust i.half{background:linear-gradient(90deg,var(--blue) 50%,transparent 50%)}
+.q{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-bottom:8px;cursor:pointer;font-size:15px}
 .q:disabled{opacity:.35;cursor:default}
-.q .tag{margin-bottom:6px}
-.ans{border-left:3px solid var(--lime);padding:6px 0 6px 12px;margin:8px 0 14px;font-size:17px}
-.ans .who{font:700 15px 'Barlow Condensed',sans-serif;color:var(--mut)}
-.trust{display:flex;gap:4px;align-items:center}
-.trust i{width:22px;height:8px;border-radius:4px;background:#22382c}
-.trust i.on{background:var(--lime)}
-.trust i.half{background:linear-gradient(90deg,var(--lime) 50%,#22382c 50%)}
-.who-pick{display:grid;gap:10px}
+.q .tag{margin-bottom:5px}
 /* curseur double */
-.dual{position:relative;height:44px;margin:8px 4px 0}
-.dual .tr{position:absolute;left:0;right:0;top:19px;height:6px;border-radius:3px;background:#22382c}
-.dual .fi{position:absolute;top:19px;height:6px;border-radius:3px;background:var(--lime)}
+.potv{font:800 38px/1 Inter,sans-serif;letter-spacing:-.02em;text-align:center}
+.dual{position:relative;height:44px;margin:6px 4px 0}
+.dual .tr{position:absolute;left:0;right:0;top:19px;height:6px;border-radius:3px;background:var(--line)}
+.dual .fi{position:absolute;top:19px;height:6px;border-radius:3px;background:var(--red)}
 .dual input{position:absolute;left:0;top:0;width:100%;height:44px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
-.dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:30px;height:30px;border-radius:50%;background:var(--ink);border:4px solid var(--lime);cursor:pointer}
-.dual input::-moz-range-thumb{pointer-events:auto;width:24px;height:24px;border-radius:50%;background:var(--ink);border:4px solid var(--lime);cursor:pointer}
+.dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:30px;height:30px;border-radius:50%;background:var(--card);border:3px solid var(--red);cursor:pointer}
+.dual input::-moz-range-thumb{pointer-events:auto;width:24px;height:24px;border-radius:50%;background:var(--card);border:3px solid var(--red);cursor:pointer}
 .dual input::-webkit-slider-runnable-track{background:none}
 .dual input::-moz-range-track{background:none}
-.potv{font:800 40px/1 'Barlow Condensed',sans-serif;text-align:center}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.seg button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);font:700 18px 'Barlow Condensed',sans-serif;cursor:pointer}
-.seg button.on{background:var(--lime);color:#0d1a08;border-color:var(--lime)}
-table{width:100%;border-collapse:collapse;font-size:15px}
+.seg button{min-height:48px;border-radius:24px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--screen);border-color:var(--ink)}
+.verdict{border:2px solid var(--blue);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.verdict .ink{font-size:30px;color:var(--blue);line-height:1.05}
+.verdict.r{border-color:var(--red)}.verdict.r .ink{color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}
-th{color:var(--mut);font-weight:600}
+th{color:var(--soft);font-weight:600}
 td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}
-.hero{display:block;width:100%;height:auto;border-radius:16px;margin:4px 0 16px}
+details summary{cursor:pointer;color:var(--soft);font-weight:600}
 </style>
 </head>
 <body>
-<div class="dev">
-  <div class="bar" id="bar"><span>Foot Scout</span><span>prototype</span></div>
+<div class="device"><div class="screen">
+  <div class="top"><div class="bar" id="bar"></div><div class="tabs" id="tabs"></div></div>
   <div class="main" id="app"></div>
   <div class="foot" id="foot"></div>
-</div>
+</div></div>
 <div id="ov"></div>
 <script>
 {
@@ -135,12 +179,12 @@ const FAST = /rapide/.test(location.hash) ? 8 : 1;
 /* ---------- règles (fiche V1) ---------- */
 const ATT = [
   ['vit', 'Vitesse', 'phy'], ['end', 'Endurance', 'phy'], ['pui', 'Puissance', 'phy'],
-  ['dri', 'Dribble', 'tec'], ['pas', 'Passe', 'tec'], ['fin', 'Finition', 'tec'], ['tet', 'Jeu de tête', 'tec'],
-  ['mar', 'Marquage', 'def'], ['tac', 'Tacle', 'def'],
-  ['vis', 'Vision', 'int'], ['app', 'Appels', 'int'], ['sf', 'Sang-froid', 'int']
+  ['dri', 'Dribble', 'tec'], ['pas', 'Passe', 'tec'], ['vis', 'Vision', 'tec'],
+  ['fin', 'Finition', 'att'], ['tet', 'Jeu de tête', 'att'], ['app', 'Appels', 'att'],
+  ['mar', 'Marquage', 'def'], ['tac', 'Tacle', 'def'], ['sf', 'Sang-froid', 'def']
 ];
 const AN = Object.fromEntries(ATT.map(a => [a[0], a[1]]));
-const FAM = [['phy', 'Physique'], ['tec', 'Technique'], ['def', 'Défense'], ['int', 'Intelligence']];
+const FAM = [['phy', 'Physique'], ['tec', 'Technique'], ['att', 'Attaque'], ['def', 'Défense']];
 const POIDS = {
   AD: { vit: 3, dri: 3, app: 3, fin: 2, pas: 2 },
   BU: { fin: 3, app: 3, sf: 3, tet: 2, pui: 2, vit: 2 }
@@ -297,17 +341,17 @@ function preparerMatch(def) {
     const ind = K.v[k] + moralFx() + fx + formeJour + gauss() * formeSd + gauss() * BRUIT;
     const ti = tierOf(ind);
     if (k === 'fin' && ti === 3) butsKofi++;
-    notes.push({ txt: pick(TX[k][ti]), tags: [[AN[k], ti >= 2 ? 'pos' : ti === 0 ? 'neg' : '']], apply: () => { S.obs[k].push(ind); S.vuMatch.push(k); }, but: k === 'fin' && ti === 3 });
+    notes.push({ k, ti, txt: pick(TX[k][ti]), tags: [[AN[k], ti >= 2 ? 'pos' : ti === 0 ? 'neg' : '']], apply: () => { S.obs[k].push(ind); S.vuMatch.push(k); }, but: k === 'fin' && ti === 3 });
   }
   for (const t of K.traits) {
     const T = TRAITS[t];
     if (T.gros && !def.gros) continue;
     if (t === 'Irrégulier' && formeJour > -4) continue;
-    if (rnd() < 0.5) notes.push({ txt: pick(T.sign), tags: [['Trait ? ' + t, 'amb']], apply: () => noterTrait(t, 'm' + def.id) });
+    if (rnd() < 0.5) notes.push({ trait: t, txt: pick(T.sign), tags: [['Trait ? ' + t, 'amb']], apply: () => noterTrait(t, 'm' + def.id) });
   }
   if (rnd() < 0.15) {
     const faux = pick(Object.keys(TRAITS).filter(t => !K.traits.includes(t) && (!TRAITS[t].gros || def.gros) && t !== 'Irrégulier'));
-    notes.push({ txt: pick(TRAITS[faux].sign), tags: [['Trait ? ' + faux, 'amb']], apply: () => noterTrait(faux, 'm' + def.id) });
+    notes.push({ trait: faux, txt: pick(TRAITS[faux].sign), tags: [['Trait ? ' + faux, 'amb']], apply: () => noterTrait(faux, 'm' + def.id) });
   }
   const pied = K.pf <= 2 ? 'force sur son pied gauche, refuse le droit' : K.pf >= 4 ? 'centre du pied droit sans problème' : 'utilise son pied droit, maladroitement';
   notes.push({ txt: def.id === 0 ? 'gaucher, joue à droite et rentre sur son bon pied' : pied, tags: [['Pied', '']], apply: () => { S.piedVu++; } });
@@ -319,7 +363,7 @@ function preparerMatch(def) {
   const adv = ['le n°8 adverse, gros volume de jeu', 'le latéral gauche d\'en face, très rapide', 'le gardien adverse, 17 ans, réflexes étonnants', 'le n°10 adverse, gaucher élégant'];
   const av = adv[(def.id + Math.floor(rnd() * 2)) % adv.length];
   notes.push({ txt: 'à revoir : ' + av, tags: [['À revoir', '']], apply: () => { if (!S.revoir.includes(av)) S.revoir.push(av); } });
-  if (def.gros) notes.push({ txt: 'le « jeune loup » est en tribune, deux rangs devant toi', tags: [['Rival', 'amb']], apply: () => {} });
+  if (def.gros) notes.push({ txt: 'le « jeune loup » est en tribune, deux rangs devant toi', tags: [['Rival', '']], apply: () => {} });
   // créneaux : début et fin de match à part, le reste réparti dans les deux mi-temps
   const fix = notes.filter(n => n.debut), fins = notes.filter(n => n.fin), rest = shuffle(notes.filter(n => !n.debut && !n.fin));
   const all = [...fix, ...rest, ...fins], N = all.length;
@@ -339,10 +383,17 @@ function noterTrait(t, src) {
 
 /* ---------- rendu ---------- */
 const $ = id => document.getElementById(id);
-let ECR = 'titre', M = null, timer = null;
+let ECR = 'titre', M = null;
+const ONGLETS = [['titre', 'Dossier'], ['agenda', 'Semaine'], ['match', 'Match'], ['entretien', 'Entretien'], ['fiche', 'Fiche'], ['rapport', 'Rapport']];
+const ongletDe = n => ({ avantMatch: 'match', choixPers: 'entretien', decision: 'rapport', verite: 'rapport' }[n] || n);
+const virg = x => String(x).replace('.', ',');
 function barre() {
   const e = SEM[S.etape];
-  $('bar').innerHTML = `<span>Semaine 14 · <b>${e ? e.j : 'Ven'}</b></span><span><b>${String(S.jours).replace('.', ',')}</b> / 5 jours · <b>${S.euros}</b> €</span>`;
+  $('bar').innerHTML = `<span>Dossier · <b>Kofi Mensah</b></span><span>${e ? e.j : 'Ven'} · <b>${virg(S.jours)}</b>/5 j · <b>${S.euros}</b> €</span>`;
+  const libre = ['agenda', 'fiche', 'titre'].includes(ECR) && S.etape > 0;
+  const on = ongletDe(ECR);
+  $('tabs').innerHTML = ONGLETS.map(([id, nm]) => `<button type="button" data-t="${id}" class="${id === on ? 'on' : ''} ${libre && ['titre', 'agenda', 'fiche'].includes(id) && id !== on ? 'go' : ''}">${nm}</button>`).join('');
+  if (libre) document.querySelectorAll('[data-t]').forEach(b => { if (b.classList.contains('go')) b.onclick = () => ecran(b.dataset.t, { retour: 1 }); });
 }
 function foot(btns) {
   $('foot').innerHTML = btns.map((b, i) => `<button class="btn ${b[2] || ''}" id="fb${i}" ${b[3] ? 'disabled' : ''}>${b[0]}</button>`).join('');
@@ -350,62 +401,195 @@ function foot(btns) {
 }
 function ecran(n, arg) { ECR = n; window.scrollTo(0, 0); $('ov').innerHTML = ''; barre(); VUES[n](arg); }
 
-const kofiSvg = `<svg class="hero" viewBox="0 0 520 220" role="img" aria-label="Kofi en pleine course sur l'aile droite">
-<defs><linearGradient id="gz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#173b27"/><stop offset="1" stop-color="#0e2a1b"/></linearGradient></defs>
-<rect width="520" height="220" fill="url(#gz)"/>
-${Array.from({ length: 8 }, (_, i) => `<rect x="${i * 65}" y="0" width="33" height="220" fill="#ffffff07"/>`).join('')}
-<path d="M0 150 H520 M380 0 V220" stroke="#ffffff30" stroke-width="2" fill="none"/><circle cx="380" cy="150" r="46" stroke="#ffffff30" stroke-width="2" fill="none"/>
-<ellipse cx="238" cy="196" rx="70" ry="9" fill="#00000055"/>
-<g transform="translate(200 40)">
- <path d="M30 70 L-6 118 L6 126 L44 88Z" fill="#0b1a12"/><path d="M50 74 L96 108 L88 120 L40 92Z" fill="#0b1a12"/>
- <path d="M-6 118 L-16 148 L-4 152 L8 124Z" fill="#3b2418"/><path d="M92 112 L112 140 L122 132 L100 106Z" fill="#3b2418"/>
- <path d="M-20 148 h18 l2 8 h-22z" fill="#c8f04a"/><path d="M110 138 l12 -10 l8 6 l-14 12z" fill="#c8f04a"/>
- <path d="M18 18 Q40 6 60 18 L64 76 Q40 86 22 76Z" fill="#e23b2e"/><path d="M40 10 V82" stroke="#fff" stroke-width="6"/>
- <path d="M20 26 L-8 52 L0 60 L28 38Z" fill="#3b2418"/><path d="M60 24 L86 6 L92 14 L64 36Z" fill="#3b2418"/>
- <circle cx="44" cy="-6" r="17" fill="#3b2418"/><path d="M28 -12 Q44 -30 60 -12 Q50 -18 28 -12Z" fill="#120a06"/>
- <text x="40" y="58" font-family="Barlow Condensed" font-weight="800" font-size="22" fill="#fff" text-anchor="middle">7</text>
-</g>
-<g transform="translate(344 176)"><circle r="12" fill="#fff"/><path d="M-4 -5 l6 -2 l4 5 l-3 6 l-6 0z" fill="#111"/></g>
-<rect x="16" y="16" width="150" height="56" rx="10" fill="#07130edd" stroke="#27402f"/>
-<text x="30" y="40" font-family="Barlow Condensed" font-weight="700" font-size="15" fill="#9fb3a6">Cible de la semaine</text>
-<text x="30" y="62" font-family="Barlow Condensed" font-weight="800" font-size="22" fill="#eef4ea">Kofi Mensah, 19 ans</text>
-</svg>`;
+/* ---------- stylet (repris de la maquette) ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const jt = a => (Math.random() - 0.5) * a;
+const wob = (pts, a = 2) => {
+  const p = pts.map(([x, y], i) => [x + (i ? jt(a) : 0), y + (i ? jt(a) : 0)]);
+  let d = `M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;
+  for (let i = 1; i < p.length; i++) { const [x0, y0] = p[i - 1], [x1, y1] = p[i]; d += ` Q${(x0 + jt(a)).toFixed(1)} ${(y0 + jt(a)).toFixed(1)} ${((x0 + x1) / 2).toFixed(1)} ${((y0 + y1) / 2).toFixed(1)}`; }
+  const l = p[p.length - 1];
+  return d + ` L${l[0].toFixed(1)} ${l[1].toFixed(1)}`;
+};
+const seg = (x1, y1, x2, y2, n = 4) => Array.from({ length: n + 1 }, (_, i) => [x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n]);
+const curve = (x1, y1, cx, cy, x2, y2, n = 10) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = 1 - t; return [u * u * x1 + 2 * u * t * cx + t * t * x2, u * u * y1 + 2 * u * t * cy + t * t * y2]; });
+const circ = (cx, cy, r, n = 14, ry = r) => Array.from({ length: n + 2 }, (_, i) => { const a = i / n * Math.PI * 2 - 0.6; return [cx + Math.cos(a) * r * (1 + jt(0.08)), cy + Math.sin(a) * ry * (1 + jt(0.08))]; });
+const el = (tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); return e; };
+function encre(svg, items) {
+  let t = 0.05;
+  for (const it of items) {
+    if (it.text) {
+      const e = el('text', { x: it.x, y: it.y, 'font-size': it.size || 18, fill: it.color || 'var(--pen)', class: 'fade', 'text-anchor': it.anchor || 'start' });
+      e.textContent = it.text; e.style.setProperty('--d', t + 's'); svg.appendChild(e); continue;
+    }
+    const e = el('path', { d: it.d, class: 'pen ' + (it.c || ''), 'stroke-width': it.w || 2.4 });
+    svg.appendChild(e);
+    if (it.dash) { e.setAttribute('stroke-dasharray', it.dash); e.classList.add('fade'); e.style.setProperty('--d', t + 's'); t += 0.15; continue; }
+    const L = Math.ceil(e.getTotalLength()), dur = Math.min(0.6, 0.12 + L / 650);
+    e.classList.add('draw'); e.style.setProperty('--l', L); e.style.setProperty('--t', dur + 's'); e.style.setProperty('--d', t + 's');
+    t += it.lead ? dur * 0.85 : 0.04;
+  }
+}
+const croix = (x, y, s = 6, c = 'red') => [{ d: wob(seg(x - s, y - s, x + s, y + s, 2), 0.6), w: 3, c }, { d: wob(seg(x + s, y - s, x - s, y + s, 2), 0.6), w: 3, c }];
+const fleche = (x, y, ang, c = 'red', s = 10) => ({ d: wob([[x - Math.cos(ang - 0.45) * s, y - Math.sin(ang - 0.45) * s], [x, y], [x - Math.cos(ang + 0.45) * s, y - Math.sin(ang + 0.45) * s]], 0.4), c, w: 2.6 });
+const angle = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]);
+
+const PW = 400, PH = 262;
+function terrain(svg) {
+  const m = 10, cx = PW / 2, cy = PH / 2;
+  svg.appendChild(el('rect', { width: PW, height: PH, rx: 10, fill: 'var(--pitch)' }));
+  for (let i = 1; i < 8; i += 2) svg.appendChild(el('rect', { x: m + i * (PW - 2 * m) / 8, y: m, width: (PW - 2 * m) / 8, height: PH - 2 * m, fill: '#fff', opacity: 0.04 }));
+  const pl = { fill: 'none', stroke: 'var(--pline)', 'stroke-width': 1.5, opacity: 0.85 };
+  svg.appendChild(el('rect', { x: m, y: m, width: PW - 2 * m, height: PH - 2 * m, ...pl }));
+  svg.appendChild(el('line', { x1: cx, y1: m, x2: cx, y2: PH - m, ...pl }));
+  svg.appendChild(el('circle', { cx, cy, r: 30, ...pl }));
+  for (const s of [0, 1]) {
+    svg.appendChild(el('rect', { x: s ? PW - m - 56 : m, y: cy - 70, width: 56, height: 140, ...pl }));
+    svg.appendChild(el('rect', { x: s ? PW - m - 20 : m, y: cy - 32, width: 20, height: 64, ...pl }));
+  }
+}
+const GX = 70, GW = 260, GT = 26, GB = 100;
+function cage(svg) {
+  for (let x = GX + 13; x < GX + GW; x += 13) svg.appendChild(el('line', { x1: x, y1: GT, x2: x, y2: GB, stroke: 'var(--line)', 'stroke-width': 1 }));
+  for (let y = GT + 13; y < GB; y += 13) svg.appendChild(el('line', { x1: GX, y1: y, x2: GX + GW, y2: y, stroke: 'var(--line)', 'stroke-width': 1 }));
+  svg.appendChild(el('line', { x1: GX - 30, y1: GB, x2: GX + GW + 30, y2: GB, stroke: 'var(--soft)', 'stroke-width': 1.5 }));
+  svg.appendChild(el('path', { d: `M${GX} ${GB}V${GT}H${GX + GW}V${GB}`, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 4, 'stroke-linejoin': 'round' }));
+}
+const MOTS = [['bof', '??', 'raté'], ['moyen', 'sans plus', 'correct'], ['bien', 'oui', 'solide'], ['!!', 'explosif', 'top !']];
+const couleurTier = ti => ti >= 2 ? 'var(--blue)' : ti === 0 ? 'var(--red)' : 'var(--pen)';
+// Dessine l'action d'une note sur le terrain ; renvoie la position finale de Kofi
+function dessiner(n, svg, gsvg, pos) {
+  const g = el('g', {});
+  svg.querySelectorAll('g.act').forEach(x => x.classList.add('old'));
+  g.classList.add('act');
+  svg.insertBefore(g, $('kofi'));
+  const AD = M.poste === 'AD', lane = AD ? 214 + jt(16) : 131 + jt(30), x0 = 130 + Math.random() * 110, ti = n.ti;
+  const it = []; let fin = [x0 + 90, lane - 8], ang = 0;
+  const run = pts => { it.push({ d: wob(pts, 1.2), c: 'red', w: 2.8, lead: 1 }); const a = pts[pts.length - 2], b = pts[pts.length - 1]; it.push(fleche(b[0], b[1], angle(a, b))); fin = b; };
+  switch (n.k) {
+    case 'vit': { const l = ti === 0 ? 60 : 90 + ti * 15; run(curve(x0, lane, x0 + l / 2, lane - 14, x0 + l, lane - 4, 8)); if (ti === 0) it.push(...croix(fin[0] + 12, fin[1] - 6, 5, '')); break; }
+    case 'end': run(curve(x0 + 60, lane - 30, x0 - 20, lane - 50, x0 - 30, lane - 6, 8)); break;
+    case 'pui': it.push({ d: wob(circ(x0 + 34, lane - 6, 7), 0.5), w: 2 }); run(seg(x0, lane, x0 + 26, lane - 4, 3)); if (ti >= 2) { run(seg(x0 + 26, lane - 4, x0 + 70, lane - 10, 3)); } else it.push(...croix(x0 + 26, lane - 4, 5)); break;
+    case 'dri': { const pts = [[x0, lane], [x0 + 25, lane - 16], [x0 + 50, lane + 2], [x0 + 75, lane - 14], [x0 + 100, lane - 2]]; it.push({ d: wob(circ(x0 + 30, lane - 1, 6), 0.4), w: 2 }, { d: wob(circ(x0 + 62, lane - 7, 6), 0.4), w: 2 }); if (ti === 0) { run(pts.slice(0, 3)); it.push(...croix(fin[0] + 8, fin[1], 5, '')); } else run(pts); break; }
+    case 'pas': { run(seg(x0, lane, x0 + 50, lane - 6, 3)); const tgt = ti === 0 ? [x0 + 110, 254] : [346 + jt(14), 118 + jt(40)]; it.push({ d: wob(seg(fin[0], fin[1], tgt[0], tgt[1], 5), 1), w: 2.4, dash: '1 7' }); if (ti >= 2) it.push({ d: wob(circ(tgt[0], tgt[1], 7), 0.5), c: 'blue', w: 2.4 }); else if (ti === 0) it.push(...croix(tgt[0], tgt[1] - 2, 5)); break; }
+    case 'fin': { const st = [298 + jt(20), AD ? 176 : 140]; run(curve(x0 + 40, lane - 6, st[0] - 30, st[1] + 20, st[0], st[1], 6)); const off = ti === 0; it.push({ d: wob(seg(st[0], st[1], 388, off ? 92 : 128 + jt(14), 4), 0.8), w: 2.4, dash: '1 7' }); tirSurCage(gsvg, n); break; }
+    case 'tet': { it.push({ d: wob(seg(388, 250, 352, 130, 5), 1), w: 2.2, dash: '1 7' }); it.push({ d: wob(circ(352, 128, 10), 0.6), c: ti >= 2 ? 'blue' : 'red', w: 2.4, lead: 1 }); fin = [352, 128]; if (ti === 0) it.push(...croix(352, 128, 5)); break; }
+    case 'mar': case 'tac': { run(seg(x0 + 70, lane - 16, x0 - 10, lane - 8, 4)); if (ti >= 2) it.push({ d: wob(circ(fin[0] - 10, fin[1], 6), 0.4), c: 'blue', w: 2.4 }); else if (ti === 0) it.push(...croix(fin[0] - 12, fin[1], 5)); break; }
+    case 'vis': { run(seg(x0, lane, x0 + 20, lane - 6, 2)); const tgt = [300 + jt(30), AD ? 50 + jt(20) : 220]; it.push({ d: wob(curve(fin[0], fin[1], (fin[0] + tgt[0]) / 2, AD ? 90 : 250, tgt[0], tgt[1], 8), 1), w: 2.2, dash: ti >= 2 ? '6 6' : '1 7' }); if (ti >= 2) it.push({ d: wob(circ(tgt[0], tgt[1], 7), 0.5), c: 'blue', w: 2.4 }); break; }
+    case 'app': run(curve(x0 + 30, lane, 320, lane - 10, 348 + jt(10), AD ? 150 : 110, 10)); if (ti === 0) it.push(...croix(fin[0] + 10, fin[1] - 8, 5, '')); break;
+    case 'sf': { const c = [x0 + 40, lane - 10]; [[-16, -10], [14, -14], [4, 16]].forEach(([dx, dy]) => it.push({ d: wob(circ(c[0] + dx, c[1] + dy, 5), 0.3), w: 2 })); it.push({ d: wob(circ(c[0], c[1], 26, 16, 22), 1.5), c: ti >= 2 ? 'blue' : 'red', w: 2.2, lead: 1 }); fin = c; break; }
+    default: return pos;
+  }
+  const lx = clamp(fin[0] + (fin[0] > 300 ? -8 : 10), 18, 380), ly = clamp(fin[1] + (fin[1] > 130 ? -14 : 24), 26, 250);
+  it.push({ text: `${n.min}' ${n.w}`, x: lx, y: ly, size: 24, color: couleurTier(ti), anchor: fin[0] > 300 ? 'end' : 'start' });
+  encre(g, it);
+  return fin;
+}
+function tirSurCage(gsvg, n) {
+  const ti = n.ti, g = el('g', {});
+  gsvg.appendChild(g);
+  const p = ti === 3 ? [pick([GX + 22, GX + GW - 22]), GT + 14] : ti === 2 ? [GX + 30 + Math.random() * (GW - 60), GT + 20 + Math.random() * 50] : ti === 1 ? [GX + GW / 2 + jt(50), GB - 26 + jt(14)] : [pick([GX - 18, GX + GW + 18, GX + GW / 2 + jt(120)]), pick([GT - 12, GB - 30])];
+  if (ti === 0 && p[0] > GX && p[0] < GX + GW) p[1] = GT - 12;
+  const it = [...croix(p[0], p[1], 6, ti === 3 ? 'blue' : 'red')];
+  if (ti === 3) it.push({ d: wob(circ(p[0], p[1], 15, 14, 12), 1), c: 'blue', w: 2.4 });
+  const lab = ['à côté', 'sur le gardien', 'arrêt', 'BUT !'][ti];
+  it.push({ text: `${n.min}' ${lab}`, x: clamp(p[0], 50, 350), y: p[1] < GT ? p[1] - 8 : p[1] + 30, size: 22, color: couleurTier(ti), anchor: 'middle' });
+  encre(g, it);
+}
+
+const AVA = `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#cfc6b4"/><path d="M12 100c4-24 18-32 38-32s34 8 38 32z" fill="#c8102e"/><path d="M50 68v32" stroke="#fff" stroke-width="7"/><path d="M40 70l10 11 10-11" fill="none" stroke="#fff" stroke-width="3"/><ellipse cx="50" cy="44" rx="18" ry="22" fill="#6b4430"/><path d="M32 38c2-15 11-21 19-21s17 5 18 20c-6-7-11-9-19-9s-13 3-18 10z" fill="#1d1712"/><path d="M43 55q7 5 14 0" fill="none" stroke="#3a2418" stroke-width="2" stroke-linecap="round"/><circle cx="43" cy="45" r="2" fill="#1d1712"/><circle cx="57" cy="45" r="2" fill="#1d1712"/></svg>`;
+
+function famille(f) {
+  const fs = ATT.filter(a => a[2] === f).map(a => fourchette(a[0])).filter(Boolean);
+  if (!fs.length) return null;
+  const lo = R(fs.reduce((a, x) => a + x.lo, 0) / fs.length), hi = R(fs.reduce((a, x) => a + x.hi, 0) / fs.length);
+  return { lo, hi, hw: fs.reduce((a, x) => a + x.hw, 0) / fs.length, vus: fs.length };
+}
+const opa = hw => hw > 15 ? 0.3 : hw > 8 ? 0.55 : hw > 5 ? 0.8 : 1;
+function bande(f, prev, vrai) {
+  const was = prev ? `<span class="was" style="left:${prev.lo}%;width:${Math.max(1, prev.hi - prev.lo)}%"></span>` : '';
+  const b = f ? `<span class="band" style="left:${f.lo}%;width:${Math.max(1, f.hi - f.lo)}%;opacity:${opa(f.hw)}"></span>` : '';
+  return `<div class="track">${was}${b}${vrai != null ? `<span class="tv" style="left:${vrai}%"></span>` : ''}</div>`;
+}
+function ligne(nm, f, prev, vrai) {
+  const val = vrai != null ? `${vrai} <span class="${f && vrai >= f.lo && vrai <= f.hi ? 'ink b' : 'ink r'}" style="font-size:18px">${f ? (vrai >= f.lo && vrai <= f.hi ? '✓' : '✗') : ''}</span>` : f ? `${f.lo}–${f.hi}` : '<span class="un">non vu</span>';
+  return `<div class="rg"><span class="${f ? '' : 'un'}">${nm}</span>${bande(f, prev && f && (prev.lo !== f.lo || prev.hi !== f.hi) ? prev : null, vrai)}<b>${val}</b></div>`;
+}
+// Carte à 4 familles : la moyenne en grand, le détail au toucher
+function carteFamilles(opts = {}) {
+  return `<div class="fams">${FAM.map(([f, nm]) => {
+    const x = famille(f), ks = ATT.filter(a => a[2] === f);
+    const nouv = opts.apres && ks.some(a => S.vuMatch.includes(a[0]));
+    const vrai = opts.verite ? R(ks.reduce((a, [k]) => a + S.k.v[k], 0) / ks.length) : null;
+    const prevs = ks.map(a => S.prev[a[0]]).filter(Boolean);
+    const prev = !opts.verite && prevs.length ? { lo: R(prevs.reduce((a, p) => a + p.lo, 0) / prevs.length), hi: R(prevs.reduce((a, p) => a + p.hi, 0) / prevs.length) } : null;
+    return `<button type="button" class="fam" data-f="${f}">${nouv ? '<span class="nw ink r">+</span>' : ''}<div class="nm">${nm}</div>
+      <div class="rv ${x ? '' : 'unk'}">${x ? (opts.verite ? vrai : '≈ ' + R((x.lo + x.hi) / 2)) : '?'}</div>
+      ${bande(x, prev && x && (prev.lo !== x.lo || prev.hi !== x.hi) ? prev : null, vrai)}
+      <div class="cx"><span>${x ? `entre ${x.lo} et ${x.hi}` : 'pas encore vu'}</span><span>${x ? certi(x.hw)[0] : ''}</span></div></button>`;
+  }).join('')}</div><div id="det"></div>`;
+}
+function brancherFamilles(opts = {}) {
+  let ouvert = null;
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+    const f = b.dataset.f;
+    ouvert = ouvert === f ? null : f;
+    document.querySelectorAll('[data-f]').forEach(x => x.classList.toggle('open', x.dataset.f === ouvert));
+    $('det').innerHTML = ouvert ? `<div class="detail">${ATT.filter(a => a[2] === f).map(([k, nm]) => ligne(nm, fourchette(k), opts.verite ? null : S.prev[k], opts.verite ? S.k.v[k] : null)).join('')}</div>` : '';
+  });
+}
+function caractere(verite) {
+  return `<div class="chars">${HORS.map(([k, nm]) => { const f = fourchetteHors(k); return `<div>${nm}<b>${verite ? S.k.h[k] + (f ? (S.k.h[k] >= f.lo && S.k.h[k] <= f.hi ? ' ✓' : ' ✗') : '') : f ? `${f.lo}–${f.hi}` : '?'}</b>${verite && f ? `<span>noté ${f.lo}–${f.hi}</span>` : ''}</div>`; }).join('')}</div>`;
+}
 
 const VUES = {
-  titre() {
-    $('app').innerHTML = `<h1>Foot Scout</h1><p class="mut">Prototype · une semaine de scout autour d'un seul joueur</p>${kofiSvg}
-    <div class="card"><p><b>Tu es scout pour le FC Famalicão.</b> Le club veut un avis sur Kofi Mensah, ailier droit ghanéen de 19 ans, qui joue au Leixões SC en Liga 2. Benfica B le suit aussi.</p>
-    <p class="mut small" style="margin:0">Cette semaine : trois matchs, deux entretiens, puis ton rapport. Pendant les matchs, tu ne fais que <b>lire</b> les notes qui tombent sur ta tablette. À toi de comparer, de douter, puis de donner une fourchette de potentiel et de dire s'il faut le signer.</p></div>
-    <div class="kv"><div>Ton expérience<b>2 sur 5</b></div><div>Confiance du club<b>50 / 100</b></div><div>Un match<b>30 secondes</b></div></div>`;
-    foot([['Commencer la semaine', () => ecran('agenda')]]);
+  titre(o = {}) {
+    $('app').innerHTML = `<div class="card"><div class="who"><div class="ava">${AVA}</div><div><h1>Kofi Mensah</h1><div class="tags" style="margin-top:8px"><span class="tag">19 ans</span><span class="tag">Ailier D</span><span class="tag">Gaucher</span><span class="tag r">Cible</span></div></div></div>
+      <dl><dt>Né</dt><dd>3 mai 2007, Kumasi (Ghana)</dd><dt>Club</dt><dd>Leixões SC (Liga 2), n° 7</dd><dt>Taille</dt><dd>1,76 m · 68 kg</dd><dt>Famille</dt><dd>Ses parents, installés à Matosinhos</dd><dt>Suivi aussi par</dt><dd>Benfica B</dd></dl></div>
+      <div class="card"><h2>La mission · notes au stylet</h2><ul class="wants">
+        <li><b>Le club</b><span class="ink">FC Famalicão veut ton avis sur Kofi</span></li>
+        <li><b>Toi</b><span class="ink">3 matchs, 2 entretiens, 1 rapport</span></li>
+        <li><b>En match</b><span class="ink r">tu ne fais que lire la tablette</span></li>
+        <li><b>Vendredi</b><span class="ink b">son potentiel, et on signe ou pas ?</span></li></ul></div>
+      <p class="small soft">Scout d'expérience 2 sur 5 · confiance du club 50 sur 100 · un match dure 30 secondes. Joueur inventé, clubs réels.</p>`;
+    foot([[o.retour ? 'Retour à la semaine' : 'Commencer la semaine', () => ecran('agenda')]]);
   },
   agenda() {
+    const lib = x => x.type === 'match' ? `${x.dom} – ${x.ext}` : x.type === 'entretiens' ? 'Deux entretiens à Matosinhos' : 'Rapport pour le club';
+    const sous = x => x.type === 'match' ? `${x.comp} · ${x.lieu} · ${x.cout} €` : x.type === 'entretiens' ? '0,5 jour chacun · à toi de choisir qui' : '0,5 jour · ton verdict sur Kofi';
+    $('app').innerHTML = `<h1>Ta semaine</h1><p class="meta">Semaine 14 · les jours sont ta vraie limite</p>
+    <div class="card"><ul class="tl">${SEM.map((x, i) => `<li class="${i < S.etape ? 'done' : i === S.etape ? 'now' : ''}"><span class="d">${x.j}</span><span><b style="font-weight:600">${esc(lib(x))}</b><br><span class="small soft">${esc(sous(x))}</span>${x.gros ? '<br><span class="ink r" style="font-size:19px">gros match !</span>' : ''}</span><span class="tag">${i < S.etape ? 'fait' : virg(x.jours) + ' j'}</span></li>`).join('')}</ul></div>`;
     const e = SEM[S.etape];
-    const lib = x => x.type === 'match' ? `${x.dom} – ${x.ext}` : x.type === 'entretiens' ? 'Deux entretiens à Matosinhos' : 'Rédiger le rapport pour le club';
-    const sous = x => x.type === 'match' ? `${x.comp} · ${x.lieu} · ${x.cout} €` : x.type === 'entretiens' ? '0,5 jour chacun · choisis qui tu vas voir' : '0,5 jour · ton verdict sur Kofi';
-    $('app').innerHTML = `<h2>Ta semaine</h2><p class="mut small">Les jours sont ta vraie limite. Celle-ci est déjà calée.</p>
-    ${SEM.map((x, i) => `<div class="day ${i < S.etape ? 'done' : i === S.etape ? 'now' : ''}"><div class="d">${x.j}</div><div><div class="what">${esc(lib(x))}</div><div class="mut small">${esc(sous(x))}</div></div><div class="tag">${i < S.etape ? 'fait' : String(x.jours).replace('.', ',') + ' j'}</div></div>`).join('')}`;
     const go = e.type === 'match' ? ['Aller au stade', () => ecran('avantMatch')] : e.type === 'entretiens' ? ['Choisir les entretiens', () => ecran('choixPers')] : ['Écrire le rapport', () => ecran('rapport')];
-    foot([['Revoir la fiche', () => ecran('fiche', { retour: 1 }), 'alt'], go]);
+    foot(S.etape ? [['Fiche', () => ecran('fiche', { retour: 1 }), 'alt'], go] : [go]);
   },
   avantMatch() {
     const e = SEM[S.etape];
     M = preparerMatch(e);
-    $('app').innerHTML = `<h2>${esc(e.dom)} – ${esc(e.ext)}</h2><p class="mut">${esc(e.comp)} · ${esc(e.lieu)}</p>
-    <div class="card"><p style="margin:0">Le match dure <b>30 secondes</b> : deux mi-temps de 15 s, une pause à la mi-temps pour relire. Les notes tombent toutes les 2 à 4 secondes. Lis, compare avec ta fiche, et souviens-toi : chaque note n'est qu'un indice.</p></div>
-    ${e.gros ? '<div class="card"><b class="amb">Gros match.</b> <span class="mut">Certains joueurs se transcendent dans les derbys, d\'autres disparaissent. C\'est le seul soir de la semaine où tu peux le voir.</span></div>' : ''}`;
+    $('app').innerHTML = `<h1>${esc(e.dom)} – ${esc(e.ext)}</h1><p class="meta">${esc(e.comp)} · ${esc(e.lieu)}</p>
+    <div class="card"><p style="margin:0">30 secondes : deux mi-temps de 15 s, une pause à la mi-temps. Les actions de Kofi se dessinent sur le terrain, ses frappes sur la cage, et tes notes tombent dans le fil.</p>
+    <p class="ink r" style="font-size:22px;margin:8px 0 0">chaque note n'est qu'un indice !</p></div>
+    ${e.gros ? '<div class="verdict r"><div class="ink">gros match ce soir</div><div class="small soft" style="margin-top:4px">Certains se transcendent dans les derbys, d\'autres disparaissent. C\'est le seul soir où tu peux le voir.</div></div>' : ''}`;
     foot([['Coup d\'envoi', () => { S.jours += e.jours; S.euros += e.cout; ecran('match'); }]]);
   },
   match() {
     const e = M.def;
     $('app').innerHTML = `<div class="score"><div>${esc(e.dom)}</div><div class="sc" id="sc">0 – 0</div><div>${esc(e.ext)}</div></div>
-    <div class="clock"><i id="clk"></i></div><div class="row sp small mut"><span id="mn">0'</span><span>Kofi Mensah · n°7 · ${M.poste}</span></div>
-    <div class="notes" id="nt"><div class="mut small" style="text-align:center;padding:30px 0">La tablette attend la première action de Kofi…</div></div>`;
+    <div class="clock"><i id="clk"></i></div><div class="small soft" style="display:flex;justify-content:space-between"><span id="mn">0'</span><span>Kofi n° 7 · ${M.poste} · on attaque vers la droite</span></div>
+    <div class="card fig" style="margin-top:10px"><svg id="pitch" viewBox="0 0 ${PW} ${PH}" role="img" aria-label="Terrain : les actions de Kofi dessinées au stylet"></svg></div>
+    <div class="card"><h2 style="margin:0 0 4px">Fil du match</h2><ul class="feed" id="nt"><li><span class="m">0'</span><span class="soft">La tablette attend la première action de Kofi…</span></li></ul></div>
+    <div class="card fig"><h2 style="margin:0 0 4px 4px">Ses frappes</h2><svg id="goal" viewBox="0 0 400 118" role="img" aria-label="La cage, avec chaque frappe de Kofi"></svg></div>`;
+    const P = $('pitch'), G = $('goal');
+    terrain(P); cage(G);
+    const kg = el('g', { id: 'kofi' }); kg.appendChild(el('circle', { r: 8, fill: 'var(--red)', stroke: '#fff', 'stroke-width': 2 }));
+    const kt = el('text', { y: 4, 'font-size': 11, 'text-anchor': 'middle', fill: '#fff', style: 'font-family:Inter,sans-serif;font-weight:700' }); kt.textContent = '7'; kg.appendChild(kt); P.appendChild(kg);
+    let pos = M.poste === 'AD' ? [150, 214] : [190, 131];
+    const placer = p => { pos = p; kg.setAttribute('transform', `translate(${p[0]} ${p[1]})`); };
+    placer(pos);
     let t = 0, last = performance.now(), paused = false, ni = 0, ei = 0, mt = false, sd = 0, se = 0;
     const shown = [];
-    const draw = () => {
-      $('nt').innerHTML = shown.slice().reverse().map((n, i) => `<div class="note ${i >= 4 ? 'old' : ''}"><div class="m">${n.min}'</div><div><div class="tx">${esc(n.txt)}</div>${i < 4 ? `<div class="tg">${n.tags.map(g => `<span class="tag ${g[1]}">${esc(g[0])}</span>`).join('')}</div>` : ''}</div></div>`).join('');
-    };
+    const mot = n => n.ti != null ? `<span class="ink ${n.ti >= 2 ? 'b' : n.ti === 0 ? 'r' : ''}">${n.w}</span>` : n.trait ? `<span class="ink">${esc(n.trait)} ?</span>` : n.tags[0][1] === 'amb' ? '<span class="ink">?</span>' : '';
+    const draw = () => { $('nt').innerHTML = shown.slice().reverse().map((n, i) => `<li class="${i === 0 ? 'hot' : ''}"><span class="m">${n.min}'</span><span>${esc(n.txt)}${n.mot || ''}</span></li>`).join(''); };
     const setPause = p => { paused = p; last = performance.now(); foot([[p ? 'Reprendre' : 'Pause', () => setPause(!paused), 'alt']]); };
     setPause(false);
     const tick = now => {
@@ -413,11 +597,15 @@ const VUES = {
       if (!paused) t += (now - last) / 1000 * FAST;
       last = now;
       const min = Math.min(90, t * 3);
-      if (!mt && min >= 45) { mt = true; t = 15; paused = true; mitemps(() => { paused = false; last = performance.now(); }); }
+      if (!mt && min >= 45) { mt = true; t = 15; paused = true; mitemps(); }
       const cur = mt || min < 45 ? min : 45;
       $('clk').style.width = (cur / 90 * 100) + '%';
       $('mn').textContent = R(cur) + "'";
-      while (ni < M.notes.length && M.notes[ni].min <= cur) { const n = M.notes[ni++]; n.apply(); shown.push(n); draw(); }
+      while (ni < M.notes.length && M.notes[ni].min <= cur) {
+        const n = M.notes[ni++]; n.apply(); if (n.ti != null) n.w = pick(MOTS[n.ti]); n.mot = mot(n); shown.push(n);
+        if (n.k) placer(dessiner(n, P, G, pos));
+        draw();
+      }
       while (ei < M.evts.length && M.evts[ei].min <= cur) {
         const ev = M.evts[ei++];
         if ((ev.eq === 'L') === M.kofiDom) sd++; else se++;
@@ -428,51 +616,42 @@ const VUES = {
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
-    function mitemps(suite) {
+    function mitemps() {
       foot([]);
-      $('ov').innerHTML = `<div class="overlay"><div class="card"><h2>Mi-temps</h2><p class="mut">Prends le temps de relire tes notes. Le match reprend quand tu veux.</p><div class="small">${shown.filter(n => n.tags[0][0] !== 'Score').map(n => `<div class="row" style="align-items:flex-start;padding:4px 0"><b style="width:34px">${n.min}'</b><span>${esc(n.txt)}</span></div>`).join('') || '<span class="mut">Rien de marquant pour l\'instant.</span>'}</div><div class="row" style="margin-top:14px"><button class="btn" id="rep">Seconde période</button></div></div></div>`;
-      $('rep').onclick = () => { $('ov').innerHTML = ''; setPause(false); suite(); };
+      $('ov').innerHTML = `<div class="overlay"><div class="card"><h1 style="font-size:24px">Mi-temps · ${sd} – ${se}</h1><p class="meta">Relis tes notes. Le match reprend quand tu veux.</p><ul class="feed">${shown.filter(n => n.tags[0][0] !== 'Score').map(n => `<li><span class="m">${n.min}'</span><span>${esc(n.txt)}${n.mot || ''}</span></li>`).join('') || '<li><span></span><span class="soft">Rien de marquant pour l\'instant.</span></li>'}</ul><div style="display:flex;margin-top:12px"><button class="btn" id="rep">Seconde période</button></div></div></div>`;
+      $('rep').onclick = () => { $('ov').innerHTML = ''; setPause(false); };
     }
     function finMatch() {
       S.vus.push(e.id);
       S.journal.push({ e, sc: sd + ' – ' + se, notes: shown.filter(n => n.tags[0][0] !== 'Score').map(n => ({ min: n.min, txt: n.txt })) });
       if (S.moralSignes >= 2 && !S.moralSu) S.moralSu = 'signes';
-      foot([['Fin du match · voir la fiche', () => { S.etape++; ecran('fiche', { apres: 1 }); }]]);
       $('mn').textContent = "90' · terminé";
+      foot([['Fin du match · voir la fiche', () => { S.etape++; ecran('fiche', { apres: 1 }); }]]);
     }
   },
   fiche(o = {}) {
     const K = S.k, nf = niveauFourchette('AD');
-    const fam = FAM.map(([f, n]) => {
-      const ks = ATT.filter(a => a[2] === f);
-      const fs = ks.map(a => fourchette(a[0])).filter(Boolean);
-      const head = fs.length ? `${R(fs.reduce((a, x) => a + x.lo, 0) / fs.length)}–${R(fs.reduce((a, x) => a + x.hi, 0) / fs.length)}` : '?';
-      return `<div class="fam"><span>${n}</span><span>${head}</span></div>` + ks.map(([k, nm]) => attLigne(nm, fourchette(k), S.prev[k], o.apres && S.vuMatch.includes(k), null)).join('');
-    }).join('');
-    const traits = Object.keys(S.tr).map(t => { const st = statutTrait(t); return `<span class="tag ${st === 'confirmé' ? (TRAITS[t].pos ? 'pos' : 'neg') : 'amb'}">${esc(t)} · ${st}</span>`; }).join(' ') || '<span class="mut small">Aucun trait repéré pour l\'instant.</span>';
-    const hors = HORS.map(([k, nm]) => attLigne(nm, fourchetteHors(k), null, false, null)).join('');
-    const pfr = S.piedVu ? (() => { const e = Math.max(0, 3 - S.piedVu); return e ? `${clamp(K.pf - e + 1, 1, 5)} à ${clamp(K.pf + e - 1, 1, 5)}` : `${K.pf} sur 5`; })() : '?';
-    const mor = S.moralSu ? `${MORAL[K.moral][0]}${moralFx() ? ` (${moralFx() > 0 ? '+' : ''}${moralFx()} corrigé)` : ''}` : S.moralSignes ? 'des signes… à vérifier' : '?';
+    const traits = Object.keys(S.tr).map(t => { const st = statutTrait(t); return `<span class="tag ${st === 'confirmé' ? (TRAITS[t].pos ? 'b' : 'r') : ''}">${esc(t)} ${st === 'confirmé' ? '✓' : '?'}</span>`; }).join('') || '<span class="small soft">Aucun trait repéré pour l\'instant.</span>';
+    const pfr = S.piedVu ? (() => { const e = Math.max(0, 3 - S.piedVu); return e ? `${clamp(K.pf - e + 1, 1, 5)} à ${clamp(K.pf + e - 1, 1, 5)}` : `${K.pf}`; })() : '?';
+    const mor = S.moralSu ? `${MORAL[K.moral][0]}${moralFx() ? ` (corrigé ${-moralFx() > 0 ? '+' : ''}${-moralFx()})` : ''}` : S.moralSignes ? 'des signes, à vérifier' : '?';
     const lastJ = S.journal[S.journal.length - 1];
-    $('app').innerHTML = `${o.apres && lastJ ? `<p class="mut small" style="margin-bottom:10px">${esc(lastJ.e.dom)} – ${esc(lastJ.e.ext)} : ${lastJ.sc} · ${S.vuMatch.length} attributs observés</p>` : ''}
-    <div class="hdr"><svg class="ava" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#16271f"/><path d="M14 64 Q16 44 32 42 Q48 44 50 64Z" fill="#e23b2e"/><path d="M32 42 V64" stroke="#fff" stroke-width="4"/><circle cx="32" cy="27" r="11" fill="#3b2418"/><path d="M21 24 Q32 12 43 24 Q36 19 21 24Z" fill="#120a06"/></svg>
-    <div><h2 style="margin:0">Kofi Mensah</h2><div class="mut small">19 ans · Ghana · Leixões SC · AD${S.poste2Su ? ', BU (à l\'aise)' : ''}</div></div></div>
-    <div class="kv"><div>Niveau estimé (AD)<b>${nf[0]} à ${nf[1]}</b></div><div>Pied<b>gaucher · faible ${pfr}</b></div><div>Moral<b>${esc(mor)}</b></div><div>Matchs vus<b>${S.vus.length} sur 3</b></div></div>
-    <h3>Attributs en match</h3><p class="mut small" style="margin:0">Barre = ta fourchette, trait fin = la fourchette d'avant. Couleur = certitude : <span class="t-flou">Flou</span>, <span class="t-correct">Correct</span>, <span class="t-solide">Solide</span>, <span class="t-sur">Sûr</span>.</p>
-    ${fam}
-    <h3>Traits notés</h3><div>${traits}</div><p class="mut small" style="margin-top:6px">Un trait vu une fois est « possible ». Vu dans un autre match, ou confirmé par une source : « confirmé ».</p>
-    <h3>Hors match</h3>${hors}
-    ${S.revoir.length ? `<h3>À revoir</h3><p class="mut small">${S.revoir.map(esc).join(' · ')}</p>` : ''}
-    <h3>Ton idée du potentiel</h3><p class="mut small">Facultatif ici, tu pourras la changer jusqu'au rapport. Le jeu ne l'affiche jamais.</p>${curseur()}
-    ${S.journal.length ? `<details style="margin-top:14px"><summary class="mut">Carnet des matchs</summary>${S.journal.map(j => `<p style="margin:10px 0 4px"><b>${esc(j.e.dom)} – ${esc(j.e.ext)}</b> <span class="mut">${j.sc}</span></p>${j.notes.map(n => `<div class="small"><b>${n.min}'</b> ${esc(n.txt)}</div>`).join('')}`).join('')}</details>` : ''}`;
-    brancherCurseur();
-    foot([[o.retour ? 'Retour à l\'agenda' : 'Continuer la semaine', () => ecran('agenda')]]);
+    $('app').innerHTML = `${o.apres && lastJ ? `<p class="meta" style="margin-top:0">${esc(lastJ.e.dom)} – ${esc(lastJ.e.ext)} : ${lastJ.sc} · ${S.vuMatch.length} attributs observés</p>` : ''}
+    <div class="card lvl"><div class="ava s">${AVA}</div><div><b>Kofi Mensah</b><div class="small soft">19 ans · AD${S.poste2Su ? ' · BU à l\'aise' : ''} · ${S.vus.length} match${S.vus.length > 1 ? 's' : ''} vu${S.vus.length > 1 ? 's' : ''}</div></div><div><div class="small soft" style="text-align:right">Niveau</div><div class="v">${nf[0]}–${nf[1]}</div></div></div>
+    <h3>Ce que tu as vu</h3>${carteFamilles(o)}
+    <p class="legend">Touche une famille pour voir le détail. Bande pâle : encore flou ; pleine : sûr. Pointillé : avant ce match.</p>
+    <h3>Traits</h3><div class="tags">${traits}</div><p class="legend">« ? » : soupçonné, vu une fois. « ✓ » : confirmé par un deuxième match ou une source.</p>
+    <div class="chars" style="margin-top:12px"><div>Pied faible<b>${pfr} / 5</b></div><div>Moral<b style="font-size:14px;white-space:normal">${esc(mor)}</b></div><div>Exigence<b style="font-size:14px;white-space:normal">${S.exig ? 'temps de jeu' : '?'}</b></div></div>
+    <h3>Caractère</h3>${caractere(false)}
+    <h3>Ton idée du potentiel</h3><p class="small soft">Facultatif ici, tu pourras la changer jusqu'au rapport. Le jeu ne l'affiche jamais.</p>${curseur()}
+    ${S.journal.length ? `<details style="margin-top:6px"><summary>Carnet des matchs${S.revoir.length ? ' et joueurs à revoir' : ''}</summary>${S.journal.map(j => `<p style="margin:10px 0 2px"><b>${esc(j.e.dom)} – ${esc(j.e.ext)}</b> <span class="soft">${j.sc}</span></p><ul class="feed">${j.notes.map(n => `<li><span class="m">${n.min}'</span><span class="small">${esc(n.txt)}</span></li>`).join('')}</ul>`).join('')}${S.revoir.length ? `<p class="ink" style="font-size:20px;margin-top:8px">à revoir : ${S.revoir.map(esc).join(' · ')}</p>` : ''}</details>` : ''}`;
+    brancherFamilles(o); brancherCurseur();
+    foot([[o.retour ? 'Retour à la semaine' : 'Continuer la semaine', () => ecran('agenda')]]);
   },
   choixPers() {
     const fait = S.entretiens || [];
-    if (fait.length >= 2) { S.etape++; S.jours += 0; return ecran('fiche', {}); }
-    $('app').innerHTML = `<h2>Entretien ${fait.length + 1} sur 2</h2><p class="mut">Mardi, à Matosinhos. Tu as le temps de voir deux personnes, pas trois. On tire 5 questions, tu en poses 3.</p>
-    <div class="who-pick">${Object.entries(PERS).map(([id, p]) => `<button class="q" data-p="${id}" ${fait.includes(id) ? 'disabled' : ''}><span class="tag">Fiabilité ${String(p.fiab).replace('.', ',')}</span><br><b>${p.titre}</b><br><span class="mut small">${p.biais}${id === 'parents' ? ' · leur confiance pèsera sur la signature' : ''}</span></button>`).join('')}</div>`;
+    if (fait.length >= 2) { S.etape++; return ecran('fiche', {}); }
+    $('app').innerHTML = `<h1>Entretien ${fait.length + 1} sur 2</h1><p class="meta">Mardi, à Matosinhos. Tu as le temps de voir deux personnes, pas trois. On tire 5 questions, tu en poses 3.</p>
+    ${Object.entries(PERS).map(([id, p]) => `<button class="q" data-p="${id}" ${fait.includes(id) ? 'disabled' : ''}><span class="tag">Fiabilité ${virg(p.fiab)}</span><br><b>${p.titre}</b><br><span class="small soft">${p.biais}</span>${id === 'parents' ? '<br><span class="ink b" style="font-size:19px">leur confiance pèsera sur la signature</span>' : ''}</button>`).join('')}`;
     document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => ecran('entretien', b.dataset.p));
     foot([]);
   },
@@ -480,26 +659,25 @@ const VUES = {
     const P = PERS[pid];
     S.entretiens = S.entretiens || [];
     S.entretiens.push(pid);
-    S.jours += 0.5;
+    S.jours += 0.5; barre();
     const qs = shuffle(P.q.slice()).slice(0, 5);
     let poses = 0, fini = false;
     const reps = [];
     const draw = () => {
       const tr = S.trust[pid];
-      $('app').innerHTML = `<div class="row sp"><h2 style="margin:0">${P.titre}</h2></div>
-      <div class="row sp small" style="margin:6px 0 14px"><span class="mut">Confiance</span><span class="trust">${[1, 2, 3, 4, 5].map(i => `<i class="${tr >= i ? 'on' : tr >= i - 0.5 ? 'half' : ''}"></i>`).join('')}<b style="margin-left:6px">${String(tr).replace('.', ',')}</b></span></div>
-      ${reps.map(r => `<div class="ans"><div class="who">${esc(r.q)}</div>« ${esc(r.a)} »${r.info ? `<div class="small pos" style="margin-top:4px">${esc(r.info)}</div>` : ''}</div>`).join('')}
-      ${fini ? '' : `<p class="mut small">Question ${poses + 1} sur 3${tr >= 3.5 ? ' · il te parle franchement maintenant' : ''}</p>` + qs.map((q, i) => `<button class="q" data-q="${i}" ${q.used ? 'disabled' : ''}><span class="tag">${QT[q[0]][0]} · ${QT[q[0]][1]}</span><br>${esc(q[1])}</button>`).join('')}`;
+      $('app').innerHTML = `<h1>Entretien · ${P.titre}</h1><p class="meta">Mardi · Matosinhos · fiabilité ${virg(P.fiab)}</p>
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="small soft">Confiance</span><span class="trust">${[1, 2, 3, 4, 5].map(i => `<i class="${tr >= i ? 'on' : tr >= i - 0.5 ? 'half' : ''}"></i>`).join('')}<b style="margin-left:6px">${virg(tr)} / 5</b></span></div>
+      ${reps.length ? `<div class="card chat">${reps.map(r => `<div class="qb">${esc(r.q)}</div><div class="ab">« ${esc(r.a)} »${r.info ? `<span class="ink ${r.bon ? 'b' : ''}">${esc(r.info)}</span>` : ''}</div>`).join('')}</div>` : ''}
+      ${fini ? '' : `<h2>Question ${poses + 1} sur 3${tr >= 3.5 ? ' · il te parle franchement' : ''}</h2>` + qs.map((q, i) => `<button class="q" data-q="${i}" ${q.used ? 'disabled' : ''}><span class="tag ${q[0] === 'A' ? 'b' : q[0] === 'D' ? 'r' : ''}">${QT[q[0]][0]} · ${QT[q[0]][1]}</span><br>${esc(q[1])}</button>`).join('')}`;
       document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => poser(+b.dataset.q));
       foot(fini ? [['Terminer l\'entretien', () => ecran('choixPers')]] : []);
-      if (reps.length) window.scrollTo(0, 0);
     };
     const poser = i => {
       const q = qs[i]; q.used = 1; poses++;
       const r = reponse(pid, q);
-      reps.push({ q: q[1], a: r.a, info: r.info });
+      reps.push({ q: q[1], a: r.a, info: r.info, bon: r.info && !/^Rien/.test(r.info) });
       S.trust[pid] = clamp(S.trust[pid] + QT[q[0]][3], 0, 5);
-      if (S.trust[pid] <= 1.5) { reps.push({ q: '…', a: P.moi ? 'Bon, j\'ai un entraînement. On arrête là.' : 'Je crois qu\'on s\'est tout dit.', info: 'Confiance trop basse : l\'entretien s\'arrête.' }); fini = true; }
+      if (S.trust[pid] <= 1.5) { reps.push({ q: '…', a: P.moi ? 'Bon, j\'ai un entraînement. On arrête là.' : 'Je crois qu\'on s\'est tout dit.', info: 'confiance trop basse : fin de l\'entretien' }); fini = true; }
       if (poses >= 3) fini = true;
       draw();
     };
@@ -507,13 +685,12 @@ const VUES = {
   },
   rapport() {
     const nf = niveauFourchette('AD');
-    $('app').innerHTML = `<h2>Ton rapport</h2><p class="mut">Vendredi. Le club lit ce que tu envoies, pas ce que tu penses.</p>
-    <div class="kv"><div>Niveau estimé (AD)<b>${nf[0]} à ${nf[1]}</b></div><div>Âge<b>19 ans</b></div><div>Traits notés<b>${Object.keys(S.tr).map(t => t + ' (' + statutTrait(t) + ')').join(', ') || 'aucun'}</b></div></div>
-    <h3>Potentiel de Kofi</h3><p class="mut small">Engage-toi : une fourchette serrée rapporte plus si elle est juste, et coûte cher si elle est fausse. Vers 23 ans, on saura.</p>${curseur()}
-    <h3>Ta recommandation</h3><div class="seg"><button id="r1" class="${S.reco === true ? 'on' : ''}">Le signer</button><button id="r0" class="${S.reco === false ? 'on' : ''}">Ne pas le signer</button></div>
-    <p class="mut small" style="margin-top:14px">Rappel des gains : fourchette juste de 10 points ou moins +8, de 11 à 20 points +4, plus large +1, fausse −10.</p>`;
+    $('app').innerHTML = `<h1>Ton rapport</h1><p class="meta">Vendredi. Le club lit ce que tu envoies, pas ce que tu penses.</p>
+    <div class="card lvl"><div class="ava s">${AVA}</div><div><b>Kofi Mensah, 19 ans</b><div class="small soft">${Object.keys(S.tr).map(t => t + (statutTrait(t) === 'confirmé' ? ' ✓' : ' ?')).join(', ') || 'aucun trait noté'}</div></div><div><div class="small soft" style="text-align:right">Niveau</div><div class="v">${nf[0]}–${nf[1]}</div></div></div>
+    <h3>Son potentiel</h3><p class="small soft">Engage-toi : une fourchette serrée rapporte plus si elle est juste, et coûte cher si elle est fausse. Vers 23 ans, on saura.</p>${curseur()}
+    <h3>Ta recommandation</h3><div class="seg"><button id="r1" class="${S.reco === true ? 'on' : ''}">Le signer</button><button id="r0" class="${S.reco === false ? 'on' : ''}">Ne pas le signer</button></div>`;
     brancherCurseur();
-    const maj = () => foot([['Revoir la fiche', () => ecran('fiche', { retour: 2 }), 'alt'], ['Envoyer le rapport', () => { S.jours += 0.5; ecran('decision'); }, '', S.reco === null]]);
+    const maj = () => foot([['Fiche', () => ecran('fiche', { retour: 1 }), 'alt'], ['Envoyer le rapport', () => { S.jours += 0.5; ecran('decision'); }, '', S.reco === null]]);
     $('r1').onclick = () => { S.reco = true; $('r1').className = 'on'; $('r0').className = ''; maj(); };
     $('r0').onclick = () => { S.reco = false; $('r0').className = 'on'; $('r1').className = ''; maj(); };
     maj();
@@ -525,29 +702,28 @@ const VUES = {
     for (const t of K.traits) val *= 1 + (TRAITS[t].val ? TRAITS[t].val / 100 : TRAITS[t].pos ? 0.1 : -0.1);
     val *= 1.1; // gaucher
     const mv = x => x.toFixed(1).replace('.', ',') + ' M€';
-    let html = `<h2>La décision</h2>`;
+    let html = `<h1>La décision</h1><p class="meta">Vendredi soir</p>`;
     if (!S.reco) {
-      html += `<div class="card"><p>Tu déconseilles la signature. Le club range ton rapport.</p><p class="mut" style="margin:0">Quelques jours plus tard, Benfica B fait signer Kofi pour environ ${mv(val)}.</p></div>`;
       S.signe = 'benfica';
+      html += `<div class="verdict r"><div class="ink">tu déconseilles la signature</div><div class="small soft" style="margin-top:4px">Le club range ton rapport. Quelques jours plus tard, Benfica B fait signer Kofi pour environ ${mv(val)}.</div></div>`;
     } else {
       const fam = S.entretiens.includes('parents') ? S.trust.parents : 2.5;
-      const ex = S.exig ? 0.95 : 0.7;
-      const hasard = () => R((rnd() * 0.06 - 0.03) * 1000) / 1000;
-      const fa = { a: 0.6, e: ex, f: fam / 5, p: 0.5 }, be = { a: 0.8, e: 0.6, f: 0.5, p: 0.93 };
+      const fa = { a: 0.6, e: S.exig ? 0.95 : 0.7, f: fam / 5, p: 0.5 }, be = { a: 0.8, e: 0.6, f: 0.5, p: 0.93 };
       const sc = o => 0.3 * o.a + 0.3 * o.e + 0.25 * o.f + 0.15 * o.p;
-      const hf = hasard(), hb = hasard();
-      const sf = sc(fa) + hf, sb = sc(be) + hb;
+      const hasard = () => R((rnd() * 0.06 - 0.03) * 1000) / 1000;
+      const hf = hasard(), hb = hasard(), sf = sc(fa) + hf, sb = sc(be) + hb;
       S.signe = sf > sb ? 'famalicao' : 'benfica';
       const c = (x, k) => (x * k).toFixed(3).replace('.', ',');
+      const sg = x => (x >= 0 ? '+' : '') + virg(x);
       html += `<div class="card"><p style="margin:0">Confiance du club : 50. Il suit ton avis, mais prudemment : offre à 80 % de la valeur, soit ${mv(val * 0.8)}. Benfica B propose plus.</p></div>
-      <h3>Kofi choisit</h3><div class="scroll"><table><tr><th>Critère</th><th class="n">Famalicão</th><th class="n">Benfica B</th></tr>
-      <tr><td>Argent (×0,30)</td><td class="n">${c(fa.a, .3)}</td><td class="n">${c(be.a, .3)}</td></tr>
-      <tr><td>Exigences (×0,30)${S.exig ? '' : ' <span class="mut small">tu ne les connais pas</span>'}</td><td class="n">${c(fa.e, .3)}</td><td class="n">${c(be.e, .3)}</td></tr>
-      <tr><td>Confiance de la famille (×0,25)${S.entretiens.includes('parents') ? '' : ' <span class="mut small">jamais rencontrée</span>'}</td><td class="n">${c(fa.f, .25)}</td><td class="n">${c(be.f, .25)}</td></tr>
-      <tr><td>Prestige (×0,15)</td><td class="n">${c(fa.p, .15)}</td><td class="n">${c(be.p, .15)}</td></tr>
-      <tr><td>Petit hasard</td><td class="n">${hf >= 0 ? '+' : ''}${String(hf).replace('.', ',')}</td><td class="n">${hb >= 0 ? '+' : ''}${String(hb).replace('.', ',')}</td></tr>
+      <h3>Kofi choisit</h3><div class="card scroll"><table><tr><th>Critère</th><th class="n">Famalicão</th><th class="n">Benfica B</th></tr>
+      <tr><td>Argent</td><td class="n">${c(fa.a, .3)}</td><td class="n">${c(be.a, .3)}</td></tr>
+      <tr><td>Exigences${S.exig ? '' : '<br><span class="ink r" style="font-size:17px">tu ne les connais pas</span>'}</td><td class="n">${c(fa.e, .3)}</td><td class="n">${c(be.e, .3)}</td></tr>
+      <tr><td>Confiance de la famille${S.entretiens.includes('parents') ? '' : '<br><span class="ink r" style="font-size:17px">jamais rencontrée</span>'}</td><td class="n">${c(fa.f, .25)}</td><td class="n">${c(be.f, .25)}</td></tr>
+      <tr><td>Prestige</td><td class="n">${c(fa.p, .15)}</td><td class="n">${c(be.p, .15)}</td></tr>
+      <tr><td>Petit hasard</td><td class="n">${sg(hf)}</td><td class="n">${sg(hb)}</td></tr>
       <tr><th>Score</th><th class="n">${sf.toFixed(3).replace('.', ',')}</th><th class="n">${sb.toFixed(3).replace('.', ',')}</th></tr></table></div>
-      <div class="card" style="margin-top:12px"><b class="${S.signe === 'famalicao' ? 'pos' : 'neg'}">${S.signe === 'famalicao' ? 'Kofi signe au FC Famalicão.' : 'Kofi part à Lisbonne, chez Benfica B.'}</b><p class="mut small" style="margin:6px 0 0">${S.signe === 'famalicao' ? 'Ton travail auprès de lui et de sa famille a payé.' : !S.exig ? 'Tu n\'as pas su ce qu\'il voulait vraiment : du temps de jeu.' : 'La confiance de sa famille n\'était pas assez forte.'}</p></div>`;
+      <div class="verdict ${S.signe === 'famalicao' ? '' : 'r'}"><div class="ink">${S.signe === 'famalicao' ? 'Kofi signe à Famalicão !' : 'Kofi part à Lisbonne, chez Benfica B'}</div><div class="small soft" style="margin-top:4px">${S.signe === 'famalicao' ? 'Ton travail auprès de lui et de sa famille a payé.' : !S.exig ? 'Tu n\'as pas su ce qu\'il voulait vraiment : du temps de jeu.' : 'La confiance de sa famille n\'était pas assez forte.'}</div></div>`;
     }
     $('app').innerHTML = html;
     foot([['Quatre ans plus tard…', () => ecran('verite')]]);
@@ -557,34 +733,28 @@ const VUES = {
     const gain = !dedans ? -10 : larg <= 10 ? 8 : larg <= 20 ? 4 : 1;
     const ok = ATT.filter(([k]) => { const f = fourchette(k); return f && K.v[k] >= f.lo && K.v[k] <= f.hi; }).length;
     const vus = ATT.filter(([k]) => fourchette(k)).length;
-    const regret = !S.reco && K.pot >= 82;
-    $('app').innerHTML = `<h2>La vérité</h2><p class="mut">Kofi a 23 ans. Son potentiel s'est révélé.</p>
-    <div class="card" style="text-align:center"><div class="mut small">Potentiel réel</div><div class="potv">${K.pot}</div><div class="mut small">Ta fourchette : ${a} à ${b} (${larg} points)</div>
-    <p style="margin:10px 0 0"><b class="${dedans ? 'pos' : 'neg'}">${dedans ? 'Avis confirmé' : 'Avis démenti'}</b> · confiance du club ${gain > 0 ? '+' : ''}${gain} → <b>${50 + gain}</b></p>
-    ${dedans && larg > 20 ? '<p class="mut small" style="margin:4px 0 0">Juste, mais le club trouve ça trop prudent.</p>' : ''}
-    ${regret ? `<p class="neg small" style="margin:6px 0 0">Tu l'as laissé filer : il fait aujourd'hui partie de « Ceux qui ont explosé ».</p>` : ''}</div>
-    <h3>Tes fourchettes face aux vraies valeurs</h3><p class="mut small" style="margin:0">${ok} sur ${vus} attributs observés tombent dans ta fourchette (la règle vise environ 8 sur 10). Trait blanc = vraie valeur.</p>
-    ${ATT.map(([k, nm]) => attLigne(nm, fourchette(k), null, false, K.v[k])).join('')}
+    $('app').innerHTML = `<h1>La vérité</h1><p class="meta">Kofi a 23 ans. Son potentiel s'est révélé.</p>
+    <div class="card" style="text-align:center"><div class="small soft">Potentiel réel</div><div class="potv">${K.pot}</div>
+    <div style="margin:10px 4px 6px">${bande({ lo: (a - 40) / 59 * 100, hi: (b - 40) / 59 * 100, hw: 0 }, null, (K.pot - 40) / 59 * 100)}</div>
+    <div class="small soft">Ta fourchette : ${a} à ${b} (${larg} points)</div>
+    <div class="ink ${dedans ? 'b' : 'r'}" style="font-size:28px;margin-top:8px">${dedans ? 'avis confirmé' : 'avis démenti'} · confiance ${gain > 0 ? '+' : ''}${gain} → ${50 + gain}</div>
+    ${dedans && larg > 20 ? '<div class="small soft">Juste, mais le club trouve ça trop prudent.</div>' : ''}
+    ${!S.reco && K.pot >= 82 ? '<div class="ink r" style="font-size:22px">tu l\'as laissé filer : il a explosé</div>' : ''}</div>
+    <h3>Tes fourchettes face au vrai</h3><p class="small soft" style="margin-top:-4px">${ok} sur ${vus} attributs observés tombent dans ta fourchette (la règle vise environ 8 sur 10). Le trait noir est la vraie valeur ; touche une famille pour le détail.</p>
+    ${carteFamilles({ verite: 1 })}
     <h3>Ce que tu ne voyais pas</h3>
-    <div class="kv"><div>Traits réels<b>${K.traits.join(', ') || 'aucun'}</b></div><div>Moral cette semaine<b>${MORAL[K.moral][0]} (${moralFx() > 0 ? '+' : ''}${moralFx()})</b></div><div>Pied faible<b>${K.pf} sur 5</b></div><div>Poste secondaire<b>${K.poste2 ? 'BU (à l\'aise)' : 'aucun'}</b></div><div>Niveau à 19 ans<b>${K.niveau}</b></div></div>
-    <h3>Hors match réel</h3>${HORS.map(([k, nm]) => attLigne(nm, fourchetteHors(k), null, false, K.h[k])).join('')}
-    <p class="mut small" style="margin-top:16px">Chaque partie tire un nouveau Kofi : autres qualités, autres traits, autre moral, autre potentiel.</p>`;
+    <div class="chars"><div>Traits<b style="font-size:14px;white-space:normal">${K.traits.join(', ') || 'aucun'}</b></div><div>Moral<b style="font-size:14px;white-space:normal">${MORAL[K.moral][0]} (${moralFx() > 0 ? '+' : ''}${moralFx()})</b></div><div>Pied faible<b>${K.pf} / 5</b></div><div>Poste 2<b style="font-size:14px">${K.poste2 ? 'BU à l\'aise' : 'aucun'}</b></div><div>Niveau à 19 ans<b>${K.niveau}</b></div><div>Exigence<b style="font-size:14px">temps de jeu</b></div></div>
+    <h3>Caractère réel</h3>${caractere(true)}
+    <p class="small soft" style="margin-top:14px">Chaque partie tire un nouveau Kofi : autres qualités, autres traits, autre moral, autre potentiel.</p>`;
+    brancherFamilles({ verite: 1 });
     foot([['Rejouer avec un autre Kofi', () => nouvellePartie()]]);
   }
 };
 
-function attLigne(nm, f, prev, neuf, vrai) {
-  const tv = vrai != null ? `<span class="tv" style="left:${vrai}%"></span>` : '';
-  if (!f) return `<div class="att"><span class="nm mut">${nm}</span><div class="trk">${tv}</div><span class="vl mut">${vrai != null ? vrai : 'non vu'}</span></div>`;
-  const gh = prev && (prev.lo !== f.lo || prev.hi !== f.hi) ? `<span class="gh" style="left:${prev.lo}%;width:${prev.hi - prev.lo}%"></span>` : '';
-  const c = certi(f.hw);
-  return `<div class="att"><span class="nm">${nm}${neuf ? '<span class="new">+1</span>' : ''}</span><div class="trk" title="${c[0]}"><span class="rg" style="left:${f.lo}%;width:${f.hi - f.lo}%;background:${coul(f.hw)}"></span>${gh}${tv}</div><span class="vl ${c[1]}">${vrai != null ? `${vrai} <span class="${vrai >= f.lo && vrai <= f.hi ? 'pos' : 'neg'}">${vrai >= f.lo && vrai <= f.hi ? '✓' : '✗'}</span>` : `${f.lo}–${f.hi}`}</span></div>`;
-}
-
 function curseur() {
-  return `<div class="card"><div class="potv" id="pv">${S.pot[0]} – ${S.pot[1]}</div><div class="mut small" style="text-align:center" id="pl"></div>
+  return `<div class="card"><div class="potv" id="pv">${S.pot[0]} – ${S.pot[1]}</div><div class="small soft" style="text-align:center" id="pl"></div>
   <div class="dual"><div class="tr"></div><div class="fi" id="pf"></div><input type="range" id="p0" min="40" max="99" value="${S.pot[0]}" aria-label="Potentiel minimum"><input type="range" id="p1" min="40" max="99" value="${S.pot[1]}" aria-label="Potentiel maximum"></div>
-  <div class="row sp mut small"><span>40</span><span>99</span></div></div>`;
+  <div class="small soft" style="display:flex;justify-content:space-between"><span>40</span><span>99</span></div></div>`;
 }
 function brancherCurseur() {
   const a = $('p0'), b = $('p1');
@@ -655,6 +825,7 @@ function reponse(pid, q) {
   }
   return { a: '…', info: '' };
 }
+
 
 nouvellePartie();
 }

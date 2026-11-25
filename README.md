@@ -6,6 +6,9 @@ Jeu de gestion où l'on incarne un scout de football. Les règles de référence
 ## Prototype jouable (V0)
 
 Une seule page web statique, `index.html`, sans serveur ni compte, jouable sur téléphone.
+Style repris de la maquette « Tablette du scout » : cadre de tablette, onglets, écriture au stylet ;
+pendant le match, les actions de Kofi se dessinent sur le terrain et ses frappes sur la cage.
+Un trait soupçonné s'écrit avec « ? », il ne prend sa couleur qu'une fois confirmé (✓).
 Pour la lancer : ouvrir `index.html` dans un navigateur.
 
 Une semaine de scout autour d'un joueur fictif, Kofi Mensah (19 ans, ailier droit, Leixões SC),
@@ -25,7 +28,10 @@ Chaque partie tire un nouveau Kofi (attributs, traits, moral, pied faible, poste
 
 ### Ce qui vient de la fiche
 
-- 12 attributs en match, 4 familles, poids du poste (AD, BU), chance d'être vu (90 / 50 / 15 %).
+- 12 attributs en match, regroupés en 4 familles validées le 25/11 : Physique (vitesse, endurance, puissance),
+  Technique (dribble, passe, vision), Attaque (finition, jeu de tête, appels), Défense (marquage, tacle, sang-froid).
+  La fiche montre la moyenne de chaque famille ; le détail s'ouvre au toucher.
+- Poids du poste (AD, BU), chance d'être vu (90 / 50 / 15 %).
 - Brouillard : indice = vraie valeur + moral + forme (écart-type 5, 12 si Irrégulier) + bruit du scout ;
   fourchette = moyenne ± 1,3 × √(s² + 5²) / √n, plafonnée à ±30 ; libellés Flou / Correct / Solide / Sûr.
 - Moral en 4 états, corrigé quand on l'apprend (entretien, ou deux signes en match).
