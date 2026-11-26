@@ -25,11 +25,12 @@ button{font:inherit;color:inherit}
 .top{position:sticky;top:0;z-index:5;background:var(--screen);border-bottom:1px solid var(--line)}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 16px 6px;font-size:13px;color:var(--soft)}
 .bar b{color:var(--ink);font-weight:600}
-.tabs{display:flex;gap:4px;padding:0 12px 10px;overflow-x:auto;scrollbar-width:none}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 12px 10px}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;font:600 13px Inter,sans-serif;min-height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:transparent;color:var(--soft)}
+.tabs button{font:600 14px Inter,sans-serif;min-height:38px;padding:0 8px;border-radius:17px;border:1px solid var(--line);background:transparent;color:var(--soft)}
 .tabs button.on{background:var(--ink);color:var(--screen);border-color:var(--ink)}
 .tabs button.go{color:var(--ink);cursor:pointer}
+.tabs button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .main{flex:1;padding:16px 16px 20px}
 .foot{position:sticky;bottom:0;z-index:5;display:flex;gap:8px;padding:10px 16px 14px;background:linear-gradient(transparent,var(--screen) 35%)}
 .foot:empty{display:none}
@@ -82,6 +83,8 @@ dt{color:var(--soft)}dd{margin:0;font-weight:500}
 .clock{height:4px;border-radius:2px;background:var(--line);margin:10px 0 4px;overflow:hidden}
 .clock i{display:block;height:100%;width:0;background:var(--red)}
 .fig svg{display:block;width:100%;height:auto;overflow:visible}
+#pitch{max-height:26svh;margin:0 auto}#goal{max-height:56px;margin:0 auto}
+.fig:has(#pitch),.fig:has(#goal){padding:6px}
 .fig{padding:10px}
 svg text{font-family:Caveat,cursive;font-weight:700}
 #pitch text{paint-order:stroke;stroke:#103a24;stroke-width:5px;stroke-linejoin:round}
@@ -283,11 +286,11 @@ const EXIGS = [
 ];
 
 /* ---------- le temps : 46 semaines, de S1 (début juillet) à S46 (mi-mai) ---------- */
-const TREVES = [11, 15, 20, 38];
-const FIN = 43 * 7; // lundi de S44 : fin de saison, bilan
+const TREVES = [11];
+const FIN = 13 * 7; // lundi de S14, début octobre : bilan
 const JN = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'], JL = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
 const sem = d => Math.floor(d / 7) + 1;
-const periode = s => s <= 9 ? 'Mercato d\'été' : s <= 26 ? 'Saison' : s <= 31 ? 'Mercato d\'hiver' : s <= 43 ? 'Saison' : 'Fin de saison';
+const periode = s => s <= 5 ? 'Mercato, préparation' : s <= 9 ? 'Mercato, championnat' : s <= 13 ? 'Mercato fermé' : 'Fin de saison';
 const DIST = { region: ['ta région', 80], pays: ['même pays', 220], europe: ['à l\'étranger', 450] };
 const H = (a, b) => { let x = (Math.imul(a, 73856093) ^ Math.imul(b + 7, 19349663)) >>> 0; x = Math.imul(x ^ (x >>> 13), 1274126177) >>> 0; return (x ^ (x >>> 16)) >>> 0; };
 const quand = d => { const n = d - G.d; return n <= 0 ? (n === 0 ? 'aujourd\'hui' : `en retard de ${-n} j`) : `dans ${n} j (${JL[d % 7]} S${sem(d)})`; };
@@ -356,7 +359,7 @@ function matchDe(J, d) {
 }
 
 /* ---------- les demandes du club : beaucoup au mercato, peu mais longues en saison ---------- */
-const DEM = [[1, 2], [1, 2], [2, 1], [4, 2], [6, 2], [10, 8], [10, 10], [18, 7], [27, 2], [27, 2], [28, 2], [29, 2], [32, 9], [33, 10], [38, 5]];
+const DEM = [[1, 2], [1, 2], [2, 1], [3, 2], [5, 2], [6, 2], [7, 2], [10, 3]];
 const TYPES = {
   normal: [p => `Un ${NOMPOSTE[p]}`, [18, 31], 0],
   jeune: [p => `Un jeune ${NOMPOSTE[p]} pour l'avenir, 20 ans au plus`, [17, 20], 0],
@@ -616,7 +619,7 @@ function evenementsDu(d) {
 }
 function semaineHtml() {
   const s = sem(G.d), d0 = (s - 1) * 7;
-  return `<div class="wk"><div class="wkh"><span>Semaine ${s} · ${periode(s)}${TREVES.includes(s) ? ' · trêve' : ''}</span><span>${Math.max(0, Math.ceil((FIN - G.d) / 7))} sem. avant le bilan</span></div><div class="wkr">${JN.map((j, i) => {
+  return `<div class="wk"><div class="wkr">${JN.map((j, i) => {
     const di = d0 + i, f = G.fait[di];
     if (di < G.d) return `<div class="done"><b>${j}</b><span>${f ? f.ic : ''}</span></div>`;
     const ev = evenementsDu(di), m = ev.filter(e => e.t === 'm').length, p = ev.filter(e => e.t === 'p').length, r = ev.some(e => e.t === 'r');
@@ -962,6 +965,9 @@ function envoyerRapport(D) {
 function signature(D) {
   const K = D.k, C = G.conf, abs = D.reco === 'abs', o = { val: K.val };
   if (!['abs', 'oui'].includes(D.reco)) { D.signe = 'rival'; o.cas = 'non'; return o; }
+  // on ne signe pas un joueur que personne n'a vu jouer, ni un joueur à qui personne n'a parlé
+  if (!D.vus.length) { D.signe = 'rival'; o.cas = 'pasvu'; return o; }
+  if (!D.entretiens.length) { D.signe = 'rival'; o.cas = 'inconnu'; return o; }
   const mise = C >= 70 ? (abs ? 1.1 : 0.9) : C >= 40 ? 0.8 : abs && D.potM === 5 ? 0.8 : 0;
   o.mise = mise; o.prix = K.val * mise;
   if (!mise) { D.signe = 'rival'; o.cas = 'range'; return o; }
@@ -1033,15 +1039,16 @@ function rapportAuto(D) {
 /* ---------- rendu ---------- */
 const $ = id => document.getElementById(id);
 let ECR = 'accueil', M = null;
-const ONGLETS = [['bureau', 'Dossiers'], ['agenda', 'Semaine'], ['fiche', 'Fiche'], ['match', 'Match'], ['entretien', 'Entretien'], ['rapport', 'Rapport']];
+const ONGLETS = [['agenda', 'Semaine'], ['bureau', 'Dossiers'], ['fiche', 'Fiche']];
 const ongletDe = n => ({ avantMatch: 'match', visite: 'match', decision: 'rapport', six: 'rapport', nouvelles: 'rapport', verite: 'rapport', bilan: 'bureau', finSaison: 'bureau', pistes: 'agenda', arrivees: 'bureau' }[n] || n);
 const virg = x => String(x).replace('.', ',');
 function barre() {
   if (ECR === 'accueil') { $('bar').innerHTML = '<span>Foot Scout · <b>une saison</b></span>'; $('tabs').innerHTML = ''; $('wk').innerHTML = ''; return; }
-  $('bar').innerHTML = `<span>${esc(G.club.court)} · <b>${S && S.k ? esc(S.k.nom) : 'bureau'}</b></span><span>S${sem(G.d)} · ${JN[G.d % 7]} · <b>${G.euros.toLocaleString('fr-FR')} €</b><button type="button" class="dbgb" id="dbg">debug</button></span>`;
+  $('bar').innerHTML = `<span><b>${esc(G.club.court)}</b> · S${sem(G.d)} · ${periode(sem(G.d))}${TREVES.includes(sem(G.d)) ? ' · trêve' : ''}</span><span><b>${G.euros.toLocaleString('fr-FR')} €</b><button type="button" class="dbgb" id="dbg">debug</button></span>`;
   $('wk').innerHTML = semaineHtml();
   const libre = ['agenda', 'fiche', 'bureau'].includes(ECR), on = ongletDe(ECR);
-  $('tabs').innerHTML = ONGLETS.map(([id, nm]) => `<button type="button" data-t="${id}" class="${id === on ? 'on' : ''} ${libre && ['bureau', 'agenda', 'fiche'].includes(id) && id !== on && (id !== 'fiche' || (S && S.k)) ? 'go' : ''}">${nm}</button>`).join('');
+  // en match, en entretien ou au rapport : les onglets restent visibles mais ne quittent pas l'écran en cours
+  $('tabs').innerHTML = libre ? ONGLETS.map(([id, nm]) => `<button type="button" data-t="${id}" class="${id === on ? 'on' : ''} ${id !== on && (id !== 'fiche' || (S && S.k)) ? 'go' : ''}">${id === 'fiche' && S && S.k ? 'Fiche ' + esc(S.k.prenom) : nm}</button>`).join('') : '';
   if (libre) document.querySelectorAll('[data-t]').forEach(b => { if (b.classList.contains('go')) b.onclick = () => ecran(b.dataset.t, { retour: 1 }); });
   $('dbg').onclick = debug;
 }
@@ -1089,7 +1096,7 @@ const ini = J => `<div class="mono"><b>${esc(J.prenom[0] + J.nom.split(' ').pop(
 const nfTxt = D => { const nf = niveauFourchette(D.k.poste); return `${nf[0]}–${nf[1]}`; };
 const VUES = {
   accueil() {
-    $('app').innerHTML = `<h1>Une saison de scout</h1><p class="meta">Choisis ton club. La saison commence lundi, semaine 1, en plein mercato d'été.</p>
+    $('app').innerHTML = `<h1>Une saison de scout</h1><p class="meta">Choisis ton club. La saison couvre juillet, août et septembre : le mercato, le début du championnat, puis trois semaines plus calmes.</p>
     <p class="small soft">Le club fixe ton budget de déplacements, l'effectif à chaque poste (donc ce qu'il attend d'une recrue), le prestige face aux rivaux et les championnats où tu chercheras.</p>
     ${CLUBS.map((c, i) => `<button class="q" data-c="${i}"><b>${esc(c.nom)}</b> <span class="tag">${esc(c.div)}</span><br><span class="small soft">${esc(c.desc)}</span><br><span class="small">Titulaires vers ${c.T0} · budget ${c.budget.toLocaleString('fr-FR')} € · transfert max ${mv(c.maxT)}</span></button>`).join('')}
     <p class="small soft">Clubs réels, joueurs inventés.</p>`;
@@ -1117,7 +1124,7 @@ const VUES = {
     $('app').innerHTML = `<h1>${esc(G.club.nom)}</h1><p class="meta">${esc(G.club.div)} · ${periode(sem(G.d))}</p>
     <div class="chars"><div>Confiance du club<b>${G.conf}</b></div><div>Réputation<b>${G.rep}</b></div><div>Budget restant<b>${(G.club.budget - G.euros).toLocaleString('fr-FR')} €</b></div></div>
     <h3>Dossiers ouverts (${ouv.length})</h3>${ouv.length ? ouv.map(D => `<button class="q" data-fi="${D.id}"><span class="tag ${G.d > D.ech ? 'r' : ''}">rapport ${quand(D.ech)}</span><br><b>${esc(D.titre)}</b><br>suivi : ${esc(D.k.nom)}, ${D.k.age} ans, ${D.k.poste} · ${esc(D.k.club)}${D.liste.length ? ` · ${D.liste.length} piste${D.liste.length > 1 ? 's' : ''}` : ''}<br><span class="small soft">niveau ${nfTxt(D)} · ${D.vus.length} match${D.vus.length > 1 ? 's' : ''} vu${D.vus.length > 1 ? 's' : ''} · prochain match : ${prochainMatch(D.k)}</span></button>`).join('') : '<p class="small soft">Aucun dossier ouvert. Le club te fera signe.</p>'}
-    ${rendus.length ? `<h3>Rapports rendus (${rendus.length})</h3><div class="card"><ul class="tl">${rendus.map(D => `<li><span class="d">S${sem(D.rapD)}</span><span><b style="font-weight:600">${esc(D.k.nom)}</b> (${D.k.poste}, ${D.k.age} ans)<br><span class="small soft">${RECON[D.reco]} · ${D.pot[0]}–${D.pot[1]} · ${D.signe === 'nous' ? 'signé chez nous' : D.sig.cas === 'offre' ? 'parti chez ' + esc(D.rival) : D.sig.cas === 'cher' ? 'trop cher pour le club' : 'pas d\'offre'}${D.six ? ' · six mois : ' + (D.six.tot >= 0 ? '+' : '') + D.six.tot : ''}</span>${D.news && D.news.length && !D.six ? `<br><span class="small">dernières nouvelles : ${esc(D.news[D.news.length - 1].L.map(l => l[0]).join(' · '))}</span>` : ''}</span><span></span></li>`).join('')}</ul></div>` : ''}
+    ${rendus.length ? `<h3>Rapports rendus (${rendus.length})</h3><div class="card"><ul class="tl">${rendus.map(D => `<li><span class="d">S${sem(D.rapD)}</span><span><b style="font-weight:600">${esc(D.k.nom)}</b> (${D.k.poste}, ${D.k.age} ans)<br><span class="small soft">${RECON[D.reco]} · ${D.pot[0]}–${D.pot[1]} · ${D.signe === 'nous' ? 'signé chez nous' : D.sig.cas === 'offre' ? 'parti chez ' + esc(D.rival) : D.sig.cas === 'cher' ? 'trop cher pour le club' : D.sig.cas === 'pasvu' ? 'jamais vu jouer' : D.sig.cas === 'inconnu' ? 'personne ne lui a parlé' : 'pas d\'offre'}${D.six ? ' · six mois : ' + (D.six.tot >= 0 ? '+' : '') + D.six.tot : ''}</span>${D.news && D.news.length && !D.six ? `<br><span class="small">dernières nouvelles : ${esc(D.news[D.news.length - 1].L.map(l => l[0]).join(' · '))}</span>` : ''}</span><span></span></li>`).join('')}</ul></div>` : ''}
     <h3>L'effectif, poste par poste</h3><div class="card scroll"><table><tr><th>Poste</th><th class="n">Titulaire</th><th class="n">Remplaçant</th></tr>${POSTES.map(p => `<tr><td>${NOMPOSTE[p]}</td><td class="n">${G.eff[p][0]}</td><td class="n">${G.eff[p][1]}</td></tr>`).join('')}</table>
     <p class="small soft" style="margin:8px 0 0">C'est l'attente du club : une recrue se juge face au titulaire et au remplaçant de son poste.</p></div>`;
     document.querySelectorAll('[data-fi]').forEach(b => b.onclick = () => { S = DS[+b.dataset.fi]; ecran('fiche', { retour: 1 }); });
@@ -1145,9 +1152,10 @@ const VUES = {
     const avenir = [];
     for (let x = d + 1; x < Math.min(d + 10, FIN); x++) { const ev = evenementsDu(x); if (ev.length) avenir.push(`<li><span class="d">${JN[x % 7]}</span><span>${ev.map(e => e.t === 'm' ? `<b style="font-weight:600">${e.J ? nmL(e.J, e.nom) : esc(e.nom)}</b> joue` : e.t === 'p' ? `${e.J ? nmL(e.J, e.nom) : esc(e.nom)} (piste) joue` : e.t === 'r' ? `<span class="ink r" style="font-size:19px">rapport ${esc(e.nom)}</span>` : 'nouvelles demandes du club').join(' · ')}</span><span class="small soft">S${sem(x)}</span></li>`); }
     $('app').innerHTML = `<h1>Que fais-tu aujourd'hui ?</h1><p class="meta">${JL[d % 7]}, semaine ${sem(d)} · ${periode(sem(d))} · ${ouv.length} dossier${ouv.length > 1 ? 's' : ''} ouvert${ouv.length > 1 ? 's' : ''}</p>
-    ${groupes.map((g, i) => `<details class="grp" ${i === 0 || g.o.some(o => o.mt) || g.D.ech - d <= 2 ? 'open' : ''}><summary><b>${esc(g.D.titre)}</b>${g.o.some(o => o.mt) ? ' <span class="tag r">match</span>' : ''}<br><span class="small">suivi : ${nmL(g.D.k)}${g.D.liste.length ? ` · pistes : ${g.D.liste.map(u => nmL(ALLP[u])).join(', ')}` : ''}</span><br><span class="small soft">rapport ${quand(g.D.ech)}</span></summary>${g.o.map(btn).join('')}</details>`).join('')}
+    ${groupes.map((g, i) => `<details class="grp" data-g="${g.D.id}" ${G.ouv && G.ouv[g.D.id] ? 'open' : ''}><summary><b>${esc(g.D.titre)}</b>${g.o.some(o => o.mt) ? ' <span class="tag r">match</span>' : ''}<br><span class="small">suivi : ${nmL(g.D.k)}${g.D.liste.length ? ` · pistes : ${g.D.liste.map(u => nmL(ALLP[u])).join(', ')}` : ''}</span><br><span class="small soft">rapport ${quand(g.D.ech)}</span></summary>${g.o.map(btn).join('')}</details>`).join('')}
     ${btn(ouv.length ? { t: 'Repos', s: 'une journée sans rien : utile quand personne ne joue' } : { t: 'Attendre la prochaine demande du club', s: prochaineDem ? `semaine ${prochaineDem.s}` : 'plus de demande cette saison : direction le bilan', wait: 1 })}
     ${avenir.length ? `<h3>Les jours qui viennent</h3><div class="card"><ul class="tl">${avenir.join('')}</ul></div>` : ''}`;
+    document.querySelectorAll('details[data-g]').forEach(x => x.ontoggle = () => { G.ouv = G.ouv || {}; G.ouv[x.dataset.g] = x.open; });
     document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
       const o = flat[+b.dataset.o];
       if (o.go) return o.go();
@@ -1155,7 +1163,7 @@ const VUES = {
       finJour('repos', 'repos'); suite();
     });
     S = ouv[0] || S;
-    foot(ouv.length ? [['Dossiers', () => ecran('bureau', { retour: 1 }), 'alt']] : []);
+    foot([]);
   },
   avantMatch() {
     const e = S.cur, K = S.k;
@@ -1362,6 +1370,7 @@ const VUES = {
     <div class="card lvl"><div class="ava s">${ini(K)}</div><div><b>${esc(K.nom)}, ${K.age} ans</b><div class="small soft">${Object.keys(S.tr).map(t => t + (statutTrait(t) === 'confirmé' ? ' ✓' : ' ?')).join(', ') || 'aucun trait noté'}</div></div><div><div class="small soft" style="text-align:right">Niveau</div><div class="v">${nf[0]}–${nf[1]}</div></div></div>
     <h3>Ton estimation</h3>${curseur()}
     <h3>Ta recommandation</h3><p class="small soft" style="margin-top:-4px">La demande : « ${esc(S.titre)} ». À ce poste, ${esc(G.club.court)} a un titulaire à ${T} et un remplaçant à ${Rr}.${ty[2] ? (ty[2] > 0 ? ' Le club cherche un remplaçant : il attend un cran de plus pour un même niveau.' : ' Le club veut un titulaire tout de suite : il faut un cran de plus pour le convaincre.') : ''} Ta recommandation doit coller à ton estimation et à cet effectif.</p><div class="seg4" id="reco">${RECO.map(([k, nm, sous]) => `<button data-reco="${k}" class="${S.reco === k ? 'on' : ''}"><b>${nm}</b><span>${sous}</span></button>`).join('')}</div>
+    ${!S.vus.length || !S.entretiens.length ? `<div class="verdict r"><div class="ink">pas de signature possible</div><div class="small soft" style="margin-top:4px">${!S.vus.length ? `Tu n'as jamais vu ${esc(K.prenom)} jouer, ni en match ni en vidéo : le club ne signera pas.` : `Personne ne lui a parlé, ni à sa famille, ni à son entraîneur : ${esc(K.prenom)} ne signera pas chez vous.`}</div></div>` : ''}
     <h3>Autres pistes pour le club</h3><p class="small soft" style="margin-top:-4px">Deux au plus, parmi ta liste.</p><div id="prop">${propHtml()}</div>`;
     brancherCurseur();
     $('prop').onclick = ev => { const b = ev.target.closest('[data-pp]'); if (!b) return; const u = +b.dataset.pp, k = S.proposees.indexOf(u); if (k >= 0) S.proposees.splice(k, 1); else if (S.proposees.length < 2) S.proposees.push(u); $('prop').innerHTML = propHtml(); };
@@ -1374,6 +1383,8 @@ const VUES = {
     let html = `<h1>La décision</h1><p class="meta">${esc(K.nom)} · cote ≈ ${mv(o.val)}</p>`;
     if (o.cas === 'non') html += `<div class="verdict r"><div class="ink">${S.reco === 'non' ? 'tu déconseilles la signature' : 'à revoir plus tard'}</div><div class="small soft" style="margin-top:4px">Le club ne fait pas d'offre. Quelques semaines plus tard, ${esc(K.prenom)} signe chez ${esc(S.rival)}.</div></div>`;
     else if (o.cas === 'range') html += `<div class="verdict r"><div class="ink">le club range ton rapport</div><div class="small soft" style="margin-top:4px">Confiance du club : ${G.conf}. Sous 40, il ne suit plus tes avis, sauf si tu te dis très sûr (marge ±5) et que tu écris « Signer absolument ».</div></div>`;
+    else if (o.cas === 'pasvu') html += `<div class="verdict r"><div class="ink">le club refuse</div><div class="small soft" style="margin-top:4px">Tu ne l'as jamais vu jouer, ni en match ni en vidéo : le club ne signe pas un joueur sur un nom. ${esc(K.prenom)} part chez ${esc(S.rival)}.</div></div>`;
+    else if (o.cas === 'inconnu') html += `<div class="verdict r"><div class="ink">${esc(K.prenom)} refuse</div><div class="small soft" style="margin-top:4px">Personne de ${esc(G.club.court)} ne lui a parlé, ni à sa famille, ni à son entraîneur. Il signe chez ${esc(S.rival)}, qui est venu le voir.</div></div>`;
     else if (o.cas === 'cher') html += `<div class="verdict r"><div class="ink">trop cher pour nous</div><div class="small soft" style="margin-top:4px">Il faudrait mettre ${mv(o.prix)} : ${esc(G.club.nom)} ne peut pas dépasser ${mv(G.club.maxT)}. ${esc(S.rival)} s'en charge.</div></div>`;
     else {
       const c = (x, k) => (x * k).toFixed(3).replace('.', ','), sg = x => (x >= 0 ? '+' : '') + virg(x);

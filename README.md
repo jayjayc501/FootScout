@@ -36,6 +36,11 @@ ouvrir `index.html` dans un navigateur. Le prototype v12 (deux semaines autour d
 8. **Six mois après chaque rapport** (en cours de saison pour les rapports d'été), puis **en fin de saison, en accéléré**,
    la vérité de chaque dossier et le **bilan** : confiance du club, réputation, offres, poste proposé.
 
+La saison couvre juillet, août et septembre (13 semaines, 8 demandes) : le mercato, le début du championnat, puis
+une période plus creuse. On ne peut signer un joueur que si on l'a vu jouer (en match ou en vidéo) et si on a parlé
+à quelqu'un (lui, sa famille ou son entraîneur). En haut : trois onglets (Semaine, Dossiers, Fiche), les cartouches
+de la semaine sont repliées au départ, le terrain est réduit pendant les matchs.
+
 Chaque dossier porte le poste recherché. On peut chercher d'autres joueurs dans la base une fois par semaine, et
 faire d'une piste le joueur principal du dossier (ce qu'on sait du premier est gardé). Toucher un nom, n'importe où,
 ouvre sa fiche rapide. Une mi-temps dure environ 5 secondes, les séquences d'une piste aussi.
