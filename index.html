@@ -98,7 +98,7 @@ g.old text{display:none}
 #kofi{transition:transform .6s ease-in-out}
 .feed{list-style:none;margin:0;padding:0}
 .feed .m{white-space:nowrap}
-.feed li{display:grid;grid-template-columns:22px 3.3em minmax(0,1fr);gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line);animation:fade .3s}
+.feed li{display:grid;grid-template-columns:22px 4.2em minmax(0,1fr);gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line);animation:fade .3s}
 .feed li:last-child{border:0}
 .feed .m{font-weight:700;color:var(--soft);font-variant-numeric:tabular-nums}
 .feed .ink{font-size:23px;margin-left:8px;white-space:nowrap}
@@ -251,6 +251,29 @@ const ECHO = ['vit', 'dri', 'app', 'fin', 'pas', 'end', 'mar', 'tac'];
 const INCONNU = { lo: 20, hi: 90 };
 const tierOf = v => v < 55 ? 0 : v < 67 ? 1 : v < 78 ? 2 : 3;
 
+/* ---------- entretiens : lieu, accroche, signes, secret ---------- */
+const SCENE = {
+  kofi: { lieu: 'Café du port, Matosinhos', intro: 'Kofi arrive en survêtement du club, écouteurs autour du cou. Il commande un jus d\'orange et pose son téléphone écran contre la table.',
+    acc: [['Lui parler du match de samedi', 'foot'], ['Lui demander des nouvelles du Ghana', 'perso'], ['Aller droit au but : le club s\'intéresse à lui', 'direct']],
+    rea: { good: 'Il retire ses écouteurs et sourit pour la première fois.', mid: 'Il hoche la tête, poli, sans plus.', bad: 'Il jette un œil vers la porte du café.' } },
+  parents: { lieu: 'Chez les Mensah, petit appartement près du stade', intro: 'Sa mère t\'ouvre et sert le thé. Son père reste dans son fauteuil, un match à la télévision. Sur le buffet, une photo de Kofi enfant en maillot des Black Stars.',
+    acc: [['Complimenter la photo de Kofi enfant', 'perso'], ['Commenter le match à la télé avec le père', 'foot'], ['Présenter tout de suite le projet du club', 'direct']],
+    rea: { good: 'Le père éteint la télévision et se tourne vers toi.', mid: 'La mère sourit poliment, le père baisse un peu le son.', bad: 'Le père soupire : « Encore un recruteur. »' } },
+  coach: { lieu: 'Bord du terrain d\'entraînement des U19', intro: 'L\'entraîneur des jeunes te serre la main sans quitter ses joueurs des yeux. Sifflet autour du cou, il a une séance à finir.',
+    acc: [['Attendre en silence la fin de l\'exercice', 'perso'], ['Commenter l\'exercice en cours', 'foot'], ['Lui dire tout de suite pourquoi tu es là', 'direct']],
+    rea: { good: 'Il siffle la fin de l\'exercice et vient vers toi : « Bon. Kofi, c\'est ça ? »', mid: '« J\'ai cinq minutes. »', bad: '« Vous voyez bien que je travaille. »' } }
+};
+// ce qu'on remarque avant de poser ses questions : un indice sur un sujet sensible (vrai 7 fois sur 10)
+const TELL = { amb: 'un regard échangé quand tu dis le mot « avenir »', ser: 'un petit rire gêné quand l\'entraînement est évoqué', moral: 'des yeux fatigués, une voix qui baisse quand on parle de lui', exig: 'une crispation dès que tu parles de contrat', hum: 'un sourire en coin quand tu vantes ses qualités', ent: 'un téléphone qui vibre ; on jette un œil : « l\'agent »', fragile: 'un regard vers sa jambe quand tu parles du physique', dis: 'un soupir quand tu mentionnes l\'arbitre de samedi', ada: 'un long regard vers une photo du Ghana', tneg: 'une hésitation quand tu demandes ce qui ne va pas', tpos: 'de la fierté dès qu\'on parle de ses points forts', poste: 'un haussement d\'épaules quand tu parles de son poste' };
+// ce qu'on confie à un scout en qui on a confiance (confiance 3,5 ou plus à la fin)
+const SECRET = {
+  kofi: () => ({ txt: 'En partant, il ajoute à voix basse : « Ma copine étudie à Porto. Lisbonne, c\'est loin. »', info: 'Atout pour Famalicão, à 30 minutes de Porto.', atout: 1 }),
+  parents: () => ({ txt: 'Sur le pas de la porte, la mère avoue : « Benfica nous a reçus. Ils promettent une école pour sa petite sœur à Lisbonne. »', info: 'Tu connais l\'offre de Benfica : ton club pourra y répondre.', atout: 1 }),
+  coach: () => S.k.traits.includes('Fragile')
+    ? { txt: '« Entre nous : il a été opéré du genou à 16 ans. Le club ne le dit pas. »', info: 'Trait confirmé : Fragile.', fx: () => noterTrait('Fragile', 1) }
+    : { txt: '« Entre nous : Leixões doit vendre avant l\'hiver. Le prix va baisser. »', info: 'Atout : Leixões a besoin d\'argent.', atout: 1 }
+};
+
 /* ---------- réponses d'entretien ---------- */
 const REP = {
   ser: [['L\'entraînement, c\'est pas mon truc. Moi, c\'est le match.', 'Il faut souvent le pousser pour qu\'il s\'entraîne.'], ['Je fais ce qu\'on me demande.', 'Il fait son travail, comme les autres.'], ['Je reste après la séance pour travailler mes frappes.', 'Toujours le premier arrivé, le dernier parti.']],
@@ -280,7 +303,8 @@ const SEM = [
   { s: 14, j: 'Sam', avant: 'Jeu, Ven : autres dossiers', type: 'match', id: 0, dom: 'Leixões SC', ext: 'CD Feirense', comp: 'Liga 2, 12e journée', lieu: 'Matosinhos, ta région', cout: 80, jours: 1 },
   { s: 15, j: 'Mar', avant: 'Lun : repos', type: 'entretiens', jours: 1, cout: 0 },
   { s: 15, j: 'Jeu', avant: 'Mer : autres dossiers', type: 'pistes', jours: 1, cout: 0 },
-  { s: 15, j: 'Dim', avant: 'Ven, Sam : autres dossiers', type: 'match', id: 2, dom: 'Leixões SC', ext: 'FC Porto B', comp: 'Derby du Nord, gros match', lieu: 'Matosinhos, ta région', cout: 80, jours: 1, gros: 1 },
+  { s: 15, j: 'Ven', type: 'visite', jours: 1, cout: 40 },
+  { s: 15, j: 'Dim', avant: 'Sam : autres dossiers', type: 'match', id: 2, dom: 'Leixões SC', ext: 'FC Porto B', comp: 'Derby du Nord, gros match', lieu: 'Matosinhos, ta région', cout: 80, jours: 1, gros: 1 },
   { s: 16, j: 'Lun', type: 'rapport', jours: 0.5, cout: 0 }
 ];
 
@@ -302,20 +326,21 @@ function genProspects() {
   return P;
 }
 const titreP = p => `${p.nom}, ${p.age} ans, ${p.poste} · ${p.club}`;
-// Chaque fouille interroge une source différente, avec son bruit (et parfois son biais)
-const SOURCES = [
-  { nom: 'ses stats sur deux saisons', sdN: 5, sdP: 11, b: 0 },
-  { nom: 'un ancien collègue qui l\'a vu jouer', sdN: 8, sdP: 13, b: 5 },
-  { nom: 'deux de ses matchs en vidéo', sdN: 6, sdP: 10, b: 0 }
-];
-function creuser(p) {
-  const a = S.creuse[p.i] = S.creuse[p.i] || [];
-  if (a.length >= 2) return a;
-  S.jours += 0.5;
-  const src = SOURCES[(p.i + a.length) % 3];
-  const c = R(p.niveau + gauss() * src.sdN + src.b), q = p.pot + gauss() * src.sdP + src.b;
-  a.push(`${src.nom} : niveau ${c - 6} à ${c + 6}, ${q >= 82 ? 'il a quelque chose de rare' : q >= 74 ? 'peut aller plus haut' : q >= 66 ? 'correct, sans plus' : 'limité'}`);
-  return a;
+// Aller voir une piste en vrai : un match de jeunes ou de réserve, quelques notes au stylet
+const QUAL = { G: ['réflexes', 'sorties aériennes', 'jeu au pied'], DG: ['vitesse', 'centres', 'duels défensifs'], DD: ['vitesse', 'centres', 'duels défensifs'], DC: ['jeu de tête', 'relance', 'placement'], MC: ['volume de jeu', 'passe', 'récupération'], MOC: ['dernière passe', 'technique', 'frappe'], BU: ['finition', 'appels', 'jeu dos au but'], AG: ['dribble', 'vitesse', 'centres'] };
+const QTX = [['en difficulté', 'perte'], ['correct, sans plus', null], ['au-dessus du lot', 'recup'], ['impressionnant', 'but']];
+function voirPiste(p) {
+  S.jours += 1; S.euros += 40;
+  const notes = (QUAL[p.poste] || ['vitesse', 'technique', 'placement']).map(q => {
+    const v = p.niveau + (p.pot - p.niveau) * 0.3 + gauss() * 8, t = v < 52 ? 0 : v < 60 ? 1 : v < 68 ? 2 : 3;
+    return { txt: `${q} : ${QTX[t][0]}`, mot: `<span class="ink ${t >= 2 ? 'b' : t === 0 ? 'r' : ''}">${q} ${SIGNE[t]}</span>`, pic: t === 0 ? 'perte' : t === 3 ? 'passe' : t === 2 ? 'recup' : null };
+  });
+  const car = pick([['parle beaucoup à ses partenaires, organise', 'Capitaine ?'], ['baisse la tête après une erreur', 'Fébrile ?'], ['reste concentré tout le match', ''], ['râle sur chaque décision', 'Violent ?']]);
+  notes.push({ txt: car[0], mot: car[1] ? `<span class="ink">${car[1]}</span>` : '', pic: 'oeil' });
+  const c = R(p.niveau + gauss() * 3), q = p.pot + gauss() * 6;
+  const avis = q >= 82 ? 'il a quelque chose de rare' : q >= 74 ? 'peut aller plus haut' : q >= 66 ? 'correct, sans plus' : 'limité';
+  S.vu[p.i] = `vu en vrai : niveau ${c - 5} à ${c + 5}, ${avis}`;
+  return { notes, c, avis };
 }
 
 /* ---------- état ---------- */
@@ -347,7 +372,8 @@ function nouvellePartie() {
   };
   S.sens = {}; S.humeur = {};
   for (const [id, P] of Object.entries(PERS)) { const tops = [...new Set(P.q.map(q => q[2]))]; S.sens[id] = shuffle(tops).slice(0, 2); S.humeur[id] = (rnd() - 0.5) * 0.5; }
-  S.prosp = genProspects(); S.liste = []; S.creuse = {}; S.proposees = []; S.conf = 50;
+  S.prefs = Object.fromEntries(Object.keys(PERS).map(id => [id, pick(['foot', 'perso', 'direct'])]));
+  S.prosp = genProspects(); S.liste = []; S.vu = {}; S.secrets = {}; S.pref = {}; S.entretiens = []; S.proposees = []; S.conf = 50;
   ecran('titre');
 }
 
@@ -482,7 +508,7 @@ function noterTrait(t, src) {
 const $ = id => document.getElementById(id);
 let ECR = 'titre', M = null;
 const ONGLETS = [['titre', 'Dossier'], ['agenda', 'Semaine'], ['match', 'Match'], ['entretien', 'Entretien'], ['fiche', 'Fiche'], ['rapport', 'Rapport']];
-const ongletDe = n => ({ avantMatch: 'match', choixPers: 'entretien', decision: 'rapport', bilan: 'rapport', verite: 'rapport', pistes: 'agenda' }[n] || n);
+const ongletDe = n => ({ avantMatch: 'match', choixPers: 'entretien', decision: 'rapport', bilan: 'rapport', verite: 'rapport', pistes: 'agenda', visite: 'agenda' }[n] || n);
 const virg = x => String(x).replace('.', ',');
 function barre() {
   const e = SEM[S.etape];
@@ -640,25 +666,24 @@ function brancherFamilles(opts = {}) {
     $('det').innerHTML = ouvert ? `<div class="detail">${ATT.filter(a => a[2] === f).map(([k, nm]) => ligne(nm, fourchette(k), opts.verite ? null : S.prev[k], opts.verite ? S.k.v[k] : null)).join('')}</div>` : '';
   });
 }
-// Une piste : ajouter à la liste, creuser (0,5 jour), ou laisser
+// Une piste : la mettre de côté pour aller la voir, ou la laisser
 function carteProspect(p, opts = {}) {
-  const dans = S.liste.includes(p.i), c = S.creuse[p.i];
+  const dans = S.liste.includes(p.i), c = S.vu[p.i];
   return `<div style="padding:6px 0"><b>${esc(titreP(p))}</b>${p.vu ? `<div class="small soft">${esc(p.vu)}</div>` : ''}${opts.stat ? `<div class="small soft">${esc(p.stat)}</div>` : ''}
-    ${c ? c.map(t => `<div class="ink b" style="font-size:19px;line-height:1.15;margin-top:4px">${esc(t)}</div>`).join('') + (c.length === 1 ? '<div class="small soft">Une seule source : elle peut se tromper.</div>' : '') : ''}
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${dans ? '<span class="tag b">✓ dans ta liste</span>' : `<button class="tag" data-pa="liste" data-pi="${p.i}" style="border:0;min-height:34px;cursor:pointer">Ajouter à ma liste</button>`}${c && c.length >= 2 ? '' : `<button class="tag b" data-pa="creuser" data-pi="${p.i}" style="border:0;min-height:34px;cursor:pointer">${c ? 'Autre source · 0,5 j' : 'Creuser un peu · 0,5 j'}</button>`}</div></div>`;
+    ${c ? `<div class="ink b" style="font-size:20px;line-height:1.15;margin-top:4px">${esc(c)}</div>` : ''}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${dans ? '<span class="tag b">✓ mis de côté, à aller voir</span>' : `<button class="tag b" data-pa="liste" data-pi="${p.i}" style="border:0;min-height:34px;cursor:pointer">Mettre de côté pour aller le voir</button>`}</div></div>`;
 }
 function brancherProspects(box, opts = {}) {
   box.onclick = ev => {
     const b = ev.target.closest('[data-pa]'); if (!b) return;
     const p = S.prosp[+b.dataset.pi];
-    if (b.dataset.pa === 'creuser') { creuser(p); barre(); }
     if (!S.liste.includes(p.i)) S.liste.push(p.i);
     const z = $('pi' + p.i); if (z) z.innerHTML = carteProspect(p, opts);
   };
 }
 function propHtml() {
   if (!S.liste.length) return '<p class="small soft">Ta liste est vide : aucune piste à proposer.</p>';
-  return S.liste.map(i => S.prosp[i]).map(p => `<button class="q" data-pp="${p.i}" style="${S.proposees.includes(p.i) ? 'border-color:var(--ink);border-width:2px' : ''}"><span class="tag ${S.proposees.includes(p.i) ? 'b' : ''}">${S.proposees.includes(p.i) ? '✓ proposé' : 'proposer'}</span>${p.imp ? ' <span class="tag r">demande du club</span>' : ''}<br><b>${esc(titreP(p))}</b>${S.creuse[p.i] ? `<br><span class="small soft">${esc(S.creuse[p.i].join(' · '))}</span>` : ''}</button>`).join('');
+  return S.liste.map(i => S.prosp[i]).map(p => `<button class="q" data-pp="${p.i}" style="${S.proposees.includes(p.i) ? 'border-color:var(--ink);border-width:2px' : ''}"><span class="tag ${S.proposees.includes(p.i) ? 'b' : ''}">${S.proposees.includes(p.i) ? '✓ proposé' : 'proposer'}</span>${p.imp ? ' <span class="tag r">demande du club</span>' : ''}<br><b>${esc(titreP(p))}</b><br><span class="small soft">${S.vu[p.i] ? esc(S.vu[p.i]) : 'pas encore vu jouer'}</span></button>`).join('');
 }
 function caractere(verite) {
   return `<div class="chars">${HORS.map(([k, nm]) => { const f = fourchetteHors(k); return `<div>${nm}<b>${verite ? S.k.h[k] + (f ? (S.k.h[k] >= f.lo && S.k.h[k] <= f.hi ? ' ✓' : ' ✗') : '') : f ? `${f.lo}–${f.hi}` : '?'}</b>${verite && f ? `<span>noté ${f.lo}–${f.hi}</span>` : ''}</div>`; }).join('')}</div>`;
@@ -679,12 +704,12 @@ const VUES = {
     foot([[o.retour ? 'Retour à la semaine' : 'Commencer la semaine', () => ecran('agenda')]]);
   },
   agenda() {
-    const lib = x => x.type === 'match' ? `${x.video ? 'Résumé vidéo · ' : ''}${x.dom} – ${x.ext}` : x.type === 'entretiens' ? 'Deux entretiens à Matosinhos' : x.type === 'pistes' ? 'Recherche de pistes' : 'Rapport pour le club';
-    const sous = x => x.type === 'match' ? `${x.comp} · ${x.lieu}${x.cout ? ' · ' + x.cout + ' €' : ''}` : x.type === 'entretiens' ? '0,5 jour chacun · à toi de choisir qui' : x.type === 'pistes' ? 'base de données, vidéos · et une demande du club' : '0,5 jour · ton verdict sur Kofi et tes pistes';
+    const lib = x => x.type === 'match' ? `${x.video ? 'Résumé vidéo · ' : ''}${x.dom} – ${x.ext}` : x.type === 'entretiens' ? 'Deux entretiens à Matosinhos' : x.type === 'pistes' ? 'Recherche de pistes' : x.type === 'visite' ? 'Aller voir un joueur de ta liste' : 'Rapport pour le club';
+    const sous = x => x.type === 'match' ? `${x.comp} · ${x.lieu}${x.cout ? ' · ' + x.cout + ' €' : ''}` : x.type === 'entretiens' ? '0,5 jour chacun · à toi de choisir qui' : x.type === 'pistes' ? 'base de données, vidéos · et une demande du club' : x.type === 'visite' ? '1 jour · 40 € · un seul déplacement, choisis bien' : '0,5 jour · ton verdict sur Kofi et tes pistes';
     $('app').innerHTML = `<h1>Tes deux semaines</h1><p class="meta">Semaines 14 et 15 · Kofi joue une fois par week-end</p>
     <div class="card"><ul class="tl">${SEM.map((x, i) => `${i === 0 || SEM[i - 1].s !== x.s ? `<li style="border:0;padding-bottom:0"><span></span><b>Semaine ${x.s}</b><span></span></li>` : ''}${x.avant ? `<li class="${i <= S.etape ? 'done' : ''}" style="opacity:.45;padding:6px 0"><span></span><span class="small">${x.avant}</span><span></span></li>` : ''}<li class="${i < S.etape ? 'done' : i === S.etape ? 'now' : ''}"><span class="d">${x.j}</span><span><b style="font-weight:600">${esc(lib(x))}</b><br><span class="small soft">${esc(sous(x))}</span>${x.gros ? '<br><span class="ink r" style="font-size:19px">gros match !</span>' : ''}</span><span class="tag">${i < S.etape ? 'fait' : virg(x.jours) + ' j'}</span></li>`).join('')}</ul></div>`;
     const e = SEM[S.etape];
-    const go = e.type === 'match' ? [e.video ? 'Lancer la vidéo' : 'Aller au stade', () => ecran('avantMatch')] : e.type === 'entretiens' ? ['Choisir les entretiens', () => ecran('choixPers')] : e.type === 'pistes' ? ['Chercher des pistes', () => { S.jours += 1; ecran('pistes'); }] : ['Écrire le rapport', () => ecran('rapport')];
+    const go = e.type === 'match' ? [e.video ? 'Lancer la vidéo' : 'Aller au stade', () => ecran('avantMatch')] : e.type === 'entretiens' ? ['Choisir les entretiens', () => ecran('choixPers')] : e.type === 'pistes' ? ['Chercher des pistes', () => { S.jours += 1; ecran('pistes'); }] : e.type === 'visite' ? ['Choisir qui aller voir', () => ecran('visite')] : ['Écrire le rapport', () => ecran('rapport')];
     foot(S.etape ? [['Fiche', () => ecran('fiche', { retour: 1 }), 'alt'], go] : [go]);
   },
   avantMatch() {
@@ -779,7 +804,7 @@ const VUES = {
     <div class="chars" style="margin-top:12px"><div>Pied faible<b>${pfr} / 5</b></div><div>Moral<b style="font-size:14px;white-space:normal">${esc(mor)}</b></div><div>Exigence<b style="font-size:14px;white-space:normal">${S.exig ? 'temps de jeu' : '?'}</b></div></div>
     <h3>Caractère</h3>${caractere(false)}
     <h3>Ton idée du potentiel</h3><p class="small soft">Facultatif ici : tu pourras la changer jusqu'au rapport.</p>${curseur()}
-    <h3>Joueurs à aller voir</h3>${S.liste.length ? `<ul class="wants">${S.liste.map(i => S.prosp[i]).map(p => `<li><b>${p.imp ? 'Club' : 'Piste'}</b><span><span class="ink" style="font-size:21px">${esc(titreP(p))}</span>${S.creuse[p.i] ? `<br><span class="small soft">${esc(S.creuse[p.i].join(' · '))}</span>` : ''}</span></li>`).join('')}</ul>` : '<p class="small soft">Les joueurs repérés en match ou pendant ta recherche de pistes, si tu choisis de les garder.</p>'}
+    <h3>Joueurs à aller voir</h3>${S.liste.length ? `<ul class="wants">${S.liste.map(i => S.prosp[i]).map(p => `<li><b>${p.imp ? 'Club' : 'Piste'}</b><span><span class="ink" style="font-size:21px">${esc(titreP(p))}</span><br><span class="small soft">${S.vu[p.i] ? esc(S.vu[p.i]) : 'pas encore vu jouer'}</span></span></li>`).join('')}</ul>` : '<p class="small soft">Les joueurs repérés en match ou pendant ta recherche de pistes, si tu choisis de les garder.</p>'}
     ${S.journal.length ? `<details style="margin-top:14px"><summary>Carnet des matchs</summary>${S.journal.map(j => `<p style="margin:10px 0 2px"><b>${esc(j.e.dom)} – ${esc(j.e.ext)}</b> <span class="soft">${j.sc}</span></p><ul class="feed">${j.notes.map(n => `<li>${picto(n)}<span class="m">${n.min}</span><span class="small">${esc(n.txt)}</span></li>`).join('')}</ul>`).join('')}</details>` : ''}`;
     brancherFamilles(o); brancherCurseur();
     foot([[o.retour ? 'Retour à la semaine' : 'Continuer la semaine', () => ecran('agenda')]]);
@@ -790,41 +815,68 @@ const VUES = {
     <div class="verdict r"><div class="ink">demande du club</div><p style="margin:6px 0 0">Le président veut un avis sur un latéral gauche dont on lui a parlé. Ce n'est pas ta piste, mais il attend une réponse.</p><div id="pi${imp.i}">${carteProspect(imp, { stat: 1 })}</div></div>
     <h3>Trouvés dans la base</h3><p class="small soft" style="margin-top:-4px">Jeunes de moins de 20 ans, temps de jeu en hausse, région Nord.</p>
     <div class="card" id="trouves">${trouves.map(p => `<div id="pi${p.i}">${carteProspect(p, { stat: 1 })}</div>`).join('<hr style="border:0;border-top:1px solid var(--line);margin:8px 0">')}</div>
-    <p class="small soft">Dans le rapport, tu pourras proposer au club jusqu'à deux joueurs de ta liste.</p>`;
+    <p class="small soft">Vendredi, tu pourras aller voir jouer un des joueurs mis de côté. Dans le rapport, tu en proposeras deux au plus.</p>`;
     brancherProspects($('app'), { stat: 1 });
     foot([['Terminer la journée', () => { S.etape++; ecran('agenda'); }]]);
+  },
+  visite() {
+    const L = S.liste.map(i => S.prosp[i]);
+    $('app').innerHTML = `<h1>Aller voir un joueur</h1><p class="meta">Vendredi, semaine 15 · un seul déplacement possible</p>
+    <p class="small soft">Une piste, ce n'est qu'un nom tant que tu ne l'as pas vu jouer. Aujourd'hui, tu peux aller en voir un, en vrai. Les autres attendront la saison prochaine.</p>
+    ${L.length ? L.map(p => `<button class="q" data-v="${p.i}">${p.imp ? '<span class="tag r">demande du club</span><br>' : ''}<b>${esc(titreP(p))}</b><br><span class="small soft">${esc(p.vu || p.stat)}</span></button>`).join('') : '<div class="card"><p style="margin:0">Ta liste est vide : personne à aller voir.</p></div>'}`;
+    document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
+      const p = S.prosp[+b.dataset.v], r = voirPiste(p); barre();
+      $('app').innerHTML = `<h1>${esc(p.nom)}</h1><p class="meta">${esc(p.club)} · ${p.age <= 18 ? 'championnat U19' : 'match de réserve'} · tu es en tribune</p>
+      <div class="card"><h2 style="margin:0 0 4px">Tes notes</h2><ul class="feed">${r.notes.map((n, k) => `<li style="animation-delay:${k * 0.35}s;animation-fill-mode:both">${picto(n)}<span class="m">${['10\'', '35\'', '60\'', '85\''][k] || ''}</span><span>${esc(n.txt)} ${n.mot}</span></li>`).join('')}</ul></div>
+      <div class="verdict"><div class="ink">niveau ${r.c - 5} à ${r.c + 5} · ${esc(r.avis)}</div><div class="small soft" style="margin-top:4px">Un seul match : une impression, pas une certitude. Mais tu l'as vu de tes yeux.</div></div>`;
+      foot([['Retour à la semaine', () => { S.etape++; ecran('agenda'); }]]);
+    });
+    foot([['Rester sur mes dossiers', () => { S.etape++; ecran('agenda'); }, 'alt']]);
   },
   choixPers() {
     const fait = S.entretiens || [];
     if (fait.length >= 2) { S.etape++; return ecran('fiche', {}); }
-    $('app').innerHTML = `<h1>Entretien ${fait.length + 1} sur 2</h1><p class="meta">Mardi de la semaine 15, à Matosinhos. Tu as le temps de voir deux personnes, pas trois. On tire 5 questions, tu en poses 3.</p>
+    $('app').innerHTML = `<h1>Entretien ${fait.length + 1} sur 2</h1><p class="meta">Mardi de la semaine 15, à Matosinhos. Tu as le temps de voir deux personnes, pas trois.</p><p class="small soft">Une entrée en matière, puis trois questions. Observe : les gens montrent ce qui les gêne. Et si la confiance monte assez, on te confie parfois quelque chose.</p>
     ${Object.entries(PERS).map(([id, p]) => `<button class="q" data-p="${id}" ${fait.includes(id) ? 'disabled' : ''}><span class="tag">Fiabilité ${virg(p.fiab)}</span><br><b>${p.titre}</b><br><span class="small soft">${p.biais}</span>${id === 'parents' ? '<br><span class="ink b" style="font-size:19px">leur confiance pèsera sur la signature</span>' : ''}</button>`).join('')}`;
     document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => ecran('entretien', b.dataset.p));
     foot([]);
   },
   entretien(pid) {
-    const P = PERS[pid];
-    S.entretiens = S.entretiens || [];
+    const P = PERS[pid], SC = SCENE[pid];
     S.entretiens.push(pid);
     S.jours += 0.5; barre();
-    let qs = shuffle(P.q.slice()).slice(0, 5);
-    let poses = 0, fini = false, relance = null;
+    const qs = shuffle(P.q.slice()).slice(0, 5);
+    let etat = 'acc', poses = 0, relance = null, tell = null, secret = null;
     const reps = [];
     const draw = () => {
       const tr = S.trust[pid];
-      $('app').innerHTML = `<h1>Entretien · ${P.titre}</h1><p class="meta">Mardi · Matosinhos · fiabilité ${virg(P.fiab)}</p>
+      $('app').innerHTML = `<h1>Entretien · ${P.titre}</h1><p class="meta">${esc(SC.lieu)} · fiabilité ${virg(P.fiab)}</p>
       <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="small soft">Confiance</span><span class="trust">${[1, 2, 3, 4, 5].map(i => `<i class="${tr >= i ? 'on' : tr >= i - 0.5 ? 'half' : ''}"></i>`).join('')}</span></div>
-      ${reps.length ? `<div class="card chat">${reps.map(r => `<div class="qb">${esc(r.q)}</div><div class="ab">« ${esc(r.a)} »${r.info ? `<span class="ink ${r.bon ? 'b' : ''}">${esc(r.info)}</span>` : ''}${r.re ? `<span class="small soft" style="display:block;margin-top:4px;font-style:italic">${esc(r.re)}</span>` : ''}</div>`).join('')}</div>` : ''}
-      ${fini ? '' : `<h2>Question ${poses + 1} sur 3</h2>` + (relance ? `<button class="q" data-q="r" style="border-color:var(--ink)"><span class="tag">relancer</span><br>${esc(relance[1])}</button>` : '') + qs.map((q, i) => `<button class="q" data-q="${i}" ${q.used ? 'disabled' : ''}>${esc(q[1])}</button>`).join('')}`;
+      <div class="card"><p style="margin:0">${esc(SC.intro)}</p>${tell ? `<p style="margin:10px 0 0"><span class="small soft">Tu remarques</span><br><span class="ink" style="font-size:21px;line-height:1.15">${esc(tell)}</span></p>` : ''}</div>
+      ${reps.length ? `<div class="card chat">${reps.map(r => `<div class="qb">${esc(r.q)}</div>${r.a ? `<div class="ab">« ${esc(r.a)} »${r.info ? `<span class="ink ${r.bon ? 'b' : ''}">${esc(r.info)}</span>` : ''}${r.re ? `<span class="small soft" style="display:block;margin-top:4px;font-style:italic">${esc(r.re)}</span>` : ''}</div>` : `<div class="ab" style="font-style:italic">${esc(r.re)}</div>`}`).join('')}</div>` : ''}
+      ${etat === 'acc' ? `<h2>Pour commencer</h2>${SC.acc.map(([t], i) => `<button class="q" data-a="${i}">${esc(t)}</button>`).join('')}` : ''}
+      ${etat === 'q' ? `<h2>Question ${poses + 1} sur 3</h2>` + (relance ? `<button class="q" data-q="r" style="border-color:var(--ink)"><span class="tag">relancer</span><br>${esc(relance[1])}</button>` : '') + qs.map((q, i) => `<button class="q" data-q="${i}" ${q.used ? 'disabled' : ''}>${esc(q[1])}</button>`).join('') : ''}
+      ${etat === 'fin' ? (secret ? `<div class="verdict"><div class="ink">on te fait confiance</div><p style="margin:6px 0 0">${esc(secret.txt)}</p><div class="ink b" style="font-size:20px">${esc(secret.info)}</div></div>` : `<div class="card"><p class="small soft" style="margin:0">${tr >= 2.5 ? 'L\'échange était correct, mais on ne t\'a rien confié de plus.' : 'On garde sûrement des choses pour soi : la confiance n\'est pas venue.'}</p></div>`) : ''}`;
+      document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => accroche(+b.dataset.a));
       document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => poser(b.dataset.q));
-      foot(fini ? [['Terminer l\'entretien', () => ecran('choixPers')]] : []);
+      foot(etat === 'fin' ? [['Terminer l\'entretien', () => ecran('choixPers')]] : []);
+    };
+    const accroche = i => {
+      const [t, k] = SC.acc[i], bon = S.prefs[pid] === k;
+      const d = bon ? 0.5 : k === 'direct' ? -0.25 : 0;
+      S.trust[pid] = clamp(R((S.trust[pid] + d) * 4) / 4, 0, 5);
+      reps.push({ q: t, re: bon ? SC.rea.good : d < 0 ? SC.rea.bad : SC.rea.mid });
+      const sens = S.sens[pid], autres = [...new Set(P.q.map(q => q[2]))].filter(x => !sens.includes(x));
+      const sujet = rnd() < 0.7 ? pick(sens) : pick(autres);
+      tell = TELL[sujet] || null;
+      etat = 'q'; draw();
     };
     const poser = id => {
       const q = id === 'r' ? relance : qs[+id];
       if (id !== 'r') q.used = 1;
       poses++;
       const tr0 = S.trust[pid];
-      // la personne ferme les sujets qui la gênent, même posés avec tact ; on ne le découvre qu'en posant la question
+      // la personne ferme les sujets qui la gênent, même posés avec tact
       const sensible = S.sens[pid].includes(q[2]);
       let d = QT[q[0]][3] + S.humeur[pid] + (rnd() - 0.5) * 0.3 + (sensible ? -0.8 : 0.15);
       if (q[0] === 'R' && tr0 >= 3.5 && !sensible) d = 0.1;
@@ -834,8 +886,9 @@ const VUES = {
       const re = d < -0.2 ? pick(REACT.bad) : d > 0.2 ? pick(REACT.good) : pick(REACT.mid);
       reps.push({ q: q[1], a: r.a, info: r.info, bon: r.info && !/^Rien/.test(r.info), re });
       relance = !bloque && (HN[q[2]] || q[2] === 'fragile' || q[2] === 'tneg') && q[0] !== 'R' ? ['R', P.moi ? 'Tu peux m\'en dire un peu plus ?' : 'Vous pouvez m\'en dire un peu plus ?', q[2]] : null;
-      if (S.trust[pid] <= 1.5) { reps.push({ q: '…', a: P.moi ? 'Bon, j\'ai un entraînement. On arrête là.' : 'Je crois qu\'on s\'est tout dit.', info: 'Il met fin à l\'entretien.' }); fini = true; }
-      if (poses >= 3) fini = true;
+      if (S.trust[pid] <= 1.5) { reps.push({ q: '…', a: P.moi ? 'Bon, j\'ai un entraînement. On arrête là.' : 'Je crois qu\'on s\'est tout dit.', info: 'Fin de l\'entretien.' }); etat = 'fin'; }
+      if (poses >= 3) etat = 'fin';
+      if (etat === 'fin' && S.trust[pid] >= 3.5) { secret = SECRET[pid](); S.secrets[pid] = secret; if (secret.fx) secret.fx(); }
       draw();
     };
     draw();
@@ -871,7 +924,8 @@ const VUES = {
       const fa = { a: abs ? 0.85 : 0.6, e: S.exig ? 0.95 : 0.7, f: fam / 5, p: 0.5 }, be = { a: 0.8, e: 0.6, f: 0.5, p: 0.93 };
       const sc = o => 0.3 * o.a + 0.3 * o.e + 0.25 * o.f + 0.15 * o.p;
       const hasard = () => R((rnd() * 0.06 - 0.03) * 1000) / 1000;
-      const hf = hasard(), hb = hasard(), sf = sc(fa) + hf, sb = sc(be) + hb;
+      const atouts = Object.values(S.secrets).filter(x => x.atout).length, at = R(atouts * 0.03 * 1000) / 1000;
+      const hf = hasard(), hb = hasard(), sf = sc(fa) + hf + at, sb = sc(be) + hb;
       S.signe = sf > sb ? 'famalicao' : 'benfica';
       const c = (x, k) => (x * k).toFixed(3).replace('.', ',');
       const sg = x => (x >= 0 ? '+' : '') + virg(x);
@@ -881,6 +935,7 @@ const VUES = {
       <tr><td>Exigences${S.exig ? '' : '<br><span class="ink r" style="font-size:17px">tu ne les connais pas</span>'}</td><td class="n">${c(fa.e, .3)}</td><td class="n">${c(be.e, .3)}</td></tr>
       <tr><td>Confiance de la famille${S.entretiens.includes('parents') ? '' : '<br><span class="ink r" style="font-size:17px">jamais rencontrée</span>'}</td><td class="n">${c(fa.f, .25)}</td><td class="n">${c(be.f, .25)}</td></tr>
       <tr><td>Prestige</td><td class="n">${c(fa.p, .15)}</td><td class="n">${c(be.p, .15)}</td></tr>
+      <tr><td>Ce qu'on t'a confié${atouts ? '' : '<br><span class="ink r" style="font-size:17px">rien</span>'}</td><td class="n">${sg(at)}</td><td class="n">0</td></tr>
       <tr><td>Petit hasard</td><td class="n">${sg(hf)}</td><td class="n">${sg(hb)}</td></tr>
       <tr><th>Score</th><th class="n">${sf.toFixed(3).replace('.', ',')}</th><th class="n">${sb.toFixed(3).replace('.', ',')}</th></tr></table></div>
       <div class="verdict ${S.signe === 'famalicao' ? '' : 'r'}"><div class="ink">${S.signe === 'famalicao' ? 'Kofi signe à Famalicão !' : 'Kofi part à Lisbonne, chez Benfica B'}</div><div class="small soft" style="margin-top:4px">${S.signe === 'famalicao' ? 'Ton travail auprès de lui et de sa famille a payé.' : !S.exig ? 'Tu n\'as pas su ce qu\'il voulait vraiment : du temps de jeu.' : 'La confiance de sa famille n\'était pas assez forte.'}</div></div>`;
@@ -903,7 +958,8 @@ const VUES = {
       const p = S.prosp[i], q = p.pot + gauss() * 8, v = q >= 78 ? ['bonne première saison', 1] : q >= 66 ? ['en rodage', 0] : ['peine à s\'adapter', -1];
       lignes.push([`${p.nom} (${p.poste}) : ${v[0]}`, v[1]]);
     }
-    if (!S.proposees.includes(5)) lignes.push([`Le président attendait ta réponse sur ${imp.nom}`, -2]);
+    if (!S.proposees.includes(5) && !S.vu[5]) lignes.push([`Le président attendait ta réponse sur ${imp.nom}`, -2]);
+    if (!S.proposees.includes(5) && S.vu[5]) lignes.push([`Tu es allé voir ${imp.nom} pour le président : il a eu sa réponse`, 1]);
     const tot = lignes.reduce((x, l) => x + l[1], 0);
     S.conf = 50 + tot;
     $('app').innerHTML = `<h1>Six mois plus tard</h1><p class="meta">Le club fait le point sur ton rapport</p>

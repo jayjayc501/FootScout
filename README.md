@@ -23,7 +23,9 @@ et il y a des jours sans rien sur lui :
 2. S14 samedi : match de Liga 2 (30 secondes, deux mi-temps de 15 s, pause à la mi-temps).
    Le joueur ne fait que lire les notes ; les actions se dessinent au stylet sur le terrain.
    C'est là, et pas dans la vidéo, que l'entraîneur peut le surprendre en l'alignant en pointe.
-3. S15 mardi : deux entretiens au choix parmi Kofi, ses parents et l'entraîneur des jeunes.
+3. S15 mardi : deux entretiens au choix parmi Kofi, ses parents et l'entraîneur des jeunes. Chacun a un lieu,
+   une entrée en matière à choisir (une seule plaît à la personne), un signe à observer (qui pointe 7 fois sur 10
+   vers un sujet sensible) et un secret confié si la confiance finit à 3,5 ou plus (un atout pour la signature).
    Le ton des questions n'est plus affiché : chaque personne a deux sujets sensibles cachés (tirés à
    chaque partie) et une humeur du jour. On découvre l'effet sur la confiance après coup, par sa réaction
    (« il croise les bras », « il se détend »). Un sujet sensible peut être refusé ; on peut relancer une
@@ -38,8 +40,8 @@ et il y a des jours sans rien sur lui :
    jugée sur ce qu'il est devenu (jusqu'à ±6), pistes proposées (+4 / +1 / −3).
 
 À la fin de chaque match, les joueurs remarqués peuvent être ajoutés à la liste
-« Joueurs à aller voir », ou creusés (0,5 jour par source, deux sources au plus), ou laissés de côté. Chaque source a son bruit,
-l'ancien collègue est trop gentil (+5) : deux sources peuvent se contredire.
+« Joueurs à aller voir », ou laissés. Une piste n'est qu'un nom tant qu'on ne l'a pas vue jouer : le vendredi de la semaine 15,
+on peut aller voir un seul joueur de sa liste (1 jour, 40 €).
 
 Chaque partie tire un nouveau Kofi (attributs, traits, moral, pied faible, poste secondaire, potentiel).
 
