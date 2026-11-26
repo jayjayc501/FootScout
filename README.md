@@ -10,7 +10,7 @@ Style repris de la maquette « Tablette du scout » : cadre de tablette, onglets
 pendant le match, les actions de Kofi se dessinent sur le terrain et ses frappes sur la cage.
 Un trait soupçonné s'écrit avec « ? », il ne prend sa couleur qu'une fois confirmé (✓).
 Les notes ont un pictogramme (but, arrêt, frappe ratée, faute, carton, récupération, perte, blessure)
-et la plus récente s'écrit mot après mot. Le portrait de Kofi est provisoire (badge n° 7).
+et la plus récente s'écrit mot après mot. Le portrait de Kofi est une image Kling (240 px, intégrée à la page).
 Pour la lancer : ouvrir `index.html` dans un navigateur.
 
 Deux semaines de scout autour d'un joueur fictif, Kofi Mensah (19 ans, ailier droit, Leixões SC),
