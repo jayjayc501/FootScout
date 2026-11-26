@@ -77,11 +77,12 @@ dt{color:var(--soft)}dd{margin:0;font-weight:500}
 .fig svg{display:block;width:100%;height:auto;overflow:visible}
 .fig{padding:10px}
 svg text{font-family:Caveat,cursive;font-weight:700}
+#pitch text{paint-order:stroke;stroke:#103a24;stroke-width:5px;stroke-linejoin:round}
 .pen{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke:var(--pen)}
 .pen.red{stroke:var(--red)}.pen.blue{stroke:var(--blue)}
 .draw{stroke-dasharray:var(--l);stroke-dashoffset:var(--l);animation:draw var(--t,.6s) ease-out forwards;animation-delay:var(--d,0s)}
 @keyframes draw{to{stroke-dashoffset:0}}
-.fade{opacity:0;animation:fade .3s forwards;animation-delay:var(--d,0s)}
+.fade{opacity:0;animation:fade .8s forwards;animation-delay:var(--d,0s)}
 @keyframes fade{to{opacity:1}}
 g.old{opacity:.28;transition:opacity .6s}
 #kofi{transition:transform .6s ease-in-out}
@@ -89,7 +90,7 @@ g.old{opacity:.28;transition:opacity .6s}
 .feed li{display:grid;grid-template-columns:2.8em minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--line);animation:fade .3s}
 .feed li:last-child{border:0}
 .feed .m{font-weight:700;color:var(--soft);font-variant-numeric:tabular-nums}
-.feed .ink{font-size:21px;margin-left:6px;white-space:nowrap}
+.feed .ink{font-size:23px;margin-left:8px;white-space:nowrap}
 .feed li.hot{font-size:17px}
 .feed li.hot .m{color:var(--red)}
 .feed li.hot .ink{font-size:24px}
@@ -190,7 +191,7 @@ const POIDS = {
   BU: { fin: 3, app: 3, sf: 3, tet: 2, pui: 2, vit: 2 }
 };
 const w = (p, k) => POIDS[p][k] || 0.5;
-const chanceVu = (p, k) => { const x = w(p, k); if (x === 3) return 0.9; if (x === 2) return 0.5; return ['tet', 'mar', 'tac'].includes(k) && p === 'AD' ? 0.15 : 0.5; };
+const chanceVu = (p, k) => { const x = w(p, k); if (x === 3) return 0.9; if (x === 2) return 0.5; return k === 'tet' && p === 'AD' ? 0.15 : ['mar', 'tac'].includes(k) && p === 'AD' ? 0.3 : 0.5; };
 const niveau = (vals, p) => { let s = 0, t = 0; for (const [k] of ATT) { s += vals[k] * w(p, k); t += w(p, k); } return s / t; };
 const EXP = 2, BRUIT = Math.max(4, 12 - 1.5 * EXP); // scout d'expérience 2 : bruit 9, « Solide » en 3 matchs
 const MORAL = { deprime: ['Déprimé', -7], doute: ['Dans le doute', -3], ok: ['Tout va bien', 0], confiance: ['En confiance', 4] };
@@ -216,19 +217,21 @@ const TRAITS = {
 /* ---------- textes des notes ---------- */
 const TX = {
   vit: [['rattrapé facilement par son vis-à-vis', 'part en profondeur, se fait reprendre'], ['vitesse correcte, sans plus', 'accélère, mais le latéral suit'], ['bon démarrage, prend le dos de la défense', 'prend 3 mètres à son défenseur sur 20 mètres'], ['laisse son latéral sur place dans la profondeur', 'avale 50 mètres balle au pied, personne ne suit']],
-  end: [['cramé, les mains sur les genoux'], ['coup de moins bien, marche un peu'], ['tient le rythme, fait encore les retours'], ['encore des sprints à fond, aucun signe de fatigue']],
+  end: [['cramé, les mains sur les genoux', 'ne suit pas la contre-attaque adverse'], ['coup de moins bien, marche un peu', 'revient défendre, mais en trottinant'], ['tient le rythme, fait encore les retours', 'presse le latéral jusqu\'au rond central'], ['encore des sprints à fond, aucun signe de fatigue', 'sprint de 60 mètres pour couper une contre-attaque']],
   pui: [['bousculé, trop court physiquement'], ['perd un duel épaule contre épaule'], ['tient bien sur ses appuis au contact'], ['gagne son duel, le défenseur rebondit sur lui']],
   dri: [['perd le ballon dès qu\'il tente', 'dribble raté, contre-attaque adverse'], ['dribble prévisible, contré', 'un crochet, puis il s\'emmêle'], ['bon dribble dans un petit espace', 'crochet court, il se crée la place'], ['élimine deux joueurs d\'un crochet', 'feinte de corps, le défenseur part au café']],
   pas: [['passe ratée, directement en touche', 'centre dans les tribunes'], ['passe simple, juste', 'centre trop près du gardien'], ['centre précis au second poteau', 'une-deux bien joué avec le latéral'], ['passe lumineuse entre les lignes', 'centre au cordeau sur la tête de l\'avant-centre']],
   fin: [['seul face au but, frappe au-dessus', 'frappe dévissée, loin du cadre'], ['frappe sur le gardien', 'frappe cadrée mais molle'], ['frappe croisée, belle parade du gardien', 'frappe sèche au premier poteau, sur le poteau'], ['frappe enroulée pleine lucarne : but !', 'plat du pied au ras du poteau : but !']],
   tet: [['rate complètement son timing aérien'], ['tête molle, sans danger'], ['bonne tête, cadrée'], ['monte plus haut que tout le monde, tête puissante']],
-  mar: [['oublie son joueur sur un centre'], ['laisse trop d\'espace à son vis-à-vis'], ['bon replacement défensif'], ['suit son ailier jusqu\'au bout, rien ne passe']],
-  tac: [['tacle raté, éliminé'], ['tacle en retard, sans faute'], ['bon tacle, propre'], ['tacle glissé parfait, ballon récupéré']],
+  mar: [['oublie son joueur sur un centre', 'son latéral passe dans son dos, centre dangereux'], ['laisse trop d\'espace à son vis-à-vis', 'se replace, mais un peu tard'], ['bon replacement défensif', 'ferme le couloir, le latéral recule'], ['suit son ailier jusqu\'au bout, rien ne passe', 'coupe la ligne de passe, ballon intercepté']],
+  tac: [['tacle raté, éliminé', 'jeté au sol, faute bête'], ['tacle en retard, sans faute', 'tente le tacle, ballon en touche'], ['bon tacle, propre', 'récupère le ballon dans les pieds'], ['tacle glissé parfait, ballon récupéré', 'récupère haut et lance l\'attaque']],
   vis: [['tête baissée, ne voit pas le partenaire seul'], ['joue souvent le premier choix'], ['bonne lecture, renverse le jeu'], ['voit l\'appel que personne n\'a vu']],
   app: [['reste planté, ne se démarque pas', 'appel trop tôt, hors-jeu'], ['appel classique, bien suivi', 'se démarque, mais trop tard'], ['appel croisé, bien senti', 'décroche au bon moment, se rend disponible'], ['appel parfait dans le dos, seul face au but', 'disparaît du marquage, réapparaît au second poteau']],
   sf: [['panique sous la pression, ballon perdu'], ['un peu précipité sous la pression'], ['lucide dans la surface'], ['pressé par trois joueurs, reste calme et ressort proprement']]
 };
 const TIER = ['faible', 'moyen', 'bon', 'très bon'];
+const ECHO = ['vit', 'dri', 'app', 'fin', 'pas', 'end', 'mar', 'tac'];
+const INCONNU = { lo: 20, hi: 90 };
 const tierOf = v => v < 55 ? 0 : v < 67 ? 1 : v < 78 ? 2 : 3;
 
 /* ---------- réponses d'entretien ---------- */
@@ -252,12 +255,13 @@ const PERS = {
 const QT = { D: ['Directe', 'beaucoup d\'info, confiance −0,5', 0.8, -0.5], I: ['Indirecte', 'info normale', 1, 0], A: ['Attentionnée', 'moitié d\'info, confiance +0,5', 1.6, 0.5] };
 
 /* ---------- semaine ---------- */
+// Deux semaines, un match de Kofi par week-end, des jours sans rien sur lui
 const SEM = [
-  { j: 'Lun', type: 'match', id: 0, dom: 'Leixões SC', ext: 'CD Feirense', comp: 'Liga 2, 12e journée', lieu: 'Matosinhos, ta région', cout: 80, jours: 1 },
-  { j: 'Mar', type: 'entretiens', jours: 1, cout: 0 },
-  { j: 'Mer', type: 'match', id: 1, dom: 'Académico de Viseu', ext: 'Leixões SC', comp: 'Liga 2, 13e journée', lieu: 'Viseu, même pays', cout: 220, jours: 1 },
-  { j: 'Jeu', type: 'match', id: 2, dom: 'Leixões SC', ext: 'FC Porto B', comp: 'Derby du Nord, gros match', lieu: 'Matosinhos, ta région', cout: 80, jours: 1, gros: 1 },
-  { j: 'Ven', type: 'rapport', jours: 0.5, cout: 0 }
+  { s: 14, j: 'Mer', avant: 'Lun, Mar : autres dossiers', type: 'match', id: 1, video: 1, dom: 'Académico de Viseu', ext: 'Leixões SC', comp: 'Vidéo d\'un match d\'octobre', lieu: 'au bureau, image moyenne', cout: 0, jours: 0.5 },
+  { s: 14, j: 'Sam', avant: 'Jeu, Ven : autres dossiers', type: 'match', id: 0, dom: 'Leixões SC', ext: 'CD Feirense', comp: 'Liga 2, 12e journée', lieu: 'Matosinhos, ta région', cout: 80, jours: 1 },
+  { s: 15, j: 'Mar', avant: 'Lun : repos', type: 'entretiens', jours: 1, cout: 0 },
+  { s: 15, j: 'Dim', avant: 'Mer à Sam : autres dossiers', type: 'match', id: 2, dom: 'Leixões SC', ext: 'FC Porto B', comp: 'Derby du Nord, gros match', lieu: 'Matosinhos, ta région', cout: 80, jours: 1, gros: 1 },
+  { s: 16, j: 'Lun', type: 'rapport', jours: 0.5, cout: 0 }
 ];
 
 /* ---------- état ---------- */
@@ -312,7 +316,7 @@ const certi = hw => hw > 15 ? ['Flou', 't-flou'] : hw > 8 ? ['Correct', 't-corre
 const coul = hw => hw > 15 ? 'var(--grey)' : hw > 8 ? 'var(--amber)' : hw > 5 ? 'var(--lime)' : 'var(--cyan)';
 function niveauFourchette(p) {
   let lo = 0, hi = 0, t = 0;
-  for (const [k] of ATT) { const f = fourchette(k) || { lo: 35, hi: 85 }; lo += f.lo * w(p, k); hi += f.hi * w(p, k); t += w(p, k); }
+  for (const [k] of ATT) { const f = fourchette(k) || INCONNU; lo += f.lo * w(p, k); hi += f.hi * w(p, k); t += w(p, k); }
   return [R(lo / t), R(hi / t)];
 }
 function statutTrait(n) {
@@ -324,7 +328,7 @@ function statutTrait(n) {
 
 /* ---------- simulation d'un match ---------- */
 function preparerMatch(def) {
-  const K = S.k, poste = def.id === 1 && K.poste2 && rnd() < 0.6 ? K.poste2 : 'AD';
+  const K = S.k, poste = def.id === 1 && K.poste2 && rnd() < 0.6 ? K.poste2 : 'AD', VID = def.video ? 0.8 : 1, BR = def.video ? BRUIT * 1.25 : BRUIT;
   const formeSd = K.traits.includes('Irrégulier') ? 12 : 5;
   const formeJour = gauss() * (K.traits.includes('Irrégulier') ? 8 : 2);
   const notes = [];
@@ -332,16 +336,22 @@ function preparerMatch(def) {
   S.prev = Object.fromEntries(ATT.map(a => [a[0], fourchette(a[0])]));
   let butsKofi = 0;
   for (const [k] of ATT) {
-    if (rnd() > chanceVu(poste, k)) continue;
+    if (rnd() > chanceVu(poste, k) * VID) continue;
     let fx = 0;
     for (const t of K.traits) fx += TRAITS[t].fx[k] || 0;
     if (def.gros && K.traits.includes('Se transcende')) fx += 6;
     if (def.gros && K.traits.includes('Fébrile')) fx -= 6;
     if (K.pf <= 2 && (k === 'pas' || k === 'fin')) fx -= 2.5;
-    const ind = K.v[k] + moralFx() + fx + formeJour + gauss() * formeSd + gauss() * BRUIT;
+    const ind = K.v[k] + moralFx() + fx + formeJour + gauss() * formeSd + gauss() * BR;
     const ti = tierOf(ind);
     if (k === 'fin' && ti === 3) butsKofi++;
-    notes.push({ k, ti, txt: pick(TX[k][ti]), tags: [[AN[k], ti >= 2 ? 'pos' : ti === 0 ? 'neg' : '']], apply: () => { S.obs[k].push(ind); S.vuMatch.push(k); }, but: k === 'fin' && ti === 3 });
+    const t1 = pick(TX[k][ti]);
+    notes.push({ k, ti, txt: t1, tags: [[AN[k], ti >= 2 ? 'pos' : ti === 0 ? 'neg' : '']], apply: () => { S.obs[k].push(ind); S.vuMatch.push(k); }, but: k === 'fin' && ti === 3 });
+    // deuxième action du même genre dans le match : même indice, autre moment (n'ajoute pas d'observation)
+    if (ECHO.includes(k) && rnd() < 0.65) {
+      const t2i = tierOf(ind + gauss() * 5), alt = TX[k][t2i].filter(x => x !== t1);
+      notes.push({ k, ti: t2i, txt: pick(alt.length ? alt : TX[k][t2i]), tags: [[AN[k], '']], apply: () => {}, but: k === 'fin' && t2i === 3 });
+    }
   }
   for (const t of K.traits) {
     const T = TRAITS[t];
@@ -362,7 +372,7 @@ function preparerMatch(def) {
   if (rnd() < 0.2) { const bon = K.h.dis >= 45; notes.push({ txt: bon ? 'se fait découper, reste calme et se relève' : 'dispute avec un adversaire, l\'arbitre le calme', tags: [['Discipline', bon ? 'pos' : 'neg']], apply: () => S.hobs.dis.push({ v: K.h.dis + gauss() * 12, sd: 14 }) }); }
   const adv = ['le n°8 adverse, gros volume de jeu', 'le latéral gauche d\'en face, très rapide', 'le gardien adverse, 17 ans, réflexes étonnants', 'le n°10 adverse, gaucher élégant'];
   const av = adv[(def.id + Math.floor(rnd() * 2)) % adv.length];
-  notes.push({ txt: 'à revoir : ' + av, tags: [['À revoir', '']], apply: () => { if (!S.revoir.includes(av)) S.revoir.push(av); } });
+  notes.push({ revoir: av + ' (' + (def.video ? 'vidéo' : def.ext === 'Leixões SC' ? def.dom : def.ext) + ')', txt: 'remarqué : ' + av, tags: [['À revoir', '']], apply: () => {} });
   if (def.gros) notes.push({ txt: 'le « jeune loup » est en tribune, deux rangs devant toi', tags: [['Rival', '']], apply: () => {} });
   // créneaux : début et fin de match à part, le reste réparti dans les deux mi-temps
   const fix = notes.filter(n => n.debut), fins = notes.filter(n => n.fin), rest = shuffle(notes.filter(n => !n.debut && !n.fin));
@@ -389,7 +399,7 @@ const ongletDe = n => ({ avantMatch: 'match', choixPers: 'entretien', decision: 
 const virg = x => String(x).replace('.', ',');
 function barre() {
   const e = SEM[S.etape];
-  $('bar').innerHTML = `<span>Dossier · <b>Kofi Mensah</b></span><span>${e ? e.j : 'Ven'} · <b>${virg(S.jours)}</b>/5 j · <b>${S.euros}</b> €</span>`;
+  $('bar').innerHTML = `<span>Dossier · <b>Kofi Mensah</b></span><span>S${e ? e.s : 16} · ${e ? e.j : 'Lun'} · <b>${virg(S.jours)}</b> j · <b>${S.euros}</b> €</span>`;
   const libre = ['agenda', 'fiche', 'titre'].includes(ECR) && S.etape > 0;
   const on = ongletDe(ECR);
   $('tabs').innerHTML = ONGLETS.map(([id, nm]) => `<button type="button" data-t="${id}" class="${id === on ? 'on' : ''} ${libre && ['titre', 'agenda', 'fiche'].includes(id) && id !== on ? 'go' : ''}">${nm}</button>`).join('');
@@ -420,14 +430,14 @@ function encre(svg, items) {
   for (const it of items) {
     if (it.text) {
       const e = el('text', { x: it.x, y: it.y, 'font-size': it.size || 18, fill: it.color || 'var(--pen)', class: 'fade', 'text-anchor': it.anchor || 'start' });
-      e.textContent = it.text; e.style.setProperty('--d', t + 's'); svg.appendChild(e); continue;
+      e.textContent = it.text; e.style.setProperty('--d', (t + 0.2) + 's'); svg.appendChild(e); t += 0.3; continue;
     }
     const e = el('path', { d: it.d, class: 'pen ' + (it.c || ''), 'stroke-width': it.w || 2.4 });
     svg.appendChild(e);
     if (it.dash) { e.setAttribute('stroke-dasharray', it.dash); e.classList.add('fade'); e.style.setProperty('--d', t + 's'); t += 0.15; continue; }
-    const L = Math.ceil(e.getTotalLength()), dur = Math.min(0.6, 0.12 + L / 650);
+    const L = Math.ceil(e.getTotalLength()), dur = Math.min(1.6, 0.45 + L / 220);
     e.classList.add('draw'); e.style.setProperty('--l', L); e.style.setProperty('--t', dur + 's'); e.style.setProperty('--d', t + 's');
-    t += it.lead ? dur * 0.85 : 0.04;
+    t += it.lead ? dur * 0.9 : 0.15;
   }
 }
 const croix = (x, y, s = 6, c = 'red') => [{ d: wob(seg(x - s, y - s, x + s, y + s, 2), 0.6), w: 3, c }, { d: wob(seg(x + s, y - s, x - s, y + s, 2), 0.6), w: 3, c }];
@@ -455,7 +465,9 @@ function cage(svg) {
   svg.appendChild(el('line', { x1: GX - 30, y1: GB, x2: GX + GW + 30, y2: GB, stroke: 'var(--soft)', 'stroke-width': 1.5 }));
   svg.appendChild(el('path', { d: `M${GX} ${GB}V${GT}H${GX + GW}V${GB}`, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 4, 'stroke-linejoin': 'round' }));
 }
-const MOTS = [['bof', '??', 'raté'], ['moyen', 'sans plus', 'correct'], ['bien', 'oui', 'solide'], ['!!', 'explosif', 'top !']];
+const SIGNE = ['−', '=', '+', '++'];
+const annot = n => `${AN[n.k].toLowerCase()} ${SIGNE[n.ti]}`;
+const couleurPitch = ti => ti >= 2 ? '#bfe2ff' : ti === 0 ? '#ffc2b8' : '#ffffff';
 const couleurTier = ti => ti >= 2 ? 'var(--blue)' : ti === 0 ? 'var(--red)' : 'var(--pen)';
 // Dessine l'action d'une note sur le terrain ; renvoie la position finale de Kofi
 function dessiner(n, svg, gsvg, pos) {
@@ -481,7 +493,7 @@ function dessiner(n, svg, gsvg, pos) {
     default: return pos;
   }
   const lx = clamp(fin[0] + (fin[0] > 300 ? -8 : 10), 18, 380), ly = clamp(fin[1] + (fin[1] > 130 ? -14 : 24), 26, 250);
-  it.push({ text: `${n.min}' ${n.w}`, x: lx, y: ly, size: 24, color: couleurTier(ti), anchor: fin[0] > 300 ? 'end' : 'start' });
+  it.push({ text: `${n.min}' ${n.w}`, x: lx, y: ly, size: 26, color: couleurPitch(ti), anchor: fin[0] > 300 ? 'end' : 'start' });
   encre(g, it);
   return fin;
 }
@@ -499,11 +511,14 @@ function tirSurCage(gsvg, n) {
 
 const AVA = `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#cfc6b4"/><path d="M12 100c4-24 18-32 38-32s34 8 38 32z" fill="#c8102e"/><path d="M50 68v32" stroke="#fff" stroke-width="7"/><path d="M40 70l10 11 10-11" fill="none" stroke="#fff" stroke-width="3"/><ellipse cx="50" cy="44" rx="18" ry="22" fill="#6b4430"/><path d="M32 38c2-15 11-21 19-21s17 5 18 20c-6-7-11-9-19-9s-13 3-18 10z" fill="#1d1712"/><path d="M43 55q7 5 14 0" fill="none" stroke="#3a2418" stroke-width="2" stroke-linecap="round"/><circle cx="43" cy="45" r="2" fill="#1d1712"/><circle cx="57" cy="45" r="2" fill="#1d1712"/></svg>`;
 
+// Un attribut non vu peut être très bas comme très haut : il compte pour 20 à 90
 function famille(f) {
-  const fs = ATT.filter(a => a[2] === f).map(a => fourchette(a[0])).filter(Boolean);
-  if (!fs.length) return null;
-  const lo = R(fs.reduce((a, x) => a + x.lo, 0) / fs.length), hi = R(fs.reduce((a, x) => a + x.hi, 0) / fs.length);
-  return { lo, hi, hw: fs.reduce((a, x) => a + x.hw, 0) / fs.length, vus: fs.length };
+  const ks = ATT.filter(a => a[2] === f), fs = ks.map(a => fourchette(a[0]));
+  const vus = fs.filter(Boolean).length;
+  if (!vus) return null;
+  const all = fs.map(x => x || INCONNU);
+  const lo = R(all.reduce((a, x) => a + x.lo, 0) / all.length), hi = R(all.reduce((a, x) => a + x.hi, 0) / all.length);
+  return { lo, hi, hw: (hi - lo) / 2, vus, nv: ks.length - vus };
 }
 const opa = hw => hw > 15 ? 0.3 : hw > 8 ? 0.55 : hw > 5 ? 0.8 : 1;
 function bande(f, prev, vrai) {
@@ -526,7 +541,7 @@ function carteFamilles(opts = {}) {
     return `<button type="button" class="fam" data-f="${f}">${nouv ? '<span class="nw ink r">+</span>' : ''}<div class="nm">${nm}</div>
       <div class="rv ${x ? '' : 'unk'}">${x ? (opts.verite ? vrai : '≈ ' + R((x.lo + x.hi) / 2)) : '?'}</div>
       ${bande(x, prev && x && (prev.lo !== x.lo || prev.hi !== x.hi) ? prev : null, vrai)}
-      <div class="cx"><span>${x ? `entre ${x.lo} et ${x.hi}` : 'pas encore vu'}</span><span>${x ? certi(x.hw)[0] : ''}</span></div></button>`;
+      <div class="cx"><span>${x ? `entre ${x.lo} et ${x.hi}` : 'pas encore vu'}</span><span>${x ? (x.nv ? `${x.nv} non vu${x.nv > 1 ? 's' : ''}` : certi(x.hw)[0]) : ''}</span></div></button>`;
   }).join('')}</div><div id="det"></div>`;
 }
 function brancherFamilles(opts = {}) {
@@ -548,19 +563,19 @@ const VUES = {
       <dl><dt>Né</dt><dd>3 mai 2007, Kumasi (Ghana)</dd><dt>Club</dt><dd>Leixões SC (Liga 2), n° 7</dd><dt>Taille</dt><dd>1,76 m · 68 kg</dd><dt>Famille</dt><dd>Ses parents, installés à Matosinhos</dd><dt>Suivi aussi par</dt><dd>Benfica B</dd></dl></div>
       <div class="card"><h2>La mission · notes au stylet</h2><ul class="wants">
         <li><b>Le club</b><span class="ink">FC Famalicão veut ton avis sur Kofi</span></li>
-        <li><b>Toi</b><span class="ink">3 matchs, 2 entretiens, 1 rapport</span></li>
+        <li><b>Toi</b><span class="ink">2 semaines : 1 vidéo, 2 matchs, 2 entretiens</span></li>
         <li><b>En match</b><span class="ink r">tu ne fais que lire la tablette</span></li>
-        <li><b>Vendredi</b><span class="ink b">son potentiel, et on signe ou pas ?</span></li></ul></div>
+        <li><b>À la fin</b><span class="ink b">son potentiel, et on signe ou pas ?</span></li></ul></div>
       <p class="small soft">Scout d'expérience 2 sur 5 · confiance du club 50 sur 100 · un match dure 30 secondes. Joueur inventé, clubs réels.</p>`;
     foot([[o.retour ? 'Retour à la semaine' : 'Commencer la semaine', () => ecran('agenda')]]);
   },
   agenda() {
-    const lib = x => x.type === 'match' ? `${x.dom} – ${x.ext}` : x.type === 'entretiens' ? 'Deux entretiens à Matosinhos' : 'Rapport pour le club';
-    const sous = x => x.type === 'match' ? `${x.comp} · ${x.lieu} · ${x.cout} €` : x.type === 'entretiens' ? '0,5 jour chacun · à toi de choisir qui' : '0,5 jour · ton verdict sur Kofi';
-    $('app').innerHTML = `<h1>Ta semaine</h1><p class="meta">Semaine 14 · les jours sont ta vraie limite</p>
-    <div class="card"><ul class="tl">${SEM.map((x, i) => `<li class="${i < S.etape ? 'done' : i === S.etape ? 'now' : ''}"><span class="d">${x.j}</span><span><b style="font-weight:600">${esc(lib(x))}</b><br><span class="small soft">${esc(sous(x))}</span>${x.gros ? '<br><span class="ink r" style="font-size:19px">gros match !</span>' : ''}</span><span class="tag">${i < S.etape ? 'fait' : virg(x.jours) + ' j'}</span></li>`).join('')}</ul></div>`;
+    const lib = x => x.type === 'match' ? `${x.video ? 'Vidéo · ' : ''}${x.dom} – ${x.ext}` : x.type === 'entretiens' ? 'Deux entretiens à Matosinhos' : 'Rapport pour le club';
+    const sous = x => x.type === 'match' ? `${x.comp} · ${x.lieu}${x.cout ? ' · ' + x.cout + ' €' : ''}` : x.type === 'entretiens' ? '0,5 jour chacun · à toi de choisir qui' : '0,5 jour · ton verdict sur Kofi';
+    $('app').innerHTML = `<h1>Tes deux semaines</h1><p class="meta">Semaines 14 et 15 · Kofi joue une fois par week-end</p>
+    <div class="card"><ul class="tl">${SEM.map((x, i) => `${i === 0 || SEM[i - 1].s !== x.s ? `<li style="border:0;padding-bottom:0"><span></span><b>Semaine ${x.s}</b><span></span></li>` : ''}${x.avant ? `<li class="${i <= S.etape ? 'done' : ''}" style="opacity:.45;padding:6px 0"><span></span><span class="small">${x.avant}</span><span></span></li>` : ''}<li class="${i < S.etape ? 'done' : i === S.etape ? 'now' : ''}"><span class="d">${x.j}</span><span><b style="font-weight:600">${esc(lib(x))}</b><br><span class="small soft">${esc(sous(x))}</span>${x.gros ? '<br><span class="ink r" style="font-size:19px">gros match !</span>' : ''}</span><span class="tag">${i < S.etape ? 'fait' : virg(x.jours) + ' j'}</span></li>`).join('')}</ul></div>`;
     const e = SEM[S.etape];
-    const go = e.type === 'match' ? ['Aller au stade', () => ecran('avantMatch')] : e.type === 'entretiens' ? ['Choisir les entretiens', () => ecran('choixPers')] : ['Écrire le rapport', () => ecran('rapport')];
+    const go = e.type === 'match' ? [e.video ? 'Lancer la vidéo' : 'Aller au stade', () => ecran('avantMatch')] : e.type === 'entretiens' ? ['Choisir les entretiens', () => ecran('choixPers')] : ['Écrire le rapport', () => ecran('rapport')];
     foot(S.etape ? [['Fiche', () => ecran('fiche', { retour: 1 }), 'alt'], go] : [go]);
   },
   avantMatch() {
@@ -568,9 +583,9 @@ const VUES = {
     M = preparerMatch(e);
     $('app').innerHTML = `<h1>${esc(e.dom)} – ${esc(e.ext)}</h1><p class="meta">${esc(e.comp)} · ${esc(e.lieu)}</p>
     <div class="card"><p style="margin:0">30 secondes : deux mi-temps de 15 s, une pause à la mi-temps. Les actions de Kofi se dessinent sur le terrain, ses frappes sur la cage, et tes notes tombent dans le fil.</p>
-    <p class="ink r" style="font-size:22px;margin:8px 0 0">chaque note n'est qu'un indice !</p></div>
+    <p class="ink r" style="font-size:22px;margin:8px 0 0">${e.video ? 'image moyenne, caméra large : tu verras moins bien' : 'chaque note n\'est qu\'un indice !'}</p></div>
     ${e.gros ? '<div class="verdict r"><div class="ink">gros match ce soir</div><div class="small soft" style="margin-top:4px">Certains se transcendent dans les derbys, d\'autres disparaissent. C\'est le seul soir où tu peux le voir.</div></div>' : ''}`;
-    foot([['Coup d\'envoi', () => { S.jours += e.jours; S.euros += e.cout; ecran('match'); }]]);
+    foot([[e.video ? 'Lecture' : 'Coup d\'envoi', () => { S.jours += e.jours; S.euros += e.cout; ecran('match'); }]]);
   },
   match() {
     const e = M.def;
@@ -602,7 +617,7 @@ const VUES = {
       $('clk').style.width = (cur / 90 * 100) + '%';
       $('mn').textContent = R(cur) + "'";
       while (ni < M.notes.length && M.notes[ni].min <= cur) {
-        const n = M.notes[ni++]; n.apply(); if (n.ti != null) n.w = pick(MOTS[n.ti]); n.mot = mot(n); shown.push(n);
+        const n = M.notes[ni++]; n.apply(); if (n.ti != null) n.w = annot(n); n.mot = mot(n); shown.push(n);
         if (n.k) placer(dessiner(n, P, G, pos));
         draw();
       }
@@ -626,6 +641,23 @@ const VUES = {
       S.journal.push({ e, sc: sd + ' – ' + se, notes: shown.filter(n => n.tags[0][0] !== 'Score').map(n => ({ min: n.min, txt: n.txt })) });
       if (S.moralSignes >= 2 && !S.moralSu) S.moralSu = 'signes';
       $('mn').textContent = "90' · terminé";
+      const rep = shown.filter(n => n.revoir);
+      if (rep.length) {
+        $('app').insertAdjacentHTML('afterbegin', `<div class="card" id="pistes" style="border-color:var(--ink)"><h2>Fin du match · joueurs repérés</h2>${rep.map((n, i) => `<div id="pi${i}" style="padding:6px 0"><span class="ink" style="font-size:22px">${esc(n.revoir)}</span><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="tag" data-a="liste" data-i="${i}" style="border:0;min-height:34px;cursor:pointer">Ajouter à ma liste</button><button class="tag b" data-a="creuser" data-i="${i}" style="border:0;min-height:34px;cursor:pointer">Creuser un peu · 0,5 j</button><button class="tag" data-a="non" data-i="${i}" style="border:0;min-height:34px;cursor:pointer;background:transparent">Laisser</button></div></div>`).join('')}</div>`);
+        $('pistes').onclick = ev => {
+          const b = ev.target.closest('[data-a]'); if (!b) return;
+          const n = rep[+b.dataset.i], box = $('pi' + b.dataset.i), a = b.dataset.a;
+          if (a === 'non') { box.innerHTML = `<span class="small soft">${esc(n.revoir)} : laissé de côté</span>`; return; }
+          let txt = n.revoir;
+          if (a === 'creuser') {
+            S.jours += 0.5; barre();
+            const age = 16 + Math.floor(rnd() * 4), c = R(55 + gauss() * 8);
+            txt += ` · ${age} ans, niveau ${c - 12} à ${c + 12}, ${pick(['à suivre de près', 'intéressant, sans plus', 'gros potentiel physique', 'technique au-dessus du lot'])}`;
+          }
+          if (!S.revoir.includes(txt)) S.revoir.push(txt);
+          box.innerHTML = `<span class="ink b" style="font-size:21px">✓ ${esc(txt)}</span>`;
+        };
+      }
       foot([['Fin du match · voir la fiche', () => { S.etape++; ecran('fiche', { apres: 1 }); }]]);
     }
   },
@@ -643,14 +675,15 @@ const VUES = {
     <div class="chars" style="margin-top:12px"><div>Pied faible<b>${pfr} / 5</b></div><div>Moral<b style="font-size:14px;white-space:normal">${esc(mor)}</b></div><div>Exigence<b style="font-size:14px;white-space:normal">${S.exig ? 'temps de jeu' : '?'}</b></div></div>
     <h3>Caractère</h3>${caractere(false)}
     <h3>Ton idée du potentiel</h3><p class="small soft">Facultatif ici, tu pourras la changer jusqu'au rapport. Le jeu ne l'affiche jamais.</p>${curseur()}
-    ${S.journal.length ? `<details style="margin-top:6px"><summary>Carnet des matchs${S.revoir.length ? ' et joueurs à revoir' : ''}</summary>${S.journal.map(j => `<p style="margin:10px 0 2px"><b>${esc(j.e.dom)} – ${esc(j.e.ext)}</b> <span class="soft">${j.sc}</span></p><ul class="feed">${j.notes.map(n => `<li><span class="m">${n.min}'</span><span class="small">${esc(n.txt)}</span></li>`).join('')}</ul>`).join('')}${S.revoir.length ? `<p class="ink" style="font-size:20px;margin-top:8px">à revoir : ${S.revoir.map(esc).join(' · ')}</p>` : ''}</details>` : ''}`;
+    <h3>Joueurs à aller voir</h3>${S.revoir.length ? `<ul class="wants">${S.revoir.map(r => `<li><b>Piste</b><span class="ink">${esc(r)}</span></li>`).join('')}</ul>` : '<p class="small soft">À la fin d\'un match, tu peux ajouter ici un joueur repéré, ou creuser un peu la piste.</p>'}
+    ${S.journal.length ? `<details style="margin-top:14px"><summary>Carnet des matchs</summary>${S.journal.map(j => `<p style="margin:10px 0 2px"><b>${esc(j.e.dom)} – ${esc(j.e.ext)}</b> <span class="soft">${j.sc}</span></p><ul class="feed">${j.notes.map(n => `<li><span class="m">${n.min}'</span><span class="small">${esc(n.txt)}</span></li>`).join('')}</ul>`).join('')}</details>` : ''}`;
     brancherFamilles(o); brancherCurseur();
     foot([[o.retour ? 'Retour à la semaine' : 'Continuer la semaine', () => ecran('agenda')]]);
   },
   choixPers() {
     const fait = S.entretiens || [];
     if (fait.length >= 2) { S.etape++; return ecran('fiche', {}); }
-    $('app').innerHTML = `<h1>Entretien ${fait.length + 1} sur 2</h1><p class="meta">Mardi, à Matosinhos. Tu as le temps de voir deux personnes, pas trois. On tire 5 questions, tu en poses 3.</p>
+    $('app').innerHTML = `<h1>Entretien ${fait.length + 1} sur 2</h1><p class="meta">Mardi de la semaine 15, à Matosinhos. Tu as le temps de voir deux personnes, pas trois. On tire 5 questions, tu en poses 3.</p>
     ${Object.entries(PERS).map(([id, p]) => `<button class="q" data-p="${id}" ${fait.includes(id) ? 'disabled' : ''}><span class="tag">Fiabilité ${virg(p.fiab)}</span><br><b>${p.titre}</b><br><span class="small soft">${p.biais}</span>${id === 'parents' ? '<br><span class="ink b" style="font-size:19px">leur confiance pèsera sur la signature</span>' : ''}</button>`).join('')}`;
     document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => ecran('entretien', b.dataset.p));
     foot([]);
@@ -685,7 +718,7 @@ const VUES = {
   },
   rapport() {
     const nf = niveauFourchette('AD');
-    $('app').innerHTML = `<h1>Ton rapport</h1><p class="meta">Vendredi. Le club lit ce que tu envoies, pas ce que tu penses.</p>
+    $('app').innerHTML = `<h1>Ton rapport</h1><p class="meta">Lundi, semaine 16. Le club lit ce que tu envoies, pas ce que tu penses.</p>
     <div class="card lvl"><div class="ava s">${AVA}</div><div><b>Kofi Mensah, 19 ans</b><div class="small soft">${Object.keys(S.tr).map(t => t + (statutTrait(t) === 'confirmé' ? ' ✓' : ' ?')).join(', ') || 'aucun trait noté'}</div></div><div><div class="small soft" style="text-align:right">Niveau</div><div class="v">${nf[0]}–${nf[1]}</div></div></div>
     <h3>Son potentiel</h3><p class="small soft">Engage-toi : une fourchette serrée rapporte plus si elle est juste, et coûte cher si elle est fausse. Vers 23 ans, on saura.</p>${curseur()}
     <h3>Ta recommandation</h3><div class="seg"><button id="r1" class="${S.reco === true ? 'on' : ''}">Le signer</button><button id="r0" class="${S.reco === false ? 'on' : ''}">Ne pas le signer</button></div>`;
@@ -702,7 +735,7 @@ const VUES = {
     for (const t of K.traits) val *= 1 + (TRAITS[t].val ? TRAITS[t].val / 100 : TRAITS[t].pos ? 0.1 : -0.1);
     val *= 1.1; // gaucher
     const mv = x => x.toFixed(1).replace('.', ',') + ' M€';
-    let html = `<h1>La décision</h1><p class="meta">Vendredi soir</p>`;
+    let html = `<h1>La décision</h1><p class="meta">Fin de la semaine 16</p>`;
     if (!S.reco) {
       S.signe = 'benfica';
       html += `<div class="verdict r"><div class="ink">tu déconseilles la signature</div><div class="small soft" style="margin-top:4px">Le club range ton rapport. Quelques jours plus tard, Benfica B fait signer Kofi pour environ ${mv(val)}.</div></div>`;
