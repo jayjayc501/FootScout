@@ -18,14 +18,16 @@ pour le compte du FC Famalicão, avec Benfica B en concurrent.
 
 1. S14 lundi : trois noms sur le bureau. Kofi est le dossier principal ; les deux autres (dont un latéral
    gauche demandé par le président) peuvent être mis de côté pour aller les voir.
-2. Ensuite, jour par jour (la semaine en cours s'affiche en petits carrés en haut de l'agenda) (8 jours où tu as la main, les autres partent dans tes autres dossiers), tu choisis :
+2. Ensuite, jour par jour : 8 jours où tu as la main, les autres partent dans tes autres dossiers. La semaine
+   en cours reste affichée en petits carrés en haut de l'écran. Chaque jour, tu choisis :
    - le résumé vidéo de l'agent (une fois) : actions choisies, flatteuses (indices +6, ratés coupés) ;
    - un entretien avec Kofi, ses parents ou l'entraîneur des jeunes (chacun une fois). Chaque entretien a un
      lieu, une entrée en matière (une seule plaît), un signe à observer (qui pointe 7 fois sur 10 vers un sujet
      sensible), deux sujets sensibles cachés, et un secret confié si la confiance finit à 3,5 ou plus ;
    - la recherche de pistes dans la base (une fois) ;
    - aller voir jouer un joueur mis de côté, les jours où il joue (40 €, plus précis), ou regarder ses
-     séquences vidéo au bureau (moins sûr) : ses actions se dessinent au stylet comme pour Kofi ;
+     séquences vidéo au bureau (moins sûr) : ses actions se dessinent au stylet comme pour Kofi, et c'est
+     toi qui donnes ton avis, le jeu ne te donne pas de fourchette ;
    - avancer sur tes autres dossiers.
    Samedi S14 et dimanche S15, Kofi joue (Feirense, puis le derby contre le FC Porto B) : tu y vas ou non.
    Un match dure 30 secondes ; on ne fait que lire les notes, les actions se dessinent au stylet.

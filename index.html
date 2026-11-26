@@ -157,7 +157,7 @@ g.old text{display:none}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg button{min-height:48px;border-radius:24px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
 .seg button.on{background:var(--ink);color:var(--screen);border-color:var(--ink)}
-.wk{margin:0 0 14px}.wkh{font-size:12px;font-weight:700;color:var(--soft);margin-bottom:6px;display:flex;justify-content:space-between}
+.wk{padding:0 16px 10px}.wkr div{aspect-ratio:auto!important;height:36px}.wkh{font-size:12px;font-weight:700;color:var(--soft);margin-bottom:6px;display:flex;justify-content:space-between}
 .wkr{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .wkr div{aspect-ratio:1;border-radius:9px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10px;line-height:1.1;color:var(--soft);text-align:center;overflow:hidden}
 .wkr div b{font-size:12px;color:var(--ink)}
@@ -184,7 +184,7 @@ details summary{cursor:pointer;color:var(--soft);font-weight:600}
 </head>
 <body>
 <div class="device"><div class="screen">
-  <div class="top"><div class="bar" id="bar"></div><div class="tabs" id="tabs"></div></div>
+  <div class="top"><div class="bar" id="bar"></div><div class="tabs" id="tabs"></div><div id="wk"></div></div>
   <div class="main" id="app"></div>
   <div class="foot" id="foot"></div>
 </div></div>
@@ -397,7 +397,7 @@ function semaineHtml() {
   const D = DAYS[S.jour], sw = D.s;
   return `<div class="wk"><div class="wkh"><span>Semaine ${sw}</span><span>${S.jour} / ${DAYS.length - 1} jours joués</span></div><div class="wkr">${JN.map(j => {
     const di = DAYS.findIndex(x => x.s === sw && x.j === j);
-    if (di < 0) { const pass = JN.indexOf(j) < JN.indexOf(D.j); return `<div class="off"><b>${j}</b>${pass ? '' : ''}<span>${j === 'Dim' ? 'repos' : 'autres'}</span></div>`; }
+    if (di < 0) { const pass = JN.indexOf(j) < JN.indexOf(D.j); return `<div class="off"><b>${j}</b><span>${sw === 16 ? '' : j === 'Dim' ? 'repos' : 'autres'}</span></div>`; }
     const x = DAYS[di], cl = di < S.jour ? 'done' : di === S.jour ? 'now' : '';
     const lab = di < S.jour ? court(S.fait[di]) : x.type === 'match' ? '<span class="mt">match</span>' : x.type === 'rapport' ? 'rapport' : di === S.jour ? 'auj.' : 'libre';
     return `<div class="${cl}"><b>${j}</b><span>${lab}</span></div>`;
@@ -616,6 +616,7 @@ const virg = x => String(x).replace('.', ',');
 function barre() {
   const e = DAYS[S.jour] || DAYS[DAYS.length - 1];
   $('bar').innerHTML = `<span>Dossier · <b>${ECR === 'bureau' ? '…' : 'Kofi Mensah'}</b></span><span>S${ECR === 'bureau' ? 14 : e.s} · ${ECR === 'bureau' ? 'Lun' : e.j} · <b>${virg(S.jours)}</b> j · <b>${S.euros}</b> €</span>`;
+  $('wk').innerHTML = ECR === 'bureau' ? '' : semaineHtml();
   const libre = ['agenda', 'fiche', 'titre'].includes(ECR);
   const on = ongletDe(ECR);
   $('tabs').innerHTML = ONGLETS.map(([id, nm]) => `<button type="button" data-t="${id}" class="${id === on ? 'on' : ''} ${libre && ['titre', 'agenda', 'fiche'].includes(id) && id !== on ? 'go' : ''}">${nm}</button>`).join('');
@@ -837,7 +838,7 @@ const VUES = {
       opts.push({ t: 'Avancer sur tes autres dossiers', s: 'la journée passe, rien de neuf sur Kofi', go: () => { finJour('autres dossiers'); ecran('agenda'); }, alt: 1 });
     }
     const nom = { Lun: 'lundi', Mar: 'mardi', Mer: 'mercredi', Jeu: 'jeudi', Ven: 'vendredi', Sam: 'samedi', Dim: 'dimanche' };
-    $('app').innerHTML = `${semaineHtml()}<h1>${D.type === 'rapport' ? 'Le jour du rapport' : 'Que fais-tu aujourd\'hui ?'}</h1><p class="meta">Semaine ${D.s}, ${nom[D.j]} · ${DAYS.length - 1 - d} jour${DAYS.length - 1 - d > 1 ? 's' : ''} avant le rapport</p>
+    $('app').innerHTML = `<h1>${D.type === 'rapport' ? 'Le jour du rapport' : 'Que fais-tu aujourd\'hui ?'}</h1><p class="meta">Semaine ${D.s}, ${nom[D.j]} · ${DAYS.length - 1 - d} jour${DAYS.length - 1 - d > 1 ? 's' : ''} avant le rapport</p>
     <div id="opts">${opts.map((o, k) => `<button class="q" data-o="${k}" style="${o.alt ? 'opacity:.75' : ''}">${o.vis ? '<span class="tag b">piste mise de côté</span><br>' : ''}<b>${esc(o.t)}</b><br><span class="small soft">${esc(o.s)}</span></button>`).join('')}</div>
     <h3>Tes deux semaines</h3>
     <div class="card"><ul class="tl">${DAYS.map((x, i) => `${i === 0 || DAYS[i - 1].s !== x.s ? `<li style="border:0;padding-bottom:0"><span></span><b>Semaine ${x.s}</b><span></span></li>` : ''}${x.avant ? `<li class="${i <= d ? 'done' : ''}" style="opacity:.45;padding:6px 0"><span></span><span class="small">${x.avant}</span><span></span></li>` : ''}<li class="${i < d ? 'done' : i === d ? 'now' : ''}"><span class="d">${x.j}</span><span>${i < d ? `<b style="font-weight:600">${esc(S.fait[i] || '')}</b>` : i === d ? '<b style="font-weight:600">aujourd\'hui</b>' : x.type === 'match' ? `<b style="font-weight:600">${esc(MATCHS[x.m].dom)} – ${esc(MATCHS[x.m].ext)}</b>` : x.type === 'rapport' ? '<b style="font-weight:600">rapport pour le club</b>' : '<span class="soft">libre</span>'}${i >= d && joueurs(i).length ? `<br><span class="small soft">${joueurs(i).map(p => esc(p.nom)).join(', ')} ${joueurs(i).length > 1 ? 'jouent' : 'joue'}</span>` : ''}${x.gros && i >= d ? '<br><span class="ink r" style="font-size:19px">gros match !</span>' : ''}</span><span>${i < d ? '<span class="tag">fait</span>' : ''}</span></li>`).join('')}</ul></div>`;
@@ -966,12 +967,16 @@ const VUES = {
     let pos = [150, 214]; const placer = q => { pos = q; kg.setAttribute('transform', `translate(${q[0]} ${q[1]})`); }; placer(pos);
     const shown = []; let k = 0, tout = false;
     const fin = () => {
-      const lo = r.c - r.hw, hi = r.c + r.hw;
-      const prec = S.vu[p.i] && !vid ? '' : '';
-      S.vu[p.i] = `${vid ? 'en vidéo' : 'vu en vrai'} : niveau ${lo} à ${hi}, ${r.avis}`;
       $('mn').textContent = vid ? 'fin des séquences' : "90' · terminé";
-      $('res').innerHTML = `<div class="verdict"><div class="ink">niveau ${lo} à ${hi} · ${esc(r.avis)}</div><div class="small soft" style="margin-top:4px">${vid ? 'Des séquences choisies par son club : utile, mais moins sûr que de le voir en vrai.' : 'Un seul match : une impression, pas une certitude. Mais tu l\'as vu de tes yeux.'}${prec}</div></div>`;
-      foot([['Retour à l\'agenda', () => { finJour(`${vid ? 'vidéo de' : 'vu'} ${p.nom}`); ecran('agenda'); }]]);
+      const AV = [['rare', 'Il a quelque chose de rare'], ['suivre', 'Bon joueur, à suivre'], ['moyen', 'Correct, sans plus'], ['non', 'Pas pour nous']];
+      $('res').innerHTML = `<h3>Ton avis</h3><p class="small soft" style="margin-top:-4px">${vid ? 'Des séquences choisies par son club : utile, mais moins sûr que de le voir en vrai.' : 'Un seul match : une impression, pas une certitude.'} À toi de juger, d'après tes notes.</p><div class="seg4" id="avis">${AV.map(([k, t]) => `<button data-av="${k}"><b>${t}</b></button>`).join('')}</div>`;
+      foot([['Retour à l\'agenda', () => {}, '', true]]);
+      $('avis').onclick = ev => {
+        const b = ev.target.closest('[data-av]'); if (!b) return;
+        document.querySelectorAll('[data-av]').forEach(x => x.classList.toggle('on', x === b));
+        S.vu[p.i] = `${vid ? 'vu en vidéo' : 'vu en vrai'} · ton avis : ${b.innerText.toLowerCase()}`;
+        foot([['Retour à l\'agenda', () => { finJour(`${vid ? 'vidéo de' : 'vu'} ${p.nom}`); ecran('agenda'); }]]);
+      };
     };
     const step = () => {
       if (ECR !== 'visite') return;
