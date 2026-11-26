@@ -2,6 +2,7 @@
 
 
 Document de conception complet : [docs/conception.md](docs/conception.md).
+
 Jeu de gestion où l'on incarne un scout de football. Les règles de référence sont dans la fiche
 « Règles chiffrées V1 : Foot Scout » (claude.ai).
 
