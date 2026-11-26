@@ -95,7 +95,8 @@ g.old text{display:none}
 .pic svg{width:100%;height:100%;display:block}
 #kofi{transition:transform .6s ease-in-out}
 .feed{list-style:none;margin:0;padding:0}
-.feed li{display:grid;grid-template-columns:2.8em minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--line);animation:fade .3s}
+.feed .m{white-space:nowrap}
+.feed li{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--line);animation:fade .3s}
 .feed li:last-child{border:0}
 .feed .m{font-weight:700;color:var(--soft);font-variant-numeric:tabular-nums}
 .feed .ink{font-size:23px;margin-left:8px;white-space:nowrap}
@@ -260,7 +261,9 @@ const PERS = {
   coach: { nom: 'Son entraîneur des jeunes', titre: 'L\'entraîneur des jeunes', fiab: 0.8, biais: 'Information dépassée 3 fois sur 10', moi: 0,
     q: [['D', 'Quel est son vrai point faible ?', 'tneg'], ['I', 'Il bosse à l\'entraînement ?', 'ser'], ['I', 'Il peut jouer ailleurs qu\'à droite ?', 'poste'], ['A', 'Qu\'est-ce qui le rend unique ?', 'tpos'], ['D', 'Il a déjà posé problème ?', 'dis'], ['I', 'Comment il a réagi à son premier contrat ?', 'hum'], ['A', 'Il rêve de quoi, ce garçon ?', 'amb']] }
 };
-const QT = { D: ['Directe', 'beaucoup d\'info, confiance −0,5', 0.8, -0.5], I: ['Indirecte', 'info normale', 1, 0], A: ['Attentionnée', 'moitié d\'info, confiance +0,5', 1.6, 0.5] };
+const QT = { D: ['Directe', 'beaucoup d\'info, confiance −0,5', 0.8, -0.5], I: ['Indirecte', 'info normale', 1, 0], A: ['Attentionnée', 'moitié d\'info, confiance +0,5', 1.6, 0.5], R: ['Relance', '', 0.7, -0.25] };
+// Réactions visibles après une réponse (la confiance ne se lit qu'après coup)
+const REACT = { bad: ['il croise les bras, la réponse est sèche', 'regard fuyant, il change de sujet', 'un silence gêné, puis une réponse courte'], mid: ['réponse polie, sans plus', 'il réfléchit, reste prudent'], good: ['il se détend, sourit', 'il se penche vers toi et parle volontiers', 'il rit, l\'ambiance se réchauffe'] };
 
 /* ---------- semaine ---------- */
 // Deux semaines, un match de Kofi par week-end, des jours sans rien sur lui
@@ -326,6 +329,8 @@ function nouvellePartie() {
     trust: { kofi: 2.5, parents: 2.5, coach: 2.5 }, vus: [], etape: 0, jours: 0, euros: 0,
     pot: [55, 85], reco: null, score: [], journal: []
   };
+  S.sens = {}; S.humeur = {};
+  for (const [id, P] of Object.entries(PERS)) { const tops = [...new Set(P.q.map(q => q[2]))]; S.sens[id] = shuffle(tops).slice(0, 2); S.humeur[id] = (rnd() - 0.5) * 0.5; }
   S.prosp = genProspects(); S.liste = []; S.creuse = {}; S.proposees = []; S.conf = 50;
   ecran('titre');
 }
@@ -372,20 +377,20 @@ function preparerMatch(def) {
   S.prev = Object.fromEntries(ATT.map(a => [a[0], fourchette(a[0])]));
   let butsKofi = 0;
   for (const [k] of ATT) {
-    if (rnd() > chanceVu(poste, k) * VID) continue;
+    if (!(k === 'fin' && (def.video || rnd() < 0.85)) && rnd() > chanceVu(poste, k) * VID) continue;
     let fx = 0;
     for (const t of K.traits) fx += TRAITS[t].fx[k] || 0;
     if (def.gros && K.traits.includes('Se transcende')) fx += 6;
     if (def.gros && K.traits.includes('Fébrile')) fx -= 6;
     if (K.pf <= 2 && (k === 'pas' || k === 'fin')) fx -= 2.5;
     const ind = K.v[k] + moralFx() + fx + FLATTE + formeJour + gauss() * formeSd + gauss() * BR;
-    const ti = tierOf(ind);
+    const ti = def.video && k === 'fin' ? Math.max(2, tierOf(ind)) : tierOf(ind);
     if (k === 'fin' && ti === 3) butsKofi++;
     const t1 = pick(TX[k][ti]);
     notes.push({ k, ti, txt: t1, tags: [[AN[k], ti >= 2 ? 'pos' : ti === 0 ? 'neg' : '']], apply: () => { S.obs[k].push(ind); S.vuMatch.push(k); }, but: k === 'fin' && ti === 3 });
     // deuxième action du même genre dans le match : même indice, autre moment (n'ajoute pas d'observation)
-    if (ECHO.includes(k) && rnd() < (def.video ? 0.3 : 0.65)) {
-      const t2i = tierOf(ind + gauss() * 5), alt = TX[k][t2i].filter(x => x !== t1);
+    if (ECHO.includes(k) && rnd() < (k === 'fin' ? 0.9 : def.video ? 0.3 : 0.65)) {
+      const t2i = def.video && k === 'fin' ? 3 : tierOf(ind + gauss() * 5), alt = TX[k][t2i].filter(x => x !== t1);
       notes.push({ k, ti: t2i, txt: pick(alt.length ? alt : TX[k][t2i]), tags: [[AN[k], '']], apply: () => {}, but: k === 'fin' && t2i === 3 });
     }
   }
@@ -422,7 +427,9 @@ function preparerMatch(def) {
   const nb = def.video ? 0 : Math.floor(rnd() * 3);
   for (let i = 0; i < nb; i++) { const m = 5 + Math.floor(rnd() * 84); if (rnd() < 0.5) evts.push({ min: m, eq: 'L' }); else evts.push({ min: m, eq: 'A' }); }
   all.filter(n => n.but).forEach(n => evts.push({ min: n.min, eq: 'L', kofi: 1 }));
-  return { def, notes: all.sort((a, b) => a.min - b.min), evts: evts.sort((a, b) => a.min - b.min), poste, kofiDom: def.dom === 'Leixões SC' };
+  const tri = all.sort((a, b) => a.min - b.min);
+  tri.forEach((n, i) => n.lab = def.video ? `séq. ${i + 1}` : `${n.min}'`);
+  return { def, notes: tri, evts: evts.sort((a, b) => a.min - b.min), poste, kofiDom: def.dom === 'Leixões SC' };
 }
 function pictoDe(n) {
   if (n.trait === 'Violent') return 'jaune';
@@ -555,7 +562,7 @@ function dessiner(n, svg, gsvg, pos) {
     default: return pos;
   }
   const lx = clamp(fin[0] + (fin[0] > 300 ? -8 : 10), 18, 380), ly = clamp(fin[1] + (fin[1] > 130 ? -14 : 24), 26, 250);
-  it.push({ text: `${n.min}' ${n.w}`, x: lx, y: ly, size: 26, color: couleurPitch(ti), anchor: fin[0] > 300 ? 'end' : 'start' });
+  it.push({ text: `${n.lab} ${n.w}`, x: lx, y: ly, size: 26, color: couleurPitch(ti), anchor: fin[0] > 300 ? 'end' : 'start' });
   encre(g, it);
   return fin;
 }
@@ -567,7 +574,7 @@ function tirSurCage(gsvg, n) {
   const it = [...croix(p[0], p[1], 6, ti === 3 ? 'blue' : 'red')];
   if (ti === 3) it.push({ d: wob(circ(p[0], p[1], 15, 14, 12), 1), c: 'blue', w: 2.4 });
   const lab = ['à côté', 'sur le gardien', 'arrêt', 'BUT !'][ti];
-  it.push({ text: `${n.min}' ${lab}`, x: clamp(p[0], 50, 350), y: p[1] < GT ? p[1] - 8 : p[1] + 30, size: 22, color: couleurTier(ti), anchor: 'middle' });
+  it.push({ text: `${n.lab} ${lab}`, x: clamp(p[0], 50, 350), y: p[1] < GT ? p[1] - 8 : p[1] + 30, size: 22, color: couleurTier(ti), anchor: 'middle' });
   encre(g, it);
 }
 
@@ -687,7 +694,7 @@ const VUES = {
     const mot = n => n.ti != null ? `<span class="ink ${n.ti >= 2 ? 'b' : n.ti === 0 ? 'r' : ''}">${n.w}</span>` : n.trait ? `<span class="ink">${esc(n.trait)} ?</span>` : n.tags[0][1] === 'amb' ? '<span class="ink">?</span>' : '';
     let typ = null;
     const draw = () => {
-      $('nt').innerHTML = shown.slice().reverse().map((n, i) => `<li class="${i === 0 ? 'hot' : ''}"><span class="m">${n.min}'</span><span>${picto(n)}${i === 0 ? '<span id="typ"></span>' : esc(n.txt)}${i === 0 ? '<span id="typm" style="opacity:0;transition:opacity .4s"> ' + (n.mot || '') + '</span>' : n.mot || ''}</span></li>`).join('');
+      $('nt').innerHTML = shown.slice().reverse().map((n, i) => `<li class="${i === 0 ? 'hot' : ''}"><span class="m">${n.lab || n.min + "'"}</span><span>${picto(n)}${i === 0 ? '<span id="typ"></span>' : esc(n.txt)}${i === 0 ? '<span id="typm" style="opacity:0;transition:opacity .4s"> ' + (n.mot || '') + '</span>' : n.mot || ''}</span></li>`).join('');
       // la dernière note s'écrit mot après mot
       clearInterval(typ);
       const n = shown[shown.length - 1]; if (!n) return;
@@ -704,7 +711,7 @@ const VUES = {
       if (!mt && min >= 45) { mt = true; if (!e.video) { t = 15; paused = true; mitemps(); } }
       const cur = mt || min < 45 ? min : 45;
       $('clk').style.width = (cur / 90 * 100) + '%';
-      $('mn').textContent = R(cur) + "'";
+      $('mn').textContent = e.video ? `séquence ${Math.min(ni + 1, M.notes.length)} sur ${M.notes.length}` : R(cur) + "'";
       while (ni < M.notes.length && M.notes[ni].min <= cur) {
         const n = M.notes[ni++]; n.apply(); if (n.ti != null) n.w = annot(n); n.mot = mot(n); shown.push(n);
         if (n.k) placer(dessiner(n, P, G, pos));
@@ -713,7 +720,7 @@ const VUES = {
       while (ei < M.evts.length && M.evts[ei].min <= cur) {
         const ev = M.evts[ei++];
         if ((ev.eq === 'L') === M.kofiDom) sd++; else se++;
-        $('sc').textContent = sd + ' – ' + se;
+        if (!e.video) $('sc').textContent = sd + ' – ' + se;
         if (!ev.kofi) { shown.push({ min: ev.min, txt: ev.eq === 'L' ? 'but de Leixões, Kofi n\'est pas dans l\'action' : 'but adverse', tags: [['Score', '']], pic: 'but' }); draw(); }
       }
       if (min >= 90) { finMatch(); return; }
@@ -727,15 +734,15 @@ const VUES = {
     }
     function finMatch() {
       S.vus.push(e.id);
-      S.journal.push({ e, sc: sd + ' – ' + se, notes: shown.filter(n => n.tags[0][0] !== 'Score').map(n => ({ min: n.min, txt: n.txt })) });
+      S.journal.push({ e, sc: e.video ? 'résumé' : sd + ' – ' + se, notes: shown.filter(n => n.tags[0][0] !== 'Score').map(n => ({ min: n.lab || n.min + "'", txt: n.txt })) });
       if (S.moralSignes >= 2 && !S.moralSu) S.moralSu = 'signes';
-      $('mn').textContent = "90' · terminé";
+      $('mn').textContent = e.video ? 'fin du résumé' : "90' · terminé";
       const rep = shown.filter(n => n.prosp).map(n => n.prosp);
       if (rep.length) {
         $('app').insertAdjacentHTML('afterbegin', `<div class="card" id="pistes" style="border-color:var(--ink)"><h2>Fin du match · joueur repéré</h2>${rep.map(p => `<div id="pi${p.i}">${carteProspect(p)}</div>`).join('')}</div>`);
         brancherProspects($('pistes'));
       }
-      foot([['Fin du match · voir la fiche', () => { S.etape++; ecran('fiche', { apres: 1 }); }]]);
+      foot([[e.video ? 'Fin du résumé · voir la fiche' : 'Fin du match · voir la fiche', () => { S.etape++; ecran('fiche', { apres: 1 }); }]]);
     }
   },
   fiche(o = {}) {
@@ -744,7 +751,7 @@ const VUES = {
     const pfr = S.piedVu ? (() => { const e = Math.max(0, 3 - S.piedVu); return e ? `${clamp(K.pf - e + 1, 1, 5)} à ${clamp(K.pf + e - 1, 1, 5)}` : `${K.pf}`; })() : '?';
     const mor = S.moralSu ? `${MORAL[K.moral][0]}${moralFx() ? ` (corrigé ${-moralFx() > 0 ? '+' : ''}${-moralFx()})` : ''}` : S.moralSignes ? 'des signes, à vérifier' : '?';
     const lastJ = S.journal[S.journal.length - 1];
-    $('app').innerHTML = `${o.apres && lastJ ? `<p class="meta" style="margin-top:0">${esc(lastJ.e.dom)} – ${esc(lastJ.e.ext)} : ${lastJ.sc} · ${S.vuMatch.length} attributs observés</p>` : ''}
+    $('app').innerHTML = `${o.apres && lastJ ? `<p class="meta" style="margin-top:0">${esc(lastJ.e.dom)} – ${esc(lastJ.e.ext)} (${lastJ.sc}) · ${S.vuMatch.length} attributs observés</p>` : ''}
     <div class="card lvl"><div class="ava s">${AVA}</div><div><b>Kofi Mensah</b><div class="small soft">19 ans · AD${S.poste2Su ? ' · BU à l\'aise' : ''} · ${S.vus.length} match${S.vus.length > 1 ? 's' : ''} vu${S.vus.length > 1 ? 's' : ''}</div></div><div><div class="small soft" style="text-align:right">Niveau</div><div class="v">${nf[0]}–${nf[1]}</div></div></div>
     <h3>Ce que tu as vu</h3>${carteFamilles(o)}
     <p class="legend">Touche une famille pour voir le détail. Bande pâle : encore flou ; pleine : sûr. Pointillé : avant ce match.</p>
@@ -753,7 +760,7 @@ const VUES = {
     <h3>Caractère</h3>${caractere(false)}
     <h3>Ton idée du potentiel</h3><p class="small soft">Facultatif ici, tu pourras la changer jusqu'au rapport. Le jeu ne l'affiche jamais.</p>${curseur()}
     <h3>Joueurs à aller voir</h3>${S.liste.length ? `<ul class="wants">${S.liste.map(i => S.prosp[i]).map(p => `<li><b>${p.imp ? 'Club' : 'Piste'}</b><span><span class="ink" style="font-size:21px">${esc(titreP(p))}</span>${S.creuse[p.i] ? `<br><span class="small soft">${esc(S.creuse[p.i])}</span>` : ''}</span></li>`).join('')}</ul>` : '<p class="small soft">Les joueurs repérés en match ou pendant ta recherche de pistes, si tu choisis de les garder.</p>'}
-    ${S.journal.length ? `<details style="margin-top:14px"><summary>Carnet des matchs</summary>${S.journal.map(j => `<p style="margin:10px 0 2px"><b>${esc(j.e.dom)} – ${esc(j.e.ext)}</b> <span class="soft">${j.sc}</span></p><ul class="feed">${j.notes.map(n => `<li><span class="m">${n.min}'</span><span class="small">${esc(n.txt)}</span></li>`).join('')}</ul>`).join('')}</details>` : ''}`;
+    ${S.journal.length ? `<details style="margin-top:14px"><summary>Carnet des matchs</summary>${S.journal.map(j => `<p style="margin:10px 0 2px"><b>${esc(j.e.dom)} – ${esc(j.e.ext)}</b> <span class="soft">${j.sc}</span></p><ul class="feed">${j.notes.map(n => `<li><span class="m">${n.min}</span><span class="small">${esc(n.txt)}</span></li>`).join('')}</ul>`).join('')}</details>` : ''}`;
     brancherFamilles(o); brancherCurseur();
     foot([[o.retour ? 'Retour à la semaine' : 'Continuer la semaine', () => ecran('agenda')]]);
   },
@@ -780,24 +787,34 @@ const VUES = {
     S.entretiens = S.entretiens || [];
     S.entretiens.push(pid);
     S.jours += 0.5; barre();
-    const qs = shuffle(P.q.slice()).slice(0, 5);
-    let poses = 0, fini = false;
+    let qs = shuffle(P.q.slice()).slice(0, 5);
+    let poses = 0, fini = false, relance = null;
     const reps = [];
     const draw = () => {
       const tr = S.trust[pid];
       $('app').innerHTML = `<h1>Entretien · ${P.titre}</h1><p class="meta">Mardi · Matosinhos · fiabilité ${virg(P.fiab)}</p>
-      <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="small soft">Confiance</span><span class="trust">${[1, 2, 3, 4, 5].map(i => `<i class="${tr >= i ? 'on' : tr >= i - 0.5 ? 'half' : ''}"></i>`).join('')}<b style="margin-left:6px">${virg(tr)} / 5</b></span></div>
-      ${reps.length ? `<div class="card chat">${reps.map(r => `<div class="qb">${esc(r.q)}</div><div class="ab">« ${esc(r.a)} »${r.info ? `<span class="ink ${r.bon ? 'b' : ''}">${esc(r.info)}</span>` : ''}</div>`).join('')}</div>` : ''}
-      ${fini ? '' : `<h2>Question ${poses + 1} sur 3${tr >= 3.5 ? ' · il te parle franchement' : ''}</h2>` + qs.map((q, i) => `<button class="q" data-q="${i}" ${q.used ? 'disabled' : ''}><span class="tag ${q[0] === 'A' ? 'b' : q[0] === 'D' ? 'r' : ''}">${QT[q[0]][0]} · ${QT[q[0]][1]}</span><br>${esc(q[1])}</button>`).join('')}`;
-      document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => poser(+b.dataset.q));
+      <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="small soft">Confiance</span><span class="trust">${[1, 2, 3, 4, 5].map(i => `<i class="${tr >= i ? 'on' : tr >= i - 0.5 ? 'half' : ''}"></i>`).join('')}</span></div>
+      ${reps.length ? `<div class="card chat">${reps.map(r => `<div class="qb">${esc(r.q)}</div><div class="ab">« ${esc(r.a)} »${r.info ? `<span class="ink ${r.bon ? 'b' : ''}">${esc(r.info)}</span>` : ''}${r.re ? `<span class="small soft" style="display:block;margin-top:4px;font-style:italic">${esc(r.re)}</span>` : ''}</div>`).join('')}</div>` : ''}
+      ${fini ? '' : `<h2>Question ${poses + 1} sur 3</h2>` + (relance ? `<button class="q" data-q="r" style="border-color:var(--ink)"><span class="tag">relancer</span><br>${esc(relance[1])}</button>` : '') + qs.map((q, i) => `<button class="q" data-q="${i}" ${q.used ? 'disabled' : ''}>${esc(q[1])}</button>`).join('')}`;
+      document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => poser(b.dataset.q));
       foot(fini ? [['Terminer l\'entretien', () => ecran('choixPers')]] : []);
     };
-    const poser = i => {
-      const q = qs[i]; q.used = 1; poses++;
-      const r = reponse(pid, q);
-      reps.push({ q: q[1], a: r.a, info: r.info, bon: r.info && !/^Rien/.test(r.info) });
-      S.trust[pid] = clamp(S.trust[pid] + QT[q[0]][3], 0, 5);
-      if (S.trust[pid] <= 1.5) { reps.push({ q: '…', a: P.moi ? 'Bon, j\'ai un entraînement. On arrête là.' : 'Je crois qu\'on s\'est tout dit.', info: 'confiance trop basse : fin de l\'entretien' }); fini = true; }
+    const poser = id => {
+      const q = id === 'r' ? relance : qs[+id];
+      if (id !== 'r') q.used = 1;
+      poses++;
+      const tr0 = S.trust[pid];
+      // la personne ferme les sujets qui la gênent, même posés avec tact ; on ne le découvre qu'en posant la question
+      const sensible = S.sens[pid].includes(q[2]);
+      let d = QT[q[0]][3] + S.humeur[pid] + (rnd() - 0.5) * 0.3 + (sensible ? -0.8 : 0.15);
+      if (q[0] === 'R' && tr0 >= 3.5 && !sensible) d = 0.1;
+      const bloque = sensible && tr0 < 2.5 && rnd() < 0.6;
+      const r = bloque ? { a: pick(['Je préfère ne pas parler de ça.', 'Ça, c\'est notre affaire.', 'Pourquoi vous me demandez ça ?']), info: 'Rien appris : sujet sensible.' } : reponse(pid, q);
+      S.trust[pid] = clamp(R((tr0 + d) * 4) / 4, 0, 5);
+      const re = d < -0.2 ? pick(REACT.bad) : d > 0.2 ? pick(REACT.good) : pick(REACT.mid);
+      reps.push({ q: q[1], a: r.a, info: r.info, bon: r.info && !/^Rien/.test(r.info), re });
+      relance = !bloque && (HN[q[2]] || q[2] === 'fragile' || q[2] === 'tneg') && q[0] !== 'R' ? ['R', P.moi ? 'Tu peux m\'en dire un peu plus ?' : 'Vous pouvez m\'en dire un peu plus ?', q[2]] : null;
+      if (S.trust[pid] <= 1.5) { reps.push({ q: '…', a: P.moi ? 'Bon, j\'ai un entraînement. On arrête là.' : 'Je crois qu\'on s\'est tout dit.', info: 'Il met fin à l\'entretien.' }); fini = true; }
       if (poses >= 3) fini = true;
       draw();
     };
@@ -929,7 +946,7 @@ function reponse(pid, q) {
     S.hobs[topic].push({ v: ind, sd });
     let a = REP[topic][htier(ind)][lui];
     if (pid === 'parents' && topic === 'ent') a = REP.ent[htier(ind)][1].replace('L\'agent', 'Son agent');
-    return { a, info: `${HN[topic]} : indice noté (${ty === 'A' ? 'peu précis' : ty === 'D' ? 'précis' : 'normal'})` };
+    return { a, info: `${HN[topic]} : indice noté` };
   }
   if (topic === 'moral') {
     const m = K.moral;

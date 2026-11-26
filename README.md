@@ -18,10 +18,15 @@ pour le compte du FC Famalicão, avec Benfica B en concurrent. Kofi joue une foi
 et il y a des jours sans rien sur lui :
 
 1. S14 mercredi : résumé vidéo envoyé par l'agent de Kofi (0,5 jour) : quelques actions choisies,
-   forcément flatteuses (indices +6, la plupart des ratés coupés, pas de trait négatif).
+   forcément flatteuses (indices +6, la plupart des ratés coupés, pas de trait négatif). Pas de minutes :
+   des séquences numérotées, avec toujours ses frappes et ses buts.
 2. S14 samedi : match de Liga 2 (30 secondes, deux mi-temps de 15 s, pause à la mi-temps).
    Le joueur ne fait que lire les notes ; les actions se dessinent au stylet sur le terrain.
 3. S15 mardi : deux entretiens au choix parmi Kofi, ses parents et l'entraîneur des jeunes.
+   Le ton des questions n'est plus affiché : chaque personne a deux sujets sensibles cachés (tirés à
+   chaque partie) et une humeur du jour. On découvre l'effet sur la confiance après coup, par sa réaction
+   (« il croise les bras », « il se détend »). Un sujet sensible peut être refusé ; on peut relancer une
+   réponse pour un indice plus précis, au prix d'une question.
 4. S15 jeudi : recherche de pistes. Une demande imposée par le club (un latéral gauche dont on a parlé
    au président) et deux jeunes trouvés dans la base de données ; on les garde, on les creuse ou non.
 5. S15 dimanche : derby contre le FC Porto B, le gros match (Se transcende / Fébrile).
@@ -53,6 +58,7 @@ Chaque partie tire un nouveau Kofi (attributs, traits, moral, pied faible, poste
 
 - Un attribut central vu dans un match donne souvent une deuxième note dans le même match, tirée du même
   indice (plus d'actions à lire, sans ajouter d'observation). Marquage et tacle d'un ailier vus 30 % du temps.
+- Un ailier ou un buteur tire dans presque chaque match (85 %), souvent deux fois.
 - Scout d'expérience 2 (bruit 9) pour qu'un attribut central devienne « Solide » en 3 matchs.
 - Un trait se montre 1 fois sur 2 quand la situation se présente (1 fois sur 3 dans la fiche),
   sinon on ne verrait presque rien en 3 matchs. Un faux « possible » arrive dans 15 % des matchs.
