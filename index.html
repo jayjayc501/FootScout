@@ -45,6 +45,7 @@ p{margin:0 0 10px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
 .btn{flex:1;min-height:50px;border-radius:25px;border:1px solid var(--ink);background:var(--ink);color:var(--screen);font:700 16px Inter,sans-serif;cursor:pointer;padding:0 18px}
 .btn.alt{background:var(--card);color:var(--ink);border-color:var(--line)}
+.btn.dbg{flex:0 0 auto;font-size:14px;color:var(--soft)}
 .btn:disabled{opacity:.35}
 .btn:focus-visible,.q:focus-visible,.fam:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:12px;background:color-mix(in srgb,var(--ink) 8%,transparent);white-space:nowrap}
@@ -370,7 +371,7 @@ function statutTrait(n) {
 
 /* ---------- simulation d'un match ---------- */
 function preparerMatch(def) {
-  const K = S.k, poste = def.id === 1 && K.poste2 && rnd() < 0.6 ? K.poste2 : 'AD', VID = def.video ? 0.7 : 1, BR = BRUIT, FLATTE = def.video ? 6 : 0;
+  const K = S.k, poste = def.id === 0 && K.poste2 && rnd() < 0.6 ? K.poste2 : 'AD', VID = def.video ? 0.7 : 1, BR = BRUIT, FLATTE = def.video ? 6 : 0;
   const formeSd = K.traits.includes('Irrégulier') ? 12 : 5;
   const formeJour = gauss() * (K.traits.includes('Irrégulier') ? 8 : 2);
   const notes = [];
@@ -650,13 +651,8 @@ function caractere(verite) {
 const VUES = {
   titre(o = {}) {
     $('app').innerHTML = `<div class="card"><div class="who"><div class="ava">${AVA}</div><div><h1>Kofi Mensah</h1><div class="tags" style="margin-top:8px"><span class="tag">19 ans</span><span class="tag">Ailier D</span><span class="tag">Gaucher</span><span class="tag r">Cible</span></div></div></div>
-      <dl><dt>Né</dt><dd>3 mai 2007, Kumasi (Ghana)</dd><dt>Club</dt><dd>Leixões SC (Liga 2), n° 7</dd><dt>Taille</dt><dd>1,76 m · 68 kg</dd><dt>Famille</dt><dd>Ses parents, installés à Matosinhos</dd><dt>Suivi aussi par</dt><dd>Benfica B</dd></dl></div>
-      <div class="card"><h2>La mission · notes au stylet</h2><ul class="wants">
-        <li><b>Le club</b><span class="ink">FC Famalicão veut ton avis sur Kofi</span></li>
-        <li><b>Toi</b><span class="ink">2 semaines : 1 résumé vidéo, 2 matchs, 2 entretiens</span></li>
-        <li><b>En plus</b><span class="ink">trouver d'autres pistes pour le club</span></li>
-        <li><b>À la fin</b><span class="ink b">son potentiel, et on signe ou pas ?</span></li></ul></div>
-      <p class="small soft">Scout d'expérience 2 sur 5 · confiance du club 50 sur 100 · un match dure 30 secondes. Joueur inventé, clubs réels.</p>`;
+      <dl><dt>Club</dt><dd>Leixões SC (Liga 2), n° 7</dd><dt>Suivi aussi par</dt><dd>Benfica B</dd></dl></div>
+      <p class="small soft">Pour le FC Famalicão · 2 semaines · scout d'expérience 2 sur 5. Joueur inventé, clubs réels.</p>`;
     foot([[o.retour ? 'Retour à la semaine' : 'Commencer la semaine', () => ecran('agenda')]]);
   },
   agenda() {
@@ -679,9 +675,9 @@ const VUES = {
   match() {
     const e = M.def;
     $('app').innerHTML = `<div class="score"><div>${esc(e.dom)}</div><div class="sc" id="sc" style="${e.video ? 'font-size:18px' : ''}">${e.video ? 'Résumé vidéo' : '0 – 0'}</div><div>${esc(e.ext)}</div></div>
-    <div class="clock"><i id="clk"></i></div><div class="small soft" style="display:flex;justify-content:space-between"><span id="mn">0'</span><span>${e.video ? 'Résumé de l\'agent · actions choisies' : `Kofi n° 7 · ${M.poste} · on attaque vers la droite`}</span></div>
+    <div class="clock"><i id="clk"></i></div><div class="small soft" style="display:flex;justify-content:space-between"><span id="mn">${e.video ? '' : "0'"}</span><span>${e.video ? 'Résumé de l\'agent · actions choisies' : `Kofi n° 7 · ${M.poste} · on attaque vers la droite`}</span></div>
     <div class="card fig" style="margin-top:10px"><svg id="pitch" viewBox="0 0 ${PW} ${PH}" role="img" aria-label="Terrain : les actions de Kofi dessinées au stylet"></svg></div>
-    <div class="card"><h2 style="margin:0 0 4px">Fil du match</h2><ul class="feed" id="nt"><li><span class="m">0'</span><span class="soft">La tablette attend la première action de Kofi…</span></li></ul></div>
+    <div class="card"><h2 style="margin:0 0 4px">Fil du match</h2><ul class="feed" id="nt"><li><span class="m">${e.video ? '' : "0'"}</span><span class="soft">La tablette attend la première action de Kofi…</span></li></ul></div>
     <div class="card fig"><h2 style="margin:0 0 4px 4px">Ses frappes</h2><svg id="goal" viewBox="0 0 400 118" role="img" aria-label="La cage, avec chaque frappe de Kofi"></svg></div>`;
     const P = $('pitch'), G = $('goal');
     terrain(P); cage(G);
@@ -690,7 +686,7 @@ const VUES = {
     let pos = M.poste === 'AD' ? [150, 214] : [190, 131];
     const placer = p => { pos = p; kg.setAttribute('transform', `translate(${p[0]} ${p[1]})`); };
     placer(pos);
-    let t = 0, last = performance.now(), paused = false, ni = 0, ei = 0, mt = false, sd = 0, se = 0;
+    let t = 0, last = performance.now(), paused = false, ni = 0, ei = 0, mt = false, sd = 0, se = 0, tout = false;
     const shown = [];
     const mot = n => n.ti != null ? `<span class="ink ${n.ti >= 2 ? 'b' : n.ti === 0 ? 'r' : ''}">${n.w}</span>` : n.trait ? `<span class="ink">${esc(n.trait)} ?</span>` : n.tags[0][1] === 'amb' ? '<span class="ink">?</span>' : '';
     let typ = null;
@@ -702,14 +698,14 @@ const VUES = {
       const mots = n.txt.split(' '); let k = 0;
       typ = setInterval(() => { const sp = $('typ'); if (!sp) return clearInterval(typ); sp.textContent = mots.slice(0, ++k).join(' '); if (k >= mots.length) { clearInterval(typ); const m = $('typm'); if (m) m.style.opacity = 1; } }, 140 / FAST);
     };
-    const setPause = p => { paused = p; last = performance.now(); foot([[p ? 'Reprendre' : 'Pause', () => setPause(!paused), 'alt']]); };
+    const setPause = p => { paused = p; last = performance.now(); foot([['⏩ Tout', () => { tout = true; setPause(false); }, 'alt dbg'], [p ? 'Reprendre' : 'Pause', () => setPause(!paused), 'alt']]); };
     setPause(false);
     const tick = now => {
       if (ECR !== 'match') return;
-      if (!paused) t += (now - last) / 1000 * FAST;
+      if (tout) t = 30; else if (!paused) t += (now - last) / 1000 * FAST;
       last = now;
       const min = Math.min(90, t * 3);
-      if (!mt && min >= 45) { mt = true; if (!e.video) { t = 15; paused = true; mitemps(); } }
+      if (!mt && min >= 45) { mt = true; if (!e.video && !tout) { t = 15; paused = true; mitemps(); } }
       const cur = mt || min < 45 ? min : 45;
       $('clk').style.width = (cur / 90 * 100) + '%';
       $('mn').textContent = e.video ? `séquence ${Math.min(ni + 1, M.notes.length)} sur ${M.notes.length}` : R(cur) + "'";

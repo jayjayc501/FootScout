@@ -22,6 +22,7 @@ et il y a des jours sans rien sur lui :
    des séquences numérotées, avec toujours ses frappes et ses buts.
 2. S14 samedi : match de Liga 2 (30 secondes, deux mi-temps de 15 s, pause à la mi-temps).
    Le joueur ne fait que lire les notes ; les actions se dessinent au stylet sur le terrain.
+   C'est là, et pas dans la vidéo, que l'entraîneur peut le surprendre en l'alignant en pointe.
 3. S15 mardi : deux entretiens au choix parmi Kofi, ses parents et l'entraîneur des jeunes.
    Le ton des questions n'est plus affiché : chaque personne a deux sujets sensibles cachés (tirés à
    chaque partie) et une humeur du jour. On découvre l'effet sur la confiance après coup, par sa réaction
@@ -66,4 +67,5 @@ Chaque partie tire un nouveau Kofi (attributs, traits, moral, pied faible, poste
 
 ### Test rapide
 
-Ajouter `#rapide` à l'adresse pour des matchs 8 fois plus rapides.
+Ajouter `#rapide` à l'adresse pour des matchs 8 fois plus rapides. Pendant un match ou le résumé vidéo,
+le bouton « ⏩ Tout » (debug) affiche d'un coup toutes les actions, sans pause à la mi-temps.
