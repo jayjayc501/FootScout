@@ -157,6 +157,14 @@ g.old text{display:none}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg button{min-height:48px;border-radius:24px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
 .seg button.on{background:var(--ink);color:var(--screen);border-color:var(--ink)}
+.wk{margin:0 0 14px}.wkh{font-size:12px;font-weight:700;color:var(--soft);margin-bottom:6px;display:flex;justify-content:space-between}
+.wkr{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.wkr div{aspect-ratio:1;border-radius:9px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10px;line-height:1.1;color:var(--soft);text-align:center;overflow:hidden}
+.wkr div b{font-size:12px;color:var(--ink)}
+.wkr .done{background:var(--ink);border-color:var(--ink);color:var(--screen)}.wkr .done b{color:var(--screen)}
+.wkr .now{border:2px solid var(--red)}.wkr .now b{color:var(--red)}
+.wkr .off{background:repeating-linear-gradient(45deg,transparent 0 5px,var(--line) 5px 6px);opacity:.6}
+.wkr .mt{color:var(--red);font-weight:700}
 .seg4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .seg4 button{border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 12px;text-align:left;cursor:pointer;font:inherit}
 .seg4 button b{display:block;font-size:15px}.seg4 button span{display:block;font-size:12px;color:var(--soft);margin-top:2px}
@@ -274,6 +282,73 @@ const SECRET = {
     : { txt: '« Entre nous : Leixões doit vendre avant l\'hiver. Le prix va baisser. »', info: 'Atout : Leixões a besoin d\'argent.', atout: 1 }
 };
 
+// réponses par sujet, par niveau (bas / moyen / haut) et par personne (k : Kofi, p : parents, c : entraîneur)
+const REP2 = {
+  ser: [
+    { k: ['L\'entraînement, honnêtement, c\'est pas mon truc. Moi, je me réveille le samedi.', 'Le coach dit que je triche sur les courses. Tout le monde triche un peu, non ?'],
+      p: ['Le matin, il faut le tirer du lit. Son père s\'énerve tous les jours.', 'Il préfère sa console aux séances, on ne va pas vous mentir.'],
+      c: ['Il s\'entraîne comme il joue : quand ça l\'amuse.', 'Les jours de pluie, je ne le vois pas beaucoup. Il trouve toujours un petit bobo.'] },
+    { k: ['Je fais ce qu\'on me demande. Ni plus ni moins.', 'Je bosse, comme les autres. Pas le premier, pas le dernier.'],
+      p: ['Il est sérieux, enfin, comme un garçon de 19 ans.', 'Il va à l\'entraînement, il rentre, il mange. Normal.'],
+      c: ['Il fait son travail. Je n\'ai rien à lui reprocher, rien à vanter non plus.', 'Correct. Il pourrait faire plus, il ne fait pas moins.'] },
+    { k: ['Je reste après la séance pour travailler mes frappes du droit. Tous les jours.', 'J\'ai un carnet : je note ce que le coach me dit après chaque match.'],
+      p: ['Même le dimanche, il va courir sur la plage avant que la ville se réveille.', 'Il a demandé à son cousin de le filmer à l\'entraînement pour se revoir le soir.'],
+      c: ['Premier arrivé, dernier parti. Je dois parfois éteindre les lumières pour qu\'il rentre.', 'Il me demande des exercices en plus. À son âge, c\'est rare.'] }],
+  dis: [
+    { k: ['Si l\'arbitre est nul, je lui dis. C\'est normal, non ?', 'Une fois, j\'ai poussé un coéquipier à l\'entraînement. Il l\'avait cherché.'],
+      p: ['Il a le sang chaud, comme son père. On a reçu une lettre du club l\'an dernier.', 'Il s\'est battu au collège. On espérait que le foot le calmerait.'],
+      c: ['Retards, un clash avec mon adjoint… il a eu des histoires.', 'Trois rouges chez les jeunes. Pour des mots, pas pour des fautes.'] },
+    { k: ['Je m\'énerve parfois, comme tout le monde. Après, ça passe.', 'Un carton de temps en temps. Rien de grave.'],
+      p: ['Il râle un peu, mais il respecte les adultes.', 'Il a pris quelques cartons. Il dit que c\'est pour défendre ses copains.'],
+      c: ['Quelques cartons, rien d\'inquiétant.', 'Il discute un peu trop avec l\'arbitre. Ça se corrige.'] },
+    { k: ['Je ne réponds jamais à l\'arbitre. Mon père m\'a appris ça.', 'Quand on me frappe, je me relève et je redemande le ballon.'],
+      p: ['Jamais un mot plus haut que l\'autre. Ses professeurs l\'adoraient.', 'Il est trop gentil, même. Il laisse les autres lui marcher dessus.'],
+      c: ['Irréprochable. Jamais un problème en trois ans.', 'Les arbitres le connaissent : le gamin qui dit merci après un coup de sifflet.'] }],
+  hum: [
+    { k: ['Franchement, je suis déjà au-dessus de cette division.', 'Les autres ailiers de Liga 2 ? Je ne les regarde même pas.'],
+      p: ['Depuis son premier contrat, il a changé. Il a acheté une voiture qu\'il ne sait pas conduire.', 'Il parle beaucoup de lui, ces temps-ci. Trop.'],
+      c: ['Depuis qu\'il a signé pro, il se voit déjà en haut. Il n\'écoute plus les anciens.', 'Il corrige ses coéquipiers alors qu\'il rate ses centres. Ça agace le vestiaire.'] },
+    { k: ['J\'ai encore des choses à apprendre. Le pied droit, surtout.', 'Je suis bon, mais pas encore assez. Je le sais.'],
+      p: ['Il a la tête à peu près sur les épaules.', 'Il est fier, mais il nous écoute encore.'],
+      c: ['Un peu d\'ego, comme tous les ailiers. Rien d\'anormal.', 'Il a la tête à peu près sur les épaules.'] },
+    { k: ['Je n\'ai encore rien fait. Il faut bosser.', 'Mister {coach} m\'a tout appris. Je lui dois beaucoup.'],
+      p: ['Il donne une partie de son salaire à sa sœur {soeur} pour ses études.', 'Il nous dit toujours : rien n\'est fait, maman.'],
+      c: ['Très humble. Il écoute tout le monde, même les U17.', 'Il porte encore les sacs de ballons avec les jeunes. Personne ne le lui demande.'] }],
+  amb: [
+    { k: ['Ici, je suis bien. Pas besoin de bouger.', 'La Ligue des champions ? C\'est pour les autres, ça.'],
+      p: ['Il serait bien ici toute sa vie, à côté de nous.', 'Il n\'a pas de grands rêves. Ce qui compte, c\'est qu\'il soit heureux.'],
+      c: ['Il jouerait ici toute sa carrière sans se poser de questions.', 'Il manque de faim. Il est content d\'être pro, et c\'est tout.'] },
+    { k: ['Jouer en première division, ce serait bien. Après, on verra.', 'Monter, oui, mais pas trop vite.'],
+      p: ['Il veut monter, sans brûler les étapes.', 'La première division, oui. Il en parle souvent.'],
+      c: ['Il veut monter, sans brûler les étapes.', 'Ambitieux comme il faut, pas plus.'] },
+    { k: ['Je veux la Ligue des champions et les Black Stars. Dans cinq ans.', 'J\'ai écrit mes objectifs sur un papier dans ma chambre. Le premier, c\'est l\'équipe nationale.'],
+      p: ['Il ne parle que de la Ligue des champions. Il a un poster au-dessus de son lit.', 'Il veut jouer pour le Ghana. Son grand-père était gardien à {ville}.'],
+      c: ['Il ne parle que de la Ligue des champions.', 'Il me demande sans arrêt ce qu\'il faut pour jouer à l\'étranger.'] }],
+  ada: [
+    { k: ['Le pays me manque beaucoup. La nourriture, la famille…', 'Je ne parle pas encore bien portugais. Au vestiaire, je garde mon casque.'],
+      p: ['Il a du mal loin de {ville}. Il appelle sa grand-mère tous les soirs.', 'Il mange seul, il sort peu. On s\'inquiète.'],
+      c: ['Il reste dans son coin au vestiaire. La langue, sans doute.', 'Il a eu un gros coup de mou l\'hiver dernier. Le froid, le pays…'] },
+    { k: ['Ça va, on s\'habitue.', 'J\'ai deux ou trois amis dans l\'équipe. Ça suffit.'],
+      p: ['Il s\'est fait quelques amis, ça va.', 'Ça va mieux depuis qu\'on est venus le rejoindre.'],
+      c: ['Il s\'est fait quelques amis, ça va.', 'Il progresse en portugais. Lentement.'] },
+    { k: ['Ici, je suis chez moi. Je parle déjà portugais, même avec l\'accent du Nord !', 'Je m\'adapte partout. À {ville}, à Matosinhos, ailleurs s\'il faut.'],
+      p: ['Il s\'est adapté tout de suite. Il traduit pour nous à la mairie !', 'Il a plus d\'amis portugais que nous.'],
+      c: ['Il s\'est adapté tout de suite, il fait rire tout le vestiaire.', 'C\'est lui qui accueille les nouveaux étrangers. Il connaît tout le monde.'] }],
+  ent: [
+    { k: ['Mon agent dit qu\'il faut demander plus. Beaucoup plus.', 'C\'est {agent} qui décide. Moi, je joue.'],
+      p: ['{agent} appelle tous les jours. Il veut plus d\'argent, toujours plus.', 'L\'agent nous a fait signer des papiers qu\'on n\'a pas compris.'],
+      c: ['Son agent, {agent}, appelle tout le monde. Même moi.', 'Autour de lui, ça parle trop d\'argent. Ça m\'inquiète.'] },
+    { k: ['Je décide avec ma famille et mon agent.', '{agent} négocie, mon père donne son avis. Moi, je signe.'],
+      p: ['L\'agent négocie dur, mais il nous tient au courant.', '{agent} est exigeant. C\'est son métier.'],
+      c: ['Une famille présente, un agent qui fait son métier.', 'Rien d\'anormal. L\'agent est dur en affaires, c\'est tout.'] },
+    { k: ['Mes parents veulent juste que je sois heureux.', 'Ma mère lit tous les contrats. L\'agent a peur d\'elle !'],
+      p: ['Nous voulons qu\'il soit heureux et qu\'il finisse ses études. L\'argent vient après.', 'On a changé d\'agent l\'an dernier : le premier voulait le vendre trop vite.'],
+      c: ['Une famille saine, qui le protège.', 'Ses parents viennent à tous les matchs, même à l\'extérieur. Ils ne parlent jamais d\'argent.'] }]
+};
+// parfois on esquive, même sans sujet sensible
+const ESQUIVE = { k: ['Hmm… je ne sais pas trop. Pourquoi ?', 'Faudrait demander au coach.'], p: ['C\'est difficile à dire, vous savez.', 'Le père regarde la mère, qui répond à sa place : « Ça va. »'], c: ['Écoutez, je préfère ne pas juger un joueur devant un recruteur.', 'Revenez me voir dans un mois, je vous dirai.'] };
+const remplir = t => t.replace(/\{(\w+)\}/g, (_, k) => S.noms[k] || k);
+
 /* ---------- réponses d'entretien ---------- */
 const REP = {
   ser: [['L\'entraînement, c\'est pas mon truc. Moi, c\'est le match.', 'Il faut souvent le pousser pour qu\'il s\'entraîne.'], ['Je fais ce qu\'on me demande.', 'Il fait son travail, comme les autres.'], ['Je reste après la séance pour travailler mes frappes.', 'Toujours le premier arrivé, le dernier parti.']],
@@ -316,12 +391,24 @@ const DAYS = [
   { s: 16, j: 'Lun', type: 'rapport' }
 ];
 const JOURS_JEU = [0, 1, 2, 3, 4, 5, 6, 7];
+const JN = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+const court = t => !t ? '' : /^entretien/.test(t) ? 'entr.' : /^résumé/.test(t) ? 'vidéo' : /^recherche/.test(t) ? 'base' : /^(vu|vidéo de) /.test(t) ? 'piste' : /^autres/.test(t) ? 'dossiers' : 'match';
+function semaineHtml() {
+  const D = DAYS[S.jour], sw = D.s;
+  return `<div class="wk"><div class="wkh"><span>Semaine ${sw}</span><span>${S.jour} / ${DAYS.length - 1} jours joués</span></div><div class="wkr">${JN.map(j => {
+    const di = DAYS.findIndex(x => x.s === sw && x.j === j);
+    if (di < 0) { const pass = JN.indexOf(j) < JN.indexOf(D.j); return `<div class="off"><b>${j}</b>${pass ? '' : ''}<span>${j === 'Dim' ? 'repos' : 'autres'}</span></div>`; }
+    const x = DAYS[di], cl = di < S.jour ? 'done' : di === S.jour ? 'now' : '';
+    const lab = di < S.jour ? court(S.fait[di]) : x.type === 'match' ? '<span class="mt">match</span>' : x.type === 'rapport' ? 'rapport' : di === S.jour ? 'auj.' : 'libre';
+    return `<div class="${cl}"><b>${j}</b><span>${lab}</span></div>`;
+  }).join('')}</div></div>`;
+}
 function finJour(lab) { S.fait[S.jour] = lab; S.jour++; }
 
 /* ---------- pistes : d'autres jeunes à proposer au club ---------- */
 function genProspects() {
   const noms = shuffle(['Tiago Ferreira', 'Rúben Costa', 'Amadou Diallo', 'Diogo Matos', 'Ibrahima Sow', 'Gonçalo Pires', 'Samuel Owusu', 'Lucas Moreira', 'Yannick Mendes', 'Nuno Barros']);
-  const vus = [['MC', 'le n°8 adverse, gros volume de jeu'], ['DG', 'le latéral gauche d\'en face, très rapide'], ['G', 'le gardien adverse, 17 ans, réflexes étonnants']];
+  const vus = [['MC', 'le n°8 adverse, gros volume de jeu'], ['DG', 'le latéral gauche d\'en face, très rapide'], ['BU', 'l\'avant-centre adverse, 17 ans, très mobile']];
   const base = ['Estoril U23', 'SC Covilhã', 'Vitória SC B', 'Moreirense U19', 'Leixões U19', 'Torreense'];
   const P = [];
   for (let i = 0; i < 7; i++) {
@@ -337,21 +424,25 @@ function genProspects() {
   return P;
 }
 const titreP = p => `${p.nom}, ${p.age} ans, ${p.poste} · ${p.club}`;
-// Aller voir une piste en vrai : un match de jeunes ou de réserve, quelques notes au stylet
-const QUAL = { G: ['réflexes', 'sorties aériennes', 'jeu au pied'], DG: ['vitesse', 'centres', 'duels défensifs'], DD: ['vitesse', 'centres', 'duels défensifs'], DC: ['jeu de tête', 'relance', 'placement'], MC: ['volume de jeu', 'passe', 'récupération'], MOC: ['dernière passe', 'technique', 'frappe'], BU: ['finition', 'appels', 'jeu dos au but'], AG: ['dribble', 'vitesse', 'centres'] };
-const QTX = [['en difficulté', 'perte'], ['correct, sans plus', null], ['au-dessus du lot', 'recup'], ['impressionnant', 'but']];
-function voirPiste(p) {
-  S.jours += 1; S.euros += 40;
-  const notes = (QUAL[p.poste] || ['vitesse', 'technique', 'placement']).map(q => {
-    const v = p.niveau + (p.pot - p.niveau) * 0.3 + gauss() * 8, t = v < 52 ? 0 : v < 60 ? 1 : v < 68 ? 2 : 3;
-    return { txt: `${q} : ${QTX[t][0]}`, mot: `<span class="ink ${t >= 2 ? 'b' : t === 0 ? 'r' : ''}">${q} ${SIGNE[t]}</span>`, pic: t === 0 ? 'perte' : t === 3 ? 'passe' : t === 2 ? 'recup' : null };
-  });
-  const car = pick([['parle beaucoup à ses partenaires, organise', 'Capitaine ?'], ['baisse la tête après une erreur', 'Fébrile ?'], ['reste concentré tout le match', ''], ['râle sur chaque décision', 'Violent ?']]);
-  notes.push({ txt: car[0], mot: car[1] ? `<span class="ink">${car[1]}</span>` : '', pic: 'oeil' });
-  const c = R(p.niveau + gauss() * 3), q = p.pot + gauss() * 6;
+// Voir une piste : en vrai (le jour où il joue) ou en séquences vidéo, avec le même stylet que pour Kofi
+const KEYS = { DG: ['vit', 'end', 'mar', 'tac', 'pas', 'vis'], DD: ['vit', 'end', 'mar', 'tac', 'pas', 'vis'], DC: ['tet', 'mar', 'tac', 'pui', 'sf', 'pas'], MC: ['end', 'pas', 'vis', 'tac', 'sf', 'dri'], MOC: ['pas', 'vis', 'dri', 'fin', 'sf', 'app'], BU: ['fin', 'app', 'tet', 'pui', 'sf', 'vit'], AG: ['vit', 'dri', 'app', 'fin', 'pas', 'end'] };
+function sequencesPiste(p, vid) {
+  p.v = p.v || Object.fromEntries(ATT.map(([k]) => [k, clamp(R(p.niveau + 6 + gauss() * 9), 25, 95)]));
+  const keys = shuffle((KEYS[p.poste] || KEYS.AG).slice()), N = vid ? 8 : 7, sd = vid ? 9 : 6;
+  const notes = [];
+  for (let k = 0; k < N; k++) {
+    const key = keys[k % keys.length], ind = p.v[key] + gauss() * sd + (vid ? 3 : 0), ti = tierOf(ind);
+    const n = { k: key, ti, ind, txt: pick(TX[key][ti]), lab: vid ? `séq. ${k + 1}` : `${R(4 + k * (84 / N) + rnd() * 8)}'` };
+    n.w = annot(n); n.pic = pictoDe(n); n.mot = `<span class="ink ${ti >= 2 ? 'b' : ti === 0 ? 'r' : ''}">${n.w}</span>`;
+    notes.push(n);
+  }
+  if (!vid) { const car = pick([['parle beaucoup à ses partenaires, organise', 'Capitaine ?'], ['baisse la tête après une erreur', 'Fébrile ?'], ['reste concentré tout le match', ''], ['râle sur chaque décision', 'Violent ?']]); notes.splice(3 + Math.floor(rnd() * 3), 0, { txt: car[0], mot: car[1] ? `<span class="ink">${car[1]}</span>` : '', pic: 'oeil', lab: '' }); }
+  if (!vid) notes.forEach((n, k) => { if (!n.k) n.lab = `${R(4 + k * (84 / notes.length))}'`; });
+  // l'impression : la moyenne de ce qu'on a vu, ramenée à l'échelle de niveau
+  const vus = notes.filter(n => n.k), moy = vus.reduce((a, n) => a + n.ind, 0) / vus.length;
+  const c = R(moy - 6 - (vid ? 3 : 0) + gauss() * 2), hw = vid ? 8 : 5, q = p.pot + gauss() * (vid ? 9 : 6);
   const avis = q >= 82 ? 'il a quelque chose de rare' : q >= 74 ? 'peut aller plus haut' : q >= 66 ? 'correct, sans plus' : 'limité';
-  S.vu[p.i] = `vu en vrai : niveau ${c - 5} à ${c + 5}, ${avis}`;
-  return { notes, c, avis };
+  return { notes, c, hw, avis };
 }
 
 /* ---------- état ---------- */
@@ -383,8 +474,9 @@ function nouvellePartie() {
   };
   S.sens = {}; S.humeur = {};
   for (const [id, P] of Object.entries(PERS)) { const tops = [...new Set(P.q.map(q => q[2]))]; S.sens[id] = shuffle(tops).slice(0, 2); S.humeur[id] = (rnd() - 0.5) * 0.5; }
+  S.noms = { agent: pick(['Rui Teixeira', 'Paulo Sá', 'Nelson Duarte']), soeur: pick(['Ama', 'Efua', 'Akosua']), coach: pick(['Bruno', 'Carlos', 'Hélder']), ville: 'Kumasi' };
   S.prefs = Object.fromEntries(Object.keys(PERS).map(id => [id, pick(['foot', 'perso', 'direct'])]));
-  S.prosp = genProspects(); S.liste = []; S.vu = {}; S.secrets = {}; S.pref = {}; S.entretiens = []; S.proposees = []; S.conf = 50;
+  S.prosp = genProspects(); S.liste = []; S.vu = {}; S.vuVid = {}; S.secrets = {}; S.pref = {}; S.entretiens = []; S.proposees = []; S.conf = 50;
   ecran('bureau');
 }
 
@@ -707,6 +799,9 @@ const RECO = [
   ['non', 'Ne pas signer', 'on passe à autre chose']
 ];
 const RECON = Object.fromEntries(RECO.map(r => [r[0], r[1]]));
+// ce que le club attend : un futur titulaire de Liga Portugal ; une même note ne vaut pas pareil ailleurs
+const ATTENTE = 70, RANG = { non: 0, revoir: 1, oui: 2, abs: 3 };
+const recoAttendue = c => c >= ATTENTE + 6 ? 'abs' : c >= ATTENTE - 1 ? 'oui' : c >= ATTENTE - 8 ? 'revoir' : 'non';
 const VUES = {
   bureau() {
     const autres = [S.prosp[3], S.prosp[5]];
@@ -727,7 +822,7 @@ const VUES = {
   },
   agenda() {
     const d = S.jour, D = DAYS[d];
-    const joueurs = k => S.liste.map(i => S.prosp[i]).filter(p => p.joue.includes(k) && !S.vu[p.i]);
+    const joueurs = k => S.liste.map(i => S.prosp[i]).filter(p => p.joue.includes(k) && !/^vu en vrai/.test(S.vu[p.i] || ''));
     const opts = [];
     if (D.type === 'rapport') opts.push({ t: 'Écrire le rapport pour le club', s: 'ton verdict sur Kofi et tes pistes', go: () => ecran('rapport') });
     if (D.type === 'match') { const m = MATCHS[D.m]; opts.push({ t: `Aller au stade : ${m.dom} – ${m.ext}`, s: `${m.comp} · 80 €${m.gros ? ' · gros match !' : ''}`, go: () => { S.cur = m; ecran('avantMatch'); } }); }
@@ -737,11 +832,12 @@ const VUES = {
       if (!S.faitBase) opts.push({ t: 'Chercher d\'autres pistes dans la base', s: 'jeunes du Nord, temps de jeu en hausse', go: () => ecran('pistes') });
     }
     if (D.type !== 'rapport') {
-      for (const p of joueurs(d)) opts.push({ t: `Aller voir ${p.nom} jouer`, s: `${p.poste} · ${p.club} · 40 €${p.imp ? ' · demande du président' : ''}`, go: () => ecran('visite', p.i), vis: 1 });
+      for (const p of joueurs(d)) opts.push({ t: `Aller voir ${p.nom} jouer`, s: `en vrai · ${p.poste} · ${p.club} · 40 €${p.imp ? ' · demande du président' : ''}`, go: () => ecran('visite', { i: p.i, mode: 'vrai' }), vis: 1 });
+      if (D.type === 'libre') for (const p of S.liste.map(i => S.prosp[i]).filter(p => !S.vuVid[p.i] && !/^vu en vrai/.test(S.vu[p.i] || ''))) opts.push({ t: `Regarder les séquences vidéo de ${p.nom}`, s: `au bureau · ${p.poste} · ${p.club}${p.imp ? ' · demande du président' : ''}`, go: () => ecran('visite', { i: p.i, mode: 'video' }), vis: 1 });
       opts.push({ t: 'Avancer sur tes autres dossiers', s: 'la journée passe, rien de neuf sur Kofi', go: () => { finJour('autres dossiers'); ecran('agenda'); }, alt: 1 });
     }
     const nom = { Lun: 'lundi', Mar: 'mardi', Mer: 'mercredi', Jeu: 'jeudi', Ven: 'vendredi', Sam: 'samedi', Dim: 'dimanche' };
-    $('app').innerHTML = `<h1>${D.type === 'rapport' ? 'Le jour du rapport' : 'Que fais-tu aujourd\'hui ?'}</h1><p class="meta">Semaine ${D.s}, ${nom[D.j]} · ${DAYS.length - 1 - d} jour${DAYS.length - 1 - d > 1 ? 's' : ''} avant le rapport</p>
+    $('app').innerHTML = `${semaineHtml()}<h1>${D.type === 'rapport' ? 'Le jour du rapport' : 'Que fais-tu aujourd\'hui ?'}</h1><p class="meta">Semaine ${D.s}, ${nom[D.j]} · ${DAYS.length - 1 - d} jour${DAYS.length - 1 - d > 1 ? 's' : ''} avant le rapport</p>
     <div id="opts">${opts.map((o, k) => `<button class="q" data-o="${k}" style="${o.alt ? 'opacity:.75' : ''}">${o.vis ? '<span class="tag b">piste mise de côté</span><br>' : ''}<b>${esc(o.t)}</b><br><span class="small soft">${esc(o.s)}</span></button>`).join('')}</div>
     <h3>Tes deux semaines</h3>
     <div class="card"><ul class="tl">${DAYS.map((x, i) => `${i === 0 || DAYS[i - 1].s !== x.s ? `<li style="border:0;padding-bottom:0"><span></span><b>Semaine ${x.s}</b><span></span></li>` : ''}${x.avant ? `<li class="${i <= d ? 'done' : ''}" style="opacity:.45;padding:6px 0"><span></span><span class="small">${x.avant}</span><span></span></li>` : ''}<li class="${i < d ? 'done' : i === d ? 'now' : ''}"><span class="d">${x.j}</span><span>${i < d ? `<b style="font-weight:600">${esc(S.fait[i] || '')}</b>` : i === d ? '<b style="font-weight:600">aujourd\'hui</b>' : x.type === 'match' ? `<b style="font-weight:600">${esc(MATCHS[x.m].dom)} – ${esc(MATCHS[x.m].ext)}</b>` : x.type === 'rapport' ? '<b style="font-weight:600">rapport pour le club</b>' : '<span class="soft">libre</span>'}${i >= d && joueurs(i).length ? `<br><span class="small soft">${joueurs(i).map(p => esc(p.nom)).join(', ')} ${joueurs(i).length > 1 ? 'jouent' : 'joue'}</span>` : ''}${x.gros && i >= d ? '<br><span class="ink r" style="font-size:19px">gros match !</span>' : ''}</span><span>${i < d ? '<span class="tag">fait</span>' : ''}</span></li>`).join('')}</ul></div>`;
@@ -855,12 +951,40 @@ const VUES = {
     brancherProspects($('app'), { stat: 1 });
     foot([['Terminer la journée', () => { finJour('recherche de pistes'); ecran('agenda'); }]]);
   },
-  visite(i) {
-    const p = S.prosp[i], r = voirPiste(p); barre();
-    $('app').innerHTML = `<h1>${esc(p.nom)}</h1><p class="meta">${esc(p.club)} · ${p.age <= 18 ? 'championnat U19' : 'match de réserve'} · tu es en tribune</p>
-    <div class="card"><h2 style="margin:0 0 4px">Tes notes</h2><ul class="feed">${r.notes.map((n, k) => `<li style="animation-delay:${k * 0.35}s;animation-fill-mode:both">${picto(n)}<span class="m">${['10\'', '35\'', '60\'', '85\''][k] || ''}</span><span>${esc(n.txt)} ${n.mot}</span></li>`).join('')}</ul></div>
-    <div class="verdict"><div class="ink">niveau ${r.c - 5} à ${r.c + 5} · ${esc(r.avis)}</div><div class="small soft" style="margin-top:4px">Un seul match : une impression, pas une certitude. Mais tu l'as vu de tes yeux.</div></div>`;
-    foot([['Retour à l\'agenda', () => { finJour(`vu ${p.nom}`); ecran('agenda'); }]]);
+  visite(o) {
+    const p = S.prosp[o.i], vid = o.mode === 'video', r = sequencesPiste(p, vid);
+    S.jours += 1; if (!vid) S.euros += 40; if (vid) S.vuVid[p.i] = 1; barre();
+    $('app').innerHTML = `<h1>${esc(p.nom)}</h1><p class="meta">${esc(p.poste)} · ${esc(p.club)} · ${vid ? 'séquences vidéo envoyées par son club' : (p.age <= 18 ? 'championnat U19' : 'match de réserve') + ' · tu es en tribune'}</p>
+    <div class="clock"><i id="clk"></i></div><div class="small soft" id="mn" style="margin-bottom:8px">${vid ? 'séquence 1 sur ' + r.notes.length : "0'"}</div>
+    <div class="card fig"><svg id="pitch" viewBox="0 0 ${PW} ${PH}" role="img" aria-label="Terrain : ses actions dessinées au stylet"></svg></div>
+    <div class="card"><h2 style="margin:0 0 4px">Tes notes</h2><ul class="feed" id="nt"><li><span></span><span></span><span class="soft">${vid ? 'La vidéo se charge…' : 'Coup d\'envoi…'}</span></li></ul></div>
+    <div class="card fig"><h2 style="margin:0 0 4px 4px">Ses frappes</h2><svg id="goal" viewBox="0 0 400 118" role="img" aria-label="La cage"></svg></div><div id="res"></div>`;
+    const P = $('pitch'), G = $('goal');
+    M = { poste: 'AD' }; terrain(P); cage(G);
+    const kg = el('g', { id: 'kofi' }); kg.appendChild(el('circle', { r: 8, fill: 'var(--blue)', stroke: '#fff', 'stroke-width': 2 }));
+    const kt = el('text', { y: 4, 'font-size': 10, 'text-anchor': 'middle', fill: '#fff', style: 'font-family:Inter,sans-serif;font-weight:700' }); kt.textContent = p.poste[0]; kg.appendChild(kt); P.appendChild(kg);
+    let pos = [150, 214]; const placer = q => { pos = q; kg.setAttribute('transform', `translate(${q[0]} ${q[1]})`); }; placer(pos);
+    const shown = []; let k = 0, tout = false;
+    const fin = () => {
+      const lo = r.c - r.hw, hi = r.c + r.hw;
+      const prec = S.vu[p.i] && !vid ? '' : '';
+      S.vu[p.i] = `${vid ? 'en vidéo' : 'vu en vrai'} : niveau ${lo} à ${hi}, ${r.avis}`;
+      $('mn').textContent = vid ? 'fin des séquences' : "90' · terminé";
+      $('res').innerHTML = `<div class="verdict"><div class="ink">niveau ${lo} à ${hi} · ${esc(r.avis)}</div><div class="small soft" style="margin-top:4px">${vid ? 'Des séquences choisies par son club : utile, mais moins sûr que de le voir en vrai.' : 'Un seul match : une impression, pas une certitude. Mais tu l\'as vu de tes yeux.'}${prec}</div></div>`;
+      foot([['Retour à l\'agenda', () => { finJour(`${vid ? 'vidéo de' : 'vu'} ${p.nom}`); ecran('agenda'); }]]);
+    };
+    const step = () => {
+      if (ECR !== 'visite') return;
+      if (k >= r.notes.length) return fin();
+      const n = r.notes[k++]; shown.unshift(n);
+      if (n.k) placer(dessiner(n, P, G, pos));
+      $('clk').style.width = (k / r.notes.length * 100) + '%';
+      if (vid) $('mn').textContent = `séquence ${k} sur ${r.notes.length}`; else $('mn').textContent = n.lab;
+      $('nt').innerHTML = shown.map((x, j) => `<li class="${j === 0 ? 'hot' : ''}">${picto(x)}<span class="m">${x.lab}</span><span>${esc(x.txt)} ${x.mot || ''}</span></li>`).join('');
+      setTimeout(step, tout ? 30 : 2600 / FAST);
+    };
+    foot([['⏩ Tout', () => { tout = true; }, 'alt dbg']]);
+    setTimeout(step, 600 / FAST);
   },
 
   entretien(pid) {
@@ -920,7 +1044,7 @@ const VUES = {
     $('app').innerHTML = `<h1>Ton rapport</h1><p class="meta">Lundi, semaine 16. Le club lit ce que tu envoies, pas ce que tu penses.</p>
     <div class="card lvl"><div class="ava s">${AVA}</div><div><b>Kofi Mensah, 19 ans</b><div class="small soft">${Object.keys(S.tr).map(t => t + (statutTrait(t) === 'confirmé' ? ' ✓' : ' ?')).join(', ') || 'aucun trait noté'}</div></div><div><div class="small soft" style="text-align:right">Niveau</div><div class="v">${nf[0]}–${nf[1]}</div></div></div>
     <h3>Son potentiel</h3>${curseur()}
-    <h3>Ta recommandation</h3><div class="seg4" id="reco">${RECO.map(([k, nm, sous]) => `<button data-reco="${k}" class="${S.reco === k ? 'on' : ''}"><b>${nm}</b><span>${sous}</span></button>`).join('')}</div>
+    <h3>Ta recommandation</h3><p class="small soft" style="margin-top:-4px">Le FC Famalicão (Liga Portugal) cherche un futur titulaire : niveau ${ATTENTE} attendu à 23 ans. Ta recommandation doit coller à ton estimation et à cette attente : 70, c'est énorme en troisième division, pas assez pour le Real Madrid.</p><div class="seg4" id="reco">${RECO.map(([k, nm, sous]) => `<button data-reco="${k}" class="${S.reco === k ? 'on' : ''}"><b>${nm}</b><span>${sous}</span></button>`).join('')}</div>
     <h3>Autres pistes pour le club</h3><p class="small soft" style="margin-top:-4px">Deux au plus, parmi ta liste.</p><div id="prop">${propHtml()}</div>`;
     brancherCurseur();
     $('prop').onclick = ev => { const b = ev.target.closest('[data-pp]'); if (!b) return; const i = +b.dataset.pp, k = S.proposees.indexOf(i); if (k >= 0) S.proposees.splice(k, 1); else if (S.proposees.length < 2) S.proposees.push(i); $('prop').innerHTML = propHtml(); };
@@ -974,7 +1098,7 @@ const VUES = {
     const n6 = R(K.niveau + (K.pot - K.niveau) * 0.35 * 0.5 * 1.2 + gauss() * 1.5);
     const lo = R(K.niveau + (a - K.niveau) * 0.21) - 1, hi = R(K.niveau + (b - K.niveau) * 0.21) + 1;
     const ok = n6 >= lo && n6 <= hi;
-    lignes.push([`Sa progression : niveau ${K.niveau} → ${n6} ; ta fourchette laissait attendre ${lo} à ${hi}`, ok ? 1 : -1]);
+    lignes.push([`Sa progression : niveau ${K.niveau} → ${n6} ; ta fourchette laissait attendre ${lo} à ${hi}`, ok ? 1 : n6 > hi ? 0 : -1]);
     const imp = S.prosp[5];
     for (const i of S.proposees) {
       const p = S.prosp[i], q = p.pot + gauss() * 8, v = q >= 78 ? ['bonne première saison', 1] : q >= 66 ? ['en rodage', 0] : ['peine à s\'adapter', -1];
@@ -991,14 +1115,19 @@ const VUES = {
   },
   verite() {
     const K = S.k, [a, b] = S.pot, larg = b - a, dedans = K.pot >= a && K.pot <= b;
-    const gain = !dedans ? -10 : larg <= 10 ? 8 : larg <= 20 ? 4 : 1;
+    const dessus = K.pot > b, ecart = dessus ? K.pot - b : a - K.pot;
+    const gain = dedans ? (larg <= 10 ? 8 : larg <= 20 ? 4 : 1) : dessus ? (ecart <= 5 ? 0 : ecart <= 10 ? -5 : -10) : -10;
+    // une recommandation qui contredit ta propre estimation ne passe pas
+    const att = recoAttendue((a + b) / 2), ecr = RANG[S.reco] - RANG[att];
+    const incoh = Math.abs(ecr) >= 2 ? `avec ton estimation (${a}–${b}) et l'attente du club (${ATTENTE}), tu aurais dû écrire « ${RECON[att]} »` : null;
     const ok = ATT.filter(([k]) => { const f = fourchette(k); return f && K.v[k] >= f.lo && K.v[k] <= f.hi; }).length;
     const vus = ATT.filter(([k]) => fourchette(k)).length;
-    const cl = K.pot >= 80 ? 2 : K.pot >= 70 ? 1 : 0;
+    const cl = K.pot >= ATTENTE + 8 ? 2 : K.pot >= ATTENTE ? 1 : 0;
     const RV = { abs: [-6, 0, 6], oui: [-3, 2, 4], revoir: [2, 1, -3], non: [4, -1, -6] };
     const CT = ['il plafonne', 'il est devenu un joueur correct', 'il a explosé'][cl];
-    const lignes = [[`Potentiel ${K.pot}, ta fourchette ${a} à ${b} : ${dedans ? (larg > 20 ? 'juste, mais trop prudente' : 'juste') : 'à côté'}`, gain],
+    const lignes = [[`Potentiel ${K.pot}, ta fourchette ${a} à ${b} : ${dedans ? (larg > 20 ? 'juste, mais trop prudente' : 'juste') : dessus ? (ecart <= 5 ? `il fait ${ecart} de mieux que prévu, le club ne s'en plaint pas` : `tu l'as sous-estimé de ${ecart} points : le club aurait dû le payer plus cher`) : `tu l'as surestimé de ${ecart} points, le club a payé pour rien`}`, gain],
       [`Tu avais écrit « ${RECON[S.reco]} » et ${CT}`, RV[S.reco][cl]]];
+    if (incoh) lignes.push([`Rapport incohérent : ${incoh}`, -4]);
     for (const i of S.proposees) { const p = S.prosp[i]; lignes.push([`${p.nom} (${p.poste}), potentiel ${p.pot} : ${p.pot >= 80 ? 'une vraie trouvaille' : p.pot >= 70 ? 'bon joueur' : 'pas au niveau'}`, p.pot >= 80 ? 4 : p.pot >= 70 ? 1 : -3]); }
     const tot = lignes.reduce((x, l) => x + l[1], 0), avant = S.conf;
     S.conf = avant + tot;
@@ -1020,12 +1149,12 @@ const VUES = {
   }
 };
 
-const ECH = [[50, 'Liga 2'], [62, 'Liga'], [72, 'top 3'], [84, 'Europe']];
+const ECH = [[50, 'Liga 2'], [60, 'Liga'], [70, 'le club'], [80, 'top 3'], [90, 'Europe']];
 const pc = v => (v - 40) / 59 * 100;
 function curseur() {
   const nf = niveauFourchette('AD');
   return `<div class="card"><p style="margin:0"><b>À 23 ans, quel niveau aura Kofi ?</b></p>
-  <p class="small soft" style="margin:2px 0 8px">1. Place ton estimation. 2. Choisis ta marge. Plus elle est serrée, plus tu gagnes si tu as raison. Si tu as tort : −10.</p>
+  <p class="small soft" style="margin:2px 0 8px">1. Place ton estimation. 2. Choisis ta marge. Plus elle est serrée, plus tu gagnes si tu as raison. S'il fait moins bien : −10. S'il fait mieux : rien jusqu'à 5 points au-dessus, −5 jusqu'à 10, −10 au-delà.</p>
   <div class="potv" id="pv"></div>
   <div class="dual"><div class="tr"></div><div class="fi" id="pf"></div><span class="now" style="left:${pc((nf[0] + nf[1]) / 2)}%" title="son niveau aujourd'hui"></span><input type="range" id="pc" min="45" max="94" value="${S.potC}" aria-label="Ton estimation"></div>
   <div class="ech">${ECH.map(([v, t]) => `<span style="left:${pc(v)}%"><b>${v}</b>${t}</span>`).join('')}</div>
@@ -1057,8 +1186,8 @@ function reponse(pid, q) {
     if (pid === 'coach' && rnd() < 0.3) v += gauss() * 12;
     const ind = v + gauss() * sd;
     S.hobs[topic].push({ v: ind, sd });
-    let a = REP[topic][htier(ind)][lui];
-    if (pid === 'parents' && topic === 'ent') a = REP.ent[htier(ind)][1].replace('L\'agent', 'Son agent');
+    if (!franc && rnd() < 0.15) { S.hobs[topic].pop(); return { a: pick(ESQUIVE[pid[0]]), info: 'Rien appris : réponse évasive.' }; }
+    const a = remplir(pick(REP2[topic][htier(ind)][pid[0]]));
     return { a, info: `${HN[topic]} : indice noté` };
   }
   if (topic === 'moral') {
@@ -1073,7 +1202,7 @@ function reponse(pid, q) {
   }
   if (topic === 'exig') {
     S.exig = true;
-    return { a: P.moi ? 'Je veux jouer. Pas le banc, pas la réserve. Jouer.' : 'Qu\'il joue. Et qu\'il continue ses cours le soir.', info: 'Exigence connue : du temps de jeu. Ton club pourra en tenir compte.' };
+    return { a: P.moi ? pick(['Je veux jouer. Pas le banc, pas la réserve. Jouer.', 'Des minutes. Je ne veux pas être le dixième ailier d\'un grand club.']) : pick(['Qu\'il joue. Et qu\'il continue ses cours le soir.', 'Du temps de jeu, et un club pas trop loin de nous.']), info: 'Exigence connue : du temps de jeu. Ton club pourra en tenir compte.' };
   }
   if (topic === 'fragile') {
     const f = K.traits.includes('Fragile');

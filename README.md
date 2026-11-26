@@ -18,13 +18,14 @@ pour le compte du FC Famalicão, avec Benfica B en concurrent.
 
 1. S14 lundi : trois noms sur le bureau. Kofi est le dossier principal ; les deux autres (dont un latéral
    gauche demandé par le président) peuvent être mis de côté pour aller les voir.
-2. Ensuite, jour par jour (8 jours où tu as la main, les autres partent dans tes autres dossiers), tu choisis :
+2. Ensuite, jour par jour (la semaine en cours s'affiche en petits carrés en haut de l'agenda) (8 jours où tu as la main, les autres partent dans tes autres dossiers), tu choisis :
    - le résumé vidéo de l'agent (une fois) : actions choisies, flatteuses (indices +6, ratés coupés) ;
    - un entretien avec Kofi, ses parents ou l'entraîneur des jeunes (chacun une fois). Chaque entretien a un
      lieu, une entrée en matière (une seule plaît), un signe à observer (qui pointe 7 fois sur 10 vers un sujet
      sensible), deux sujets sensibles cachés, et un secret confié si la confiance finit à 3,5 ou plus ;
    - la recherche de pistes dans la base (une fois) ;
-   - aller voir jouer un joueur mis de côté, les jours où il joue (40 €) ;
+   - aller voir jouer un joueur mis de côté, les jours où il joue (40 €, plus précis), ou regarder ses
+     séquences vidéo au bureau (moins sûr) : ses actions se dessinent au stylet comme pour Kofi ;
    - avancer sur tes autres dossiers.
    Samedi S14 et dimanche S15, Kofi joue (Feirense, puis le derby contre le FC Porto B) : tu y vas ou non.
    Un match dure 30 secondes ; on ne fait que lire les notes, les actions se dessinent au stylet.
@@ -32,8 +33,10 @@ pour le compte du FC Famalicão, avec Benfica B en concurrent.
    quatre niveaux (Signer absolument, Signer, À revoir plus tard, Ne pas signer) et jusqu'à deux pistes proposées.
 4. Décision de Kofi (les secrets appris sont des atouts), puis « six mois plus tard » : premiers signes, qui
    comptent peu.
-5. « Dans quatre ans » : le verdict qui compte. Barème du potentiel (+8 / +4 / +1 / −10), recommandation
-   jugée sur ce qu'il est devenu (jusqu'à ±6), pistes proposées (+4 / +1 / −3).
+5. « Dans quatre ans » : le verdict qui compte. Barème du potentiel (+8 / +4 / +1 si juste ; −10 s'il fait
+   moins bien ; s'il fait mieux : 0 jusqu'à 5 points, −5 jusqu'à 10, −10 au-delà), recommandation jugée sur ce
+   qu'il est devenu (jusqu'à ±6), −4 si elle contredit ton estimation et l'attente du club (niveau 70 à 23 ans),
+   pistes proposées (+4 / +1 / −3).
 
 À la fin de chaque match, le joueur adverse remarqué peut être mis de côté. Une piste n'est qu'un nom tant
 qu'on ne l'a pas vue jouer.
