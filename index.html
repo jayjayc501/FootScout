@@ -185,6 +185,7 @@ details.grp{background:var(--card);border:1px solid var(--line);border-radius:14
 details.grp[open]{border-color:var(--ink)}
 details.grp summary{padding:2px 0 6px;color:var(--ink)}
 details.grp .q{margin-top:6px}
+.nmL{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;cursor:pointer}
 .chars span{display:block;font-size:11px}
 .mono{background:repeating-linear-gradient(90deg,var(--red) 0 12%,#fff 12% 24%)}
 </style>
@@ -606,8 +607,8 @@ const ouverts = () => G.dossiers.filter(D => D.statut === 'ouvert');
 function evenementsDu(d) {
   const ev = [];
   for (const D of ouverts()) {
-    if (matchDe(D.k, d)) ev.push({ t: 'm', nom: D.k.prenom, D });
-    for (const u of D.liste) if (matchDe(ALLP[u], d) && !/^vu en vrai/.test(D.vu[u] || '')) ev.push({ t: 'p', nom: ALLP[u].prenom, D });
+    if (matchDe(D.k, d)) ev.push({ t: 'm', nom: D.k.prenom, D, J: D.k });
+    for (const u of D.liste) if (matchDe(ALLP[u], d) && !/^vu en vrai/.test(D.vu[u] || '')) ev.push({ t: 'p', nom: ALLP[u].prenom, D, J: ALLP[u] });
     if (D.ech === d) ev.push({ t: 'r', nom: D.k.prenom, D });
   }
   for (const dem of G.demandes) if (dem.s === sem(d) && d % 7 === 0 && !DS[dem.id]) ev.push({ t: 'n' });
@@ -701,10 +702,54 @@ function sequencesPiste(p, vid) {
   return { notes };
 }
 
+/* ---------- un nom cliquable, partout : ouvre la fiche rapide ---------- */
+const nmL = (J, txt) => `<a class="nmL" data-nm="${J.uid}">${esc(txt || J.nom)}</a>`;
+// état propre au joueur suivi : gardé de côté quand on change de joueur principal
+const ETAT = ['obs', 'prev', 'vuMatch', 'hobs', 'tr', 'moralSu', 'moralSignes', 'exig', 'poste2Su', 'piedVu', 'trust', 'vus', 'journal', 'secrets', 'entretiens', 'potC', 'potM', 'pot', 'faitVideo', 'sens', 'humeur', 'scene', 'prefs', 'evt', 'noms'];
+function changerCible(D, p) {
+  const old = D.k, fb = D.faitBase;
+  D.arch = D.arch || {}; D.arch[old.uid] = Object.fromEntries(ETAT.map(k => [k, D[k]]));
+  old.ds = D.id; D.prosp[old.uid] = old; if (!D.liste.includes(old.uid)) D.liste.push(old.uid);
+  D.liste = D.liste.filter(u => u !== p.uid);
+  ouvrirDossier(D, p); D.faitBase = fb;
+  if (D.arch[p.uid]) Object.assign(D, D.arch[p.uid]);
+}
+function ficheRapide(uid) {
+  const J = ALLP[uid]; if (!J) return;
+  const D = Object.values(DS).find(x => x.k === J || x.prosp[uid]); if (!D) return;
+  const cible = D.k === J, bouge = ['match', 'visite', 'entretien'].includes(ECR);
+  let corps;
+  if (cible) {
+    const S0 = S; S = D;
+    const nf = niveauFourchette(J.poste);
+    corps = `<p class="small soft" style="margin:0 0 8px">Joueur principal du dossier · ${D.vus.length} match${D.vus.length > 1 ? 's' : ''} vu${D.vus.length > 1 ? 's' : ''} · ${D.entretiens.length} entretien${D.entretiens.length > 1 ? 's' : ''}</p>
+      <div class="chars"><div>Niveau<b>${nf[0]}–${nf[1]}</b></div>${FAM.map(([f, nm]) => { const x = famille(f); return `<div>${nm}<b>${x ? x.lo + '–' + x.hi : '?'}</b></div>`; }).join('')}</div>
+      <p class="small" style="margin:8px 0 0">Traits : ${Object.keys(D.tr).map(t => t + (statutTrait(t) === 'confirmé' ? ' ✓' : ' ?')).join(', ') || 'aucun repéré'}</p>
+      ${D.pot ? `<p class="small" style="margin:4px 0 0">Ton estimation : ${D.pot[0]}–${D.pot[1]}</p>` : ''}`;
+    S = S0;
+  } else {
+    corps = `<p class="small soft" style="margin:0 0 8px">Piste · ${D.liste.includes(uid) ? 'mise de côté' : 'pas retenue'}</p><p style="margin:0">${esc(J.stat)}</p>
+      <p class="ink b" style="font-size:20px;margin:8px 0 0">${D.vu[uid] ? esc(D.vu[uid]) : 'pas encore vu jouer'}</p>`;
+  }
+  const peutChanger = !cible && D.statut === 'ouvert' && !bouge;
+  $('ov').innerHTML = `<div class="overlay" id="fr"><div class="card"><div class="who"><div class="ava s">${ini(J)}</div><div><b>${esc(J.nom)}</b><div class="small soft">${J.age} ans · ${J.poste} · ${esc(J.club)}</div></div></div>
+    <p class="small soft" style="margin:8px 0">Dossier : « ${esc(D.titre)} »</p>${corps}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${cible && !bouge ? '<button class="btn" id="frf">Fiche complète</button>' : ''}${peutChanger ? '<button class="btn" id="frc">En faire le joueur principal</button>' : ''}<button class="btn alt" id="frx">Fermer</button></div>
+    ${peutChanger ? `<p class="small soft" style="margin:8px 0 0">Le dossier suivra ${esc(J.prenom)} à la place de ${esc(D.k.prenom)}. Ce que tu sais de ${esc(D.k.prenom)} est gardé, et il reste dans tes pistes.</p>` : ''}</div></div>`;
+  $('frx').onclick = () => { $('ov').innerHTML = ''; };
+  $('fr').onclick = ev => { if (ev.target.id === 'fr') $('ov').innerHTML = ''; };
+  if ($('frf')) $('frf').onclick = () => { S = D; ecran('fiche', { retour: 1 }); };
+  if ($('frc')) $('frc').onclick = () => { changerCible(D, J); S = D; ecran('fiche', { retour: 1 }); };
+}
+document.addEventListener('click', ev => {
+  const a = ev.target.closest('[data-nm]'); if (!a) return;
+  ev.preventDefault(); ev.stopPropagation(); ficheRapide(+a.dataset.nm);
+}, true);
+
 /* ---------- cartes de pistes ---------- */
 function carteProspect(p, opts = {}) {
   const D = DS[p.ds], dans = D.liste.includes(p.uid), c = D.vu[p.uid];
-  return `<div style="padding:6px 0"><b>${esc(titreP(p))}</b>${p.vuTxt ? `<div class="small soft">${esc(p.vuTxt)}</div>` : ''}${opts.stat ? `<div class="small soft">${esc(p.stat)}</div>` : ''}
+  return `<div style="padding:6px 0"><b>${nmL(p, titreP(p))}</b>${p.vuTxt ? `<div class="small soft">${esc(p.vuTxt)}</div>` : ''}${opts.stat ? `<div class="small soft">${esc(p.stat)}</div>` : ''}
     ${c ? `<div class="ink b" style="font-size:20px;line-height:1.15;margin-top:4px">${esc(c)}</div>` : ''}
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${dans ? '<span class="tag b">✓ mis de côté, à aller voir</span>' : `<button class="tag b" data-pa="${p.uid}" style="border:0;min-height:34px;cursor:pointer">Mettre de côté pour aller le voir</button>`}</div></div>`;
 }
@@ -942,6 +987,25 @@ function sixMois(D) {
   if (D.dem.impose) L.push(['Le président a eu ton avis sur le joueur qu\'il t\'avait signalé', 1]);
   return L;
 }
+const NEWS = [[7, 'Après une semaine d\'entraînement'], [42, 'Après six semaines'], [105, 'Après trois mois et demi']];
+const newsDue = D => D.signe === 'nous' && D.statut === 'rendu' && (D.news || []).length < NEWS.length && G.d >= D.rapD + NEWS[(D.news || []).length][0] && G.d < D.rapD + 182;
+// l'avis du coach : ce qu'il voit, pas la vérité ; un signe de plus, pas un verdict
+function nouvelle(D, i) {
+  const K = D.k, v = verite(K), f = K.age < 22 ? 0.21 : K.age < 26 ? 0.25 : 0.17, t = NEWS[i][0];
+  const vu = K.niveau + (v - K.niveau) * f * t / 182 + (v - K.niveau) * 0.15 + gauss() * 4;
+  const tier = vu >= D.T ? 2 : vu >= D.R ? 1 : 0, coach = `L'entraîneur de ${G.club.court}`;
+  const L = [];
+  if (i === 0) L.push([`${coach} : ${pick([['« Le rythme est dur pour lui. Il faudra de la patience. »', '« Il est perdu dans nos principes de jeu, ça va prendre du temps. »'], ['« Il a sa place dans le groupe. Il doit encore apprendre nos principes. »', '« Sérieux, appliqué. Pas encore de quoi bousculer la hiérarchie. »'], ['« Il est déjà au niveau du titulaire à l\'entraînement. »', '« Franchement, il m\'a bluffé cette semaine. »']][tier])}`, tier]);
+  else {
+    const mj = [[0, 2], [2, 4], [4, 6]][tier], nb = mj[0] + Math.floor(rnd() * (mj[1] - mj[0] + 1)) + (i === 2 ? 3 : 0), min = nb * [25, 55, 80][tier];
+    L.push([`Temps de jeu : ${nb} match${nb > 1 ? 's' : ''}, environ ${min} minutes`, tier]);
+    L.push([`${coach} : ${pick([['« Il ne s\'impose pas. Je ne compte pas trop sur lui pour l\'instant. »', '« Il a du mal. On verra la saison prochaine. »'], ['« Un joueur utile dans la rotation. »', '« Il progresse. Il entre bien en cours de match. »'], ['« Il est devenu important pour nous. »', '« C\'est un vrai renfort, les supporters l\'adorent déjà. »']][tier])}`, tier]);
+    if (K.traits.includes('Fragile') && rnd() < 0.5) L.push(['Blessé aux ischios, trois semaines d\'arrêt', 0]);
+    else if (i === 2 && K.traits.includes('Se transcende')) L.push(['Décisif lors d\'un gros match du championnat', 2]);
+    else if (i === 2 && K.traits.includes('Violent')) L.push(['Exclu pour un tacle dangereux, deux matchs de suspension', 0]);
+  }
+  return L;
+}
 function jugement(D) {
   const K = D.k, [a, b] = D.pot, v = verite(K), larg = b - a, dedans = v >= a && v <= b, dessus = v > b, ecart = dessus ? v - b : a - v, tr = tranche(K.age);
   const gain = dedans ? (larg <= 10 ? 8 : larg <= 20 ? 4 : 1) : dessus ? (ecart <= 5 ? 0 : ecart <= 10 ? -5 : -10) : -10;
@@ -970,7 +1034,7 @@ function rapportAuto(D) {
 const $ = id => document.getElementById(id);
 let ECR = 'accueil', M = null;
 const ONGLETS = [['bureau', 'Dossiers'], ['agenda', 'Semaine'], ['fiche', 'Fiche'], ['match', 'Match'], ['entretien', 'Entretien'], ['rapport', 'Rapport']];
-const ongletDe = n => ({ avantMatch: 'match', visite: 'match', decision: 'rapport', six: 'rapport', verite: 'rapport', bilan: 'bureau', finSaison: 'bureau', pistes: 'agenda', arrivees: 'bureau' }[n] || n);
+const ongletDe = n => ({ avantMatch: 'match', visite: 'match', decision: 'rapport', six: 'rapport', nouvelles: 'rapport', verite: 'rapport', bilan: 'bureau', finSaison: 'bureau', pistes: 'agenda', arrivees: 'bureau' }[n] || n);
 const virg = x => String(x).replace('.', ',');
 function barre() {
   if (ECR === 'accueil') { $('bar').innerHTML = '<span>Foot Scout · <b>une saison</b></span>'; $('tabs').innerHTML = ''; $('wk').innerHTML = ''; return; }
@@ -993,6 +1057,8 @@ function suite() {
   if (G.dossiers.some(D => D.statut === 'nouveau' || (D.statut === 'ouvert' && !D.vuArr))) return ecran('arrivees');
   const six = G.dossiers.find(D => D.statut === 'rendu' && !D.six && G.d >= D.rapD + 182);
   if (six) return ecran('six', six);
+  const nw = G.dossiers.find(newsDue);
+  if (nw) return ecran('nouvelles', nw);
   ecran('agenda');
 }
 function sauter(cible, lab) {
@@ -1000,6 +1066,7 @@ function sauter(cible, lab) {
     finJour(lab, lab);
     if (G.demandes.some(dem => !DS[dem.id] && (dem.s - 1) * 7 <= G.d)) break;
     if (G.dossiers.some(D => D.statut === 'rendu' && !D.six && G.d >= D.rapD + 182)) break;
+    if (G.dossiers.some(newsDue)) break;
   }
   suite();
 }
@@ -1049,8 +1116,8 @@ const VUES = {
     const prochainMatch = J => { for (let d = G.d; d < G.d + 14; d++) if (matchDe(J, d)) return `${JL[d % 7]} S${sem(d)}`; return 'pas avant deux semaines'; };
     $('app').innerHTML = `<h1>${esc(G.club.nom)}</h1><p class="meta">${esc(G.club.div)} · ${periode(sem(G.d))}</p>
     <div class="chars"><div>Confiance du club<b>${G.conf}</b></div><div>Réputation<b>${G.rep}</b></div><div>Budget restant<b>${(G.club.budget - G.euros).toLocaleString('fr-FR')} €</b></div></div>
-    <h3>Dossiers ouverts (${ouv.length})</h3>${ouv.length ? ouv.map(D => `<button class="q" data-fi="${D.id}"><span class="tag ${G.d > D.ech ? 'r' : ''}">rapport ${quand(D.ech)}</span><br><b>${esc(D.k.nom)}</b>, ${D.k.age} ans, ${D.k.poste} · ${esc(D.k.club)}<br><span class="small soft">« ${esc(D.titre)} » · niveau ${nfTxt(D)} · ${D.vus.length} match${D.vus.length > 1 ? 's' : ''} vu${D.vus.length > 1 ? 's' : ''} · prochain match : ${prochainMatch(D.k)}</span></button>`).join('') : '<p class="small soft">Aucun dossier ouvert. Le club te fera signe.</p>'}
-    ${rendus.length ? `<h3>Rapports rendus (${rendus.length})</h3><div class="card"><ul class="tl">${rendus.map(D => `<li><span class="d">S${sem(D.rapD)}</span><span><b style="font-weight:600">${esc(D.k.nom)}</b> (${D.k.poste}, ${D.k.age} ans)<br><span class="small soft">${RECON[D.reco]} · ${D.pot[0]}–${D.pot[1]} · ${D.signe === 'nous' ? 'signé chez nous' : D.sig.cas === 'offre' ? 'parti chez ' + esc(D.rival) : D.sig.cas === 'cher' ? 'trop cher pour le club' : 'pas d\'offre'}${D.six ? ' · six mois : ' + (D.six.tot >= 0 ? '+' : '') + D.six.tot : ''}</span></span><span></span></li>`).join('')}</ul></div>` : ''}
+    <h3>Dossiers ouverts (${ouv.length})</h3>${ouv.length ? ouv.map(D => `<button class="q" data-fi="${D.id}"><span class="tag ${G.d > D.ech ? 'r' : ''}">rapport ${quand(D.ech)}</span><br><b>${esc(D.titre)}</b><br>suivi : ${esc(D.k.nom)}, ${D.k.age} ans, ${D.k.poste} · ${esc(D.k.club)}${D.liste.length ? ` · ${D.liste.length} piste${D.liste.length > 1 ? 's' : ''}` : ''}<br><span class="small soft">niveau ${nfTxt(D)} · ${D.vus.length} match${D.vus.length > 1 ? 's' : ''} vu${D.vus.length > 1 ? 's' : ''} · prochain match : ${prochainMatch(D.k)}</span></button>`).join('') : '<p class="small soft">Aucun dossier ouvert. Le club te fera signe.</p>'}
+    ${rendus.length ? `<h3>Rapports rendus (${rendus.length})</h3><div class="card"><ul class="tl">${rendus.map(D => `<li><span class="d">S${sem(D.rapD)}</span><span><b style="font-weight:600">${esc(D.k.nom)}</b> (${D.k.poste}, ${D.k.age} ans)<br><span class="small soft">${RECON[D.reco]} · ${D.pot[0]}–${D.pot[1]} · ${D.signe === 'nous' ? 'signé chez nous' : D.sig.cas === 'offre' ? 'parti chez ' + esc(D.rival) : D.sig.cas === 'cher' ? 'trop cher pour le club' : 'pas d\'offre'}${D.six ? ' · six mois : ' + (D.six.tot >= 0 ? '+' : '') + D.six.tot : ''}</span>${D.news && D.news.length && !D.six ? `<br><span class="small">dernières nouvelles : ${esc(D.news[D.news.length - 1].L.map(l => l[0]).join(' · '))}</span>` : ''}</span><span></span></li>`).join('')}</ul></div>` : ''}
     <h3>L'effectif, poste par poste</h3><div class="card scroll"><table><tr><th>Poste</th><th class="n">Titulaire</th><th class="n">Remplaçant</th></tr>${POSTES.map(p => `<tr><td>${NOMPOSTE[p]}</td><td class="n">${G.eff[p][0]}</td><td class="n">${G.eff[p][1]}</td></tr>`).join('')}</table>
     <p class="small soft" style="margin:8px 0 0">C'est l'attente du club : une recrue se juge face au titulaire et au remplaçant de son poste.</p></div>`;
     document.querySelectorAll('[data-fi]').forEach(b => b.onclick = () => { S = DS[+b.dataset.fi]; ecran('fiche', { retour: 1 }); });
@@ -1068,7 +1135,7 @@ const VUES = {
       }
       if (!D.faitVideo) o.push({ t: `Le résumé envoyé par l'agent de ${K.prenom}`, s: 'au bureau · des actions choisies par l\'agent', go: () => { S = D; S.cur = { id: d, video: 1, dom: K.club, ext: '', comp: 'Résumé envoyé par son agent', lieu: 'au bureau', cout: 0 }; ecran('avantMatch'); } });
       for (const pid of Object.keys(PERS)) if (!D.entretiens.includes(pid)) o.push({ t: `Entretien : ${titrePers(pid, K)}`, s: remplirD(D, SCENES[pid][D.scene[pid]].lieu) + (pid === 'parents' ? ' · leur confiance pèsera sur la signature' : ''), go: () => { S = D; ecran('entretien', pid); } });
-      if (!D.faitBase) o.push({ t: 'Chercher d\'autres pistes dans la base', s: `${NOMPOSTE[D.dem.poste]}s, temps de jeu en hausse`, go: () => { S = D; ecran('pistes'); } });
+      if (D.faitBase !== sem(d)) o.push({ t: 'Chercher d\'autres joueurs dans la base', s: `${NOMPOSTE[D.dem.poste]}s, temps de jeu en hausse · une fois par semaine`, go: () => { S = D; ecran('pistes'); } });
       o.push({ t: `Écrire le rapport sur ${K.nom}`, s: `à rendre ${quand(D.ech)}`, go: () => { S = D; ecran('rapport'); }, rap: 1, late: d >= D.ech });
       return { D, o };
     });
@@ -1076,9 +1143,9 @@ const VUES = {
     const btn = o => { const k = flat.push(o) - 1, off = o.cout && o.cout > budget; return `<button class="q" data-o="${k}" ${off ? 'disabled' : ''}>${o.mt ? '<span class="tag r">match aujourd\'hui</span><br>' : o.vis ? '<span class="tag b">piste mise de côté</span><br>' : o.rap ? `<span class="tag ${o.late ? 'r' : ''}">rapport</span><br>` : ''}<b>${esc(o.t)}</b><br><span class="small soft">${esc(o.s)}${off ? ' · budget épuisé' : ''}</span></button>`; };
     const prochaineDem = G.demandes.find(dem => !DS[dem.id]);
     const avenir = [];
-    for (let x = d + 1; x < Math.min(d + 10, FIN); x++) { const ev = evenementsDu(x); if (ev.length) avenir.push(`<li><span class="d">${JN[x % 7]}</span><span>${ev.map(e => e.t === 'm' ? `<b style="font-weight:600">${esc(e.nom)}</b> joue` : e.t === 'p' ? `${esc(e.nom)} (piste) joue` : e.t === 'r' ? `<span class="ink r" style="font-size:19px">rapport ${esc(e.nom)}</span>` : 'nouvelles demandes du club').join(' · ')}</span><span class="small soft">S${sem(x)}</span></li>`); }
+    for (let x = d + 1; x < Math.min(d + 10, FIN); x++) { const ev = evenementsDu(x); if (ev.length) avenir.push(`<li><span class="d">${JN[x % 7]}</span><span>${ev.map(e => e.t === 'm' ? `<b style="font-weight:600">${e.J ? nmL(e.J, e.nom) : esc(e.nom)}</b> joue` : e.t === 'p' ? `${e.J ? nmL(e.J, e.nom) : esc(e.nom)} (piste) joue` : e.t === 'r' ? `<span class="ink r" style="font-size:19px">rapport ${esc(e.nom)}</span>` : 'nouvelles demandes du club').join(' · ')}</span><span class="small soft">S${sem(x)}</span></li>`); }
     $('app').innerHTML = `<h1>Que fais-tu aujourd'hui ?</h1><p class="meta">${JL[d % 7]}, semaine ${sem(d)} · ${periode(sem(d))} · ${ouv.length} dossier${ouv.length > 1 ? 's' : ''} ouvert${ouv.length > 1 ? 's' : ''}</p>
-    ${groupes.map((g, i) => `<details class="grp" ${i === 0 || g.o.some(o => o.mt) || g.D.ech - d <= 2 ? 'open' : ''}><summary><b>${esc(g.D.k.nom)}</b> <span class="small soft">· ${g.D.k.poste} · rapport ${quand(g.D.ech)}</span>${g.o.some(o => o.mt) ? ' <span class="tag r">match</span>' : ''}</summary>${g.o.map(btn).join('')}</details>`).join('')}
+    ${groupes.map((g, i) => `<details class="grp" ${i === 0 || g.o.some(o => o.mt) || g.D.ech - d <= 2 ? 'open' : ''}><summary><b>${esc(g.D.titre)}</b>${g.o.some(o => o.mt) ? ' <span class="tag r">match</span>' : ''}<br><span class="small">suivi : ${nmL(g.D.k)}${g.D.liste.length ? ` · pistes : ${g.D.liste.map(u => nmL(ALLP[u])).join(', ')}` : ''}</span><br><span class="small soft">rapport ${quand(g.D.ech)}</span></summary>${g.o.map(btn).join('')}</details>`).join('')}
     ${btn(ouv.length ? { t: 'Repos', s: 'une journée sans rien : utile quand personne ne joue' } : { t: 'Attendre la prochaine demande du club', s: prochaineDem ? `semaine ${prochaineDem.s}` : 'plus de demande cette saison : direction le bilan', wait: 1 })}
     ${avenir.length ? `<h3>Les jours qui viennent</h3><div class="card"><ul class="tl">${avenir.join('')}</ul></div>` : ''}`;
     document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
@@ -1101,7 +1168,7 @@ const VUES = {
   match() {
     const e = M.def, K = S.k;
     $('app').innerHTML = `<div class="score"><div>${esc(e.video ? K.club : e.dom)}</div><div class="sc" id="sc" style="${e.video ? 'font-size:18px' : ''}">${e.video ? 'Résumé vidéo' : '0 – 0'}</div><div>${esc(e.ext)}</div></div>
-    <div class="clock"><i id="clk"></i></div><div class="small soft" style="display:flex;justify-content:space-between"><span id="mn">${e.video ? '' : "0'"}</span><span>${e.video ? 'Résumé de l\'agent · actions choisies' : `${esc(K.prenom)} n° ${K.num} · ${M.poste} · on attaque vers la droite`}</span></div>
+    <div class="clock"><i id="clk"></i></div><div class="small soft" style="display:flex;justify-content:space-between"><span id="mn">${e.video ? '' : "0'"}</span><span>${e.video ? `Résumé de l'agent · ${nmL(K)}` : `${nmL(K, K.prenom)} n° ${K.num} · ${M.poste} · on attaque vers la droite`}</span></div>
     <div class="card fig" style="margin-top:10px"><svg id="pitch" viewBox="0 0 ${PW} ${PH}" role="img" aria-label="Terrain : ses actions dessinées au stylet"></svg></div>
     <div class="card"><h2 style="margin:0 0 4px">Fil du match</h2><ul class="feed" id="nt"><li><span></span><span class="m">${e.video ? '' : "0'"}</span><span class="soft">La tablette attend sa première action…</span></li></ul></div>
     <div class="card fig"><h2 style="margin:0 0 4px 4px">Ses frappes</h2><svg id="goal" viewBox="0 0 400 118" role="img" aria-label="La cage, avec chacune de ses frappes"></svg></div>`;
@@ -1121,16 +1188,16 @@ const VUES = {
       clearInterval(typ);
       const n = shown[shown.length - 1]; if (!n) return;
       const mots = n.txt.split(' '); let k = 0;
-      typ = setInterval(() => { const sp = $('typ'); if (!sp) return clearInterval(typ); sp.textContent = mots.slice(0, ++k).join(' '); if (k >= mots.length) { clearInterval(typ); const m = $('typm'); if (m) m.style.opacity = 1; } }, 140 / FAST);
+      typ = setInterval(() => { const sp = $('typ'); if (!sp) return clearInterval(typ); sp.textContent = mots.slice(0, ++k).join(' '); if (k >= mots.length) { clearInterval(typ); const m = $('typm'); if (m) m.style.opacity = 1; } }, 35 / FAST);
     };
     const setPause = p => { paused = p; last = performance.now(); foot([['⏩ Tout', () => { tout = true; setPause(false); }, 'alt dbg'], [p ? 'Reprendre' : 'Pause', () => setPause(!paused), 'alt']]); };
     setPause(false);
     const tick = now => {
       if (ECR !== 'match') return;
-      if (tout) t = 30; else if (!paused) t += (now - last) / 1000 * FAST;
+      if (tout) t = 10; else if (!paused) t += (now - last) / 1000 * FAST;
       last = now;
-      const min = Math.min(90, t * 3);
-      if (!mt && min >= 45) { mt = true; if (!e.video && !tout) { t = 15; paused = true; mitemps(); } }
+      const min = Math.min(90, t * 9);
+      if (!mt && min >= 45) { mt = true; if (!e.video && !tout) { t = 5; paused = true; mitemps(); } }
       const cur = mt || min < 45 ? min : 45;
       $('clk').style.width = (cur / 90 * 100) + '%';
       $('mn').textContent = e.video ? `séquence ${Math.min(ni + 1, M.notes.length)} sur ${M.notes.length}` : R(cur) + "'";
@@ -1183,7 +1250,7 @@ const VUES = {
     <div class="chars" style="margin-top:12px"><div>Pied faible<b>${pfr} / 5</b></div><div>Moral<b style="font-size:14px;white-space:normal">${esc(mor)}</b></div><div>Exigence<b style="font-size:14px;white-space:normal">${S.exig ? EXIGS[K.exig][0] : '?'}</b></div></div>
     <h3>Caractère</h3>${caractere(false)}
     ${S.statut === 'ouvert' ? `<h3>Ton estimation</h3><p class="small soft">Facultatif ici : tu pourras la changer jusqu'au rapport.</p>${curseur()}` : ''}
-    <h3>Joueurs à aller voir</h3>${S.liste.length ? `<ul class="wants">${S.liste.map(u => ALLP[u]).map(p => `<li><b>Piste</b><span><span class="ink" style="font-size:21px">${esc(titreP(p))}</span><br><span class="small soft">${S.vu[p.uid] ? esc(S.vu[p.uid]) : 'pas encore vu jouer'}</span></span></li>`).join('')}</ul>` : '<p class="small soft">Les joueurs repérés en match ou dans la base, si tu choisis de les garder.</p>'}
+    <h3>Joueurs à aller voir</h3>${S.liste.length ? `<ul class="wants">${S.liste.map(u => ALLP[u]).map(p => `<li><b>Piste</b><span><span class="ink" style="font-size:21px">${nmL(p, titreP(p))}</span><br><span class="small soft">${S.vu[p.uid] ? esc(S.vu[p.uid]) : 'pas encore vu jouer'}</span></span></li>`).join('')}</ul>` : '<p class="small soft">Les joueurs repérés en match ou dans la base, si tu choisis de les garder.</p>'}
     ${Object.values(S.prosp).filter(p => !S.liste.includes(p.uid)).length ? `<details style="margin-top:10px"><summary>Noms écartés (${Object.values(S.prosp).filter(p => !S.liste.includes(p.uid)).length})</summary><div id="ecartes">${Object.values(S.prosp).filter(p => !S.liste.includes(p.uid)).map(p => `<div id="pi${p.uid}">${carteProspect(p, { stat: 1 })}</div>`).join('')}</div></details>` : ''}
     ${S.journal.length ? `<details style="margin-top:14px"><summary>Carnet des matchs</summary>${S.journal.map(j => `<p style="margin:10px 0 2px"><b>${esc(j.e.video ? 'Résumé vidéo' : j.e.dom + ' – ' + j.e.ext)}</b> <span class="soft">${j.sc}</span></p><ul class="feed">${j.notes.map(n => `<li>${picto(n)}<span class="m">${n.min}</span><span class="small">${esc(n.txt)}</span></li>`).join('')}</ul>`).join('')}</details>` : ''}`;
     brancherFamilles(o); if (S.statut === 'ouvert') brancherCurseur();
@@ -1191,7 +1258,7 @@ const VUES = {
     foot([[o.retour ? 'Retour' : 'Continuer', () => o.retour ? ecran('agenda') : suite()]]);
   },
   pistes() {
-    S.faitBase = 1;
+    S.faitBase = sem(G.d);
     const trouves = [genPiste(S), genPiste(S, { age: 17 + Math.floor(rnd() * 4) })];
     if (rnd() < 0.5) trouves.push(genPiste(S, { poste: pick(POSTE2[S.dem.poste]) }));
     $('app').innerHTML = `<h1>Recherche de pistes</h1><p class="meta">Base de données · ${NOMPOSTE[S.dem.poste]}s et postes voisins</p>
@@ -1204,7 +1271,7 @@ const VUES = {
     const p = ALLP[o.u], vid = o.mode === 'video', r = sequencesPiste(p, vid);
     if (!vid) G.euros += o.m.cout; else S.vuVid[p.uid] = 1;
     barre();
-    $('app').innerHTML = `<h1>${esc(p.nom)}</h1><p class="meta">${esc(p.poste)} · ${esc(p.club)} · ${vid ? 'séquences vidéo envoyées par son club' : `${esc(o.m.dom)} – ${esc(o.m.ext)} · tu es en tribune`}</p>
+    $('app').innerHTML = `<h1>${nmL(p)}</h1><p class="meta">${esc(p.poste)} · ${esc(p.club)} · ${vid ? 'séquences vidéo envoyées par son club' : `${esc(o.m.dom)} – ${esc(o.m.ext)} · tu es en tribune`}</p>
     <div class="clock"><i id="clk"></i></div><div class="small soft" id="mn" style="margin-bottom:8px">${vid ? 'séquence 1 sur ' + r.notes.length : "0'"}</div>
     <div class="card fig"><svg id="pitch" viewBox="0 0 ${PW} ${PH}" role="img" aria-label="Terrain : ses actions dessinées au stylet"></svg></div>
     <div class="card"><h2 style="margin:0 0 4px">Tes notes</h2><ul class="feed" id="nt"><li><span></span><span></span><span class="soft">${vid ? 'La vidéo se charge…' : 'Coup d\'envoi…'}</span></li></ul></div>
@@ -1235,10 +1302,10 @@ const VUES = {
       $('clk').style.width = (k / r.notes.length * 100) + '%';
       $('mn').textContent = vid ? `séquence ${k} sur ${r.notes.length}` : n.lab;
       $('nt').innerHTML = shown.map((x, j) => `<li class="${j === 0 ? 'hot' : ''}">${picto(x)}<span class="m">${x.lab}</span><span>${esc(x.txt)} ${x.mot || ''}</span></li>`).join('');
-      setTimeout(step, tout ? 30 : 2600 / FAST);
+      setTimeout(step, tout ? 30 : 650 / FAST);
     };
     foot([['⏩ Tout', () => { tout = true; }, 'alt dbg']]);
-    setTimeout(step, 600 / FAST);
+    setTimeout(step, 300 / FAST);
   },
   entretien(pid) {
     const P = PERS[pid], K = S.k, SC = SCENES[pid][S.scene[pid]], ev = S.evt[pid], titre = titrePers(pid, K);
@@ -1325,12 +1392,27 @@ const VUES = {
     $('app').innerHTML = html;
     foot([['Retour à la semaine', () => { finJour(`rapport : ${K.nom}`, 'rapport'); suite(); }]]);
   },
+  nouvelles(D) {
+    S = D;
+    D.news = D.news || [];
+    const i = D.news.length, L = nouvelle(D, i), K = D.k;
+    D.news.push({ d: G.d, L });
+    const ton = { 0: 'r', 1: '', 2: 'b' };
+    $('app').innerHTML = `<h1>Des nouvelles ${/^[AEIOUYÉÈÊÂH]/i.test(K.prenom) ? 'd\'' : 'de '}${esc(K.prenom)}</h1><p class="meta">${NEWS[i][1]} chez ${esc(G.club.court)}</p>
+    <div class="card"><div class="who"><div class="ava s">${ini(K)}</div><div><b>${esc(K.nom)}</b><div class="small soft">${K.age} ans · ${K.poste} · signé semaine ${sem(D.rapD)}${D.prix ? ` pour ${virg(R(D.prix * 10) / 10)} M€` : ''}</div></div></div>
+    <p class="small soft" style="margin:8px 0 0">Ton rapport : « ${RECON[D.reco]} », estimation ${D.pot[0]}–${D.pot[1]} · au poste : titulaire ${D.T}, remplaçant ${D.R}</p></div>
+    <div class="card"><ul class="tl">${L.map(l => `<li><span></span><span class="ink ${ton[l[1]] || ''}" style="font-size:20px;line-height:1.2">${esc(l[0])}</span><span></span></li>`).join('')}</ul></div>
+    ${D.news.length > 1 ? `<h3>Ce qu'on t'a déjà dit</h3><div class="card"><ul class="tl">${D.news.slice(0, -1).map((n, j) => `<li><span class="d">S${sem(n.d)}</span><span class="small">${n.L.map(l => esc(l[0])).join(' · ')}</span><span></span></li>`).join('')}</ul></div>` : ''}
+    <p class="small soft">De simples nouvelles : rien ne se compte ici. Le club fera le point à six mois.</p>`;
+    foot([['Continuer', () => suite()]]);
+  },
   six(D) {
     S = D;
     const avant = G.conf;
     if (!D.six) { const L0 = sixMois(D); D.six = { L: L0, tot: L0.reduce((x, l) => x + l[1], 0) }; conf(D.six.tot, `Six mois : ${D.k.nom}`); }
     const { L, tot } = D.six;
     $('app').innerHTML = `<h1>Six mois plus tard</h1><p class="meta">Le club refait le point sur ton rapport : ${esc(D.k.nom)}, ${RECON[D.reco]}</p>
+    <div class="card"><div class="who"><div class="ava s">${ini(D.k)}</div><div><b>${esc(D.k.nom)}</b><div class="small soft">${D.k.age} ans · ${D.k.poste} · ${esc(D.k.club)} · rapport rendu semaine ${sem(D.rapD)} · estimation ${D.pot[0]}–${D.pot[1]}</div></div></div></div>
     <div class="card">${lignesHtml(L)}</div>
     <div class="verdict ${tot >= 0 ? '' : 'r'}"><div class="ink">confiance du club : ${avant} → ${G.conf}</div><div class="small soft" style="margin-top:4px">Six mois, c'est tôt : ces premiers signes comptent peu. Le vrai verdict tombera ${tranche(D.k.age).quand}.</div></div>`;
     foot([['Continuer', () => suite()]]);

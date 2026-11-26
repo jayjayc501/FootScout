@@ -31,8 +31,14 @@ ouvrir `index.html` dans un navigateur. Le prototype v12 (deux semaines autour d
    Rapport en retard : −3 de confiance ; demande sans rapport en fin de saison : −5.
 6. **La signature** : le club suit selon sa confiance (110 % / 90 % / 80 % / rien), refuse si c'est au-dessus de son
    transfert maximum ; le joueur choisit entre le club et un rival (argent, exigences, famille, prestige, secrets).
-7. **Six mois après chaque rapport** (en cours de saison pour les rapports d'été), puis **en fin de saison, en accéléré**,
+7. **Des nouvelles d'une recrue** : une semaine, six semaines et trois mois et demi après la signature, l'avis de
+   l'entraîneur et le temps de jeu (de simples signes, sans points).
+8. **Six mois après chaque rapport** (en cours de saison pour les rapports d'été), puis **en fin de saison, en accéléré**,
    la vérité de chaque dossier et le **bilan** : confiance du club, réputation, offres, poste proposé.
+
+Chaque dossier porte le poste recherché. On peut chercher d'autres joueurs dans la base une fois par semaine, et
+faire d'une piste le joueur principal du dossier (ce qu'on sait du premier est gardé). Toucher un nom, n'importe où,
+ouvre sa fiche rapide. Une mi-temps dure environ 5 secondes, les séquences d'une piste aussi.
 
 Entretiens variés : trois lieux par personne, une scène qui change l'humeur, prénoms, villes, sélection et langue
 tirés de la nationalité, secrets différents. Les joueurs viennent de 12 pays et 10 championnats (clubs réels, joueurs
