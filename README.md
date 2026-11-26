@@ -9,19 +9,26 @@ Une seule page web statique, `index.html`, sans serveur ni compte, jouable sur t
 Style repris de la maquette « Tablette du scout » : cadre de tablette, onglets, écriture au stylet ;
 pendant le match, les actions de Kofi se dessinent sur le terrain et ses frappes sur la cage.
 Un trait soupçonné s'écrit avec « ? », il ne prend sa couleur qu'une fois confirmé (✓).
+Les notes ont un pictogramme (but, arrêt, frappe ratée, faute, carton, récupération, perte, blessure)
+et la plus récente s'écrit mot après mot. Le portrait de Kofi est provisoire (badge n° 7).
 Pour la lancer : ouvrir `index.html` dans un navigateur.
 
 Deux semaines de scout autour d'un joueur fictif, Kofi Mensah (19 ans, ailier droit, Leixões SC),
 pour le compte du FC Famalicão, avec Benfica B en concurrent. Kofi joue une fois par week-end,
 et il y a des jours sans rien sur lui :
 
-1. S14 mercredi : vidéo d'un ancien match (0,5 jour, image moyenne : on voit moins et moins net).
+1. S14 mercredi : résumé vidéo envoyé par l'agent de Kofi (0,5 jour) : quelques actions choisies,
+   forcément flatteuses (indices +6, la plupart des ratés coupés, pas de trait négatif).
 2. S14 samedi : match de Liga 2 (30 secondes, deux mi-temps de 15 s, pause à la mi-temps).
    Le joueur ne fait que lire les notes ; les actions se dessinent au stylet sur le terrain.
 3. S15 mardi : deux entretiens au choix parmi Kofi, ses parents et l'entraîneur des jeunes.
-4. S15 dimanche : derby contre le FC Porto B, le gros match (Se transcende / Fébrile).
-5. S16 lundi : rapport. Fourchette de potentiel au curseur double (40 à 99) et recommandation.
-6. Décision de Kofi (formule de signature de la fiche), puis « la vérité ».
+4. S15 jeudi : recherche de pistes. Une demande imposée par le club (un latéral gauche dont on a parlé
+   au président) et deux jeunes trouvés dans la base de données ; on les garde, on les creuse ou non.
+5. S15 dimanche : derby contre le FC Porto B, le gros match (Se transcende / Fébrile).
+6. S16 lundi : rapport. Fourchette de potentiel, recommandation, et jusqu'à deux pistes proposées au club.
+7. Décision de Kofi, puis « six mois plus tard » : premier retour du club (signature, progression de Kofi
+   comparée à ta fourchette, valeur des pistes proposées, réponse ou non à la demande du président).
+8. « Dans quatre ans » : la vérité sur le potentiel et sur toutes les pistes.
 
 À la fin de chaque match, les joueurs remarqués peuvent être ajoutés à la liste
 « Joueurs à aller voir », ou creusés un peu (0,5 jour), ou laissés de côté.

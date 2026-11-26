@@ -53,9 +53,14 @@ p{margin:0 0 10px}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 /* dossier */
 .who{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center}
-.ava{width:84px;height:84px;border-radius:50%;overflow:hidden;background:#cfc6b4}
+.ava{width:84px;height:84px;border-radius:18px;overflow:hidden;background:#cfc6b4}
 .ava.s{width:56px;height:56px}
 .ava svg{display:block;width:100%;height:100%}
+.mono{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:repeating-linear-gradient(90deg,#c8102e 0 12%,#fff 12% 24%);color:#1b1d20}
+.mono b{font:800 34px/1 Inter,sans-serif;background:#fff;border-radius:8px;padding:2px 8px}
+.ava.s .mono b{font-size:22px;padding:1px 6px}
+.mono span{font:700 11px Inter,sans-serif;background:#fff;border-radius:4px;padding:0 4px;margin-top:3px}
+.ava.s .mono span{display:none}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:14px 0 0}
 dt{color:var(--soft)}dd{margin:0;font-weight:500}
 .wants{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -84,7 +89,10 @@ svg text{font-family:Caveat,cursive;font-weight:700}
 @keyframes draw{to{stroke-dashoffset:0}}
 .fade{opacity:0;animation:fade .8s forwards;animation-delay:var(--d,0s)}
 @keyframes fade{to{opacity:1}}
-g.old{opacity:.28;transition:opacity .6s}
+g.old{opacity:.2;transition:opacity .6s}
+g.old text{display:none}
+.pic{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:6px;color:var(--ink)}
+.pic svg{width:100%;height:100%;display:block}
 #kofi{transition:transform .6s ease-in-out}
 .feed{list-style:none;margin:0;padding:0}
 .feed li{display:grid;grid-template-columns:2.8em minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--line);animation:fade .3s}
@@ -257,12 +265,39 @@ const QT = { D: ['Directe', 'beaucoup d\'info, confiance −0,5', 0.8, -0.5], I:
 /* ---------- semaine ---------- */
 // Deux semaines, un match de Kofi par week-end, des jours sans rien sur lui
 const SEM = [
-  { s: 14, j: 'Mer', avant: 'Lun, Mar : autres dossiers', type: 'match', id: 1, video: 1, dom: 'Académico de Viseu', ext: 'Leixões SC', comp: 'Vidéo d\'un match d\'octobre', lieu: 'au bureau, image moyenne', cout: 0, jours: 0.5 },
+  { s: 14, j: 'Mer', avant: 'Lun, Mar : autres dossiers', type: 'match', id: 1, video: 1, dom: 'Académico de Viseu', ext: 'Leixões SC', comp: 'Résumé envoyé par son agent', lieu: 'quelques actions choisies, au bureau', cout: 0, jours: 0.5 },
   { s: 14, j: 'Sam', avant: 'Jeu, Ven : autres dossiers', type: 'match', id: 0, dom: 'Leixões SC', ext: 'CD Feirense', comp: 'Liga 2, 12e journée', lieu: 'Matosinhos, ta région', cout: 80, jours: 1 },
   { s: 15, j: 'Mar', avant: 'Lun : repos', type: 'entretiens', jours: 1, cout: 0 },
-  { s: 15, j: 'Dim', avant: 'Mer à Sam : autres dossiers', type: 'match', id: 2, dom: 'Leixões SC', ext: 'FC Porto B', comp: 'Derby du Nord, gros match', lieu: 'Matosinhos, ta région', cout: 80, jours: 1, gros: 1 },
+  { s: 15, j: 'Jeu', avant: 'Mer : autres dossiers', type: 'pistes', jours: 1, cout: 0 },
+  { s: 15, j: 'Dim', avant: 'Ven, Sam : autres dossiers', type: 'match', id: 2, dom: 'Leixões SC', ext: 'FC Porto B', comp: 'Derby du Nord, gros match', lieu: 'Matosinhos, ta région', cout: 80, jours: 1, gros: 1 },
   { s: 16, j: 'Lun', type: 'rapport', jours: 0.5, cout: 0 }
 ];
+
+/* ---------- pistes : d'autres jeunes à proposer au club ---------- */
+function genProspects() {
+  const noms = shuffle(['Tiago Ferreira', 'Rúben Costa', 'Amadou Diallo', 'Diogo Matos', 'Ibrahima Sow', 'Gonçalo Pires', 'Samuel Owusu', 'Lucas Moreira', 'Yannick Mendes', 'Nuno Barros']);
+  const vus = [['MC', 'le n°8 adverse, gros volume de jeu'], ['DG', 'le latéral gauche d\'en face, très rapide'], ['G', 'le gardien adverse, 17 ans, réflexes étonnants']];
+  const base = ['Estoril U23', 'SC Covilhã', 'Vitória SC B', 'Moreirense U19', 'Leixões U19', 'Torreense'];
+  const P = [];
+  for (let i = 0; i < 6; i++) {
+    const niveau = R(48 + rnd() * 14), imp = i === 5;
+    const pot = R(clamp(imp ? 64 + rnd() * 14 : niveau + 10 + gauss() * 11, 50, 93));
+    const poste = i < 3 ? vus[i][0] : imp ? 'DG' : pick(['DC', 'MOC', 'BU', 'AG', 'DD']);
+    P.push({ i, nom: noms[i], age: imp ? 20 : 16 + Math.floor(rnd() * 4), poste, niveau, pot,
+      club: i === 0 ? 'Académico de Viseu' : i === 1 ? 'CD Feirense' : i === 2 ? 'FC Porto B' : pick(base),
+      vu: i < 3 ? vus[i][1] : null, imp,
+      stat: (() => { const m = 8 + Math.floor(rnd() * 14), b = Math.floor(rnd() * 6), d = Math.floor(rnd() * 5); return `${m} matchs, ${b} but${b > 1 ? 's' : ''}, ${d} passe${d > 1 ? 's' : ''} déc.`; })() });
+  }
+  return P;
+}
+const titreP = p => `${p.nom}, ${p.age} ans, ${p.poste} · ${p.club}`;
+function creuser(p) {
+  if (S.creuse[p.i]) return S.creuse[p.i];
+  S.jours += 0.5;
+  const c = R(p.niveau + gauss() * 4), q = p.pot + gauss() * 6;
+  S.creuse[p.i] = `niveau ${c - 7} à ${c + 7} · ${q >= 82 ? 'il a quelque chose de rare' : q >= 72 ? 'bon joueur, peut-être plus' : 'limité, je ne le vois pas plus haut'}`;
+  return S.creuse[p.i];
+}
 
 /* ---------- état ---------- */
 let S;
@@ -291,6 +326,7 @@ function nouvellePartie() {
     trust: { kofi: 2.5, parents: 2.5, coach: 2.5 }, vus: [], etape: 0, jours: 0, euros: 0,
     pot: [55, 85], reco: null, score: [], journal: []
   };
+  S.prosp = genProspects(); S.liste = []; S.creuse = {}; S.proposees = []; S.conf = 50;
   ecran('titre');
 }
 
@@ -328,7 +364,7 @@ function statutTrait(n) {
 
 /* ---------- simulation d'un match ---------- */
 function preparerMatch(def) {
-  const K = S.k, poste = def.id === 1 && K.poste2 && rnd() < 0.6 ? K.poste2 : 'AD', VID = def.video ? 0.8 : 1, BR = def.video ? BRUIT * 1.25 : BRUIT;
+  const K = S.k, poste = def.id === 1 && K.poste2 && rnd() < 0.6 ? K.poste2 : 'AD', VID = def.video ? 0.7 : 1, BR = BRUIT, FLATTE = def.video ? 6 : 0;
   const formeSd = K.traits.includes('Irrégulier') ? 12 : 5;
   const formeJour = gauss() * (K.traits.includes('Irrégulier') ? 8 : 2);
   const notes = [];
@@ -342,13 +378,13 @@ function preparerMatch(def) {
     if (def.gros && K.traits.includes('Se transcende')) fx += 6;
     if (def.gros && K.traits.includes('Fébrile')) fx -= 6;
     if (K.pf <= 2 && (k === 'pas' || k === 'fin')) fx -= 2.5;
-    const ind = K.v[k] + moralFx() + fx + formeJour + gauss() * formeSd + gauss() * BR;
+    const ind = K.v[k] + moralFx() + fx + FLATTE + formeJour + gauss() * formeSd + gauss() * BR;
     const ti = tierOf(ind);
     if (k === 'fin' && ti === 3) butsKofi++;
     const t1 = pick(TX[k][ti]);
     notes.push({ k, ti, txt: t1, tags: [[AN[k], ti >= 2 ? 'pos' : ti === 0 ? 'neg' : '']], apply: () => { S.obs[k].push(ind); S.vuMatch.push(k); }, but: k === 'fin' && ti === 3 });
     // deuxième action du même genre dans le match : même indice, autre moment (n'ajoute pas d'observation)
-    if (ECHO.includes(k) && rnd() < 0.65) {
+    if (ECHO.includes(k) && rnd() < (def.video ? 0.3 : 0.65)) {
       const t2i = tierOf(ind + gauss() * 5), alt = TX[k][t2i].filter(x => x !== t1);
       notes.push({ k, ti: t2i, txt: pick(alt.length ? alt : TX[k][t2i]), tags: [[AN[k], '']], apply: () => {}, but: k === 'fin' && t2i === 3 });
     }
@@ -356,6 +392,7 @@ function preparerMatch(def) {
   for (const t of K.traits) {
     const T = TRAITS[t];
     if (T.gros && !def.gros) continue;
+    if (def.video && !T.pos) continue; // l'agent coupe ce qui ne l'arrange pas
     if (t === 'Irrégulier' && formeJour > -4) continue;
     if (rnd() < 0.5) notes.push({ trait: t, txt: pick(T.sign), tags: [['Trait ? ' + t, 'amb']], apply: () => noterTrait(t, 'm' + def.id) });
   }
@@ -371,20 +408,45 @@ function preparerMatch(def) {
   if (rnd() < 0.25) { const bon = K.h.ser >= 55; notes.push({ txt: bon ? 'fait le repli défensif jusqu\'au bout' : 'ne revient pas défendre en fin de match', tags: [['Sérieux', bon ? 'pos' : 'neg']], apply: () => S.hobs.ser.push({ v: K.h.ser + gauss() * 12, sd: 14 }), fin: 1 }); }
   if (rnd() < 0.2) { const bon = K.h.dis >= 45; notes.push({ txt: bon ? 'se fait découper, reste calme et se relève' : 'dispute avec un adversaire, l\'arbitre le calme', tags: [['Discipline', bon ? 'pos' : 'neg']], apply: () => S.hobs.dis.push({ v: K.h.dis + gauss() * 12, sd: 14 }) }); }
   const adv = ['le n°8 adverse, gros volume de jeu', 'le latéral gauche d\'en face, très rapide', 'le gardien adverse, 17 ans, réflexes étonnants', 'le n°10 adverse, gaucher élégant'];
-  const av = adv[(def.id + Math.floor(rnd() * 2)) % adv.length];
-  notes.push({ revoir: av + ' (' + (def.video ? 'vidéo' : def.ext === 'Leixões SC' ? def.dom : def.ext) + ')', txt: 'remarqué : ' + av, tags: [['À revoir', '']], apply: () => {} });
+  const pr = S.prosp[def.id];
+  if (!def.video) notes.push({ prosp: pr, txt: 'remarqué : ' + pr.vu, tags: [['À revoir', '']], apply: () => {}, pic: 'oeil' });
   if (def.gros) notes.push({ txt: 'le « jeune loup » est en tribune, deux rangs devant toi', tags: [['Rival', '']], apply: () => {} });
+  if (def.video) for (let i = notes.length - 1; i >= 0; i--) if (notes[i].ti === 0 && rnd() < 0.7) notes.splice(i, 1);
+  for (const n of notes) n.pic = n.pic || pictoDe(n);
   // créneaux : début et fin de match à part, le reste réparti dans les deux mi-temps
   const fix = notes.filter(n => n.debut), fins = notes.filter(n => n.fin), rest = shuffle(notes.filter(n => !n.debut && !n.fin));
   const all = [...fix, ...rest, ...fins], N = all.length;
   all.forEach((n, i) => { const base = 3 + (i + 0.2 + rnd() * 0.6) * (85 / N); n.min = R(base >= 44 && base < 47 ? 47 : base); });
   // score
   let d = 0, e = 0; const evts = [];
-  const nb = Math.floor(rnd() * 3);
+  const nb = def.video ? 0 : Math.floor(rnd() * 3);
   for (let i = 0; i < nb; i++) { const m = 5 + Math.floor(rnd() * 84); if (rnd() < 0.5) evts.push({ min: m, eq: 'L' }); else evts.push({ min: m, eq: 'A' }); }
   all.filter(n => n.but).forEach(n => evts.push({ min: n.min, eq: 'L', kofi: 1 }));
   return { def, notes: all.sort((a, b) => a.min - b.min), evts: evts.sort((a, b) => a.min - b.min), poste, kofiDom: def.dom === 'Leixões SC' };
 }
+function pictoDe(n) {
+  if (n.trait === 'Violent') return 'jaune';
+  if (n.trait === 'Fragile') return 'blessure';
+  if (n.k === 'fin') return ['rate', 'arret', 'arret', 'but'][n.ti];
+  if (n.k === 'tac' && n.ti === 0) return 'faute';
+  if ((n.k === 'tac' || n.k === 'mar') && n.ti >= 2) return 'recup';
+  if (['dri', 'sf', 'pas', 'vit'].includes(n.k) && n.ti === 0) return 'perte';
+  if (n.k === 'pas' && n.ti === 3) return 'passe';
+  return null;
+}
+const PICTO = {
+  but: '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5" fill="#fff" stroke="#1b1d20" stroke-width="1.5"/><path d="M10 6.2l3.4 2.5-1.3 4h-4.2l-1.3-4z" fill="#1b1d20"/></svg>',
+  arret: '<svg viewBox="0 0 20 20"><path d="M2 17V4h16v13" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="10" r="3.2" fill="#2f7d53"/></svg>',
+  rate: '<svg viewBox="0 0 20 20"><path d="M3 18V8h14v10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 6l9-4m0 0l-3.5-.5M14 2l-1 3.2" fill="none" stroke="#d93a2b" stroke-width="2" stroke-linecap="round"/></svg>',
+  faute: '<svg viewBox="0 0 20 20"><circle cx="8" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 8l7-4v4l-5 2" fill="currentColor"/></svg>',
+  jaune: '<svg viewBox="0 0 20 20"><rect x="5" y="2" width="10" height="15" rx="1.5" fill="#f5c518" transform="rotate(12 10 10)"/></svg>',
+  recup: '<svg viewBox="0 0 20 20"><path d="M4 11a6 6 0 1 0 2-5" fill="none" stroke="#1f9d55" stroke-width="2.2" stroke-linecap="round"/><path d="M3 3v4h4" fill="none" stroke="#1f9d55" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  perte: '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 6l8 8M14 6l-8 8" stroke="#d93a2b" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  passe: '<svg viewBox="0 0 20 20"><path d="M2 14c5-9 10-9 15-6" fill="none" stroke="#1f63c7" stroke-width="2" stroke-dasharray="2 3"/><circle cx="17" cy="8" r="2.5" fill="#1f63c7"/></svg>',
+  blessure: '<svg viewBox="0 0 20 20"><rect x="2" y="2" width="16" height="16" rx="3" fill="#d93a2b"/><path d="M10 5v10M5 10h10" stroke="#fff" stroke-width="3"/></svg>',
+  oeil: '<svg viewBox="0 0 20 20"><path d="M1 10s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10" r="2.6" fill="currentColor"/></svg>'
+};
+const picto = n => n.pic ? `<span class="pic">${PICTO[n.pic]}</span>` : '';
 function noterTrait(t, src) {
   S.tr[t] = S.tr[t] || { m: [], src: [] };
   if (src[0] === 'm') { if (!S.tr[t].m.includes(src)) S.tr[t].m.push(src); }
@@ -395,7 +457,7 @@ function noterTrait(t, src) {
 const $ = id => document.getElementById(id);
 let ECR = 'titre', M = null;
 const ONGLETS = [['titre', 'Dossier'], ['agenda', 'Semaine'], ['match', 'Match'], ['entretien', 'Entretien'], ['fiche', 'Fiche'], ['rapport', 'Rapport']];
-const ongletDe = n => ({ avantMatch: 'match', choixPers: 'entretien', decision: 'rapport', verite: 'rapport' }[n] || n);
+const ongletDe = n => ({ avantMatch: 'match', choixPers: 'entretien', decision: 'rapport', bilan: 'rapport', verite: 'rapport', pistes: 'agenda' }[n] || n);
 const virg = x => String(x).replace('.', ',');
 function barre() {
   const e = SEM[S.etape];
@@ -477,7 +539,7 @@ function dessiner(n, svg, gsvg, pos) {
   svg.insertBefore(g, $('kofi'));
   const AD = M.poste === 'AD', lane = AD ? 214 + jt(16) : 131 + jt(30), x0 = 130 + Math.random() * 110, ti = n.ti;
   const it = []; let fin = [x0 + 90, lane - 8], ang = 0;
-  const run = pts => { it.push({ d: wob(pts, 1.2), c: 'red', w: 2.8, lead: 1 }); const a = pts[pts.length - 2], b = pts[pts.length - 1]; it.push(fleche(b[0], b[1], angle(a, b))); fin = b; };
+  const run = pts => { it.push({ d: wob(pts, 0.5), c: 'red', w: 3, lead: 1 }); const a = pts[pts.length - 2], b = pts[pts.length - 1]; it.push(fleche(b[0], b[1], angle(a, b))); fin = b; };
   switch (n.k) {
     case 'vit': { const l = ti === 0 ? 60 : 90 + ti * 15; run(curve(x0, lane, x0 + l / 2, lane - 14, x0 + l, lane - 4, 8)); if (ti === 0) it.push(...croix(fin[0] + 12, fin[1] - 6, 5, '')); break; }
     case 'end': run(curve(x0 + 60, lane - 30, x0 - 20, lane - 50, x0 - 30, lane - 6, 8)); break;
@@ -509,7 +571,7 @@ function tirSurCage(gsvg, n) {
   encre(g, it);
 }
 
-const AVA = `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#cfc6b4"/><path d="M12 100c4-24 18-32 38-32s34 8 38 32z" fill="#c8102e"/><path d="M50 68v32" stroke="#fff" stroke-width="7"/><path d="M40 70l10 11 10-11" fill="none" stroke="#fff" stroke-width="3"/><ellipse cx="50" cy="44" rx="18" ry="22" fill="#6b4430"/><path d="M32 38c2-15 11-21 19-21s17 5 18 20c-6-7-11-9-19-9s-13 3-18 10z" fill="#1d1712"/><path d="M43 55q7 5 14 0" fill="none" stroke="#3a2418" stroke-width="2" stroke-linecap="round"/><circle cx="43" cy="45" r="2" fill="#1d1712"/><circle cx="57" cy="45" r="2" fill="#1d1712"/></svg>`;
+const AVA = `<div class="mono"><b>7</b><span>KM</span></div>`;
 
 // Un attribut non vu peut être très bas comme très haut : il compte pour 20 à 90
 function famille(f) {
@@ -553,6 +615,26 @@ function brancherFamilles(opts = {}) {
     $('det').innerHTML = ouvert ? `<div class="detail">${ATT.filter(a => a[2] === f).map(([k, nm]) => ligne(nm, fourchette(k), opts.verite ? null : S.prev[k], opts.verite ? S.k.v[k] : null)).join('')}</div>` : '';
   });
 }
+// Une piste : ajouter à la liste, creuser (0,5 jour), ou laisser
+function carteProspect(p, opts = {}) {
+  const dans = S.liste.includes(p.i), c = S.creuse[p.i];
+  return `<div style="padding:6px 0"><b>${esc(titreP(p))}</b>${p.vu ? `<div class="small soft">${esc(p.vu)}</div>` : ''}${opts.stat ? `<div class="small soft">${esc(p.stat)}</div>` : ''}
+    ${c ? `<div class="ink b" style="font-size:21px">${esc(c)}</div>` : ''}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${dans ? '<span class="tag b">✓ dans ta liste</span>' : `<button class="tag" data-pa="liste" data-pi="${p.i}" style="border:0;min-height:34px;cursor:pointer">Ajouter à ma liste</button>`}${c ? '' : `<button class="tag b" data-pa="creuser" data-pi="${p.i}" style="border:0;min-height:34px;cursor:pointer">Creuser un peu · 0,5 j</button>`}</div></div>`;
+}
+function brancherProspects(box, opts = {}) {
+  box.onclick = ev => {
+    const b = ev.target.closest('[data-pa]'); if (!b) return;
+    const p = S.prosp[+b.dataset.pi];
+    if (b.dataset.pa === 'creuser') { creuser(p); barre(); }
+    if (!S.liste.includes(p.i)) S.liste.push(p.i);
+    const z = $('pi' + p.i); if (z) z.innerHTML = carteProspect(p, opts);
+  };
+}
+function propHtml() {
+  if (!S.liste.length) return '<p class="small soft">Ta liste est vide : aucune piste à proposer.</p>';
+  return S.liste.map(i => S.prosp[i]).map(p => `<button class="q" data-pp="${p.i}" style="${S.proposees.includes(p.i) ? 'border-color:var(--ink);border-width:2px' : ''}"><span class="tag ${S.proposees.includes(p.i) ? 'b' : ''}">${S.proposees.includes(p.i) ? '✓ proposé' : 'proposer'}</span>${p.imp ? ' <span class="tag r">demande du club</span>' : ''}<br><b>${esc(titreP(p))}</b>${S.creuse[p.i] ? `<br><span class="small soft">${esc(S.creuse[p.i])}</span>` : ''}</button>`).join('');
+}
 function caractere(verite) {
   return `<div class="chars">${HORS.map(([k, nm]) => { const f = fourchetteHors(k); return `<div>${nm}<b>${verite ? S.k.h[k] + (f ? (S.k.h[k] >= f.lo && S.k.h[k] <= f.hi ? ' ✓' : ' ✗') : '') : f ? `${f.lo}–${f.hi}` : '?'}</b>${verite && f ? `<span>noté ${f.lo}–${f.hi}</span>` : ''}</div>`; }).join('')}</div>`;
 }
@@ -563,34 +645,33 @@ const VUES = {
       <dl><dt>Né</dt><dd>3 mai 2007, Kumasi (Ghana)</dd><dt>Club</dt><dd>Leixões SC (Liga 2), n° 7</dd><dt>Taille</dt><dd>1,76 m · 68 kg</dd><dt>Famille</dt><dd>Ses parents, installés à Matosinhos</dd><dt>Suivi aussi par</dt><dd>Benfica B</dd></dl></div>
       <div class="card"><h2>La mission · notes au stylet</h2><ul class="wants">
         <li><b>Le club</b><span class="ink">FC Famalicão veut ton avis sur Kofi</span></li>
-        <li><b>Toi</b><span class="ink">2 semaines : 1 vidéo, 2 matchs, 2 entretiens</span></li>
-        <li><b>En match</b><span class="ink r">tu ne fais que lire la tablette</span></li>
+        <li><b>Toi</b><span class="ink">2 semaines : 1 résumé vidéo, 2 matchs, 2 entretiens</span></li>
+        <li><b>En plus</b><span class="ink">trouver d'autres pistes pour le club</span></li>
         <li><b>À la fin</b><span class="ink b">son potentiel, et on signe ou pas ?</span></li></ul></div>
       <p class="small soft">Scout d'expérience 2 sur 5 · confiance du club 50 sur 100 · un match dure 30 secondes. Joueur inventé, clubs réels.</p>`;
     foot([[o.retour ? 'Retour à la semaine' : 'Commencer la semaine', () => ecran('agenda')]]);
   },
   agenda() {
-    const lib = x => x.type === 'match' ? `${x.video ? 'Vidéo · ' : ''}${x.dom} – ${x.ext}` : x.type === 'entretiens' ? 'Deux entretiens à Matosinhos' : 'Rapport pour le club';
-    const sous = x => x.type === 'match' ? `${x.comp} · ${x.lieu}${x.cout ? ' · ' + x.cout + ' €' : ''}` : x.type === 'entretiens' ? '0,5 jour chacun · à toi de choisir qui' : '0,5 jour · ton verdict sur Kofi';
+    const lib = x => x.type === 'match' ? `${x.video ? 'Résumé vidéo · ' : ''}${x.dom} – ${x.ext}` : x.type === 'entretiens' ? 'Deux entretiens à Matosinhos' : x.type === 'pistes' ? 'Recherche de pistes' : 'Rapport pour le club';
+    const sous = x => x.type === 'match' ? `${x.comp} · ${x.lieu}${x.cout ? ' · ' + x.cout + ' €' : ''}` : x.type === 'entretiens' ? '0,5 jour chacun · à toi de choisir qui' : x.type === 'pistes' ? 'base de données, vidéos · et une demande du club' : '0,5 jour · ton verdict sur Kofi et tes pistes';
     $('app').innerHTML = `<h1>Tes deux semaines</h1><p class="meta">Semaines 14 et 15 · Kofi joue une fois par week-end</p>
     <div class="card"><ul class="tl">${SEM.map((x, i) => `${i === 0 || SEM[i - 1].s !== x.s ? `<li style="border:0;padding-bottom:0"><span></span><b>Semaine ${x.s}</b><span></span></li>` : ''}${x.avant ? `<li class="${i <= S.etape ? 'done' : ''}" style="opacity:.45;padding:6px 0"><span></span><span class="small">${x.avant}</span><span></span></li>` : ''}<li class="${i < S.etape ? 'done' : i === S.etape ? 'now' : ''}"><span class="d">${x.j}</span><span><b style="font-weight:600">${esc(lib(x))}</b><br><span class="small soft">${esc(sous(x))}</span>${x.gros ? '<br><span class="ink r" style="font-size:19px">gros match !</span>' : ''}</span><span class="tag">${i < S.etape ? 'fait' : virg(x.jours) + ' j'}</span></li>`).join('')}</ul></div>`;
     const e = SEM[S.etape];
-    const go = e.type === 'match' ? [e.video ? 'Lancer la vidéo' : 'Aller au stade', () => ecran('avantMatch')] : e.type === 'entretiens' ? ['Choisir les entretiens', () => ecran('choixPers')] : ['Écrire le rapport', () => ecran('rapport')];
+    const go = e.type === 'match' ? [e.video ? 'Lancer la vidéo' : 'Aller au stade', () => ecran('avantMatch')] : e.type === 'entretiens' ? ['Choisir les entretiens', () => ecran('choixPers')] : e.type === 'pistes' ? ['Chercher des pistes', () => { S.jours += 1; ecran('pistes'); }] : ['Écrire le rapport', () => ecran('rapport')];
     foot(S.etape ? [['Fiche', () => ecran('fiche', { retour: 1 }), 'alt'], go] : [go]);
   },
   avantMatch() {
     const e = SEM[S.etape];
     M = preparerMatch(e);
     $('app').innerHTML = `<h1>${esc(e.dom)} – ${esc(e.ext)}</h1><p class="meta">${esc(e.comp)} · ${esc(e.lieu)}</p>
-    <div class="card"><p style="margin:0">30 secondes : deux mi-temps de 15 s, une pause à la mi-temps. Les actions de Kofi se dessinent sur le terrain, ses frappes sur la cage, et tes notes tombent dans le fil.</p>
-    <p class="ink r" style="font-size:22px;margin:8px 0 0">${e.video ? 'image moyenne, caméra large : tu verras moins bien' : 'chaque note n\'est qu\'un indice !'}</p></div>
-    ${e.gros ? '<div class="verdict r"><div class="ink">gros match ce soir</div><div class="small soft" style="margin-top:4px">Certains se transcendent dans les derbys, d\'autres disparaissent. C\'est le seul soir où tu peux le voir.</div></div>' : ''}`;
+    ${e.video ? '<div class="card"><p style="margin:0">L\'agent de Kofi t\'a envoyé un montage de ses actions. Pas de match entier : il a choisi ce qu\'il te montre.</p></div>' : `<div class="card"><p style="margin:0">${e.lieu.startsWith('Matosinhos') ? 'Estádio do Mar' : 'Stade adverse'} · coup d'envoi 20 h 30 · Kofi titulaire, n° 7</p></div>`}
+    ${e.gros ? '<div class="verdict r"><div class="ink">gros match ce soir</div></div>' : ''}`;
     foot([[e.video ? 'Lecture' : 'Coup d\'envoi', () => { S.jours += e.jours; S.euros += e.cout; ecran('match'); }]]);
   },
   match() {
     const e = M.def;
-    $('app').innerHTML = `<div class="score"><div>${esc(e.dom)}</div><div class="sc" id="sc">0 – 0</div><div>${esc(e.ext)}</div></div>
-    <div class="clock"><i id="clk"></i></div><div class="small soft" style="display:flex;justify-content:space-between"><span id="mn">0'</span><span>Kofi n° 7 · ${M.poste} · on attaque vers la droite</span></div>
+    $('app').innerHTML = `<div class="score"><div>${esc(e.dom)}</div><div class="sc" id="sc" style="${e.video ? 'font-size:18px' : ''}">${e.video ? 'Résumé vidéo' : '0 – 0'}</div><div>${esc(e.ext)}</div></div>
+    <div class="clock"><i id="clk"></i></div><div class="small soft" style="display:flex;justify-content:space-between"><span id="mn">0'</span><span>${e.video ? 'Résumé de l\'agent · actions choisies' : `Kofi n° 7 · ${M.poste} · on attaque vers la droite`}</span></div>
     <div class="card fig" style="margin-top:10px"><svg id="pitch" viewBox="0 0 ${PW} ${PH}" role="img" aria-label="Terrain : les actions de Kofi dessinées au stylet"></svg></div>
     <div class="card"><h2 style="margin:0 0 4px">Fil du match</h2><ul class="feed" id="nt"><li><span class="m">0'</span><span class="soft">La tablette attend la première action de Kofi…</span></li></ul></div>
     <div class="card fig"><h2 style="margin:0 0 4px 4px">Ses frappes</h2><svg id="goal" viewBox="0 0 400 118" role="img" aria-label="La cage, avec chaque frappe de Kofi"></svg></div>`;
@@ -604,7 +685,15 @@ const VUES = {
     let t = 0, last = performance.now(), paused = false, ni = 0, ei = 0, mt = false, sd = 0, se = 0;
     const shown = [];
     const mot = n => n.ti != null ? `<span class="ink ${n.ti >= 2 ? 'b' : n.ti === 0 ? 'r' : ''}">${n.w}</span>` : n.trait ? `<span class="ink">${esc(n.trait)} ?</span>` : n.tags[0][1] === 'amb' ? '<span class="ink">?</span>' : '';
-    const draw = () => { $('nt').innerHTML = shown.slice().reverse().map((n, i) => `<li class="${i === 0 ? 'hot' : ''}"><span class="m">${n.min}'</span><span>${esc(n.txt)}${n.mot || ''}</span></li>`).join(''); };
+    let typ = null;
+    const draw = () => {
+      $('nt').innerHTML = shown.slice().reverse().map((n, i) => `<li class="${i === 0 ? 'hot' : ''}"><span class="m">${n.min}'</span><span>${picto(n)}${i === 0 ? '<span id="typ"></span>' : esc(n.txt)}${i === 0 ? '<span id="typm" style="opacity:0;transition:opacity .4s"> ' + (n.mot || '') + '</span>' : n.mot || ''}</span></li>`).join('');
+      // la dernière note s'écrit mot après mot
+      clearInterval(typ);
+      const n = shown[shown.length - 1]; if (!n) return;
+      const mots = n.txt.split(' '); let k = 0;
+      typ = setInterval(() => { const sp = $('typ'); if (!sp) return clearInterval(typ); sp.textContent = mots.slice(0, ++k).join(' '); if (k >= mots.length) { clearInterval(typ); const m = $('typm'); if (m) m.style.opacity = 1; } }, 140 / FAST);
+    };
     const setPause = p => { paused = p; last = performance.now(); foot([[p ? 'Reprendre' : 'Pause', () => setPause(!paused), 'alt']]); };
     setPause(false);
     const tick = now => {
@@ -612,7 +701,7 @@ const VUES = {
       if (!paused) t += (now - last) / 1000 * FAST;
       last = now;
       const min = Math.min(90, t * 3);
-      if (!mt && min >= 45) { mt = true; t = 15; paused = true; mitemps(); }
+      if (!mt && min >= 45) { mt = true; if (!e.video) { t = 15; paused = true; mitemps(); } }
       const cur = mt || min < 45 ? min : 45;
       $('clk').style.width = (cur / 90 * 100) + '%';
       $('mn').textContent = R(cur) + "'";
@@ -625,7 +714,7 @@ const VUES = {
         const ev = M.evts[ei++];
         if ((ev.eq === 'L') === M.kofiDom) sd++; else se++;
         $('sc').textContent = sd + ' – ' + se;
-        if (!ev.kofi) { shown.push({ min: ev.min, txt: ev.eq === 'L' ? 'but de Leixões, Kofi n\'est pas dans l\'action' : 'but adverse', tags: [['Score', '']] }); draw(); }
+        if (!ev.kofi) { shown.push({ min: ev.min, txt: ev.eq === 'L' ? 'but de Leixões, Kofi n\'est pas dans l\'action' : 'but adverse', tags: [['Score', '']], pic: 'but' }); draw(); }
       }
       if (min >= 90) { finMatch(); return; }
       requestAnimationFrame(tick);
@@ -633,7 +722,7 @@ const VUES = {
     requestAnimationFrame(tick);
     function mitemps() {
       foot([]);
-      $('ov').innerHTML = `<div class="overlay"><div class="card"><h1 style="font-size:24px">Mi-temps · ${sd} – ${se}</h1><p class="meta">Relis tes notes. Le match reprend quand tu veux.</p><ul class="feed">${shown.filter(n => n.tags[0][0] !== 'Score').map(n => `<li><span class="m">${n.min}'</span><span>${esc(n.txt)}${n.mot || ''}</span></li>`).join('') || '<li><span></span><span class="soft">Rien de marquant pour l\'instant.</span></li>'}</ul><div style="display:flex;margin-top:12px"><button class="btn" id="rep">Seconde période</button></div></div></div>`;
+      $('ov').innerHTML = `<div class="overlay"><div class="card"><h1 style="font-size:24px">Mi-temps · ${sd} – ${se}</h1><p class="meta">Relis tes notes. Le match reprend quand tu veux.</p><ul class="feed">${shown.filter(n => n.tags[0][0] !== 'Score').slice().reverse().map(n => `<li><span class="m">${n.min}'</span><span>${picto(n)}${esc(n.txt)}${n.mot || ''}</span></li>`).join('') || '<li><span></span><span class="soft">Rien de marquant pour l\'instant.</span></li>'}</ul><div style="display:flex;margin-top:12px"><button class="btn" id="rep">Seconde période</button></div></div></div>`;
       $('rep').onclick = () => { $('ov').innerHTML = ''; setPause(false); };
     }
     function finMatch() {
@@ -641,22 +730,10 @@ const VUES = {
       S.journal.push({ e, sc: sd + ' – ' + se, notes: shown.filter(n => n.tags[0][0] !== 'Score').map(n => ({ min: n.min, txt: n.txt })) });
       if (S.moralSignes >= 2 && !S.moralSu) S.moralSu = 'signes';
       $('mn').textContent = "90' · terminé";
-      const rep = shown.filter(n => n.revoir);
+      const rep = shown.filter(n => n.prosp).map(n => n.prosp);
       if (rep.length) {
-        $('app').insertAdjacentHTML('afterbegin', `<div class="card" id="pistes" style="border-color:var(--ink)"><h2>Fin du match · joueurs repérés</h2>${rep.map((n, i) => `<div id="pi${i}" style="padding:6px 0"><span class="ink" style="font-size:22px">${esc(n.revoir)}</span><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="tag" data-a="liste" data-i="${i}" style="border:0;min-height:34px;cursor:pointer">Ajouter à ma liste</button><button class="tag b" data-a="creuser" data-i="${i}" style="border:0;min-height:34px;cursor:pointer">Creuser un peu · 0,5 j</button><button class="tag" data-a="non" data-i="${i}" style="border:0;min-height:34px;cursor:pointer;background:transparent">Laisser</button></div></div>`).join('')}</div>`);
-        $('pistes').onclick = ev => {
-          const b = ev.target.closest('[data-a]'); if (!b) return;
-          const n = rep[+b.dataset.i], box = $('pi' + b.dataset.i), a = b.dataset.a;
-          if (a === 'non') { box.innerHTML = `<span class="small soft">${esc(n.revoir)} : laissé de côté</span>`; return; }
-          let txt = n.revoir;
-          if (a === 'creuser') {
-            S.jours += 0.5; barre();
-            const age = 16 + Math.floor(rnd() * 4), c = R(55 + gauss() * 8);
-            txt += ` · ${age} ans, niveau ${c - 12} à ${c + 12}, ${pick(['à suivre de près', 'intéressant, sans plus', 'gros potentiel physique', 'technique au-dessus du lot'])}`;
-          }
-          if (!S.revoir.includes(txt)) S.revoir.push(txt);
-          box.innerHTML = `<span class="ink b" style="font-size:21px">✓ ${esc(txt)}</span>`;
-        };
+        $('app').insertAdjacentHTML('afterbegin', `<div class="card" id="pistes" style="border-color:var(--ink)"><h2>Fin du match · joueur repéré</h2>${rep.map(p => `<div id="pi${p.i}">${carteProspect(p)}</div>`).join('')}</div>`);
+        brancherProspects($('pistes'));
       }
       foot([['Fin du match · voir la fiche', () => { S.etape++; ecran('fiche', { apres: 1 }); }]]);
     }
@@ -675,10 +752,20 @@ const VUES = {
     <div class="chars" style="margin-top:12px"><div>Pied faible<b>${pfr} / 5</b></div><div>Moral<b style="font-size:14px;white-space:normal">${esc(mor)}</b></div><div>Exigence<b style="font-size:14px;white-space:normal">${S.exig ? 'temps de jeu' : '?'}</b></div></div>
     <h3>Caractère</h3>${caractere(false)}
     <h3>Ton idée du potentiel</h3><p class="small soft">Facultatif ici, tu pourras la changer jusqu'au rapport. Le jeu ne l'affiche jamais.</p>${curseur()}
-    <h3>Joueurs à aller voir</h3>${S.revoir.length ? `<ul class="wants">${S.revoir.map(r => `<li><b>Piste</b><span class="ink">${esc(r)}</span></li>`).join('')}</ul>` : '<p class="small soft">À la fin d\'un match, tu peux ajouter ici un joueur repéré, ou creuser un peu la piste.</p>'}
+    <h3>Joueurs à aller voir</h3>${S.liste.length ? `<ul class="wants">${S.liste.map(i => S.prosp[i]).map(p => `<li><b>${p.imp ? 'Club' : 'Piste'}</b><span><span class="ink" style="font-size:21px">${esc(titreP(p))}</span>${S.creuse[p.i] ? `<br><span class="small soft">${esc(S.creuse[p.i])}</span>` : ''}</span></li>`).join('')}</ul>` : '<p class="small soft">Les joueurs repérés en match ou pendant ta recherche de pistes, si tu choisis de les garder.</p>'}
     ${S.journal.length ? `<details style="margin-top:14px"><summary>Carnet des matchs</summary>${S.journal.map(j => `<p style="margin:10px 0 2px"><b>${esc(j.e.dom)} – ${esc(j.e.ext)}</b> <span class="soft">${j.sc}</span></p><ul class="feed">${j.notes.map(n => `<li><span class="m">${n.min}'</span><span class="small">${esc(n.txt)}</span></li>`).join('')}</ul>`).join('')}</details>` : ''}`;
     brancherFamilles(o); brancherCurseur();
     foot([[o.retour ? 'Retour à la semaine' : 'Continuer la semaine', () => ecran('agenda')]]);
+  },
+  pistes() {
+    const imp = S.prosp[5], trouves = [S.prosp[3], S.prosp[4]];
+    $('app').innerHTML = `<h1>Recherche de pistes</h1><p class="meta">Jeudi, semaine 15 · base de données et vidéos</p>
+    <div class="verdict r"><div class="ink">demande du club</div><p style="margin:6px 0 0">Le président veut un avis sur un latéral gauche dont on lui a parlé. Ce n'est pas ta piste, mais il attend une réponse.</p><div id="pi${imp.i}">${carteProspect(imp, { stat: 1 })}</div></div>
+    <h3>Trouvés dans la base</h3><p class="small soft" style="margin-top:-4px">Jeunes de moins de 20 ans, temps de jeu en hausse, région Nord.</p>
+    <div class="card" id="trouves">${trouves.map(p => `<div id="pi${p.i}">${carteProspect(p, { stat: 1 })}</div>`).join('<hr style="border:0;border-top:1px solid var(--line);margin:8px 0">')}</div>
+    <p class="small soft">Dans le rapport, tu pourras proposer au club jusqu'à deux joueurs de ta liste.</p>`;
+    brancherProspects($('app'), { stat: 1 });
+    foot([['Terminer la journée', () => { S.etape++; ecran('agenda'); }]]);
   },
   choixPers() {
     const fait = S.entretiens || [];
@@ -721,8 +808,10 @@ const VUES = {
     $('app').innerHTML = `<h1>Ton rapport</h1><p class="meta">Lundi, semaine 16. Le club lit ce que tu envoies, pas ce que tu penses.</p>
     <div class="card lvl"><div class="ava s">${AVA}</div><div><b>Kofi Mensah, 19 ans</b><div class="small soft">${Object.keys(S.tr).map(t => t + (statutTrait(t) === 'confirmé' ? ' ✓' : ' ?')).join(', ') || 'aucun trait noté'}</div></div><div><div class="small soft" style="text-align:right">Niveau</div><div class="v">${nf[0]}–${nf[1]}</div></div></div>
     <h3>Son potentiel</h3><p class="small soft">Engage-toi : une fourchette serrée rapporte plus si elle est juste, et coûte cher si elle est fausse. Vers 23 ans, on saura.</p>${curseur()}
-    <h3>Ta recommandation</h3><div class="seg"><button id="r1" class="${S.reco === true ? 'on' : ''}">Le signer</button><button id="r0" class="${S.reco === false ? 'on' : ''}">Ne pas le signer</button></div>`;
+    <h3>Ta recommandation</h3><div class="seg"><button id="r1" class="${S.reco === true ? 'on' : ''}">Le signer</button><button id="r0" class="${S.reco === false ? 'on' : ''}">Ne pas le signer</button></div>
+    <h3>Autres pistes pour le club</h3><p class="small soft" style="margin-top:-4px">Deux au plus, parmi ta liste.</p><div id="prop">${propHtml()}</div>`;
     brancherCurseur();
+    $('prop').onclick = ev => { const b = ev.target.closest('[data-pp]'); if (!b) return; const i = +b.dataset.pp, k = S.proposees.indexOf(i); if (k >= 0) S.proposees.splice(k, 1); else if (S.proposees.length < 2) S.proposees.push(i); $('prop').innerHTML = propHtml(); };
     const maj = () => foot([['Fiche', () => ecran('fiche', { retour: 1 }), 'alt'], ['Envoyer le rapport', () => { S.jours += 0.5; ecran('decision'); }, '', S.reco === null]]);
     $('r1').onclick = () => { S.reco = true; $('r1').className = 'on'; $('r0').className = ''; maj(); };
     $('r0').onclick = () => { S.reco = false; $('r0').className = 'on'; $('r1').className = ''; maj(); };
@@ -759,7 +848,29 @@ const VUES = {
       <div class="verdict ${S.signe === 'famalicao' ? '' : 'r'}"><div class="ink">${S.signe === 'famalicao' ? 'Kofi signe à Famalicão !' : 'Kofi part à Lisbonne, chez Benfica B'}</div><div class="small soft" style="margin-top:4px">${S.signe === 'famalicao' ? 'Ton travail auprès de lui et de sa famille a payé.' : !S.exig ? 'Tu n\'as pas su ce qu\'il voulait vraiment : du temps de jeu.' : 'La confiance de sa famille n\'était pas assez forte.'}</div></div>`;
     }
     $('app').innerHTML = html;
-    foot([['Quatre ans plus tard…', () => ecran('verite')]]);
+    foot([['Six mois plus tard…', () => ecran('bilan')]]);
+  },
+  bilan() {
+    const K = S.k, [a, b] = S.pot, lignes = [];
+    if (S.reco && S.signe === 'famalicao') lignes.push(['Kofi a signé chez nous', 3]);
+    if (S.reco && S.signe === 'benfica') lignes.push(['Kofi est parti chez Benfica B', -1]);
+    // sa progression des six premiers mois dit déjà quelque chose de son potentiel
+    const n6 = R(K.niveau + (K.pot - K.niveau) * 0.35 * 0.5 * 1.2 + gauss() * 1.5);
+    const lo = R(K.niveau + (a - K.niveau) * 0.21) - 1, hi = R(K.niveau + (b - K.niveau) * 0.21) + 1;
+    const ok = n6 >= lo && n6 <= hi;
+    lignes.push([`Sa progression : niveau ${K.niveau} → ${n6} ; ta fourchette laissait attendre ${lo} à ${hi}`, ok ? 3 : -3]);
+    const imp = S.prosp[5];
+    for (const i of S.proposees) {
+      const p = S.prosp[i], v = p.pot >= 80 ? ['éclate, déjà titulaire', 3] : p.pot >= 70 ? ['bon joueur, progresse bien', 1] : ['pas au niveau, le club le laisse filer', -2];
+      lignes.push([`${p.nom} (${p.poste}) : ${v[0]}`, v[1]]);
+    }
+    if (!S.proposees.includes(5)) lignes.push([`Le président attendait ta réponse sur ${imp.nom}`, -2]);
+    const tot = lignes.reduce((x, l) => x + l[1], 0);
+    S.conf = 50 + tot;
+    $('app').innerHTML = `<h1>Six mois plus tard</h1><p class="meta">Le club fait le point sur ton rapport</p>
+    <div class="card"><ul class="tl">${lignes.map(l => `<li><span class="ink ${l[1] > 0 ? 'b' : 'r'}" style="font-size:24px">${l[1] > 0 ? '+' : ''}${l[1]}</span><span>${esc(l[0])}</span><span></span></li>`).join('')}</ul></div>
+    <div class="verdict ${tot >= 0 ? '' : 'r'}"><div class="ink">confiance du club : 50 → ${S.conf}</div><div class="small soft" style="margin-top:4px">${S.conf >= 65 ? 'Au-dessus de 65 : ton budget de la saison prochaine augmente de 25 %.' : 'Le verdict final sur le potentiel de Kofi viendra plus tard.'}</div></div>`;
+    foot([['Dans quatre ans : la vérité', () => ecran('verite')]]);
   },
   verite() {
     const K = S.k, [a, b] = S.pot, larg = b - a, dedans = K.pot >= a && K.pot <= b;
@@ -770,7 +881,7 @@ const VUES = {
     <div class="card" style="text-align:center"><div class="small soft">Potentiel réel</div><div class="potv">${K.pot}</div>
     <div style="margin:10px 4px 6px">${bande({ lo: (a - 40) / 59 * 100, hi: (b - 40) / 59 * 100, hw: 0 }, null, (K.pot - 40) / 59 * 100)}</div>
     <div class="small soft">Ta fourchette : ${a} à ${b} (${larg} points)</div>
-    <div class="ink ${dedans ? 'b' : 'r'}" style="font-size:28px;margin-top:8px">${dedans ? 'avis confirmé' : 'avis démenti'} · confiance ${gain > 0 ? '+' : ''}${gain} → ${50 + gain}</div>
+    <div class="ink ${dedans ? 'b' : 'r'}" style="font-size:28px;margin-top:8px">${dedans ? 'avis confirmé' : 'avis démenti'} · confiance ${gain > 0 ? '+' : ''}${gain} → ${S.conf + gain}</div>
     ${dedans && larg > 20 ? '<div class="small soft">Juste, mais le club trouve ça trop prudent.</div>' : ''}
     ${!S.reco && K.pot >= 82 ? '<div class="ink r" style="font-size:22px">tu l\'as laissé filer : il a explosé</div>' : ''}</div>
     <h3>Tes fourchettes face au vrai</h3><p class="small soft" style="margin-top:-4px">${ok} sur ${vus} attributs observés tombent dans ta fourchette (la règle vise environ 8 sur 10). Le trait noir est la vraie valeur ; touche une famille pour le détail.</p>
@@ -778,6 +889,7 @@ const VUES = {
     <h3>Ce que tu ne voyais pas</h3>
     <div class="chars"><div>Traits<b style="font-size:14px;white-space:normal">${K.traits.join(', ') || 'aucun'}</b></div><div>Moral<b style="font-size:14px;white-space:normal">${MORAL[K.moral][0]} (${moralFx() > 0 ? '+' : ''}${moralFx()})</b></div><div>Pied faible<b>${K.pf} / 5</b></div><div>Poste 2<b style="font-size:14px">${K.poste2 ? 'BU à l\'aise' : 'aucun'}</b></div><div>Niveau à 19 ans<b>${K.niveau}</b></div><div>Exigence<b style="font-size:14px">temps de jeu</b></div></div>
     <h3>Caractère réel</h3>${caractere(true)}
+    <h3>Tes pistes</h3><div class="card"><ul class="tl">${S.prosp.map(p => `<li><span class="ink ${p.pot >= 80 ? 'b' : ''}" style="font-size:24px">${p.pot}</span><span><b style="font-weight:600">${esc(titreP(p))}</b><br><span class="small soft">${S.proposees.includes(p.i) ? 'proposé au club' : S.liste.includes(p.i) ? 'dans ta liste' : 'pas retenu'}${p.imp ? ' · demande du club' : ''}</span></span><span>${p.pot >= 80 ? '<span class="tag b">a explosé</span>' : ''}</span></li>`).join('')}</ul><p class="small soft" style="margin:6px 0 0">Le chiffre est le potentiel réel de chacun.</p></div>
     <p class="small soft" style="margin-top:14px">Chaque partie tire un nouveau Kofi : autres qualités, autres traits, autre moral, autre potentiel.</p>`;
     brancherFamilles({ verite: 1 });
     foot([['Rejouer avec un autre Kofi', () => nouvellePartie()]]);
