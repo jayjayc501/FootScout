@@ -31,13 +31,15 @@ et il y a des jours sans rien sur lui :
 4. S15 jeudi : recherche de pistes. Une demande imposée par le club (un latéral gauche dont on a parlé
    au président) et deux jeunes trouvés dans la base de données ; on les garde, on les creuse ou non.
 5. S15 dimanche : derby contre le FC Porto B, le gros match (Se transcende / Fébrile).
-6. S16 lundi : rapport. Fourchette de potentiel, recommandation, et jusqu'à deux pistes proposées au club.
-7. Décision de Kofi, puis « six mois plus tard » : premier retour du club (signature, progression de Kofi
-   comparée à ta fourchette, valeur des pistes proposées, réponse ou non à la demande du président).
-8. « Dans quatre ans » : la vérité sur le potentiel et sur toutes les pistes.
+6. S16 lundi : rapport. Potentiel à 23 ans (une estimation et une marge : ±5 / ±10 / ±15), recommandation en
+   quatre niveaux (Signer absolument, Signer, À revoir plus tard, Ne pas signer) et jusqu'à deux pistes proposées.
+7. Décision de Kofi, puis « six mois plus tard » : premiers signes, qui comptent peu (±1 ou ±2 par ligne).
+8. « Dans quatre ans » : le verdict qui compte. Barème du potentiel (+8 / +4 / +1 / −10), recommandation
+   jugée sur ce qu'il est devenu (jusqu'à ±6), pistes proposées (+4 / +1 / −3).
 
 À la fin de chaque match, les joueurs remarqués peuvent être ajoutés à la liste
-« Joueurs à aller voir », ou creusés un peu (0,5 jour), ou laissés de côté.
+« Joueurs à aller voir », ou creusés (0,5 jour par source, deux sources au plus), ou laissés de côté. Chaque source a son bruit,
+l'ancien collègue est trop gentil (+5) : deux sources peuvent se contredire.
 
 Chaque partie tire un nouveau Kofi (attributs, traits, moral, pied faible, poste secondaire, potentiel).
 
