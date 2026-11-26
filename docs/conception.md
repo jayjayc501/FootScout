@@ -495,7 +495,7 @@ les fourchettes du scout face aux vraies valeurs, attribut par attribut.
 ### Plusieurs joueurs suivis en parallèle
 
 Dans la vraie version, le scout mène **plusieurs dossiers en même temps** (2 à 5 en saison, plus pendant les
-mercatos). Le calendrier est partagé : un samedi, le joueur A joue à Porto et le joueur B à Braga, il faut
+mercatos ; réglage validé le 26/11). Le calendrier est partagé : un samedi, le joueur A joue à Porto et le joueur B à Braga, il faut
 choisir. Chaque dossier a sa date limite, sa liste de pistes et son rapport. Ce que le prototype appelle « tes
 autres dossiers » devient de vrais dossiers.
 
@@ -623,7 +623,7 @@ partie.
 - **Des joueurs de tous âges** (moins de 19 ans à plus de 26 ans), pour tester la grille d'attente par âge.
 - **Les verdicts** : six mois et vérité finale pour chaque dossier rendu (le temps est compressé après la saison), et un bilan de fin de saison (confiance,
   réputation, offres d'autres clubs).
-- **À mesurer en jouant** : la durée d'une saison (viser 1 à 2 heures), le nombre de dossiers supportable, si
+- **À mesurer en jouant** : la durée d'une saison (viser 1 à 2 heures), si
   la différence entre National et Liverpool se sent.
 
 ### Étape 3 : la carrière
@@ -640,7 +640,6 @@ Football Manager ou de jeux d'agent.
 
 ## 19. Questions ouvertes
 
-- Combien de dossiers en parallèle avant que ce soit trop chargé ?
 - Le verdict final (quatre ans pour un jeune) arrive-t-il trop tard dans une vraie carrière ? Faut-il compresser le temps entre
   deux saisons, ou ajouter des étapes intermédiaires (premier match pro, première sélection) ?
 - Le hasard de ±0,03 dans le choix du joueur est-il trop faible ?
@@ -671,5 +670,6 @@ Football Manager ou de jeux d'agent.
 | 26/11 | Calendrier de la semaine toujours affiché en haut |
 | 26/11 | Pistes vues en séquences, sans fourchette donnée : c'est le joueur qui juge |
 | 26/11 | Barème asymétrique (petite sous-estimation tolérée) sans faille, cohérence avec l'attente du club |
+| 26/11 | Dossiers suivis en même temps : 2 à 5 en saison, plus pendant les mercatos |
 | 26/11 | Plus d'âge figé à 23 ans : question du rapport et attente du club par tranche d'âge |
 | 26/11 | Prochain prototype : une saison dans un club choisi, de National à Liverpool, en partant du mercato |
