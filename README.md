@@ -14,34 +14,29 @@ et la plus récente s'écrit mot après mot. Le portrait de Kofi est une image K
 Pour la lancer : ouvrir `index.html` dans un navigateur.
 
 Deux semaines de scout autour d'un joueur fictif, Kofi Mensah (19 ans, ailier droit, Leixões SC),
-pour le compte du FC Famalicão, avec Benfica B en concurrent. Kofi joue une fois par week-end,
-et il y a des jours sans rien sur lui :
+pour le compte du FC Famalicão, avec Benfica B en concurrent.
 
-1. S14 mercredi : résumé vidéo envoyé par l'agent de Kofi (0,5 jour) : quelques actions choisies,
-   forcément flatteuses (indices +6, la plupart des ratés coupés, pas de trait négatif). Pas de minutes :
-   des séquences numérotées, avec toujours ses frappes et ses buts.
-2. S14 samedi : match de Liga 2 (30 secondes, deux mi-temps de 15 s, pause à la mi-temps).
-   Le joueur ne fait que lire les notes ; les actions se dessinent au stylet sur le terrain.
-   C'est là, et pas dans la vidéo, que l'entraîneur peut le surprendre en l'alignant en pointe.
-3. S15 mardi : deux entretiens au choix parmi Kofi, ses parents et l'entraîneur des jeunes. Chacun a un lieu,
-   une entrée en matière à choisir (une seule plaît à la personne), un signe à observer (qui pointe 7 fois sur 10
-   vers un sujet sensible) et un secret confié si la confiance finit à 3,5 ou plus (un atout pour la signature).
-   Le ton des questions n'est plus affiché : chaque personne a deux sujets sensibles cachés (tirés à
-   chaque partie) et une humeur du jour. On découvre l'effet sur la confiance après coup, par sa réaction
-   (« il croise les bras », « il se détend »). Un sujet sensible peut être refusé ; on peut relancer une
-   réponse pour un indice plus précis, au prix d'une question.
-4. S15 jeudi : recherche de pistes. Une demande imposée par le club (un latéral gauche dont on a parlé
-   au président) et deux jeunes trouvés dans la base de données ; on les garde, on les creuse ou non.
-5. S15 dimanche : derby contre le FC Porto B, le gros match (Se transcende / Fébrile).
-6. S16 lundi : rapport. Potentiel à 23 ans (une estimation et une marge : ±5 / ±10 / ±15), recommandation en
+1. S14 lundi : trois noms sur le bureau. Kofi est le dossier principal ; les deux autres (dont un latéral
+   gauche demandé par le président) peuvent être mis de côté pour aller les voir.
+2. Ensuite, jour par jour (8 jours où tu as la main, les autres partent dans tes autres dossiers), tu choisis :
+   - le résumé vidéo de l'agent (une fois) : actions choisies, flatteuses (indices +6, ratés coupés) ;
+   - un entretien avec Kofi, ses parents ou l'entraîneur des jeunes (chacun une fois). Chaque entretien a un
+     lieu, une entrée en matière (une seule plaît), un signe à observer (qui pointe 7 fois sur 10 vers un sujet
+     sensible), deux sujets sensibles cachés, et un secret confié si la confiance finit à 3,5 ou plus ;
+   - la recherche de pistes dans la base (une fois) ;
+   - aller voir jouer un joueur mis de côté, les jours où il joue (40 €) ;
+   - avancer sur tes autres dossiers.
+   Samedi S14 et dimanche S15, Kofi joue (Feirense, puis le derby contre le FC Porto B) : tu y vas ou non.
+   Un match dure 30 secondes ; on ne fait que lire les notes, les actions se dessinent au stylet.
+3. S16 lundi : rapport. Potentiel à 23 ans (une estimation et une marge : ±5 / ±10 / ±15), recommandation en
    quatre niveaux (Signer absolument, Signer, À revoir plus tard, Ne pas signer) et jusqu'à deux pistes proposées.
-7. Décision de Kofi, puis « six mois plus tard » : premiers signes, qui comptent peu (±1 ou ±2 par ligne).
-8. « Dans quatre ans » : le verdict qui compte. Barème du potentiel (+8 / +4 / +1 / −10), recommandation
+4. Décision de Kofi (les secrets appris sont des atouts), puis « six mois plus tard » : premiers signes, qui
+   comptent peu.
+5. « Dans quatre ans » : le verdict qui compte. Barème du potentiel (+8 / +4 / +1 / −10), recommandation
    jugée sur ce qu'il est devenu (jusqu'à ±6), pistes proposées (+4 / +1 / −3).
 
-À la fin de chaque match, les joueurs remarqués peuvent être ajoutés à la liste
-« Joueurs à aller voir », ou laissés. Une piste n'est qu'un nom tant qu'on ne l'a pas vue jouer : le vendredi de la semaine 15,
-on peut aller voir un seul joueur de sa liste (1 jour, 40 €).
+À la fin de chaque match, le joueur adverse remarqué peut être mis de côté. Une piste n'est qu'un nom tant
+qu'on ne l'a pas vue jouer.
 
 Chaque partie tire un nouveau Kofi (attributs, traits, moral, pied faible, poste secondaire, potentiel).
 

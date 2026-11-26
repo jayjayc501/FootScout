@@ -298,15 +298,25 @@ const REACT = { bad: ['il croise les bras, la réponse est sèche', 'regard fuya
 
 /* ---------- semaine ---------- */
 // Deux semaines, un match de Kofi par week-end, des jours sans rien sur lui
-const SEM = [
-  { s: 14, j: 'Mer', avant: 'Lun, Mar : autres dossiers', type: 'match', id: 1, video: 1, dom: 'Académico de Viseu', ext: 'Leixões SC', comp: 'Résumé envoyé par son agent', lieu: 'quelques actions choisies, au bureau', cout: 0, jours: 0.5 },
-  { s: 14, j: 'Sam', avant: 'Jeu, Ven : autres dossiers', type: 'match', id: 0, dom: 'Leixões SC', ext: 'CD Feirense', comp: 'Liga 2, 12e journée', lieu: 'Matosinhos, ta région', cout: 80, jours: 1 },
-  { s: 15, j: 'Mar', avant: 'Lun : repos', type: 'entretiens', jours: 1, cout: 0 },
-  { s: 15, j: 'Jeu', avant: 'Mer : autres dossiers', type: 'pistes', jours: 1, cout: 0 },
-  { s: 15, j: 'Ven', type: 'visite', jours: 1, cout: 40 },
-  { s: 15, j: 'Dim', avant: 'Sam : autres dossiers', type: 'match', id: 2, dom: 'Leixões SC', ext: 'FC Porto B', comp: 'Derby du Nord, gros match', lieu: 'Matosinhos, ta région', cout: 80, jours: 1, gros: 1 },
-  { s: 16, j: 'Lun', type: 'rapport', jours: 0.5, cout: 0 }
+const MATCHS = {
+  video: { id: 1, video: 1, dom: 'Académico de Viseu', ext: 'Leixões SC', comp: 'Résumé envoyé par son agent', lieu: 'quelques actions choisies, au bureau', cout: 0, jours: 1 },
+  m0: { id: 0, dom: 'Leixões SC', ext: 'CD Feirense', comp: 'Liga 2, 12e journée', lieu: 'Matosinhos, ta région', cout: 80, jours: 1 },
+  m2: { id: 2, dom: 'Leixões SC', ext: 'FC Porto B', comp: 'Derby du Nord, gros match', lieu: 'Matosinhos, ta région', cout: 80, jours: 1, gros: 1 }
+};
+// les jours où tu as la main ; les autres partent dans tes autres dossiers
+const DAYS = [
+  { s: 14, j: 'Mer', avant: 'Lun : le club t\'envoie trois noms · Mar : autres dossiers', type: 'libre' },
+  { s: 14, j: 'Jeu', type: 'libre' },
+  { s: 14, j: 'Sam', avant: 'Ven : autres dossiers', type: 'match', m: 'm0' },
+  { s: 15, j: 'Lun', avant: 'Dim : repos', type: 'libre' },
+  { s: 15, j: 'Mar', type: 'libre' },
+  { s: 15, j: 'Jeu', avant: 'Mer : autres dossiers', type: 'libre' },
+  { s: 15, j: 'Ven', type: 'libre' },
+  { s: 15, j: 'Dim', avant: 'Sam : autres dossiers', type: 'match', m: 'm2' },
+  { s: 16, j: 'Lun', type: 'rapport' }
 ];
+const JOURS_JEU = [0, 1, 2, 3, 4, 5, 6, 7];
+function finJour(lab) { S.fait[S.jour] = lab; S.jour++; }
 
 /* ---------- pistes : d'autres jeunes à proposer au club ---------- */
 function genProspects() {
@@ -314,12 +324,13 @@ function genProspects() {
   const vus = [['MC', 'le n°8 adverse, gros volume de jeu'], ['DG', 'le latéral gauche d\'en face, très rapide'], ['G', 'le gardien adverse, 17 ans, réflexes étonnants']];
   const base = ['Estoril U23', 'SC Covilhã', 'Vitória SC B', 'Moreirense U19', 'Leixões U19', 'Torreense'];
   const P = [];
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 7; i++) {
     const niveau = R(48 + rnd() * 14), imp = i === 5;
     const pot = R(clamp(imp ? 64 + rnd() * 14 : niveau + 10 + gauss() * 11, 50, 93));
     const poste = i < 3 ? vus[i][0] : imp ? 'DG' : pick(['DC', 'MOC', 'BU', 'AG', 'DD']);
     P.push({ i, nom: noms[i], age: imp ? 20 : 16 + Math.floor(rnd() * 4), poste, niveau, pot,
-      club: i === 0 ? 'Académico de Viseu' : i === 1 ? 'CD Feirense' : i === 2 ? 'FC Porto B' : pick(base),
+      club: i === 0 ? 'CD Feirense' : i === 1 ? 'Académico de Viseu' : i === 2 ? 'FC Porto B' : pick(base),
+      joue: shuffle(JOURS_JEU.slice()).slice(0, 2).sort((a, b) => a - b),
       vu: i < 3 ? vus[i][1] : null, imp,
       stat: (() => { const m = 8 + Math.floor(rnd() * 14), b = Math.floor(rnd() * 6), d = Math.floor(rnd() * 5); return `${m} matchs, ${b} but${b > 1 ? 's' : ''}, ${d} passe${d > 1 ? 's' : ''} déc.`; })() });
   }
@@ -367,14 +378,14 @@ function nouvellePartie() {
     obs: Object.fromEntries(ATT.map(a => [a[0], []])), prev: {}, vuMatch: [],
     hobs: Object.fromEntries(HORS.map(a => [a[0], []])),
     tr: {}, moralSu: false, moralSignes: 0, exig: false, poste2Su: false, piedVu: 0, revoir: [],
-    trust: { kofi: 2.5, parents: 2.5, coach: 2.5 }, vus: [], etape: 0, jours: 0, euros: 0,
+    trust: { kofi: 2.5, parents: 2.5, coach: 2.5 }, vus: [], jour: 0, fait: {}, jours: 0, euros: 0,
     pot: [55, 85], potC: 70, potM: 15, reco: null, score: [], journal: []
   };
   S.sens = {}; S.humeur = {};
   for (const [id, P] of Object.entries(PERS)) { const tops = [...new Set(P.q.map(q => q[2]))]; S.sens[id] = shuffle(tops).slice(0, 2); S.humeur[id] = (rnd() - 0.5) * 0.5; }
   S.prefs = Object.fromEntries(Object.keys(PERS).map(id => [id, pick(['foot', 'perso', 'direct'])]));
   S.prosp = genProspects(); S.liste = []; S.vu = {}; S.secrets = {}; S.pref = {}; S.entretiens = []; S.proposees = []; S.conf = 50;
-  ecran('titre');
+  ecran('bureau');
 }
 
 /* ---------- calculs de fourchettes ---------- */
@@ -508,12 +519,12 @@ function noterTrait(t, src) {
 const $ = id => document.getElementById(id);
 let ECR = 'titre', M = null;
 const ONGLETS = [['titre', 'Dossier'], ['agenda', 'Semaine'], ['match', 'Match'], ['entretien', 'Entretien'], ['fiche', 'Fiche'], ['rapport', 'Rapport']];
-const ongletDe = n => ({ avantMatch: 'match', choixPers: 'entretien', decision: 'rapport', bilan: 'rapport', verite: 'rapport', pistes: 'agenda', visite: 'agenda' }[n] || n);
+const ongletDe = n => ({ avantMatch: 'match', decision: 'rapport', bilan: 'rapport', verite: 'rapport', pistes: 'agenda', visite: 'agenda', bureau: 'titre' }[n] || n);
 const virg = x => String(x).replace('.', ',');
 function barre() {
-  const e = SEM[S.etape];
-  $('bar').innerHTML = `<span>Dossier · <b>Kofi Mensah</b></span><span>S${e ? e.s : 16} · ${e ? e.j : 'Lun'} · <b>${virg(S.jours)}</b> j · <b>${S.euros}</b> €</span>`;
-  const libre = ['agenda', 'fiche', 'titre'].includes(ECR) && S.etape > 0;
+  const e = DAYS[S.jour] || DAYS[DAYS.length - 1];
+  $('bar').innerHTML = `<span>Dossier · <b>${ECR === 'bureau' ? '…' : 'Kofi Mensah'}</b></span><span>S${ECR === 'bureau' ? 14 : e.s} · ${ECR === 'bureau' ? 'Lun' : e.j} · <b>${virg(S.jours)}</b> j · <b>${S.euros}</b> €</span>`;
+  const libre = ['agenda', 'fiche', 'titre'].includes(ECR);
   const on = ongletDe(ECR);
   $('tabs').innerHTML = ONGLETS.map(([id, nm]) => `<button type="button" data-t="${id}" class="${id === on ? 'on' : ''} ${libre && ['titre', 'agenda', 'fiche'].includes(id) && id !== on ? 'go' : ''}">${nm}</button>`).join('');
   if (libre) document.querySelectorAll('[data-t]').forEach(b => { if (b.classList.contains('go')) b.onclick = () => ecran(b.dataset.t, { retour: 1 }); });
@@ -697,28 +708,53 @@ const RECO = [
 ];
 const RECON = Object.fromEntries(RECO.map(r => [r[0], r[1]]));
 const VUES = {
+  bureau() {
+    const autres = [S.prosp[3], S.prosp[5]];
+    const box = () => `<h1>Trois noms</h1><p class="meta">Lundi, semaine 14 · le directeur sportif du FC Famalicão t'envoie sa liste</p>
+    <p class="small soft">Tu as deux semaines. Un seul dossier peut être suivi à fond : les autres, tu peux les mettre de côté pour aller les voir si tu trouves le temps.</p>
+    <div class="card"><div class="who"><div class="ava s">${AVA}</div><div><b>Kofi Mensah, 19 ans, AD · Leixões SC</b><div class="small soft">Liga 2 · 4 buts en 11 matchs · Benfica B tourne autour</div></div></div>
+    <div style="margin-top:8px"><span class="ink r" style="font-size:20px">le club : « c'est lui qu'on veut savoir »</span></div></div>
+    ${autres.map(p => `<div class="card" id="pi${p.i}">${carteProspect(p, { stat: 1 })}${p.imp ? '<div class="ink r" style="font-size:19px">demande du président : il attend un avis</div>' : ''}</div>`).join('')}`;
+    $('app').innerHTML = box();
+    brancherProspects($('app'), { stat: 1 });
+    foot([['Ouvrir le dossier Kofi', () => ecran('titre')]]);
+  },
   titre(o = {}) {
     $('app').innerHTML = `<div class="card"><div class="who"><div class="ava">${AVA}</div><div><h1>Kofi Mensah</h1><div class="tags" style="margin-top:8px"><span class="tag">19 ans</span><span class="tag">Ailier D</span><span class="tag">Gaucher</span><span class="tag r">Cible</span></div></div></div>
       <dl><dt>Club</dt><dd>Leixões SC (Liga 2), n° 7</dd><dt>Suivi aussi par</dt><dd>Benfica B</dd></dl></div>
       <p class="small soft">Pour le FC Famalicão · 2 semaines · scout d'expérience 2 sur 5. Joueur inventé, clubs réels.</p>`;
-    foot([[o.retour ? 'Retour à la semaine' : 'Commencer la semaine', () => ecran('agenda')]]);
+    foot([[o.retour ? 'Retour' : 'Commencer', () => ecran('agenda')]]);
   },
   agenda() {
-    const lib = x => x.type === 'match' ? `${x.video ? 'Résumé vidéo · ' : ''}${x.dom} – ${x.ext}` : x.type === 'entretiens' ? 'Deux entretiens à Matosinhos' : x.type === 'pistes' ? 'Recherche de pistes' : x.type === 'visite' ? 'Aller voir un joueur de ta liste' : 'Rapport pour le club';
-    const sous = x => x.type === 'match' ? `${x.comp} · ${x.lieu}${x.cout ? ' · ' + x.cout + ' €' : ''}` : x.type === 'entretiens' ? '0,5 jour chacun · à toi de choisir qui' : x.type === 'pistes' ? 'base de données, vidéos · et une demande du club' : x.type === 'visite' ? '1 jour · 40 € · un seul déplacement, choisis bien' : '0,5 jour · ton verdict sur Kofi et tes pistes';
-    $('app').innerHTML = `<h1>Tes deux semaines</h1><p class="meta">Semaines 14 et 15 · Kofi joue une fois par week-end</p>
-    <div class="card"><ul class="tl">${SEM.map((x, i) => `${i === 0 || SEM[i - 1].s !== x.s ? `<li style="border:0;padding-bottom:0"><span></span><b>Semaine ${x.s}</b><span></span></li>` : ''}${x.avant ? `<li class="${i <= S.etape ? 'done' : ''}" style="opacity:.45;padding:6px 0"><span></span><span class="small">${x.avant}</span><span></span></li>` : ''}<li class="${i < S.etape ? 'done' : i === S.etape ? 'now' : ''}"><span class="d">${x.j}</span><span><b style="font-weight:600">${esc(lib(x))}</b><br><span class="small soft">${esc(sous(x))}</span>${x.gros ? '<br><span class="ink r" style="font-size:19px">gros match !</span>' : ''}</span><span class="tag">${i < S.etape ? 'fait' : virg(x.jours) + ' j'}</span></li>`).join('')}</ul></div>`;
-    const e = SEM[S.etape];
-    const go = e.type === 'match' ? [e.video ? 'Lancer la vidéo' : 'Aller au stade', () => ecran('avantMatch')] : e.type === 'entretiens' ? ['Choisir les entretiens', () => ecran('choixPers')] : e.type === 'pistes' ? ['Chercher des pistes', () => { S.jours += 1; ecran('pistes'); }] : e.type === 'visite' ? ['Choisir qui aller voir', () => ecran('visite')] : ['Écrire le rapport', () => ecran('rapport')];
-    foot(S.etape ? [['Fiche', () => ecran('fiche', { retour: 1 }), 'alt'], go] : [go]);
+    const d = S.jour, D = DAYS[d];
+    const joueurs = k => S.liste.map(i => S.prosp[i]).filter(p => p.joue.includes(k) && !S.vu[p.i]);
+    const opts = [];
+    if (D.type === 'rapport') opts.push({ t: 'Écrire le rapport pour le club', s: 'ton verdict sur Kofi et tes pistes', go: () => ecran('rapport') });
+    if (D.type === 'match') { const m = MATCHS[D.m]; opts.push({ t: `Aller au stade : ${m.dom} – ${m.ext}`, s: `${m.comp} · 80 €${m.gros ? ' · gros match !' : ''}`, go: () => { S.cur = m; ecran('avantMatch'); } }); }
+    if (D.type === 'libre') {
+      if (!S.faitVideo) opts.push({ t: 'Regarder le résumé envoyé par son agent', s: 'au bureau · des actions choisies par l\'agent', go: () => { S.cur = MATCHS.video; ecran('avantMatch'); } });
+      for (const [id, P] of Object.entries(PERS)) if (!S.entretiens.includes(id)) opts.push({ t: `Entretien : ${P.titre}`, s: SCENE[id].lieu + (id === 'parents' ? ' · leur confiance pèsera sur la signature' : ''), go: () => ecran('entretien', id) });
+      if (!S.faitBase) opts.push({ t: 'Chercher d\'autres pistes dans la base', s: 'jeunes du Nord, temps de jeu en hausse', go: () => ecran('pistes') });
+    }
+    if (D.type !== 'rapport') {
+      for (const p of joueurs(d)) opts.push({ t: `Aller voir ${p.nom} jouer`, s: `${p.poste} · ${p.club} · 40 €${p.imp ? ' · demande du président' : ''}`, go: () => ecran('visite', p.i), vis: 1 });
+      opts.push({ t: 'Avancer sur tes autres dossiers', s: 'la journée passe, rien de neuf sur Kofi', go: () => { finJour('autres dossiers'); ecran('agenda'); }, alt: 1 });
+    }
+    const nom = { Lun: 'lundi', Mar: 'mardi', Mer: 'mercredi', Jeu: 'jeudi', Ven: 'vendredi', Sam: 'samedi', Dim: 'dimanche' };
+    $('app').innerHTML = `<h1>${D.type === 'rapport' ? 'Le jour du rapport' : 'Que fais-tu aujourd\'hui ?'}</h1><p class="meta">Semaine ${D.s}, ${nom[D.j]} · ${DAYS.length - 1 - d} jour${DAYS.length - 1 - d > 1 ? 's' : ''} avant le rapport</p>
+    <div id="opts">${opts.map((o, k) => `<button class="q" data-o="${k}" style="${o.alt ? 'opacity:.75' : ''}">${o.vis ? '<span class="tag b">piste mise de côté</span><br>' : ''}<b>${esc(o.t)}</b><br><span class="small soft">${esc(o.s)}</span></button>`).join('')}</div>
+    <h3>Tes deux semaines</h3>
+    <div class="card"><ul class="tl">${DAYS.map((x, i) => `${i === 0 || DAYS[i - 1].s !== x.s ? `<li style="border:0;padding-bottom:0"><span></span><b>Semaine ${x.s}</b><span></span></li>` : ''}${x.avant ? `<li class="${i <= d ? 'done' : ''}" style="opacity:.45;padding:6px 0"><span></span><span class="small">${x.avant}</span><span></span></li>` : ''}<li class="${i < d ? 'done' : i === d ? 'now' : ''}"><span class="d">${x.j}</span><span>${i < d ? `<b style="font-weight:600">${esc(S.fait[i] || '')}</b>` : i === d ? '<b style="font-weight:600">aujourd\'hui</b>' : x.type === 'match' ? `<b style="font-weight:600">${esc(MATCHS[x.m].dom)} – ${esc(MATCHS[x.m].ext)}</b>` : x.type === 'rapport' ? '<b style="font-weight:600">rapport pour le club</b>' : '<span class="soft">libre</span>'}${i >= d && joueurs(i).length ? `<br><span class="small soft">${joueurs(i).map(p => esc(p.nom)).join(', ')} ${joueurs(i).length > 1 ? 'jouent' : 'joue'}</span>` : ''}${x.gros && i >= d ? '<br><span class="ink r" style="font-size:19px">gros match !</span>' : ''}</span><span>${i < d ? '<span class="tag">fait</span>' : ''}</span></li>`).join('')}</ul></div>`;
+    document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => opts[+b.dataset.o].go());
+    foot([['Fiche de Kofi', () => ecran('fiche', { retour: 1 }), 'alt']]);
   },
   avantMatch() {
-    const e = SEM[S.etape];
+    const e = S.cur;
     M = preparerMatch(e);
     $('app').innerHTML = `<h1>${esc(e.dom)} – ${esc(e.ext)}</h1><p class="meta">${esc(e.comp)} · ${esc(e.lieu)}</p>
     ${e.video ? '<div class="card"><p style="margin:0">L\'agent de Kofi t\'a envoyé un montage de ses actions. Pas de match entier : il a choisi ce qu\'il te montre.</p></div>' : `<div class="card"><p style="margin:0">${e.lieu.startsWith('Matosinhos') ? 'Estádio do Mar' : 'Stade adverse'} · coup d'envoi 20 h 30 · Kofi titulaire, n° 7</p></div>`}
     ${e.gros ? '<div class="verdict r"><div class="ink">gros match ce soir</div></div>' : ''}`;
-    foot([[e.video ? 'Lecture' : 'Coup d\'envoi', () => { S.jours += e.jours; S.euros += e.cout; ecran('match'); }]]);
+    foot([[e.video ? 'Lecture' : 'Coup d\'envoi', () => { S.jours += e.jours; S.euros += e.cout; if (e.video) S.faitVideo = 1; ecran('match'); }]]);
   },
   match() {
     const e = M.def;
@@ -787,7 +823,7 @@ const VUES = {
         $('app').insertAdjacentHTML('afterbegin', `<div class="card" id="pistes" style="border-color:var(--ink)"><h2>Fin du match · joueur repéré</h2>${rep.map(p => `<div id="pi${p.i}">${carteProspect(p)}</div>`).join('')}</div>`);
         brancherProspects($('pistes'));
       }
-      foot([[e.video ? 'Fin du résumé · voir la fiche' : 'Fin du match · voir la fiche', () => { S.etape++; ecran('fiche', { apres: 1 }); }]]);
+      foot([[e.video ? 'Fin du résumé · voir la fiche' : 'Fin du match · voir la fiche', () => { finJour(e.video ? 'résumé vidéo' : `${e.dom} – ${e.ext}`); ecran('fiche', { apres: 1 }); }]]);
     }
   },
   fiche(o = {}) {
@@ -807,44 +843,30 @@ const VUES = {
     <h3>Joueurs à aller voir</h3>${S.liste.length ? `<ul class="wants">${S.liste.map(i => S.prosp[i]).map(p => `<li><b>${p.imp ? 'Club' : 'Piste'}</b><span><span class="ink" style="font-size:21px">${esc(titreP(p))}</span><br><span class="small soft">${S.vu[p.i] ? esc(S.vu[p.i]) : 'pas encore vu jouer'}</span></span></li>`).join('')}</ul>` : '<p class="small soft">Les joueurs repérés en match ou pendant ta recherche de pistes, si tu choisis de les garder.</p>'}
     ${S.journal.length ? `<details style="margin-top:14px"><summary>Carnet des matchs</summary>${S.journal.map(j => `<p style="margin:10px 0 2px"><b>${esc(j.e.dom)} – ${esc(j.e.ext)}</b> <span class="soft">${j.sc}</span></p><ul class="feed">${j.notes.map(n => `<li>${picto(n)}<span class="m">${n.min}</span><span class="small">${esc(n.txt)}</span></li>`).join('')}</ul>`).join('')}</details>` : ''}`;
     brancherFamilles(o); brancherCurseur();
-    foot([[o.retour ? 'Retour à la semaine' : 'Continuer la semaine', () => ecran('agenda')]]);
+    foot([[o.retour ? 'Retour à la semaine' : 'Continuer', () => ecran('agenda')]]);
   },
   pistes() {
-    const imp = S.prosp[5], trouves = [S.prosp[3], S.prosp[4]];
-    $('app').innerHTML = `<h1>Recherche de pistes</h1><p class="meta">Jeudi, semaine 15 · base de données et vidéos</p>
-    <div class="verdict r"><div class="ink">demande du club</div><p style="margin:6px 0 0">Le président veut un avis sur un latéral gauche dont on lui a parlé. Ce n'est pas ta piste, mais il attend une réponse.</p><div id="pi${imp.i}">${carteProspect(imp, { stat: 1 })}</div></div>
+    S.faitBase = 1; S.jours += 1;
+    const imp = S.prosp[5], trouves = [S.prosp[4], S.prosp[6]];
+    $('app').innerHTML = `<h1>Recherche de pistes</h1><p class="meta">Base de données et vidéos</p>
     <h3>Trouvés dans la base</h3><p class="small soft" style="margin-top:-4px">Jeunes de moins de 20 ans, temps de jeu en hausse, région Nord.</p>
     <div class="card" id="trouves">${trouves.map(p => `<div id="pi${p.i}">${carteProspect(p, { stat: 1 })}</div>`).join('<hr style="border:0;border-top:1px solid var(--line);margin:8px 0">')}</div>
-    <p class="small soft">Vendredi, tu pourras aller voir jouer un des joueurs mis de côté. Dans le rapport, tu en proposeras deux au plus.</p>`;
+    <p class="small soft">Chaque joueur mis de côté joue certains jours : ils s'affichent dans ton agenda. Dans le rapport, tu en proposeras deux au plus.</p>`;
     brancherProspects($('app'), { stat: 1 });
-    foot([['Terminer la journée', () => { S.etape++; ecran('agenda'); }]]);
+    foot([['Terminer la journée', () => { finJour('recherche de pistes'); ecran('agenda'); }]]);
   },
-  visite() {
-    const L = S.liste.map(i => S.prosp[i]);
-    $('app').innerHTML = `<h1>Aller voir un joueur</h1><p class="meta">Vendredi, semaine 15 · un seul déplacement possible</p>
-    <p class="small soft">Une piste, ce n'est qu'un nom tant que tu ne l'as pas vu jouer. Aujourd'hui, tu peux aller en voir un, en vrai. Les autres attendront la saison prochaine.</p>
-    ${L.length ? L.map(p => `<button class="q" data-v="${p.i}">${p.imp ? '<span class="tag r">demande du club</span><br>' : ''}<b>${esc(titreP(p))}</b><br><span class="small soft">${esc(p.vu || p.stat)}</span></button>`).join('') : '<div class="card"><p style="margin:0">Ta liste est vide : personne à aller voir.</p></div>'}`;
-    document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
-      const p = S.prosp[+b.dataset.v], r = voirPiste(p); barre();
-      $('app').innerHTML = `<h1>${esc(p.nom)}</h1><p class="meta">${esc(p.club)} · ${p.age <= 18 ? 'championnat U19' : 'match de réserve'} · tu es en tribune</p>
-      <div class="card"><h2 style="margin:0 0 4px">Tes notes</h2><ul class="feed">${r.notes.map((n, k) => `<li style="animation-delay:${k * 0.35}s;animation-fill-mode:both">${picto(n)}<span class="m">${['10\'', '35\'', '60\'', '85\''][k] || ''}</span><span>${esc(n.txt)} ${n.mot}</span></li>`).join('')}</ul></div>
-      <div class="verdict"><div class="ink">niveau ${r.c - 5} à ${r.c + 5} · ${esc(r.avis)}</div><div class="small soft" style="margin-top:4px">Un seul match : une impression, pas une certitude. Mais tu l'as vu de tes yeux.</div></div>`;
-      foot([['Retour à la semaine', () => { S.etape++; ecran('agenda'); }]]);
-    });
-    foot([['Rester sur mes dossiers', () => { S.etape++; ecran('agenda'); }, 'alt']]);
+  visite(i) {
+    const p = S.prosp[i], r = voirPiste(p); barre();
+    $('app').innerHTML = `<h1>${esc(p.nom)}</h1><p class="meta">${esc(p.club)} · ${p.age <= 18 ? 'championnat U19' : 'match de réserve'} · tu es en tribune</p>
+    <div class="card"><h2 style="margin:0 0 4px">Tes notes</h2><ul class="feed">${r.notes.map((n, k) => `<li style="animation-delay:${k * 0.35}s;animation-fill-mode:both">${picto(n)}<span class="m">${['10\'', '35\'', '60\'', '85\''][k] || ''}</span><span>${esc(n.txt)} ${n.mot}</span></li>`).join('')}</ul></div>
+    <div class="verdict"><div class="ink">niveau ${r.c - 5} à ${r.c + 5} · ${esc(r.avis)}</div><div class="small soft" style="margin-top:4px">Un seul match : une impression, pas une certitude. Mais tu l'as vu de tes yeux.</div></div>`;
+    foot([['Retour à l\'agenda', () => { finJour(`vu ${p.nom}`); ecran('agenda'); }]]);
   },
-  choixPers() {
-    const fait = S.entretiens || [];
-    if (fait.length >= 2) { S.etape++; return ecran('fiche', {}); }
-    $('app').innerHTML = `<h1>Entretien ${fait.length + 1} sur 2</h1><p class="meta">Mardi de la semaine 15, à Matosinhos. Tu as le temps de voir deux personnes, pas trois.</p><p class="small soft">Une entrée en matière, puis trois questions. Observe : les gens montrent ce qui les gêne. Et si la confiance monte assez, on te confie parfois quelque chose.</p>
-    ${Object.entries(PERS).map(([id, p]) => `<button class="q" data-p="${id}" ${fait.includes(id) ? 'disabled' : ''}><span class="tag">Fiabilité ${virg(p.fiab)}</span><br><b>${p.titre}</b><br><span class="small soft">${p.biais}</span>${id === 'parents' ? '<br><span class="ink b" style="font-size:19px">leur confiance pèsera sur la signature</span>' : ''}</button>`).join('')}`;
-    document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => ecran('entretien', b.dataset.p));
-    foot([]);
-  },
+
   entretien(pid) {
     const P = PERS[pid], SC = SCENE[pid];
     S.entretiens.push(pid);
-    S.jours += 0.5; barre();
+    S.jours += 1; barre();
     const qs = shuffle(P.q.slice()).slice(0, 5);
     let etat = 'acc', poses = 0, relance = null, tell = null, secret = null;
     const reps = [];
@@ -859,7 +881,7 @@ const VUES = {
       ${etat === 'fin' ? (secret ? `<div class="verdict"><div class="ink">on te fait confiance</div><p style="margin:6px 0 0">${esc(secret.txt)}</p><div class="ink b" style="font-size:20px">${esc(secret.info)}</div></div>` : `<div class="card"><p class="small soft" style="margin:0">${tr >= 2.5 ? 'L\'échange était correct, mais on ne t\'a rien confié de plus.' : 'On garde sûrement des choses pour soi : la confiance n\'est pas venue.'}</p></div>`) : ''}`;
       document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => accroche(+b.dataset.a));
       document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => poser(b.dataset.q));
-      foot(etat === 'fin' ? [['Terminer l\'entretien', () => ecran('choixPers')]] : []);
+      foot(etat === 'fin' ? [['Terminer l\'entretien', () => { finJour(`entretien : ${P.nom.toLowerCase()}`); ecran('agenda'); }]] : []);
     };
     const accroche = i => {
       const [t, k] = SC.acc[i], bon = S.prefs[pid] === k;
@@ -991,7 +1013,7 @@ const VUES = {
     <h3>Ce que tu ne voyais pas</h3>
     <div class="chars"><div>Traits<b style="font-size:14px;white-space:normal">${K.traits.join(', ') || 'aucun'}</b></div><div>Moral<b style="font-size:14px;white-space:normal">${MORAL[K.moral][0]} (${moralFx() > 0 ? '+' : ''}${moralFx()})</b></div><div>Pied faible<b>${K.pf} / 5</b></div><div>Poste 2<b style="font-size:14px">${K.poste2 ? 'BU à l\'aise' : 'aucun'}</b></div><div>Niveau à 19 ans<b>${K.niveau}</b></div><div>Exigence<b style="font-size:14px">temps de jeu</b></div></div>
     <h3>Caractère réel</h3>${caractere(true)}
-    <h3>Tes pistes</h3><div class="card"><ul class="tl">${S.prosp.map(p => `<li><span class="ink ${p.pot >= 80 ? 'b' : ''}" style="font-size:24px">${p.pot}</span><span><b style="font-weight:600">${esc(titreP(p))}</b><br><span class="small soft">${S.proposees.includes(p.i) ? 'proposé au club' : S.liste.includes(p.i) ? 'dans ta liste' : 'pas retenu'}${p.imp ? ' · demande du club' : ''}</span></span><span>${p.pot >= 80 ? '<span class="tag b">a explosé</span>' : ''}</span></li>`).join('')}</ul><p class="small soft" style="margin:6px 0 0">Le chiffre est le potentiel réel de chacun.</p></div>
+    <h3>Tes pistes</h3><div class="card"><ul class="tl">${S.prosp.map(p => `<li><span class="ink ${p.pot >= 80 ? 'b' : ''}" style="font-size:24px">${p.pot}</span><span><b style="font-weight:600">${esc(titreP(p))}</b><br><span class="small soft">${S.proposees.includes(p.i) ? 'proposé au club' : S.liste.includes(p.i) ? 'dans ta liste' : 'pas retenu'}${S.vu[p.i] ? ' · vu en vrai' : ''}${p.imp ? ' · demande du club' : ''}</span></span><span>${p.pot >= 80 ? '<span class="tag b">a explosé</span>' : ''}</span></li>`).join('')}</ul><p class="small soft" style="margin:6px 0 0">Le chiffre est le potentiel réel de chacun.</p></div>
     <p class="small soft" style="margin-top:14px">Chaque partie tire un nouveau Kofi : autres qualités, autres traits, autre moral, autre potentiel.</p>`;
     brancherFamilles({ verite: 1 });
     foot([['Rejouer avec un autre Kofi', () => nouvellePartie()]]);
