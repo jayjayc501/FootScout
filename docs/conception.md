@@ -360,8 +360,8 @@ la même chose chez un gamin et chez un joueur confirmé.
 | 22 à 25 ans | « Quel niveau aura-t-il dans deux saisons ? » | 2 saisons plus tard |
 | 26 ans et plus | « Quel niveau tiendra-t-il sur les trois saisons à venir ? » (déclin compris) | 3 saisons plus tard |
 
-Le joueur place son estimation sur une échelle avec des repères (niveau actuel du joueur, attente du club pour
-cette tranche d'âge, niveaux de championnats), puis choisit sa marge :
+Le joueur place son estimation sur une échelle avec des repères (niveau actuel du joueur, titulaire et
+remplaçant du club à ce poste, niveaux de championnats), puis choisit sa marge :
 
 | Marge | Largeur | Gain si juste |
 |---|---|---|
@@ -382,40 +382,32 @@ cette tranche d'âge, niveaux de championnats), puis choisit sa marge :
 
 Choisies dans la liste, avec l'avis du scout.
 
-### L'attente du club et la cohérence
+### L'attente du club : l'effectif au poste
 
-Chaque club a un **niveau d'exigence par tranche d'âge** : le niveau que le joueur doit atteindre (selon la
-question de sa tranche) pour qu'il serve au club. Un 70 justifie « Signer absolument » pour un club de
-troisième division, pas pour Liverpool.
+Il n'y a pas de seuil fixe par club ni par âge. L'attente vient de **l'effectif actuel du club, au poste
+visé** : le niveau du titulaire et celui du remplaçant. La même règle vaut à tout âge, puisqu'on juge sur
+la note réelle. Le niveau du club se retrouve tout seul dans l'effectif : le titulaire d'un club de National
+est vers 58, celui de Liverpool vers 86.
 
-L'exigence est un peu plus haute pour les jeunes : il faut attendre des années, et beaucoup n'y arrivent pas,
-donc un club ne paie un gamin que s'il peut devenir meilleur que ce qu'il achèterait tout prêt. Chez un joueur
-de 26 ans et plus, il faut le niveau du club tout de suite, et le garder.
+Le rapport affiche les deux repères du poste, par exemple pour Famalicão à l'aile droite : titulaire 71,
+remplaçant 63. Ils sont figés à la date du rapport, pour que le scout soit jugé sur ce qu'il savait.
 
-| Club | Moins de 19 ans | 19 à 21 ans | 22 à 25 ans | 26 ans et plus |
-|---|---|---|---|---|
-| Troisième division (National, Liga 3) | 62 | 60 | 58 | 58 |
-| Deuxième division | 68 | 66 | 64 | 64 |
-| Milieu de première division (Famalicão) | 74 | 72 | 70 | 70 |
-| Haut de première division | 80 | 78 | 76 | 76 |
-| Grand club européen (Liverpool) | 88 | 86 | 84 | 84 |
+Avec c le centre de l'estimation, T le niveau du titulaire et R celui du remplaçant :
 
-Premiers réglages, à ajuster en jouant. Le club peut aussi décaler sa grille selon sa culture : un club
-formateur accepte des jeunes un peu moins hauts, un club qui joue le titre demande plus aux confirmés.
-
-La recommandation doit être **cohérente avec la fourchette donnée et avec l'attente du club**. Avec c le
-centre de l'estimation et A l'attente du club pour la tranche d'âge du joueur :
-
-| Centre de l'estimation | Recommandation attendue |
-|---|---|
-| c ≥ A + 6 | Signer absolument |
-| A − 1 ≤ c < A + 6 | Signer |
-| A − 8 ≤ c < A − 1 | À revoir plus tard |
-| c < A − 8 | Ne pas signer |
+| Centre de l'estimation | Ce que ça veut dire | Recommandation attendue |
+|---|---|---|
+| c ≥ T + 3 | Il prend la place du titulaire | Signer absolument |
+| T − 3 ≤ c < T + 3 | Il est en concurrence avec le titulaire | Signer |
+| R ≤ c < T − 3 | Il sera au mieux remplaçant | À revoir plus tard |
+| c < R | Il ne fait pas mieux que ce que le club a déjà | Ne pas signer |
 
 Un écart d'**un cran** est toléré (c'est la part de flair du scout). Un écart de **deux crans ou plus** est
-un rapport incohérent : −4 au verdict final, avec l'explication (« avec ton estimation et l'attente du
-club, tu aurais dû écrire Signer »).
+un rapport incohérent : −4 au verdict final, avec l'explication (« avec ton estimation et l'effectif du
+club à ce poste, tu aurais dû écrire Signer »).
+
+Le club peut préciser sa demande : « un remplaçant pas cher » abaisse le cran attendu, « un titulaire tout de
+suite » le relève. Un poste où le titulaire part en fin de contrat ou vieillit compte comme un poste à
+pourvoir, avec un T plus bas.
 
 ---
 
@@ -463,8 +455,9 @@ signes, qui ne bougent la confiance que de ±1 ou ±2 par ligne.
 | Il fait mieux, de plus de 10 points | −10 |
 | Il fait moins bien que la fourchette | −10 |
 
-**La recommandation**, jugée sur ce qu'il est devenu, par rapport à l'attente de sa tranche d'âge (plafonne :
-sous l'attente ; correct : à l'attente ; explose : attente + 8 ou plus) :
+**La recommandation**, jugée sur ce qu'il est devenu, par rapport aux repères du poste fixés dans le rapport
+(il plafonne : sous le remplaçant ; correct : entre le remplaçant et le titulaire ; il explose : au-dessus du
+titulaire + 3) :
 
 | Recommandation | Il plafonne | Correct | Il explose |
 |---|---|---|---|
@@ -481,8 +474,8 @@ Plus −4 si le rapport était incohérent, et le jugement des pistes proposées
   rien, mais ne rapporte rien non plus. Seule une fourchette juste rapporte.
 - **Une estimation basse et prudente ne paie pas.** Dire 50–60 en espérant que le joueur fera mieux donne
   −10 s'il dépasse de plus de 10 points.
-- **On ne peut pas découpler l'estimation et la recommandation.** « 50–60 » avec « Signer absolument » pour
-  un club qui attend 72 pour son âge, c'est trois crans d'écart : −4, en plus du jugement du potentiel.
+- **On ne peut pas découpler l'estimation et la recommandation.** « 50–60 » avec « Signer absolument » quand le
+  remplaçant du poste est à 63, c'est trois crans d'écart : −4, en plus du jugement du potentiel.
 - **Une fourchette très large rapporte peu** (+1), donc ne garantit rien.
 
 L'écran final montre le parcours de la confiance (« 50 → six mois → vérité ») et le relevé de vérité :
@@ -519,7 +512,7 @@ L'onglet « Dossiers » de la tablette les liste avec leur état (fourchettes, j
   rapports), puis directeur sportif (coach, mercato, président). Le brouillard porte alors sur ce qu'on dit au
   scout plutôt que sur ce qu'il voit.
 - **Les clubs** : du petit club de troisième division au géant européen. Chaque club a son budget, son
-  attente, sa culture (formation, achat-revente, résultats) et son histoire.
+  effectif, sa culture (formation, achat-revente, résultats) et son histoire.
 
 ### Le monde qui vit
 
@@ -589,7 +582,7 @@ payant. Vigilance : le temps est la ressource centrale, le vendre peut casser la
 | Durée | Deux semaines, un dossier | Une saison, puis une carrière |
 | Dossiers | Kofi seul en dossier principal | Plusieurs joueurs suivis en parallèle |
 | Joueur suivi | Kofi, ailier, tiré à chaque partie | Base de joueurs, tous postes, gardiens compris |
-| Club | Famalicão, attente fixe 70 à 23 ans | Club choisi, attente selon son niveau et l'âge du joueur |
+| Club | Famalicão, attente fixe 70 à 23 ans | Club choisi, attente tirée de son effectif au poste |
 | Expérience du scout | Fixée à 2 | De 0 à 5, progresse |
 | Traits | Se montrent 1 fois sur 2 | 1 fois sur 3 (règle) |
 | Entretiens | 3 personnes, 2 tournures par niveau | 6 personnes, 5 à 10 tournures, retours possibles |
@@ -614,13 +607,14 @@ partie.
 - **On joue une saison complète dans un club**, en **commençant pendant le mercato d'été** (S1) : plusieurs
   demandes à la fois, délais courts, prix qui montent. Puis la saison, le mercato d'hiver et le bilan.
 - **On choisit son club au départ**, d'une équipe de **National (troisième division française)** jusqu'à
-  **Liverpool**. Le club fixe le budget de scouting, la grille d'attente par âge, le prestige face aux rivaux, le
+  **Liverpool**. Le club fixe le budget de scouting, l'effectif poste par poste (donc l'attente), le prestige face aux rivaux, le
   type de joueurs demandés et les déplacements possibles. Une première sélection de 4 à 5 clubs suffit, par
   exemple : un club de National, un de Ligue 2, un milieu de Ligue 1 ou de Liga Portugal, un haut de tableau,
   Liverpool.
 - **Plusieurs dossiers en parallèle** dans le même calendrier, avec des conflits de jours.
 - **Plusieurs joueurs générés** (au moins trois postes différents), et une petite base de pistes.
-- **Des joueurs de tous âges** (moins de 19 ans à plus de 26 ans), pour tester la grille d'attente par âge.
+- **Des joueurs de tous âges** (moins de 19 ans à plus de 26 ans), pour tester les questions par tranche d'âge.
+- **Un effectif par club**, poste par poste, qui fixe l'attente de chaque demande.
 - **Les verdicts** : six mois et vérité finale pour chaque dossier rendu (le temps est compressé après la saison), et un bilan de fin de saison (confiance,
   réputation, offres d'autres clubs).
 - **À mesurer en jouant** : la durée d'une saison (viser 1 à 2 heures), si
@@ -643,7 +637,7 @@ Football Manager ou de jeux d'agent.
 - Le verdict final (quatre ans pour un jeune) arrive-t-il trop tard dans une vraie carrière ? Faut-il compresser le temps entre
   deux saisons, ou ajouter des étapes intermédiaires (premier match pro, première sélection) ?
 - Le hasard de ±0,03 dans le choix du joueur est-il trop faible ?
-- La grille d'attente par niveau de club et par tranche d'âge (58 à 88) est-elle la bonne ?
+- Les écarts de ±3 autour du titulaire sont-ils les bons ?
 - Que se passe-t-il quand la confiance du club tombe très bas (renvoi, rétrogradation) ?
 - Le public visé : fans de Football Manager, ou fans de foot qui n'y ont jamais joué ?
 
@@ -671,5 +665,6 @@ Football Manager ou de jeux d'agent.
 | 26/11 | Pistes vues en séquences, sans fourchette donnée : c'est le joueur qui juge |
 | 26/11 | Barème asymétrique (petite sous-estimation tolérée) sans faille, cohérence avec l'attente du club |
 | 26/11 | Dossiers suivis en même temps : 2 à 5 en saison, plus pendant les mercatos |
-| 26/11 | Plus d'âge figé à 23 ans : question du rapport et attente du club par tranche d'âge |
+| 26/11 | Plus d'âge figé à 23 ans : la question du rapport dépend de la tranche d'âge |
+| 26/11 | Attente du club tirée de l'effectif au poste (titulaire, remplaçant), la même à tout âge |
 | 26/11 | Prochain prototype : une saison dans un club choisi, de National à Liverpool, en partant du mercato |
