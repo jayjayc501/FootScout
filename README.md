@@ -45,6 +45,17 @@ Chaque dossier porte le poste recherché. On peut chercher d'autres joueurs dans
 faire d'une piste le joueur principal du dossier (ce qu'on sait du premier est gardé). Toucher un nom, n'importe où,
 ouvre sa fiche rapide. Une mi-temps dure environ 5 secondes, les séquences d'une piste aussi.
 
+### Interface V4
+
+L'interface suit les maquettes V4 (mobile d'abord, référence 390 × 664) : style Football Manager moderne en vert
+nuit et vert lumineux, annotations manuscrites discrètes (demandes du DS, remarques du scout). En-tête compact avec
+blason, semaine, date et budget de déplacements restant ; onglets Semaine / Dossiers / Fiche et calendrier de la
+semaine sur ces trois écrans seulement, masqués pendant les matchs, entretiens et rapports. Les matchs, résumés
+vidéo et séquences de pistes se jouent sur un terrain tactique 2D animé (pastilles des deux équipes, trajet et
+annotations du joueur suivi), sans vidéo réaliste ; « Tout » et « Pause » restent en bas d'écran. Pendant un
+entretien, la jauge de confiance reste visible en haut. Les règles et le déroulement du jeu n'ont pas changé.
+La saison démarre le lundi 6 juillet (dates affichées uniquement).
+
 Entretiens variés : trois lieux par personne, une scène qui change l'humeur, prénoms, villes, sélection et langue
 tirés de la nationalité, secrets différents. Les joueurs viennent de 12 pays et 10 championnats (clubs réels, joueurs
 inventés), à 8 postes de champ.
