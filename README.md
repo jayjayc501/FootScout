@@ -51,8 +51,8 @@ L'interface suit les maquettes V4 (mobile d'abord, référence 390 × 664) : sty
 nuit et vert lumineux, annotations manuscrites discrètes (demandes du DS, remarques du scout). En-tête compact avec
 blason, semaine, date et budget de déplacements restant ; onglets Semaine / Dossiers / Fiche et calendrier de la
 semaine sur ces trois écrans seulement, masqués pendant les matchs, entretiens et rapports. Les matchs, résumés
-vidéo et séquences de pistes se jouent sur un terrain tactique 2D animé (pastilles des deux équipes, trajet et
-annotations du joueur suivi), sans vidéo réaliste ; « Tout » et « Pause » restent en bas d'écran. Pendant un
+vidéo et séquences de pistes se jouent sur un terrain tactique 2D animé (seul le joueur suivi y figure, avec son trajet et
+ses annotations), sans vidéo réaliste ; « Tout » et « Pause » restent en bas d'écran. Pendant un
 entretien, la jauge de confiance reste visible en haut. Les règles et le déroulement du jeu n'ont pas changé.
 La saison démarre le lundi 6 juillet (dates affichées uniquement).
 
