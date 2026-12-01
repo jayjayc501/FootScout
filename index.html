@@ -23,7 +23,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .app{max-width:480px;margin:0 auto;min-height:100svh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 95% -10%,#255c44a6,transparent 35%),linear-gradient(180deg,#0b2722,#041b18 60%,#061d18);position:relative;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 @media(min-width:520px){body{padding:16px 0}.app{border:1px solid #2a5348;border-radius:20px;overflow:clip;min-height:calc(100svh - 32px);box-shadow:0 18px 50px #000b}}
 /* en-tête */
-.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:9px;min-height:58px;padding:calc(7px + env(safe-area-inset-top,0px)) 12px 7px;background:linear-gradient(90deg,#0b2a25f8,#0b3028fa);border-bottom:1px solid #345a4b;backdrop-filter:blur(6px)}
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:9px;min-height:50px;padding:calc(5px + env(safe-area-inset-top,0px)) 12px 5px;background:linear-gradient(90deg,#0b2a25f8,#0b3028fa);border-bottom:1px solid #345a4b;backdrop-filter:blur(6px)}
 .shield{height:36px;width:32px;flex-shrink:0;border:1.5px solid #e4faff;clip-path:polygon(50% 0,95% 11%,92% 70%,50% 99%,8% 70%,5% 11%);background:linear-gradient(140deg,var(--c1,#1d75ae),var(--c2,#0d304b));display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;letter-spacing:-.3px;color:#fff;padding-bottom:3px}
 .headclub{flex:1;min-width:0}
 .headclub strong{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -33,7 +33,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .budget .bt i{display:block;background:var(--green);height:100%;border-radius:99px}
 .dbgb{display:flex;align-items:center;justify-content:center;width:30px;height:30px;flex-shrink:0;border:1px solid #3c5f52;background:#12352d;color:var(--soft);border-radius:8px;padding:0}
 /* onglets */
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:40px;border:1px solid #375e4e;border-radius:11px;overflow:hidden;margin:10px 12px 0;background:#0a2520}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:34px;border:1px solid #375e4e;border-radius:10px;overflow:hidden;margin:8px 12px 0;background:#0a2520}
 .tabs:empty{display:none}
 .tabs button{border:0;background:transparent;color:#c9e6d9;font-size:12.5px;font-weight:650;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;overflow:hidden;padding:0 4px;cursor:default}
 .tabs button.go{cursor:pointer}
@@ -41,13 +41,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tabs button.on{background:linear-gradient(110deg,#83f7ae,#33c878);color:#08261b;font-weight:800}
 .tabs svg{flex-shrink:0}
 /* semaine */
-.wk{padding:10px 12px 0}
+.wk{padding:6px 12px 0}
 .wk:empty{display:none}
 .wkr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
-.wkr div{height:54px;border:1px solid #2a5548;border-radius:8px;background:#0c2925;text-align:center;padding:5px 0 0;color:#dcebe3;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.1}
+.wkr div{height:42px;border:1px solid #2a5548;border-radius:8px;background:#0c2925;text-align:center;padding:3px 0 0;color:#dcebe3;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.1}
 .wkr div b{font-size:10px;font-weight:700}
-.wkr div span{font-size:15px;font-weight:750}
-.wkr div i{font-style:normal;font-size:10px;color:#bbd7c9;height:12px;display:flex;align-items:center}
+.wkr div span{font-size:13.5px;font-weight:750}
+.wkr div i{font-style:normal;font-size:9px;color:#bbd7c9;height:10px;display:flex;align-items:center}
 .wkr .done{opacity:.55}
 .wkr .now{background:linear-gradient(135deg,#a4ffb9,#4ddb8a);color:#113325;border-color:#94ffbd}
 .wkr .now i{color:#17653c}
@@ -824,15 +824,27 @@ document.addEventListener('click', ev => {
 }, true);
 
 /* ---------- cartes de pistes ---------- */
+const statC = t => t.replace(/, \d+ passes? déc\./, '').replace('cote ≈ ', '');
 function carteProspect(p, opts = {}) {
   const D = DS[p.ds], dans = D.liste.includes(p.uid), c = D.vu[p.uid];
   return `<div class="card" style="margin-bottom:7px"><div class="who"><div class="ava">${ini(p)}</div><div class="grow"><div class="pn" style="font-size:14px">${nmL(p, p.nom)}</div><div class="pm">${p.age} ans · ${esc(p.poste)} · ${esc(p.club)}</div></div><span class="tag d">${esc(NOMPOSTE[p.poste])}</span></div>
     ${p.vuTxt ? `<div class="small soft" style="margin-top:6px">${esc(p.vuTxt)}</div>` : ''}${opts.stat ? `<div class="small soft" style="margin-top:6px">${esc(p.stat)}</div>` : ''}
     ${c ? `<div class="ink b" style="font-size:19px;line-height:1.15;margin-top:4px">${esc(c)}</div>` : ''}
-    <div style="display:flex;margin-top:8px">${dans ? `<button class="btn" disabled style="min-height:36px;font-size:12.5px;background:linear-gradient(120deg,#9affb4,#35d17a);color:#073124;opacity:.9">✓ Mis de côté, à aller voir</button>` : `<button class="btn alt" data-pa="${p.uid}" style="min-height:36px;font-size:12.5px">Mettre de côté pour aller le voir</button>`}</div></div>`;
+    ${sigBtn(p)}<div style="display:flex;margin-top:8px">${dans ? `<button class="btn" disabled style="min-height:36px;font-size:12.5px;background:linear-gradient(120deg,#9affb4,#35d17a);color:#073124;opacity:.9">✓ Mis de côté, à aller voir</button>` : `<button class="btn alt" data-pa="${p.uid}" style="min-height:36px;font-size:12.5px">Mettre de côté pour aller le voir</button>`}</div></div>`;
+}
+// signaler au club un joueur repéré en match, hors de la demande : une fois par semaine
+const sigDe = u => G.sig.find(x => x.uid === u);
+function sigBtn(p) {
+  if (!p.vuTxt || p.club === G.club.nom) return '';
+  const x = sigDe(p.uid);
+  if (x) return `<div class="scribble" style="margin-top:8px">${x.revu ? 'signalé, revu : le club le suit' : 'signalé au club : retourne le voir'}</div>`;
+  const deja = G.sig.some(y => sem(y.d) === sem(G.d));
+  return `<div style="display:flex;margin-top:8px"><button class="btn" data-sg="${p.uid}" ${deja ? 'disabled' : ''} style="min-height:36px;font-size:12.5px">${deja ? 'Déjà un signalement cette semaine' : 'Signaler au club : à suivre'}</button></div>`;
 }
 function brancherProspects(box, opts = {}) {
   box.addEventListener('click', ev => {
+    const g = ev.target.closest('[data-sg]');
+    if (g) { const p = ALLP[+g.dataset.sg], D = DS[p.ds]; if (!sigDe(p.uid)) G.sig.push({ uid: p.uid, d: G.d, ds: D.id }); if (!D.liste.includes(p.uid)) D.liste.push(p.uid); box.querySelectorAll('[id^=pi]').forEach(z => { const q = ALLP[+z.id.slice(2)]; if (q) z.innerHTML = carteProspect(q, opts); }); return; }
     const b = ev.target.closest('[data-pa]'); if (!b) return;
     const p = ALLP[+b.dataset.pa], D = DS[p.ds];
     if (!D.liste.includes(p.uid)) D.liste.push(p.uid);
@@ -840,8 +852,8 @@ function brancherProspects(box, opts = {}) {
   });
 }
 function propHtml() {
-  if (!S.liste.length) return '<p class="small soft">Ta liste est vide : aucune piste à proposer.</p>';
-  return S.liste.map(u => ALLP[u]).map(p => { const on = S.proposees.includes(p.uid); return `<button class="act ${on ? 'hot' : ''}" data-pp="${p.uid}"><span class="ic">${icon('user')}</span><span class="mn">${esc(p.nom)} <span style="font-weight:500;color:var(--soft)">· ${p.age} ans · ${esc(p.poste)} · ${esc(p.club)}</span><span class="ds">${S.vu[p.uid] ? esc(S.vu[p.uid]) : 'pas encore vu jouer'}</span></span><span class="tag ${on ? 'b' : 'd'}">${on ? '✓ proposé' : 'proposer'}</span></button>`; }).join('');
+  if (!S.liste.length) return '<p class="small soft">Aucune piste mise de côté : pas de plan B.</p>';
+  return S.liste.map(u => ALLP[u]).map(p => { const on = S.proposees.includes(p.uid), vu = !!S.vu[p.uid]; return `<button class="act ${on ? 'hot' : ''}" ${vu ? `data-pp="${p.uid}"` : 'disabled style="opacity:.55"'}><span class="ic">${icon('user')}</span><span class="mn">${esc(p.nom)} <span style="font-weight:500;color:var(--soft)">· ${p.age} ans · ${esc(p.poste)} · ${esc(p.club)}</span><span class="ds">${S.vu[p.uid] ? esc(S.vu[p.uid]) : 'pas encore vu jouer'}</span></span><span class="tag ${on ? 'b' : 'd'}">${on ? '✓ plan B' : vu ? 'choisir' : 'à voir jouer'}</span></button>`; }).join('');
 }
 
 function pictoDe(n) {
@@ -1036,7 +1048,7 @@ function envoyerRapport(D) {
   [D.T, D.R] = G.eff[D.k.poste];
   D.rapD = G.d; D.statut = 'rendu';
   if (G.d > D.ech) { D.retard = G.d - D.ech; conf(-3, `Rapport sur ${D.k.nom} rendu en retard`); }
-  D.sig = signature(D);
+  D.sig = signature(D); planB(D, D.sig);
 }
 function signature(D) {
   const K = D.k, C = G.conf, abs = D.reco === 'abs', o = { val: K.val };
@@ -1058,6 +1070,17 @@ function signature(D) {
   if (D.signe === 'nous') { D.prix = o.prix; if (o.prix > 5) { G.rep = clamp(G.rep + 8, 0, 100); o.rep = 8; } }
   return o;
 }
+// plan B : si le joueur principal ne signe pas, le club tente le nom que le scout a choisi
+function planB(D, o) {
+  const u = D.proposees[0]; if (D.signe === 'nous' || u == null) return;
+  const p = ALLP[u], b = o.b = { p };
+  if (!D.vu[u]) { b.cas = 'pasvu'; return; }
+  if (G.conf < 40) { b.cas = 'range'; return; }
+  b.prix = p.val * 0.9;
+  if (b.prix > G.club.maxT) { b.cas = 'cher'; return; }
+  const ch = 0.5 + 0.3 * (G.club.prestige - G.club.prestR) + (/^vu en vrai/.test(D.vu[u]) ? 0.1 : 0);
+  if (rnd() < ch) { b.cas = 'signe'; D.planB = u; D.prixB = b.prix; } else b.cas = 'refus';
+}
 function sixMois(D) {
   const K = D.k, [a, b] = D.pot, v = verite(K), signer = ['abs', 'oui'].includes(D.reco), L = [];
   if (signer && D.signe === 'nous') L.push([`${K.nom} a signé chez nous`, 2]);
@@ -1065,7 +1088,7 @@ function sixMois(D) {
   const f = K.age < 22 ? 0.21 : K.age < 26 ? 0.25 : 0.17;
   const n6 = R(K.niveau + (v - K.niveau) * f + gauss() * 1.5), lo = R(K.niveau + (a - K.niveau) * f) - 1, hi = R(K.niveau + (b - K.niveau) * f) + 1;
   L.push([`Sa forme : niveau ${K.niveau} → ${n6} ; ta fourchette laissait attendre ${lo} à ${hi}`, n6 >= lo && n6 <= hi ? 1 : n6 > hi ? 0 : -1]);
-  for (const u of D.proposees) { const p = ALLP[u], q = verite(p) + gauss() * 6, r = q >= D.T ? ['bonne première saison', 1] : q >= D.R ? ['en rodage', 0] : ['peine à s\'imposer', -1]; L.push([`${p.nom} (${p.poste}), proposé : ${r[0]}`, r[1]]); }
+  if (D.planB != null) { const p = ALLP[D.planB], q = verite(p) + gauss() * 6, r = q >= D.T ? ['bonne première saison', 2] : q >= D.R ? ['en rodage', 0] : ['peine à s\'imposer', -2]; L.push([`${p.nom}, ton plan B signé chez nous : ${r[0]}`, r[1]]); }
   if (D.dem.impose) L.push(['Le président a eu ton avis sur le joueur qu\'il t\'avait signalé', 1]);
   return L;
 }
@@ -1097,11 +1120,13 @@ function jugement(D) {
   L.push([`Tu avais écrit « ${RECON[D.reco]} » et ${['il plafonne sous le remplaçant (' + D.R + ')', 'il est devenu un joueur correct pour le poste', 'il a explosé, au-dessus du titulaire (' + D.T + ')'][cl]}`, RV[D.reco][cl]]);
   const att = recoAttendue((a + b) / 2, D);
   if (Math.abs(RANG[D.reco] - RANG[att]) >= 2) L.push([`Rapport incohérent : avec ton estimation (${a}–${b}), l'effectif au poste (titulaire ${D.T}, remplaçant ${D.R}) et la demande, tu aurais dû écrire « ${RECON[att]} »`, -4]);
-  for (const u of D.proposees) { const p = ALLP[u], vp = verite(p); L.push([`${p.nom} (${p.poste}), proposé, a atteint ${vp} : ${vp >= D.T + 3 ? 'une vraie trouvaille' : vp >= D.R ? 'un bon joueur' : 'pas au niveau'}`, vp >= D.T + 3 ? 4 : vp >= D.R ? 1 : -3]); }
+  let bonusB = 0;
+  if (D.planB != null) { const p = ALLP[D.planB], vp = verite(p); L.push([`${p.nom}, ton plan B, a atteint ${vp} : ${vp >= D.T + 3 ? 'une vraie trouvaille' : vp >= D.R ? 'un bon joueur pour le poste' : 'pas au niveau'}`, vp >= D.T + 3 ? 6 : vp >= D.R ? 2 : -5]); if (vp >= D.T + 3) bonusB = 3; }
   if (D.signe === 'nous' && D.prix >= G.club.maxT * 0.3 && v < D.R) L.push(['Une recrue chère qui échoue', -15]);
   let rep = 0;
   if (D.signe === 'nous' && v >= D.T + 3) rep += 3;
   if (D.signe === 'nous' && D.prix > 5 && v < D.R) rep -= 5;
+  rep += bonusB;
   return { L, v, rep };
 }
 function rapportAuto(D) {
@@ -1209,7 +1234,7 @@ const ini = J => esc(J.prenom[0] + J.nom.split(' ').pop()[0]);
 const nfTxt = D => { const nf = niveauFourchette(D.k.poste); return `${nf[0]}–${nf[1]}`; };
 const VUES = {
   accueil() {
-    $('app').innerHTML = `${titre('Choix du club')}<p class="meta">Trois mois pour prouver ta valeur de recruteur : juillet, août et septembre. Le club fixe ton budget de déplacements, l'effectif à chaque poste (donc ce qu'il attend d'une recrue), le prestige face aux rivaux et les championnats où tu chercheras.</p>
+    $('app').innerHTML = `${titre('Choix du club')}<p class="meta">Trois mois pour faire tes preuves. Le club fixe ton budget et ce qu'il attend.</p>
     ${CLUBS.map((c, i) => { const bl = BLASON[c.id]; return `<button class="clubc" data-c="${i}"><div class="row"><div class="shield" style="--c1:${bl[1]};--c2:${bl[2]}">${bl[0]}</div><div class="grow"><div class="pn">${esc(c.nom)}</div><div class="pm">${esc(c.div)} · titulaires vers ${c.T0}</div></div><span class="tag">Choisir</span></div>
       <div class="small soft" style="margin-top:6px">${esc(c.desc)}</div><div class="cl"><span>Déplacements : <b>${eur(c.budget)} €</b></span><span>Transfert max : <b>${mv(c.maxT)}</b></span></div></button>`; }).join('')}
     <p class="legend">Clubs réels, joueurs inventés.</p>`;
@@ -1220,12 +1245,12 @@ const VUES = {
     const L = G.dossiers.filter(D => D.statut === 'nouveau' || (D.statut === 'ouvert' && !D.vuArr));
     const carte = D => `<div class="card ${D.k ? '' : 'emph'}" id="ds${D.id}"><div class="gh" style="margin-bottom:4px">Demande ${String(D.id).padStart(2, '0')}<span class="tag ${D.ech - G.d <= 7 ? 'r' : 'a'}" style="margin-left:auto">Échéance ${jPlus(D.ech)}</span></div>
       <div class="scribble" style="margin:2px 0 6px">${esc(D.titre)}</div>
-      <div class="gl" style="justify-content:space-between"><span>Titulaire <b>${G.eff[D.dem.poste][0]}</b></span><span>Remplaçant <b>${G.eff[D.dem.poste][1]}</b></span><span class="soft">rendre ${quand(D.ech)}</span></div>
+      <div class="gl" style="justify-content:space-between"><span>Titulaire <b>${G.eff[D.dem.poste][0]}</b></span><span>Remplaçant <b>${G.eff[D.dem.poste][1]}</b></span></div>
       ${D.dem.impose ? `<div class="who"><div class="ava">${ini(D.k)}</div><div class="grow"><div class="pn" style="font-size:14px">${esc(D.k.nom)}</div><div class="pm">${D.k.age} ans · ${D.k.poste} · ${esc(D.k.club)}</div><div class="small soft">${esc(D.k.stat)}</div></div></div><div class="scribble" style="color:#ff9e95;border-color:#ff9e9588;margin-top:8px">le président : « on m'a parlé de lui, je veux ton avis »</div>`
       : D.k ? `<div class="act hot" style="cursor:default"><span class="ic">${icon('check')}</span><span class="mn">${esc(D.k.nom)}<span class="ds">${D.k.age} ans · ${D.k.poste} · ${esc(D.k.club)} · ton dossier principal</span></span></div>${Object.values(D.prosp).filter(p => D.cands.includes(p)).map(p => `<div id="pi${p.uid}">${carteProspect(p, { stat: 1 })}</div>`).join('')}`
-      : `<p class="small soft" style="margin:0 0 6px">Trois noms. Choisis celui que tu suis à fond ; les autres, tu pourras les mettre de côté.</p>${D.cands.map(c => `<button class="act" data-pr="${D.id}:${c.uid}"><span class="ic">${icon('user')}</span><span class="mn">${esc(c.nom)}<span class="ds">${c.age} ans · ${c.poste} · ${esc(c.club)}</span><span class="ds">${esc(c.stat)}</span></span><span class="ch">›</span></button>`).join('')}`}</div>`;
+      : `${D.cands.map(c => `<button class="act" data-pr="${D.id}:${c.uid}"><span class="ic">${icon('user')}</span><span class="mn">${esc(c.nom)}<span class="ds">${c.age} ans · ${c.poste} · ${esc(c.club)}</span><span class="ds">${esc(statC(c.stat))}</span></span><span class="ch">›</span></button>`).join('')}`}</div>`;
     const draw = () => {
-      $('app').innerHTML = `${titre(L.length > 1 ? 'Nouvelles demandes' : 'Nouvelle demande')}<p class="meta">${jourLong(G.d)}, semaine ${sem(G.d)} · le directeur sportif de ${esc(G.club.nom)} t'écrit. Sélectionne un joueur par demande.</p>${L.map(carte).join('')}`;
+      $('app').innerHTML = `${titre(L.length > 1 ? 'Nouvelles demandes' : 'Nouvelle demande')}<p class="meta">Choisis un joueur par demande.</p>${L.map(carte).join('')}`;
       document.querySelectorAll('[data-pr]').forEach(b => b.onclick = () => { const [di, u] = b.dataset.pr.split(':').map(Number); ouvrirDossier(DS[di], ALLP[u]); draw(); });
       foot([['Au travail', () => { L.forEach(D => D.vuArr = 1); S = L[0]; suite(); }, '', L.some(D => !D.k)]]);
     };
@@ -1241,8 +1266,7 @@ const VUES = {
     <div class="card" style="margin-top:8px"><div class="row" style="justify-content:space-between"><span class="small soft">Budget déplacements restant</span><b>${eur(rest)} € / ${eur(G.club.budget)} €</b></div><div class="track"><span class="band" style="left:0;width:${R(Math.max(0, rest) / G.club.budget * 100)}%"></span></div></div>
     <h3>Dossiers ouverts (${ouv.length})</h3>${ouv.length ? ouv.map(D => `<button class="act" data-fi="${D.id}"><span class="ava" style="height:40px;width:38px;font-size:13px">${ini(D.k)}</span><span class="mn">${esc(D.k.nom)} <span style="font-weight:500;color:var(--soft)">· ${D.k.age} ans · ${D.k.poste}</span><span class="ds"><span class="scribble" style="font-size:15px">${esc(D.titre)}</span></span><span class="ds">niveau ${nfTxt(D)} · ${D.vus.length} match${D.vus.length > 1 ? 's' : ''} vu${D.vus.length > 1 ? 's' : ''}${D.liste.length ? ` · ${D.liste.length} piste${D.liste.length > 1 ? 's' : ''}` : ''} · prochain match : ${prochainMatch(D.k)}</span></span><span class="tag ${G.d >= D.ech ? 'r' : 'a'}">Rapport ${jPlus(D.ech)}</span></button>`).join('') : '<div class="card small soft">Aucun dossier ouvert. Le club te fera signe.</div>'}
     <h3>Rapports déjà rendus</h3>${rendus.length ? `<div class="card"><ul class="tl">${rendus.map(D => `<li><span class="d">S${sem(D.rapD)}</span><span class="bd"><b>${esc(D.k.nom)}</b> (${D.k.poste}, ${D.k.age} ans)<small>${RECON[D.reco]} · ${D.pot[0]}–${D.pot[1]} · ${D.signe === 'nous' ? 'signé chez nous' : D.sig.cas === 'offre' ? 'parti chez ' + esc(D.rival) : D.sig.cas === 'cher' ? 'trop cher pour le club' : D.sig.cas === 'pasvu' ? 'jamais vu jouer' : D.sig.cas === 'inconnu' ? 'personne ne lui a parlé' : 'pas d\'offre'}</small>${D.news && D.news.length && !D.six ? `<small style="color:#cfe4da">dernières nouvelles : ${esc(D.news[D.news.length - 1].L.map(l => l[0]).join(' · '))}</small>` : ''}</span>${D.six ? dl(D.six.tot) : ''}</li>`).join('')}</ul></div>` : '<div class="card small soft">Aucun rapport rendu pour le moment.</div>'}
-    <h3>Effectif du club</h3><div class="card scroll"><table><tr><th>Poste</th><th class="n">Titulaire</th><th class="n">Remplaçant</th></tr>${POSTES.map(p => `<tr><td>${NOMPOSTE[p]}</td><td class="n">${G.eff[p][0]}</td><td class="n">${G.eff[p][1]}</td></tr>`).join('')}</table>
-    <p class="legend">C'est l'attente du club : une recrue se juge face au titulaire et au remplaçant de son poste.</p></div>`;
+    <h3>Effectif du club</h3><div class="card scroll"><table><tr><th>Poste</th><th class="n">Titulaire</th><th class="n">Remplaçant</th></tr>${POSTES.map(p => `<tr><td>${NOMPOSTE[p]}</td><td class="n">${G.eff[p][0]}</td><td class="n">${G.eff[p][1]}</td></tr>`).join('')}</table></div>`;
     document.querySelectorAll('[data-fi]').forEach(b => b.onclick = () => { S = DS[+b.dataset.fi]; ecran('fiche', { retour: 1 }); });
     foot([['La semaine', () => ecran('agenda')]]);
   },
@@ -1268,11 +1292,11 @@ const VUES = {
     const avenir = [];
     for (let x = d + 1; x < Math.min(d + 10, FIN); x++) { const ev = evenementsDu(x); if (ev.length) avenir.push(`<li><span class="d">${JN[x % 7]}<br>${dateDe(x).getDate()}</span><span class="bd">${ev.map(e => e.t === 'm' ? `<b>${e.J ? nmL(e.J, e.nom) : esc(e.nom)}</b> joue` : e.t === 'p' ? `${e.J ? nmL(e.J, e.nom) : esc(e.nom)} (piste) joue` : e.t === 'r' ? `<span class="scribble" style="color:#ff9e95;font-size:16px">rapport ${esc(e.nom)}</span>` : 'nouvelles demandes du club').join(' · ')}</span><span class="small soft">S${sem(x)}</span></li>`); }
     const pmTxt = J => { const x = prochainMatchDe(J); return x == null ? 'Pas de match avant deux semaines' : x === d ? 'Match aujourd\'hui' : `Prochain match ${jourLong(x)}`; };
-    $('app').innerHTML = `${titre('Que fais-tu aujourd\'hui ?')}<p class="meta">Une seule action aujourd'hui. Choisis bien. ${ouv.length} dossier${ouv.length > 1 ? 's' : ''} ouvert${ouv.length > 1 ? 's' : ''}.</p>
+    $('app').innerHTML = `${titre('Que fais-tu aujourd\'hui ?')}
     ${groupes.map(g => { const D = g.D, nf = niveauFourchette(D.k.poste), mt = g.o.some(o => o.mt); return `<details class="grp" data-g="${D.id}" ${G.ouv && G.ouv[D.id] ? 'open' : ''}><summary><div class="gh">${icon('folder', 16)} Dossier ${String(D.id).padStart(2, '0')}${mt ? ' <span class="tag r">match aujourd\'hui</span>' : ''}<span class="tag ${d >= D.ech ? 'r' : 'a'}" style="margin-left:auto">Rapport ${jPlus(D.ech)}</span><span class="cv">${icon('down', 16)}</span></div>
       <div class="who"><div class="ava">${ini(D.k)}</div><div class="grow"><div class="pn" style="font-size:14px">${nmL(D.k)}</div><div class="pm">${D.k.age} ans · ${D.k.poste} · ${esc(D.k.club)}</div></div><div class="lv"><b style="font-size:19px">${nf[0]}–${nf[1]}</b>${barsNiv(nf[0], nf[1])}</div></div></summary>
       <div class="gb"><div class="gl">${icon('ball', 14)} ${pmTxt(D.k)}</div><div class="gl">Demande du DS : <span class="scribble">${esc(D.titre)}</span></div>${D.liste.length ? `<div class="gl">Pistes : ${D.liste.map(u => nmL(ALLP[u])).join(', ')}</div>` : ''}${g.o.map(btn).join('')}</div></details>`; }).join('')}
-    ${btn(ouv.length ? { t: 'Repos', s: 'une journée sans rien : utile quand personne ne joue', ic: 'bed' } : { t: 'Attendre la prochaine demande du club', s: prochaineDem ? `semaine ${prochaineDem.s}` : 'plus de demande cette saison : direction le bilan', wait: 1, ic: 'clock' })}
+    ${btn(ouv.length ? { t: 'Repos', s: 'rien ce jour-là', ic: 'bed' } : { t: 'Attendre la prochaine demande du club', s: prochaineDem ? `semaine ${prochaineDem.s}` : 'plus de demande cette saison : direction le bilan', wait: 1, ic: 'clock' })}
     ${avenir.length ? `<h3>Les jours qui viennent</h3><div class="card" style="padding:4px 11px"><ul class="tl">${avenir.join('')}</ul></div>` : ''}`;
     document.querySelectorAll('details[data-g]').forEach(x => x.ontoggle = () => { G.ouv = G.ouv || {}; G.ouv[x.dataset.g] = x.open; });
     document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
@@ -1368,7 +1392,7 @@ const VUES = {
       $('app').querySelector('h1').textContent = e.video ? 'Résumé vidéo' : 'Fin du match';
       const rep = shown.filter(n => n.prosp).map(n => n.prosp);
       if (rep.length) {
-        $('app').querySelector('.sh').insertAdjacentHTML('afterend', `<div id="pistes"><h2>Fin du match · joueur repéré</h2>${rep.map(p => `<div id="pi${p.uid}">${carteProspect(p)}</div>`).join('')}</div>`);
+        $('app').querySelector('.sh').insertAdjacentHTML('afterend', `<div id="pistes"><h2>Joueur repéré</h2>${rep.map(p => `<div id="pi${p.uid}">${carteProspect(p)}</div>`).join('')}</div>`);
         brancherProspects($('pistes'));
       }
       foot([[e.video ? 'Fin du résumé · voir la fiche' : 'Fin du match · voir la fiche', () => { finJour(e.video ? `résumé vidéo de ${K.nom}` : `${e.dom} – ${e.ext} (${K.prenom})`, e.video ? 'vidéo' : 'match'); ecran('fiche', { apres: 1 }); }]]);
@@ -1384,10 +1408,9 @@ const VUES = {
     $('app').innerHTML = `${titre('Fiche ' + esc(K.prenom), o.apres && lastJ ? (lastJ.e.video ? 'après vidéo' : 'après match') : '')}${o.apres && lastJ ? `<p class="meta">${esc(lastJ.e.video ? 'Résumé vidéo' : lastJ.e.dom + ' – ' + lastJ.e.ext)} (${lastJ.sc}) · ${S.vuMatch.length} attributs observés</p>` : ''}
     ${carteJoueur(K, { sous: `${K.age} ans · ${K.poste}${S.poste2Su && K.poste2 ? ` · ${K.poste2} à l'aise` : ''} · ${esc(K.club)}` })}
     <div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><span><b class="small">Demande du DS</b><span class="small soft" style="display:block;margin-top:2px">${nObs} observation${nObs > 1 ? 's' : ''} · ${S.vus.length} match${S.vus.length > 1 ? 's' : ''} vu${S.vus.length > 1 ? 's' : ''}</span></span><span style="text-align:right"><span class="scribble">${esc(S.titre)}</span><br><span class="tag ${S.statut === 'rendu' ? 'b' : G.d >= S.ech ? 'r' : 'a'}" style="margin-top:5px">${S.statut === 'rendu' ? 'Rapport rendu' : 'Rapport ' + jPlus(S.ech)}</span></span></div>
-    <div class="dvd"></div><div class="small soft">À ce poste : titulaire ${T}, remplaçant ${Rr} · ${S.statut === 'rendu' ? 'rapport rendu' : 'rapport ' + quand(S.ech)} · ${esc(K.stat)}</div></div>
+    <div class="dvd"></div><div class="small soft">Titulaire ${T} · remplaçant ${Rr} · ${esc(K.stat)}</div></div>
     <h3>${S.vus.length ? 'Ce que tu as vu' : 'Ce que tu ne sais pas encore'}</h3>${carteFamilles(o)}
-    <p class="legend">Touche une famille pour voir le détail. Bande pâle : encore flou ; pleine : sûr. Pointillé : avant ce match.</p>
-    <h3>Traits</h3><div class="tags">${traits}</div><p class="legend">« ? » : soupçonné, vu une fois. « ✓ » : confirmé par un deuxième match ou une source.</p>
+    <h3>Traits</h3><div class="tags">${traits}</div>
     <div class="chars" style="margin-top:10px"><div>Pied faible<b>${pfr} / 5</b></div><div>Moral<b style="font-size:12.5px;white-space:normal">${esc(mor)}</b></div><div>Exigence<b style="font-size:12.5px;white-space:normal">${S.exig ? EXIGS[K.exig][0] : '?'}</b></div></div>
     <h3>Caractère</h3>${caractere(false)}
     ${S.statut === 'ouvert' ? `<h3>Ton estimation</h3><p class="legend" style="margin:-4px 0 6px">Facultatif ici : tu pourras la changer jusqu'au rapport.</p>${curseur()}` : ''}
@@ -1402,7 +1425,7 @@ const VUES = {
     S.faitBase = sem(G.d);
     const trouves = [genPiste(S), genPiste(S, { age: 17 + Math.floor(rnd() * 4) })];
     if (rnd() < 0.5) trouves.push(genPiste(S, { poste: pick(POSTE2[S.dem.poste]) }));
-    $('app').innerHTML = `${titre('Recherche de pistes', 'base de données')}<p class="meta">Un nom n'est qu'un nom tant que tu ne l'as pas vu jouer. Ceux que tu mets de côté apparaissent dans ton agenda les jours où ils jouent.</p>
+    $('app').innerHTML = `${titre('Recherche de pistes', 'base de données')}<p class="meta">Un nom ne vaut rien tant que tu ne l'as pas vu jouer.</p>
     <div class="card row" style="padding:9px 11px;font-size:12.5px"><span style="color:var(--green)">${icon('search', 16)}</span><span class="grow">Poste : ${NOMPOSTE[S.dem.poste]} et postes voisins</span><span class="soft">${trouves.length} résultats</span></div>
     <div id="trouves">${trouves.map(p => `<div id="pi${p.uid}">${carteProspect(p, { stat: 1 })}</div>`).join('')}</div>`;
     brancherProspects($('app'), { stat: 1 });
@@ -1435,6 +1458,7 @@ const VUES = {
         const b = ev.target.closest('[data-av]'); if (!b) return;
         document.querySelectorAll('[data-av]').forEach(x => x.classList.toggle('on', x === b));
         S.vu[p.uid] = `${vid ? 'vu en vidéo' : 'vu en vrai'} · ton avis : ${b.innerText.toLowerCase()}`;
+        { const x = sigDe(p.uid); if (x && G.d > x.d && !x.revu) x.revu = G.d; }
         foot([['Retour à la semaine', () => { finJour(`${vid ? 'vidéo de' : 'vu'} ${p.nom} (piste)`, 'piste'); suite(); }]]);
       };
     };
@@ -1506,14 +1530,14 @@ const VUES = {
   },
   rapport() {
     const K = S.k, nf = niveauFourchette(K.poste), [T, Rr] = repere(S), ty = TYPES[S.dem.type];
-    $('app').innerHTML = `<div class="sh"><h1>Rapport de scouting</h1><span class="eyebrow" id="rst">${S.reco ? 'prêt à envoyer' : 'à compléter'}</span></div><p class="meta">${jourLong(G.d)}, semaine ${sem(G.d)} · ${G.d > S.ech ? `<span style="color:var(--red)">en retard de ${G.d - S.ech} j : −3 de confiance</span>` : 'dans les temps'}. Le club lit ce que tu envoies, pas ce que tu penses.</p>
+    $('app').innerHTML = `<div class="sh"><h1>Rapport de scouting</h1><span class="eyebrow" id="rst">${S.reco ? 'prêt à envoyer' : 'à compléter'}</span></div><p class="meta">${jourLong(G.d)} · ${G.d > S.ech ? `<span style="color:var(--red)">en retard de ${G.d - S.ech} j : −3 de confiance</span>` : 'dans les temps'}</p>
     ${carteJoueur(K, { sous: `${K.age} ans · ${K.poste} · ${esc(K.club)}`, pied: `<div class="small soft" style="margin-top:7px">Traits : ${Object.keys(S.tr).map(t => t + (statutTrait(t) === 'confirmé' ? ' ✓' : ' ?')).join(', ') || 'aucun trait noté'}</div>` })}
     <h3>Ton estimation</h3>${curseur()}
-    <h3>Ta recommandation</h3><p class="legend" style="margin:-4px 0 7px">La demande : <span class="scribble" style="font-size:15px">${esc(S.titre)}</span>. À ce poste, ${esc(G.club.court)} a un titulaire à ${T} et un remplaçant à ${Rr}.${ty[2] ? (ty[2] > 0 ? ' Le club cherche un remplaçant : il attend un cran de plus pour un même niveau.' : ' Le club veut un titulaire tout de suite : il faut un cran de plus pour le convaincre.') : ''} Ta recommandation doit coller à ton estimation et à cet effectif.</p><div class="seg4" id="reco">${RECO.map(([k, nm, sous]) => `<button data-reco="${k}" class="${S.reco === k ? 'on' : ''}"><b>${nm}</b><span>${sous}</span></button>`).join('')}</div>
+    <h3>Ta recommandation</h3><p class="legend" style="margin:-4px 0 7px"><span class="scribble" style="font-size:15px">${esc(S.titre)}</span> · titulaire ${T} · remplaçant ${Rr}${ty[2] ? (ty[2] > 0 ? ' · le club attend un cran de plus' : ' · il faut un cran de plus') : ''}</p><div class="seg4" id="reco">${RECO.map(([k, nm, sous]) => `<button data-reco="${k}" class="${S.reco === k ? 'on' : ''}"><b>${nm}</b><span>${sous}</span></button>`).join('')}</div>
     ${!S.vus.length || !S.entretiens.length ? `<div class="verdict r" style="margin-top:9px"><div class="ink">Pas de signature possible</div><div class="small soft" style="margin-top:4px">${!S.vus.length ? `Tu n'as jamais vu ${esc(K.prenom)} jouer, ni en match ni en vidéo : le club ne signera pas.` : `Personne ne lui a parlé, ni à sa famille, ni à son entraîneur : ${esc(K.prenom)} ne signera pas chez vous.`}</div></div>` : ''}
-    <h3>Autres pistes · max. 2</h3><p class="legend" style="margin:-4px 0 7px">Deux au plus, parmi ta liste.</p><div id="prop">${propHtml()}</div>`;
+    <h3>Plan B</h3><p class="legend" style="margin:-4px 0 7px">Si ton joueur ne signe pas, le club tente celui-ci (un joueur que tu as vu jouer).</p><div id="prop">${propHtml()}</div>`;
     brancherCurseur();
-    $('prop').onclick = ev => { const b = ev.target.closest('[data-pp]'); if (!b) return; const u = +b.dataset.pp, k = S.proposees.indexOf(u); if (k >= 0) S.proposees.splice(k, 1); else if (S.proposees.length < 2) S.proposees.push(u); $('prop').innerHTML = propHtml(); };
+    $('prop').onclick = ev => { const b = ev.target.closest('[data-pp]'); if (!b) return; const u = +b.dataset.pp, k = S.proposees.indexOf(u); S.proposees = k >= 0 ? [] : [u]; $('prop').innerHTML = propHtml(); };
     const maj = () => foot([['Retour', () => ecran('agenda'), 'alt'], ['Envoyer le rapport', () => { envoyerRapport(S); ecran('decision'); }, '', S.reco === null]]);
     $('reco').onclick = ev => { const b = ev.target.closest('[data-reco]'); if (!b) return; S.reco = b.dataset.reco; document.querySelectorAll('[data-reco]').forEach(x => x.classList.toggle('on', x === b)); $('rst').textContent = 'prêt à envoyer'; maj(); };
     maj();
@@ -1529,7 +1553,7 @@ const VUES = {
     else {
       const c = (x, k) => (x * k).toFixed(3).replace('.', ','), sg = x => (x >= 0 ? '+' : '') + virg(x);
       html += `<div class="verdict ${S.signe === 'nous' ? '' : 'r'}"><div class="ink">${S.signe === 'nous' ? `${esc(K.prenom)} signe à ${esc(G.club.court)} !` : `${esc(K.prenom)} part chez ${esc(S.rival)}`}</div><div class="small soft" style="margin-top:4px">${S.signe === 'nous' ? 'Ton travail auprès de lui et de sa famille a payé.' + (o.rep ? ' Un transfert de plus de 5 M€ : ta réputation prend +8.' : '') : !S.exig ? `Tu n'as pas su ce qu'il voulait vraiment : ${EXIGS[K.exig][0]}.` : 'La confiance de sa famille n\'était pas assez forte.'}</div></div>
-      <h3>Pourquoi ce choix ?</h3><div class="card scroll"><table><tr><th>Critère</th><th class="n">${esc(G.club.court)}</th><th class="n">${esc(S.rival)}</th></tr>
+      <details style="margin-top:10px"><summary>Pourquoi ce choix ?</summary><div class="card scroll" style="margin-top:8px"><table><tr><th>Critère</th><th class="n">${esc(G.club.court)}</th><th class="n">${esc(S.rival)}</th></tr>
       <tr><td>Argent</td><td class="n">${c(o.fa.a, .3)}</td><td class="n">${c(o.be.a, .3)}</td></tr>
       <tr><td>Exigences${S.exig ? '' : '<br><span class="ink r" style="font-size:17px">tu ne les connais pas</span>'}</td><td class="n">${c(o.fa.e, .3)}</td><td class="n">${c(o.be.e, .3)}</td></tr>
       <tr><td>Confiance de la famille${S.entretiens.includes('parents') ? '' : '<br><span class="ink r" style="font-size:17px">jamais rencontrée</span>'}</td><td class="n">${c(o.fa.f, .25)}</td><td class="n">${c(o.be.f, .25)}</td></tr>
@@ -1537,8 +1561,9 @@ const VUES = {
       <tr><td>Ce qu'on t'a confié${o.atouts ? '' : '<br><span class="ink r" style="font-size:17px">rien</span>'}</td><td class="n">${sg(o.at)}</td><td class="n">0</td></tr>
       <tr><td>Petit hasard</td><td class="n">${sg(o.hf)}</td><td class="n">${sg(o.hb)}</td></tr>
       <tr><th>Score</th><th class="n">${o.sf.toFixed(3).replace('.', ',')}</th><th class="n">${o.sb.toFixed(3).replace('.', ',')}</th></tr></table></div>
-      <div class="card small"><p style="margin:0">Confiance du club : ${G.conf}. ${o.mise >= 1.1 ? `Tu as écrit « Signer absolument » : le club met le prix, ${mv(o.prix)}, un peu plus que ${esc(S.rival)}. Il s'en souviendra si tu te trompes.` : o.mise >= 0.9 ? `Le club te suit : offre à 90 % de la cote, ${mv(o.prix)}.` : `Le club suit ton avis, mais prudemment : offre à 80 % de la cote, ${mv(o.prix)}.`}</p></div>`;
+      <div class="card small"><p style="margin:0">Confiance du club : ${G.conf}. ${o.mise >= 1.1 ? `Tu as écrit « Signer absolument » : le club met le prix, ${mv(o.prix)}, un peu plus que ${esc(S.rival)}. Il s'en souviendra si tu te trompes.` : o.mise >= 0.9 ? `Le club te suit : offre à 90 % de la cote, ${mv(o.prix)}.` : `Le club suit ton avis, mais prudemment : offre à 80 % de la cote, ${mv(o.prix)}.`}</p></div></details>`;
     }
+    if (o.b) { const b = o.b, p = b.p; html += `<h3>Plan B</h3><div class="verdict ${b.cas === 'signe' ? '' : 'r'}"><div class="ink">${b.cas === 'signe' ? `${esc(p.prenom)} signe à ${esc(G.club.court)} !` : b.cas === 'refus' ? `${esc(p.prenom)} refuse aussi` : 'le club ne tente pas ton plan B'}</div><div class="small soft" style="margin-top:4px">${esc(p.nom)} · ${p.age} ans · ${esc(p.poste)} · ${b.cas === 'signe' ? `offre à 90 % de sa cote, ${mv(b.prix)}` : b.cas === 'refus' ? 'il préfère rester où il est' : b.cas === 'pasvu' ? 'tu ne l\'as jamais vu jouer' : b.cas === 'cher' ? `trop cher : ${mv(b.prix)}` : 'confiance trop basse (sous 40)'}</div></div>`; }
     html += `<p class="legend">Le verdict viendra plus tard : six mois après le rapport, puis ${tranche(K.age).quand}.</p>`;
     $('app').innerHTML = html;
     foot([['Retour à la semaine', () => { finJour(`rapport : ${K.nom}`, 'rapport'); suite(); }]]);
@@ -1552,8 +1577,7 @@ const VUES = {
     $('app').innerHTML = `${titre(`Des nouvelles ${/^[AEIOUYÉÈÊÂH]/i.test(K.prenom) ? 'd\'' : 'de '}${esc(K.prenom)}`, 'le coach')}<p class="meta">${NEWS[i][1]} chez ${esc(G.club.court)}</p>
     ${carteJoueur(K, { lab: 'Ton estimation', val: `${D.pot[0]}–${D.pot[1]}`, sous: `${K.age} ans · ${K.poste} · signé semaine ${sem(D.rapD)}${D.prix ? ` pour ${virg(R(D.prix * 10) / 10)} M€` : ''}`, pied: `<div class="small soft" style="margin-top:7px">Ton rapport : « ${RECON[D.reco]} » · au poste : titulaire ${D.T}, remplaçant ${D.R}</div>` })}
     <div class="card" style="padding:4px 11px"><ul class="tl">${L.map(l => `<li><span class="d" style="color:${['#ffb2a4', '#ffe49d', '#90fbaa'][l[1]] || '#ffe49d'}">${icon(l[0].startsWith('Temps') ? 'clock' : 'whistle', 16)}</span><span class="bd" style="font-size:13px">${esc(l[0])}</span></li>`).join('')}</ul></div>
-    ${D.news.length > 1 ? `<h3>Ce qu'on t'a déjà dit</h3><div class="card" style="padding:4px 11px"><ul class="tl">${D.news.slice(0, -1).map((n, j) => `<li><span class="d">S${sem(n.d)}</span><span class="bd small">${n.L.map(l => esc(l[0])).join(' · ')}</span></li>`).join('')}</ul></div>` : ''}
-    <p class="legend">De simples nouvelles : rien ne se compte ici. Le club fera le point à six mois.</p>`;
+    ${D.news.length > 1 ? `<h3>Ce qu'on t'a déjà dit</h3><div class="card" style="padding:4px 11px"><ul class="tl">${D.news.slice(0, -1).map((n, j) => `<li><span class="d">S${sem(n.d)}</span><span class="bd small">${n.L.map(l => esc(l[0])).join(' · ')}</span></li>`).join('')}</ul></div>` : ''}`;
     foot([['Continuer', () => suite()]]);
   },
   six(D) {
@@ -1573,11 +1597,17 @@ const VUES = {
     const avant = G.conf;
     const sixL = [];
     for (const D of G.dossiers.filter(D => D.statut === 'rendu' && !D.six)) { S = D; const l = sixMois(D), tot = l.reduce((x, y) => x + y[1], 0); D.six = { L: l, tot }; conf(tot, `Six mois : ${D.k.nom}`); sixL.push([`${D.k.nom} : ${l.map(x => x[0]).join(' ; ')}`, tot]); }
+    const sigL = [];
+    if (!G.sigFait) { G.sigFait = 1; for (const x of G.sig) { const p = ALLP[x.uid], vp = verite(p), [T, Rr] = G.eff[p.poste], top = vp >= T + 3, bon = vp >= Rr;
+      const pts = top ? (x.revu ? 6 : 3) : bon ? (x.revu ? 2 : 1) : -2;
+      sigL.push([`${p.nom} (${p.poste}, ${p.club}) a atteint ${vp} : ${top ? 'une vraie trouvaille, c\'est toi qui l\'as déniché' : bon ? 'un bon joueur pour le poste' : 'pas au niveau'}${x.revu ? '' : ' · jamais revu'}`, pts]);
+      conf(pts, `Signalement : ${p.nom}`); if (top) G.rep = clamp(G.rep + (x.revu ? 3 : 1), 0, 100); } G.sigL = sigL; }
     G.vi = 0; G.c6 = G.conf;
     $('app').innerHTML = `${titre('Fin de saison', 'bilan')}<p class="meta">Fin septembre · le club fait le bilan de tes rapports</p>
     ${L.length ? `<h3>Demandes restées sans réponse</h3><div class="card" style="padding:4px 11px">${lignesHtml(L)}</div>` : ''}
     ${sixL.length ? `<h3>Six mois après, en accéléré</h3><div class="card" style="padding:4px 11px">${lignesHtml(sixL)}</div>` : ''}
-    <div class="verdict"><div class="ink">Confiance du club : ${G.conf}</div><div class="small soft" style="margin-top:4px">Le temps file. Pour chaque rapport, voici ce que le joueur est devenu, quand la réponse à ta question est connue.</div></div>`;
+    ${(G.sigL || []).length ? `<h3>Tes signalements</h3><div class="card" style="padding:4px 11px">${lignesHtml(G.sigL)}</div>` : ''}
+    <div class="verdict"><div class="ink">Confiance du club : ${G.conf}</div><div class="small soft" style="margin-top:4px">Voici ce que chaque joueur est devenu.</div></div>`;
     const rendus = G.dossiers.filter(D => D.statut === 'rendu');
     foot([[rendus.length ? 'Les années passent…' : 'Le bilan', () => rendus.length ? ecran('verite', rendus[0]) : ecran('bilan')]]);
   },
@@ -1599,7 +1629,7 @@ const VUES = {
     <h3>Ce que tu ne voyais pas</h3>
     <div class="chars"><div>Traits<b style="font-size:14px;white-space:normal">${K.traits.join(', ') || 'aucun'}</b></div><div>Moral<b style="font-size:14px;white-space:normal">${MORAL[K.moral][0]}</b></div><div>Pied faible<b>${K.pf} / 5</b></div><div>Poste 2<b style="font-size:14px">${K.poste2 || 'aucun'}</b></div><div>Niveau au rapport<b>${K.niveau}</b></div><div>Exigence<b style="font-size:14px;white-space:normal">${EXIGS[K.exig][0]}</b></div></div>
     <h3>Caractère réel</h3>${caractere(true)}
-    ${Object.keys(D.vu).length || D.proposees.length ? `<h3>Tes pistes</h3><div class="card" style="padding:4px 11px"><ul class="tl">${[...new Set([...D.liste, ...D.proposees])].map(u => ALLP[u]).map(p => `<li><span class="d" style="font-size:14px;${verite(p) >= D.T + 3 ? 'color:#90fbaa' : ''}">${verite(p)}</span><span class="bd"><b>${esc(titreP(p))}</b><small>${D.proposees.includes(p.uid) ? 'proposé au club' : 'dans ta liste'}${D.vu[p.uid] ? ' · ' + esc(D.vu[p.uid]) : ''}</small></span></li>`).join('')}</ul></div>` : ''}`;
+    ${Object.keys(D.vu).length || D.proposees.length ? `<h3>Tes pistes</h3><div class="card" style="padding:4px 11px"><ul class="tl">${[...new Set([...D.liste, ...D.proposees])].map(u => ALLP[u]).map(p => `<li><span class="d" style="font-size:14px;${verite(p) >= D.T + 3 ? 'color:#90fbaa' : ''}">${verite(p)}</span><span class="bd"><b>${esc(titreP(p))}</b><small>${D.planB === p.uid ? 'plan B, signé' : D.proposees.includes(p.uid) ? 'plan B' : 'dans ta liste'}${D.vu[p.uid] ? ' · ' + esc(D.vu[p.uid]) : ''}</small></span></li>`).join('')}</ul></div>` : ''}`;
     brancherFamilles({ verite: 1 });
     foot([[i + 1 < rendus.length ? 'Dossier suivant' : 'Le bilan de la saison', () => i + 1 < rendus.length ? ecran('verite', rendus[i + 1]) : ecran('bilan')]]);
   },
@@ -1612,15 +1642,14 @@ const VUES = {
     <div class="chars"><div>Confiance du club<b>50 → ${G.c6} → ${C}</b><span>départ, six mois, vérité</span></div><div>Réputation<b>5 → ${Rp}</b></div><div>Estimations justes<b>${justes} / ${rendus.length}</b></div></div>
     <div class="verdict ${C >= 50 ? '' : 'r'}" style="margin-top:10px"><div class="ink">${esc(poste)}</div><div class="small soft" style="margin-top:4px">${esc(offres)}</div></div>
     <h3>Tes rapports</h3><div class="card scroll"><table><tr><th>Joueur</th><th class="n">Ton estim.</th><th class="n">Vérité</th><th>Avis</th><th class="n">Pts</th></tr>${rendus.map(D => `<tr><td>${esc(D.k.nom)}<br><span class="small soft">${D.k.poste}, ${D.k.age} ans${D.signe === 'nous' ? ' · signé' : ''}</span></td><td class="n">${D.pot[0]}–${D.pot[1]}</td><td class="n">${D.verdict ? D.verdict.v : '?'}</td><td class="small">${RECON[D.reco]}</td><td class="n">${D.six ? D.six.tot + (D.verdict ? D.verdict.tot : 0) : ''}</td></tr>`).join('')}</table></div>
-    <h3>Évolution de la confiance</h3><details><summary>Le détail, ligne par ligne</summary><div class="card" style="margin-top:8px;padding:4px 11px">${lignesHtml(G.hist)}</div></details>
-    <p class="legend" style="margin-top:12px">Chaque saison tire de nouveaux joueurs, de nouvelles demandes et un nouvel effectif.</p>`;
+    <h3>Évolution de la confiance</h3><details><summary>Le détail, ligne par ligne</summary><div class="card" style="margin-top:8px;padding:4px 11px">${lignesHtml(G.hist)}</div></details>`;
     foot([['Nouvelle saison', () => ecran('accueil')]]);
   }
 };
 function remplirD(D, t) { const s = S; S = D; const r = remplir(t); S = s; return r; }
 function commencer(club) {
   seed = (Date.now() ^ (Math.random() * 1e9)) % 2147483647 || 7;
-  G = { club, d: 0, euros: 0, conf: 50, rep: 5, dossiers: [], fait: {}, hist: [], eff: {} };
+  G = { club, d: 0, euros: 0, conf: 50, rep: 5, dossiers: [], fait: {}, hist: [], eff: {}, sig: [] };
   for (const p of POSTES) { const T = R(club.T0 + gauss() * 3), Rr = R(T - 4 - rnd() * 7); G.eff[p] = [T, Rr]; }
   for (const p of shuffle(POSTES.slice()).slice(0, 2)) G.eff[p][0] = Math.max(G.eff[p][1] + 2, G.eff[p][0] - 6); // titulaire en fin de contrat : poste à pourvoir
   G.demandes = genDemandes();
@@ -1632,11 +1661,11 @@ const pc = v => (v - 40) / 59 * 100;
 function curseur() {
   const K = S.k, nf = niveauFourchette(K.poste), [T, Rr] = repere(S), tr = tranche(K.age);
   return `<div class="card"><p style="margin:0" class="small"><b>${tr.q}</b></p>
-  <p class="legend" style="margin:2px 0 8px">${K.age} ans : réponse ${tr.quand}. Place ton estimation, puis choisis ta marge. Plus elle est serrée, plus tu gagnes si tu as raison. S'il fait moins bien : −10. S'il fait mieux : rien jusqu'à 5 points au-dessus, −5 jusqu'à 10, −10 au-delà.</p>
+  <p class="legend" style="margin:2px 0 8px">Réponse ${tr.quand}. Marge serrée : plus de points si tu as raison.</p>
   <div class="potv" id="pv"></div>
   <div class="dual"><div class="tr"></div><div class="fi" id="pf"></div><span class="now" style="left:${pc((nf[0] + nf[1]) / 2)}%" title="son niveau aujourd'hui"></span><input type="range" id="pc" min="42" max="97" value="${S.potC}" aria-label="Ton estimation"></div>
   <div class="ech"><span class="lo" style="left:${pc(Rr)}%"><b>${Rr}</b>rempl.</span><span class="hi" style="left:${pc(T)}%"><b>${T}</b>titulaire</span></div>
-  <div class="small soft" style="margin:4px 0 8px">Le petit trait : son niveau aujourd'hui (${nf[0]}–${nf[1]}). Repères : l'effectif de ${esc(G.club.court)} à ce poste.</div>
+  <div class="small soft" style="margin:4px 0 8px">Petit trait : son niveau aujourd'hui (${nf[0]}–${nf[1]}).</div>
   <div class="seg4" id="marge" style="grid-template-columns:1fr 1fr 1fr">${[[5, 'Sûr', '+8'], [10, 'Assez sûr', '+4'], [15, 'Prudent', '+1']].map(([m, nm, g]) => `<button data-m="${m}" class="${S.potM === m ? 'on' : ''}"><b>${nm}</b><span>±${m} · ${g} si juste</span></button>`).join('')}</div></div>`;
 }
 function brancherCurseur() {

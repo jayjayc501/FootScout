@@ -60,6 +60,16 @@ Entretiens variés : trois lieux par personne, une scène qui change l'humeur, p
 tirés de la nationalité, secrets différents. Les joueurs viennent de 12 pays et 10 championnats (clubs réels, joueurs
 inventés), à 8 postes de champ.
 
+### Plan B et signalements
+
+- **Plan B** : dans le rapport, on choisit au plus un nom de sa liste, déjà vu jouer. Si le joueur recommandé ne signe
+  pas, le club tente le plan B (offre à 90 % de sa cote, refus possible). Un plan B signé compte dans le bilan
+  (+6 s'il dépasse le titulaire de 3, +2 s'il passe le remplaçant, −5 sinon).
+- **Signaler au club** : à la fin d'un match, un joueur repéré hors de la demande peut être signalé (un par semaine).
+  Il rejoint la liste pour qu'on aille le revoir. En fin de saison : trouvaille +6 s'il a été revu (+3 sinon) et
+  +3 de réputation, bon joueur +2 (+1), pas au niveau −2.
+- Textes raccourcis, en-tête, onglets et calendrier plus compacts, détail de la signature replié.
+
 ### Test rapide
 
 Ajouter `#rapide` à l'adresse pour des matchs 8 fois plus rapides. Le bouton « debug » en haut à droite permet de
