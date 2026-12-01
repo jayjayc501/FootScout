@@ -6,73 +6,59 @@ Document de conception complet : [docs/conception.md](docs/conception.md).
 Jeu de gestion où l'on incarne un scout de football. Les règles de référence sont dans la fiche
 « Règles chiffrées V1 : Foot Scout » (claude.ai).
 
-## Prototype jouable (V0)
+## Prototype jouable : une saison (v13)
 
-Une seule page web statique, `index.html`, sans serveur ni compte, jouable sur téléphone.
-Style repris de la maquette « Tablette du scout » : cadre de tablette, onglets, écriture au stylet ;
-pendant le match, les actions de Kofi se dessinent sur le terrain et ses frappes sur la cage.
-Un trait soupçonné s'écrit avec « ? », il ne prend sa couleur qu'une fois confirmé (✓).
-Les notes ont un pictogramme (but, arrêt, frappe ratée, faute, carton, récupération, perte, blessure)
-et la plus récente s'écrit mot après mot. Le portrait de Kofi est une image Kling (240 px, intégrée à la page).
-Pour la lancer : ouvrir `index.html` dans un navigateur.
+Une seule page web statique, `index.html`, sans serveur ni compte, jouable sur téléphone. Pour la lancer :
+ouvrir `index.html` dans un navigateur. Le prototype v12 (deux semaines autour de Kofi) reste dans l'historique git.
 
-Deux semaines de scout autour d'un joueur fictif, Kofi Mensah (19 ans, ailier droit, Leixões SC),
-pour le compte du FC Famalicão, avec Benfica B en concurrent.
+1. **Choix du club** parmi cinq : FC Rouen 1899 (National), Grenoble Foot 38 (Ligue 2), FC Famalicão (Liga Portugal),
+   LOSC Lille (haut de Ligue 1), Liverpool FC. Le club fixe le budget de déplacements (3 000 à 60 000 €), le transfert
+   maximum (0,4 à 150 M€), le prestige face aux rivaux, les championnats où l'on cherche et l'effectif poste par poste
+   (titulaire et remplaçant, vers 58 à Rouen et 86 à Liverpool ; deux postes « à pourvoir » plus faibles).
+2. **La saison** : 46 semaines, de S1 (mercato d'été) au bilan en S44. Quinze demandes du club : 5 pendant le mercato
+   d'été (1 à 2 semaines pour répondre), 3 longues en saison (7 à 10 semaines), 4 au mercato d'hiver, 3 au printemps.
+   Types : normal, jeune (20 ans au plus), titulaire tout de suite (relève le cran attendu), rotation (l'abaisse).
+   Trois noms par demande, le scout choisit son dossier principal ; une fois sur trois, le président impose le nom.
+3. **Un choix par jour**, sur tous les dossiers ouverts : aller au stade (80 € région, 220 € même pays, 450 € étranger),
+   résumé vidéo de l'agent, trois entretiens (joueur, famille, entraîneur), recherche dans la base, pistes en vrai ou
+   en séquences vidéo (sans fourchette : c'est le joueur qui donne son avis), rapport, repos. Les matchs de tous les
+   joueurs suivis tombent dans le même calendrier : un samedi, il faut choisir. Trêves en S11, S15, S20, S38.
+4. **Le calendrier de la semaine** (lundi à dimanche) reste en haut de tous les écrans : jours faits, jour en cours,
+   matchs et rapports à venir.
+5. **Le rapport** : la question dépend de l'âge (sommet avant 22 ans, niveau dans deux saisons de 22 à 25 ans, niveau
+   moyen sur trois saisons ensuite, déclin compris), une marge ±5 / ±10 / ±15, une recommandation en quatre niveaux
+   jugée face au titulaire et au remplaçant du poste (repères figés au rapport), jusqu'à deux pistes proposées.
+   Rapport en retard : −3 de confiance ; demande sans rapport en fin de saison : −5.
+6. **La signature** : le club suit selon sa confiance (110 % / 90 % / 80 % / rien), refuse si c'est au-dessus de son
+   transfert maximum ; le joueur choisit entre le club et un rival (argent, exigences, famille, prestige, secrets).
+7. **Des nouvelles d'une recrue** : une semaine, six semaines et trois mois et demi après la signature, l'avis de
+   l'entraîneur et le temps de jeu (de simples signes, sans points).
+8. **Six mois après chaque rapport** (en cours de saison pour les rapports d'été), puis **en fin de saison, en accéléré**,
+   la vérité de chaque dossier et le **bilan** : confiance du club, réputation, offres, poste proposé.
 
-1. S14 lundi : trois noms sur le bureau. Kofi est le dossier principal ; les deux autres (dont un latéral
-   gauche demandé par le président) peuvent être mis de côté pour aller les voir.
-2. Ensuite, jour par jour : 8 jours où tu as la main, les autres partent dans tes autres dossiers. La semaine
-   en cours reste affichée en petits carrés en haut de l'écran. Chaque jour, tu choisis :
-   - le résumé vidéo de l'agent (une fois) : actions choisies, flatteuses (indices +6, ratés coupés) ;
-   - un entretien avec Kofi, ses parents ou l'entraîneur des jeunes (chacun une fois). Chaque entretien a un
-     lieu, une entrée en matière (une seule plaît), un signe à observer (qui pointe 7 fois sur 10 vers un sujet
-     sensible), deux sujets sensibles cachés, et un secret confié si la confiance finit à 3,5 ou plus ;
-   - la recherche de pistes dans la base (une fois) ;
-   - aller voir jouer un joueur mis de côté, les jours où il joue (40 €, plus précis), ou regarder ses
-     séquences vidéo au bureau (moins sûr) : ses actions se dessinent au stylet comme pour Kofi, et c'est
-     toi qui donnes ton avis, le jeu ne te donne pas de fourchette ;
-   - avancer sur tes autres dossiers.
-   Samedi S14 et dimanche S15, Kofi joue (Feirense, puis le derby contre le FC Porto B) : tu y vas ou non.
-   Un match dure 30 secondes ; on ne fait que lire les notes, les actions se dessinent au stylet.
-3. S16 lundi : rapport. Potentiel à 23 ans (une estimation et une marge : ±5 / ±10 / ±15), recommandation en
-   quatre niveaux (Signer absolument, Signer, À revoir plus tard, Ne pas signer) et jusqu'à deux pistes proposées.
-4. Décision de Kofi (les secrets appris sont des atouts), puis « six mois plus tard » : premiers signes, qui
-   comptent peu.
-5. « Dans quatre ans » : le verdict qui compte. Barème du potentiel (+8 / +4 / +1 si juste ; −10 s'il fait
-   moins bien ; s'il fait mieux : 0 jusqu'à 5 points, −5 jusqu'à 10, −10 au-delà), recommandation jugée sur ce
-   qu'il est devenu (jusqu'à ±6), −4 si elle contredit ton estimation et l'attente du club (niveau 70 à 23 ans),
-   pistes proposées (+4 / +1 / −3).
+La saison couvre juillet, août et septembre (13 semaines, 8 demandes) : le mercato, le début du championnat, puis
+une période plus creuse. On ne peut signer un joueur que si on l'a vu jouer (en match ou en vidéo) et si on a parlé
+à quelqu'un (lui, sa famille ou son entraîneur). En haut : trois onglets (Semaine, Dossiers, Fiche), les cartouches
+de la semaine sont repliées au départ, le terrain est réduit pendant les matchs.
 
-À la fin de chaque match, le joueur adverse remarqué peut être mis de côté. Une piste n'est qu'un nom tant
-qu'on ne l'a pas vue jouer.
+Chaque dossier porte le poste recherché. On peut chercher d'autres joueurs dans la base une fois par semaine, et
+faire d'une piste le joueur principal du dossier (ce qu'on sait du premier est gardé). Toucher un nom, n'importe où,
+ouvre sa fiche rapide. Une mi-temps dure environ 5 secondes, les séquences d'une piste aussi.
 
-Chaque partie tire un nouveau Kofi (attributs, traits, moral, pied faible, poste secondaire, potentiel).
-
-### Ce qui vient de la fiche
-
-- 12 attributs en match, regroupés en 4 familles validées le 25/11 : Physique (vitesse, endurance, puissance),
-  Technique (dribble, passe, vision), Attaque (finition, jeu de tête, appels), Défense (marquage, tacle, sang-froid).
-  La fiche montre la moyenne de chaque famille ; le détail s'ouvre au toucher. Un attribut non vu
-  compte pour 20 à 90 dans la moyenne : il peut être très bas.
-- Poids du poste (AD, BU), chance d'être vu (90 / 50 / 15 %).
-- Brouillard : indice = vraie valeur + moral + forme (écart-type 5, 12 si Irrégulier) + bruit du scout ;
-  fourchette = moyenne ± 1,3 × √(s² + 5²) / √n, plafonnée à ±30 ; libellés Flou / Correct / Solide / Sûr.
-- Moral en 4 états, corrigé quand on l'apprend (entretien, ou deux signes en match).
-- Traits de joueur de champ (14 des 18 ; les 4 de gardien ne servent pas ici), « possible » puis « confirmé ».
-- 6 attributs hors match, sources avec fiabilité et biais, confiance de 0 à 5 (départ 2,5).
-- Barème du verdict (+8 / +4 / +1 / −10) et score de signature (0,30 / 0,30 / 0,25 / 0,15 ± 0,03).
-
-### Simplifications du prototype
-
-- Un attribut central vu dans un match donne souvent une deuxième note dans le même match, tirée du même
-  indice (plus d'actions à lire, sans ajouter d'observation). Marquage et tacle d'un ailier vus 30 % du temps.
-- Un ailier ou un buteur tire dans presque chaque match (85 %), souvent deux fois.
-- Scout d'expérience 2 (bruit 9) pour qu'un attribut central devienne « Solide » en 3 matchs.
-- Un trait se montre 1 fois sur 2 quand la situation se présente (1 fois sur 3 dans la fiche),
-  sinon on ne verrait presque rien en 3 matchs. Un faux « possible » arrive dans 15 % des matchs.
-- La valeur du joueur et la vérité « à 23 ans » sont calculées directement, sans simuler les saisons.
+Entretiens variés : trois lieux par personne, une scène qui change l'humeur, prénoms, villes, sélection et langue
+tirés de la nationalité, secrets différents. Les joueurs viennent de 12 pays et 10 championnats (clubs réels, joueurs
+inventés), à 8 postes de champ.
 
 ### Test rapide
 
-Ajouter `#rapide` à l'adresse pour des matchs 8 fois plus rapides. Pendant un match ou le résumé vidéo,
-le bouton « ⏩ Tout » (debug) affiche d'un coup toutes les actions, sans pause à la mi-temps.
+Ajouter `#rapide` à l'adresse pour des matchs 8 fois plus rapides. Le bouton « debug » en haut à droite permet de
+passer un jour, d'aller au lundi suivant ou à la prochaine échéance, de rendre les dossiers ouverts en rapport
+automatique, ou de sauter à la fin de saison. Il ne montre jamais la vérité d'un joueur. Pendant un match, « ⏩ Tout »
+affiche toutes les actions d'un coup.
+
+### Simplifications du prototype
+
+- Pas de gardien ; portraits remplacés par des initiales (pas d'image Kling par joueur).
+- Expérience du scout fixée à 2 (bruit 9) ; pas encore de progression.
+- La vérité est calculée directement (pas de saisons simulées) ; le rival est tiré parmi trois ou quatre clubs.
+- Un trait se montre 1 fois sur 2 quand la situation se présente (1 fois sur 3 dans la fiche).
