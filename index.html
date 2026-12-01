@@ -4,201 +4,274 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#061c19">
 <title>Foot Scout saison</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-/* VOICE jeu, moderne et précis, avec la main du scout par-dessus (repris de la maquette « Tablette du scout »)
-   IDEA la tablette du scout : dossier numérique propre, annoté au stylet
-   PICTURE le terrain tactique et la cage, où les actions du joueur suivi se dessinent au stylet pendant le match
-   COLOUR écran graphite ou papier, vert terrain, encre du stylet, rouge pour le joueur suivi, bleu pour ce qui est réussi
-   TYPE Inter pour l'interface + Caveat pour l'écriture au stylet
-   LAYOUT une tablette au cadre sombre, barre d'état et onglets en haut, action principale en bas */
-:root{color-scheme:light dark;--bg:light-dark(#c9ccc8,#08090b);--frame:#1d2024;--screen:light-dark(#f4f5f2,#15181c);--card:light-dark(#ffffff,#1e2228);--line:light-dark(#dfe2de,#2c323a);--ink:light-dark(#1b1d20,#eef0ec);--soft:light-dark(#6b7079,#959ba5);--pitch:light-dark(#2f7d53,#1e5b3c);--pline:#e9f5ec;--pen:light-dark(#1b1d20,#ffffff);--red:light-dark(#d93a2b,#ff6f5e);--blue:light-dark(#1f63c7,#6fb3ff)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE jeu de gestion, Football Manager moderne : précis, dense, lisible au pouce
+   IDEA le poste de travail du scout : dossiers, terrain tactique 2D, et sa main qui annote en marge
+   PICTURE le terrain tactique nu, où seules les actions du joueur suivi se tracent
+   COLOUR vert nuit, vert lumineux pour l'action, ambre pour l'écriture du DS, saumon pour le négatif
+   TYPE Inter pour l'interface + Caveat, discret, pour les annotations manuscrites
+   LAYOUT une colonne mobile 390 px : en-tête compact, onglets, contenu, commandes en bas */
+:root{color-scheme:dark;--bg:#061c19;--panel:#0d2b26;--panel2:#12392f;--line:#2e5a4b;--green:#60ef9b;--lime:#a8f284;--ink:#f4faf7;--soft:#a9c5ba;--amber:#f4c769;--red:#ff8777;--blue:#8ff5b4;--pen:#ffffff;--pitch:#0c5335;--pline:#e6fff0;--grey:#7f9a8f;--cyan:#8ff5b4;--card:#0f302a;--screen:#061c19}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
-button{font:inherit;color:inherit}
-.device{max-width:640px;margin:0 auto;background:var(--frame);border-radius:26px;padding:8px}
-.screen{background:var(--screen);border-radius:19px;overflow:clip;min-height:calc(100svh - 32px);display:flex;flex-direction:column}
-.top{position:sticky;top:0;z-index:5;background:var(--screen);border-bottom:1px solid var(--line)}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 16px 6px;font-size:13px;color:var(--soft)}
-.bar b{color:var(--ink);font-weight:600}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 12px 10px}
-.tabs::-webkit-scrollbar{display:none}
-.tabs button{font:600 14px Inter,sans-serif;min-height:38px;padding:0 8px;border-radius:17px;border:1px solid var(--line);background:transparent;color:var(--soft)}
-.tabs button.on{background:var(--ink);color:var(--screen);border-color:var(--ink)}
-.tabs button.go{color:var(--ink);cursor:pointer}
-.tabs button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.main{flex:1;padding:16px 16px 20px}
-.foot{position:sticky;bottom:0;z-index:5;display:flex;gap:8px;padding:10px 16px 14px;background:linear-gradient(transparent,var(--screen) 35%)}
-.foot:empty{display:none}
-h1{font:700 30px/1.1 Inter,sans-serif;letter-spacing:-.02em;margin:0}
-h2{font:600 14px Inter,sans-serif;margin:0 0 10px;color:var(--soft)}
-h3{font:700 19px/1.2 Inter,sans-serif;letter-spacing:-.01em;margin:20px 0 10px}
-p{margin:0 0 10px}
-.meta{color:var(--soft);margin:4px 0 14px;font-size:14px}
-.soft{color:var(--soft)}
-.small{font-size:13px}
-.ink{font-family:Caveat,cursive;font-weight:700;color:var(--pen)}
-.ink.r{color:var(--red)}.ink.b{color:var(--blue)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
-.btn{flex:1;min-height:50px;border-radius:25px;border:1px solid var(--ink);background:var(--ink);color:var(--screen);font:700 16px Inter,sans-serif;cursor:pointer;padding:0 18px}
-.btn.alt{background:var(--card);color:var(--ink);border-color:var(--line)}
-.btn.dbg{flex:0 0 auto;font-size:14px;color:var(--soft)}
-.btn:disabled{opacity:.35}
-.btn:focus-visible,.q:focus-visible,.fam:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 9px;border-radius:12px;background:color-mix(in srgb,var(--ink) 8%,transparent);white-space:nowrap}
-.tag.r{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}
-.tag.b{background:color-mix(in srgb,var(--blue) 16%,transparent);color:var(--blue)}
-.tags{display:flex;flex-wrap:wrap;gap:6px}
-/* dossier */
-.who{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center}
-.ava{width:84px;height:84px;border-radius:18px;overflow:hidden;background:#cfc6b4}
-.ava.s{width:56px;height:56px}
-.ava svg{display:block;width:100%;height:100%}
-.mono{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:repeating-linear-gradient(90deg,#c8102e 0 12%,#fff 12% 24%);color:#1b1d20}
-.mono b{font:800 34px/1 Inter,sans-serif;background:#fff;border-radius:8px;padding:2px 8px}
-.ava.s .mono b{font-size:22px;padding:1px 6px}
-.mono span{font:700 11px Inter,sans-serif;background:#fff;border-radius:4px;padding:0 4px;margin-top:3px}
-.ava.s .mono span{display:none}
-.photo{width:100%;height:100%;object-fit:cover;display:block}
-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:14px 0 0}
-dt{color:var(--soft)}dd{margin:0;font-weight:500}
-.wants{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.wants li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:10px;align-items:baseline}
-.wants b{font-size:13px;color:var(--soft);font-weight:600}
-.wants .ink{font-size:22px;line-height:1.15}
+html,body{margin:0;background:#04140f}
+body{color:var(--ink);font:14px/1.4 Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{max-width:480px;margin:0 auto;min-height:100svh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 95% -10%,#255c44a6,transparent 35%),linear-gradient(180deg,#0b2722,#041b18 60%,#061d18);position:relative;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+@media(min-width:520px){body{padding:16px 0}.app{border:1px solid #2a5348;border-radius:20px;overflow:clip;min-height:calc(100svh - 32px);box-shadow:0 18px 50px #000b}}
+/* en-tête */
+.top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:9px;min-height:50px;padding:calc(5px + env(safe-area-inset-top,0px)) 12px 5px;background:linear-gradient(90deg,#0b2a25f8,#0b3028fa);border-bottom:1px solid #345a4b;backdrop-filter:blur(6px)}
+.shield{height:36px;width:32px;flex-shrink:0;border:1.5px solid #e4faff;clip-path:polygon(50% 0,95% 11%,92% 70%,50% 99%,8% 70%,5% 11%);background:linear-gradient(140deg,var(--c1,#1d75ae),var(--c2,#0d304b));display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:900;letter-spacing:-.3px;color:#fff;padding-bottom:3px}
+.headclub{flex:1;min-width:0}
+.headclub strong{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.headclub small{display:block;color:var(--soft);font-size:11.5px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.budget{text-align:right;font-size:11px;font-weight:700;white-space:nowrap}
+.budget .bt{width:86px;margin:5px 0 0 auto;height:5px;background:#416359;border-radius:99px;overflow:hidden}
+.budget .bt i{display:block;background:var(--green);height:100%;border-radius:99px}
+.dbgb{display:flex;align-items:center;justify-content:center;width:30px;height:30px;flex-shrink:0;border:1px solid #3c5f52;background:#12352d;color:var(--soft);border-radius:8px;padding:0}
+/* onglets */
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:34px;border:1px solid #375e4e;border-radius:10px;overflow:hidden;margin:8px 12px 0;background:#0a2520}
+.tabs:empty{display:none}
+.tabs button{border:0;background:transparent;color:#c9e6d9;font-size:12.5px;font-weight:650;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;overflow:hidden;padding:0 4px;cursor:default}
+.tabs button.go{cursor:pointer}
+.tabs button span{overflow:hidden;text-overflow:ellipsis}
+.tabs button.on{background:linear-gradient(110deg,#83f7ae,#33c878);color:#08261b;font-weight:800}
+.tabs svg{flex-shrink:0}
 /* semaine */
+.wk{padding:6px 12px 0}
+.wk:empty{display:none}
+.wkr{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.wkr div{height:42px;border:1px solid #2a5548;border-radius:8px;background:#0c2925;text-align:center;padding:3px 0 0;color:#dcebe3;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.1}
+.wkr div b{font-size:10px;font-weight:700}
+.wkr div span{font-size:13.5px;font-weight:750}
+.wkr div i{font-style:normal;font-size:9px;color:#bbd7c9;height:10px;display:flex;align-items:center}
+.wkr .done{opacity:.55}
+.wkr .now{background:linear-gradient(135deg,#a4ffb9,#4ddb8a);color:#113325;border-color:#94ffbd}
+.wkr .now i{color:#17653c}
+.wkr .mt{border-color:#aa594b;background:#442621}
+.wkr .now.mt{background:linear-gradient(135deg,#a4ffb9,#4ddb8a)}
+.wkr .rp{border-color:#9a7a3a}
+/* contenu */
+.main{flex:1;padding:4px 12px 16px}
+.foot{position:sticky;bottom:0;z-index:15;display:flex;gap:7px;padding:10px 12px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,#061d19c2,#061d19 22%);border-top:1px solid #28483d}
+.foot:empty{display:none}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 8px}
+h1{font-size:20px;line-height:1.15;margin:0;font-weight:800;letter-spacing:-.5px}
+h1:before{content:'/';color:var(--green);padding-right:7px;font-size:22px}
+.eyebrow{font-size:10.5px;color:#8ef6b6;text-transform:uppercase;letter-spacing:.6px;font-weight:850;white-space:nowrap}
+.eyebrow.r{color:var(--red)}
+h2{font-size:12px;font-weight:750;color:var(--soft);margin:0 0 6px}
+h3{font-size:15px;letter-spacing:-.3px;font-weight:800;margin:16px 0 8px;display:flex;align-items:center;gap:7px}
+h3:before{content:'';width:5px;height:16px;transform:skewX(-19deg);background:var(--green);display:inline-block;flex-shrink:0}
+p{margin:0 0 8px}
+.meta{color:var(--soft);font-size:12.5px;margin:0 0 10px;line-height:1.35}
+.soft{color:var(--soft)}
+.small{font-size:12px}
+.ink{font-family:Caveat,"Bradley Hand",cursive;font-weight:700;color:#f7d489}
+.ink.r{color:#ff9e95}.ink.b{color:#9cffae}
+.scribble{display:inline-block;font-family:Caveat,"Bradley Hand",cursive;font-weight:700;font-size:17px;line-height:1.1;color:#f7d489;transform:rotate(-2deg);border-bottom:1px solid #e8c67b88;padding:0 2px 1px}
+.card{background:linear-gradient(145deg,#13382f,#0a2724);border:1px solid #376454;border-radius:12px;padding:11px;box-shadow:0 10px 26px #00140e44;margin-bottom:9px}
+.card.emph{border-color:#4fe48e;background:linear-gradient(145deg,#154735,#0b2f26)}
+.btn{flex:1;min-height:46px;border:1px solid #56d78b;background:linear-gradient(120deg,#9affb4,#35d17a);color:#073124;border-radius:10px;padding:10px 12px;font-size:14px;font-weight:850;line-height:1.1}
+.btn.alt{border-color:#487165;background:#17382f;color:#f2fff9}
+.btn.dbg{flex:1}
+.btn:disabled{background:#334a42;border-color:#466157;color:#9eb9aa;cursor:default}
+.btn:focus-visible,.q:focus-visible,.fam:focus-visible,.act:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.tag{display:inline-flex;align-items:center;gap:3px;border-radius:6px;padding:3px 7px;background:#1a4938;color:#b8ffd2;font-size:10.5px;font-weight:760;white-space:nowrap;border:0}
+.tag.r{background:#5b2b28;color:#ffb6a7}
+.tag.a{background:#554524;color:#ffdf91}
+.tag.b{background:#1a5a3c;color:#a9ffbf}
+.tag.d{background:#28483e;color:#b8cdbf}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.row{display:flex;align-items:center;gap:9px}
+.grow{flex:1;min-width:0}
+/* joueur */
+.ava{height:46px;width:44px;background:linear-gradient(155deg,#83c9a4,#295d4e);border:1px solid #92d8b7;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#0d3a2c;font-size:15px;font-weight:900;flex-shrink:0;letter-spacing:-.5px}
+.ava.l{height:52px;width:50px;font-size:17px}
+.pn{font-size:15px;font-weight:850;line-height:1.2}
+.pm{color:var(--soft);font-size:12px;margin-top:1px}
+.lv{text-align:right;flex-shrink:0}
+.lv small{display:block;color:var(--soft);font-size:11px}
+.lv b{display:block;font-size:22px;font-weight:900;letter-spacing:-.6px;line-height:1.05;white-space:nowrap}
+.bars{display:flex;gap:3px;margin-top:4px;justify-content:flex-end}
+.bars i{height:6px;width:13px;background:#385a50;border-radius:2px}
+.bars i.on{background:#5fe39a}.bars i.mb{background:#2f8a5a}
+.who{display:flex;align-items:center;gap:10px}
+.nmL{color:inherit;text-decoration:underline;text-decoration-color:#4b7a66;text-underline-offset:3px;cursor:pointer}
+/* lignes d'action */
+.act,.q{width:100%;min-height:46px;padding:8px 10px;display:flex;align-items:center;gap:9px;background:linear-gradient(135deg,#173b32,#0b2824);border:1px solid #3a5f52;color:#f5fff9;border-radius:9px;text-align:left;margin-bottom:5px;font-size:13px}
+.q{display:block}
+.act .ic{width:26px;color:var(--green);flex-shrink:0;display:flex;justify-content:center}
+.act .mn{flex:1;min-width:0;font-weight:780;font-size:13px}
+.act .ds{display:block;font-weight:450;color:#c0d3ca;font-size:11.5px;margin-top:2px}
+.act .ch{color:#a7c8b7;font-size:18px;flex-shrink:0}
+.act.hot{border-color:#58ea96;background:linear-gradient(100deg,#145b39,#13372b)}
+.act.mtc{border-color:#aa594b;background:linear-gradient(100deg,#3d2421,#1a2a25)}
+.act.mtc .ic{color:#ffb6a7}
+.act:disabled,.q:disabled{opacity:.4;cursor:default}
+.q.on,.act.on{border-color:#58ea96;background:linear-gradient(100deg,#145b39,#13372b)}
+/* dossiers dépliables */
+details.grp{background:linear-gradient(145deg,#13382f,#0a2724);border:1px solid #376454;border-radius:12px;padding:0;margin-bottom:9px;box-shadow:0 10px 26px #00140e44}
+details.grp[open]{border-color:#4fe48e}
+details.grp summary{list-style:none;cursor:pointer;padding:10px 11px}
+details.grp summary::-webkit-details-marker{display:none}
+.gh{display:flex;align-items:center;gap:7px;margin-bottom:8px;font-size:13px;font-weight:800}
+.gh .cv{margin-left:4px;color:var(--soft);transition:transform .2s}
+details.grp[open] .gh .cv{transform:rotate(180deg)}
+.gb{padding:0 11px 8px}
+.gl{font-size:12px;color:#cfe4da;margin:2px 0 7px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+details summary{cursor:pointer;color:var(--soft);font-weight:650}
+/* listes */
 .tl{list-style:none;margin:0;padding:0}
-.tl li{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);align-items:center}
+.tl li{display:flex;align-items:center;gap:9px;min-height:42px;padding:7px 0;border-bottom:1px solid #37605175}
 .tl li:last-child{border:0}
-.tl .d{font-weight:800;color:var(--soft)}
-.tl li.now .d{color:var(--red)}
-.tl li.done{opacity:.5}
+.tl .d{display:inline-flex;align-items:center;justify-content:center;min-width:38px;padding:6px 4px;background:#25463d;border:1px solid #3e6c58;border-radius:6px;font-weight:800;font-size:11px;flex-shrink:0;line-height:1.1;text-align:center}
+.tl .bd{flex:1;min-width:0;font-size:12.5px}
+.tl .bd small{display:block;color:var(--soft);font-size:11.5px;margin-top:2px}
+.dl{display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:4px 6px;border-radius:6px;font-weight:900;font-size:13px;white-space:nowrap;flex-shrink:0}
+.dl.p{color:#90fbaa;background:#1a553b}.dl.z{color:#ffe49d;background:#574a26}.dl.m{color:#ffb2a4;background:#5d3330}
+/* stats */
+.chars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.chars div{padding:8px 6px;border:1px solid #3a6652;border-radius:9px;background:#12392c;text-align:center;font-size:10.5px;color:#b4d2c2;line-height:1.25}
+.chars b{display:block;color:var(--ink);font-size:16px;font-weight:850;white-space:nowrap;margin-top:2px}
+.chars span{display:block;font-size:10px}
+.legend{font-size:11px;color:#9cb7a9;margin:6px 0 0;line-height:1.35}
 /* match */
-.score{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;text-align:center;font-weight:700;font-size:14px}
-.score .sc{font:800 32px/1 Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap}
-.clock{height:4px;border-radius:2px;background:var(--line);margin:10px 0 4px;overflow:hidden}
-.clock i{display:block;height:100%;width:0;background:var(--red)}
+.score{display:flex;align-items:center;justify-content:space-between;text-align:center;gap:8px}
+.score>div:first-child,.score>div:last-child{flex:1;font-size:12.5px;font-weight:750;line-height:1.2}
+.score .sc{font-size:26px;font-weight:900;letter-spacing:-.5px;white-space:nowrap}
+.timer{display:inline-block;background:#245c3e;color:#a6ffd0;border:1px solid #68ec91;border-radius:7px;padding:2px 8px;font-weight:800;font-size:11px;margin-top:3px}
+.clock{height:4px;border-radius:2px;background:#355f51;margin:9px 0 6px;overflow:hidden}
+.clock i{display:block;height:100%;width:0;background:var(--green)}
+.pl{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#cfe4da}
+.fig{padding:3px;border:1px solid #54a276;border-radius:9px;background:#0c5335;margin-bottom:9px}
 .fig svg{display:block;width:100%;height:auto;overflow:visible}
-#pitch{max-height:26svh;margin:0 auto}#goal{max-height:56px;margin:0 auto}
-.fig:has(#pitch),.fig:has(#goal){padding:6px}
-.fig{padding:10px}
+#pitch{max-height:30svh;margin:0 auto}
+.gk{padding:6px 8px;margin-bottom:9px}
+#goal{max-height:54px;margin:0 auto;display:block;width:100%}
 svg text{font-family:Caveat,cursive;font-weight:700}
-#pitch text{paint-order:stroke;stroke:#103a24;stroke-width:5px;stroke-linejoin:round}
+#pitch text{paint-order:stroke;stroke:#0a3d26;stroke-width:5px;stroke-linejoin:round}
 .pen{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke:var(--pen)}
-.pen.red{stroke:var(--red)}.pen.blue{stroke:var(--blue)}
+.pen.red{stroke:#ff8f80}.pen.blue{stroke:#9cffae}.pen.run{stroke:#c8ffa0}
 .draw{stroke-dasharray:var(--l);stroke-dashoffset:var(--l);animation:draw var(--t,.6s) ease-out forwards;animation-delay:var(--d,0s)}
 @keyframes draw{to{stroke-dashoffset:0}}
 .fade{opacity:0;animation:fade .8s forwards;animation-delay:var(--d,0s)}
 @keyframes fade{to{opacity:1}}
-g.old{opacity:.2;transition:opacity .6s}
+g.old{opacity:.22;transition:opacity .6s}
 g.old text{display:none}
-.pic{display:block;width:22px;height:22px;margin-top:1px}
-.pic svg{width:100%;height:100%;display:block}
+.amb{animation:drift var(--t,6s) ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+@keyframes drift{to{transform:translate(var(--dx,0px),var(--dy,0px))}}
 #kofi{transition:transform .6s ease-in-out}
+.pic{display:block;width:22px;height:22px;flex-shrink:0}
+.pic svg{width:100%;height:100%;display:block}
 .feed{list-style:none;margin:0;padding:0}
-.feed .m{white-space:nowrap}
-.feed li{display:grid;grid-template-columns:22px 4.2em minmax(0,1fr);gap:8px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line);animation:fade .3s}
+.feed li{display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px solid #37605175;animation:fade .3s;font-size:12.5px;line-height:1.3}
 .feed li:last-child{border:0}
-.feed .m{font-weight:700;color:var(--soft);font-variant-numeric:tabular-nums}
-.feed .ink{font-size:23px;margin-left:8px;white-space:nowrap}
-.feed li.hot{font-size:17px}
-.feed li.hot .m{color:var(--red)}
-.feed li.hot .ink{font-size:24px}
-@media(prefers-reduced-motion:reduce){.draw{animation:none;stroke-dashoffset:0}.fade,.feed li{animation:none;opacity:1}}
-.overlay{position:fixed;inset:0;z-index:20;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}
-.overlay .card{max-width:440px;width:100%;max-height:85vh;overflow:auto}
-/* fiche : carte à 4 familles */
-.lvl{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center}
-.lvl .v{font:800 30px/1 Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap;text-align:right}
-.fams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.fam{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left;cursor:pointer;position:relative}
-.fam.open{border-color:var(--ink)}
-.fam .nm{font-weight:600;font-size:13px;color:var(--soft)}
-.fam .rv{font:800 27px/1.1 Inter,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:2px 0 8px;white-space:nowrap}
+.feed .m{display:inline-flex;align-items:center;justify-content:center;min-width:38px;padding:6px 3px;background:#25463d;border:1px solid #3e6c58;border-radius:6px;font-weight:800;font-size:11px;flex-shrink:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.feed .fx{flex:1;min-width:0}
+.feed .ink{font-size:19px;margin-left:6px;white-space:nowrap;line-height:1}
+.feed li.hot{font-size:13.5px}
+.feed li.hot .m{background:#245c3e;border-color:#68ec91;color:#a6ffd0}
+@media(prefers-reduced-motion:reduce){.draw{animation:none;stroke-dashoffset:0}.fade,.feed li{animation:none;opacity:1}.amb{animation:none}}
+.overlay{position:fixed;inset:0;z-index:30;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px}
+.overlay .card{max-width:440px;width:100%;max-height:86svh;overflow:auto;border-color:#4fe48e}
+.overlay .card.dbgw{border-color:var(--amber)}
+/* fiche */
+.fams{display:grid;gap:6px}
+.fam{width:100%;background:linear-gradient(145deg,#13382f,#0a2724);border:1px solid #376454;border-radius:11px;padding:9px 11px;text-align:left;position:relative;color:var(--ink)}
+.fam.open{border-color:var(--green)}
+.fam .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.fam .nm{font-weight:800;font-size:13.5px}
+.fam .sb{display:block;color:var(--soft);font-size:11.5px;margin-top:1px}
+.fam .rv{font-size:17px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fam .rv.unk{color:var(--soft)}
-.fam .cx{font-size:12px;color:var(--soft);margin-top:6px;display:flex;justify-content:space-between;gap:6px}
-.fam .nw{position:absolute;top:8px;right:10px;font-size:22px;line-height:1}
-.track{position:relative;height:12px;border-radius:6px;background:var(--line)}
-.band{position:absolute;top:0;bottom:0;border-radius:6px;background:var(--red)}
-.was{position:absolute;top:-3px;bottom:-3px;border:1.5px dashed var(--soft);border-radius:8px}
-.tv{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink)}
-.detail{background:var(--card);border:1px solid var(--ink);border-radius:14px;padding:6px 14px;margin-top:10px}
-.rg{display:grid;grid-template-columns:6.6em minmax(0,1fr) 4.4em;gap:10px;align-items:center;padding:7px 0;font-size:14px}
+.fam .cx{font-size:11px;color:var(--soft);margin-top:7px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.fam .nw{position:absolute;top:4px;right:-4px;font-size:22px;line-height:1}
+.track{position:relative;height:7px;border-radius:4px;background:#2c4c43;margin-top:7px}
+.band{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--green)}
+.was{position:absolute;top:-3px;bottom:-3px;border:1.5px dashed #a9c5ba;border-radius:6px}
+.tv{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:#fff}
+.detail{background:#0c2b25;border:1px solid var(--green);border-radius:11px;padding:4px 11px;margin-top:6px}
+.rg{display:grid;grid-template-columns:6.4em minmax(0,1fr) 4.4em;gap:9px;align-items:center;padding:6px 0;font-size:12.5px}
+.rg .track{margin-top:0}
 .rg b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rg .un{color:var(--soft)}
-.chars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.chars div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:12px;color:var(--soft)}
-.chars b{display:block;color:var(--ink);font-size:16px;white-space:nowrap}
-.legend{font-size:12px;color:var(--soft);margin:8px 0 0}
+.wants{list-style:none;margin:0;padding:0}
+.wants li{padding:7px 0;border-bottom:1px solid #37605175}
+.wants li:last-child{border:0}
 /* entretien */
-.chat{display:grid;gap:10px}
-.qb,.ab{max-width:88%;padding:9px 13px;border-radius:14px;line-height:1.4}
-.qb{justify-self:end;background:var(--ink);color:var(--screen);border-bottom-right-radius:4px}
-.ab{background:color-mix(in srgb,var(--ink) 7%,transparent);border-bottom-left-radius:4px}
-.ab .ink{display:block;font-size:21px;margin-top:2px;line-height:1.1}
-.trust{display:flex;gap:6px;align-items:center}
-.trust i{width:22px;height:22px;border-radius:50%;border:2px solid var(--blue)}
-.trust i.on{background:var(--blue)}
-.trust i.half{background:linear-gradient(90deg,var(--blue) 50%,transparent 50%)}
-.q{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin-bottom:8px;cursor:pointer;font-size:15px}
-.q:disabled{opacity:.35;cursor:default}
-.q .tag{margin-bottom:5px}
-/* curseur double */
-.potv{font:800 38px/1 Inter,sans-serif;letter-spacing:-.02em;text-align:center}
-.dual{position:relative;height:44px;margin:6px 4px 0}
-.dual .tr{position:absolute;left:0;right:0;top:19px;height:6px;border-radius:3px;background:var(--line)}
-.dual .fi{position:absolute;top:19px;height:6px;border-radius:3px;background:var(--red)}
-.dual input{position:absolute;left:0;top:0;width:100%;height:44px;margin:0;background:none;pointer-events:none;touch-action:none;-webkit-appearance:none;appearance:none}
-.dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:30px;height:30px;border-radius:50%;background:var(--card);border:3px solid var(--red);cursor:pointer}
-.dual input::-moz-range-thumb{pointer-events:auto;width:24px;height:24px;border-radius:50%;background:var(--card);border:3px solid var(--red);cursor:pointer}
+.chat{display:grid;gap:6px}
+.qb,.ab{padding:8px 10px;border-radius:10px;font-size:12.5px;line-height:1.35}
+.trb{position:sticky;top:calc(58px + env(safe-area-inset-top,0px));z-index:6;padding:8px 11px;background:#0d3329;border-color:#4fe48e}
+.qb{scroll-margin-top:118px;background:#1c4337;border:1px solid #356f54;justify-self:end;max-width:90%}
+.ab{background:#1b3330;border:1px solid #2e5a4b;max-width:92%}
+.ab .ink{display:block;font-size:18px;margin-top:3px;line-height:1.1}
+.trust{display:flex;gap:5px;align-items:center}
+.trust i{height:12px;width:12px;border-radius:50%;background:#416053}
+.trust i.on{background:#5fee9c}
+.trust i.half{background:linear-gradient(90deg,#5fee9c 50%,#416053 50%)}
+.scene{display:flex;align-items:center;gap:12px;border-radius:11px;border:1px solid #456a50;background:radial-gradient(circle at 30% 40%,#3f6b56,#20463e 40%,#102d29 75%);padding:12px;margin-bottom:9px;font-size:12.5px;line-height:1.4;color:#d6eee2}
+.scene>span:first-child{flex-shrink:0;color:#a0d4b8;display:flex}
+.scribble:empty{display:none}
+#res,#pistes{scroll-margin-top:70px}
+.ech span.lo{transform:translateX(-88%);text-align:right}
+.ech span.hi{transform:translateX(-12%);text-align:left}
+/* rapport */
+.potv{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center}
+.potv div{border:1px solid #3a6652;border-radius:9px;background:#12392c;padding:7px}
+.potv small{display:block;color:var(--soft);font-size:10.5px}
+.potv b{display:block;font-size:22px;font-weight:900}
+.potv>span{color:var(--soft);font-size:20px}
+.potv.big b{font-size:64px;line-height:1;letter-spacing:-2px}
+.dual{position:relative;height:40px;margin:4px 4px 0}
+.dual .tr{position:absolute;left:0;right:0;top:17px;height:6px;border-radius:3px;background:#2c4c43}
+.dual .fi{position:absolute;top:17px;height:6px;border-radius:3px;background:var(--green)}
+.dual input{position:absolute;left:0;top:0;width:100%;height:40px;margin:0;background:none;pointer-events:none;touch-action:none;-webkit-appearance:none;appearance:none}
+.dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:28px;height:28px;border-radius:50%;background:#d8ffe6;border:3px solid var(--green);cursor:pointer;box-shadow:0 2px 8px #0008}
+.dual input::-moz-range-thumb{pointer-events:auto;width:22px;height:22px;border-radius:50%;background:#d8ffe6;border:3px solid var(--green);cursor:pointer}
 .dual input::-webkit-slider-runnable-track{background:none}
 .dual input::-moz-range-track{background:none}
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.seg button{min-height:48px;border-radius:24px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
-.seg button.on{background:var(--ink);color:var(--screen);border-color:var(--ink)}
-.wk{padding:0 16px 10px}.wkr div{aspect-ratio:auto!important;height:36px}.wkh{font-size:12px;font-weight:700;color:var(--soft);margin-bottom:6px;display:flex;justify-content:space-between}
-.wkr{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.wkr div{aspect-ratio:1;border-radius:9px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:10px;line-height:1.1;color:var(--soft);text-align:center;overflow:hidden}
-.wkr div b{font-size:12px;color:var(--ink)}
-.wkr .done{background:var(--ink);border-color:var(--ink);color:var(--screen)}.wkr .done b{color:var(--screen)}
-.wkr .now{border:2px solid var(--red)}.wkr .now b{color:var(--red)}
-.wkr .off{background:repeating-linear-gradient(45deg,transparent 0 5px,var(--line) 5px 6px);opacity:.6}
-.wkr .mt{color:var(--red);font-weight:700}
-.seg4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.seg4 button{border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 12px;text-align:left;cursor:pointer;font:inherit}
-.seg4 button b{display:block;font-size:15px}.seg4 button span{display:block;font-size:12px;color:var(--soft);margin-top:2px}
-.seg4 button.on{background:var(--ink);color:var(--screen);border-color:var(--ink)}.seg4 button.on span{color:inherit;opacity:.75}
-.ech{position:relative;height:30px;margin:0 4px}.ech span{position:absolute;transform:translateX(-50%);font-size:11px;line-height:1.2;color:var(--soft);text-align:center;white-space:nowrap}.ech b{display:block;color:var(--ink);font-size:12px}
-.dual .now{position:absolute;top:13px;width:2px;height:18px;background:var(--ink);border-radius:1px}
-.verdict{border:2px solid var(--blue);border-radius:14px;padding:12px 14px;margin-bottom:12px}
-.verdict .ink{font-size:30px;color:var(--blue);line-height:1.05}
-.verdict.r{border-color:var(--red)}.verdict.r .ink{color:var(--red)}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left}
-th{color:var(--soft);font-weight:600}
+.dual .now{position:absolute;top:12px;width:2px;height:16px;background:#fff;border-radius:1px}
+.ech{position:relative;height:28px;margin:0 4px}
+.ech span{position:absolute;transform:translateX(-50%);font-size:10.5px;line-height:1.2;color:var(--soft);text-align:center;white-space:nowrap}
+.ech b{display:block;color:var(--ink);font-size:12px}
+.seg4{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg4 button{border-radius:9px;border:1px solid #426653;background:#15372e;color:#e5f6ec;padding:9px 8px;text-align:center;font:inherit;min-height:46px}
+.seg4 button b{display:block;font-size:12.5px;font-weight:800}
+.seg4 button span{display:block;font-size:10.5px;color:var(--soft);margin-top:2px}
+.seg4 button.on{border-color:var(--green);background:#145337;color:#a9ffbf}
+.seg4 button.on b:after{content:' ✓'}
+.seg4 button.on span{color:#a9e8bf}
+.verdict{text-align:center;border:1px solid #4ddc8a;border-radius:12px;padding:11px;background:linear-gradient(135deg,#185e3c,#0e3329);margin-bottom:9px}
+.verdict .ink{font-family:Inter,sans-serif;font-size:18px;font-weight:900;color:#b3ffb8;line-height:1.2;display:block}
+.verdict .ink:first-letter{text-transform:uppercase}
+.verdict.r{border-color:#955848;background:linear-gradient(135deg,#50312e,#2a201d)}
+.verdict.r .ink{color:#ffc2b5}
+.verdict .small{color:#cfe4da!important}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:6px 5px;text-align:left;border-bottom:1px solid #38614f85}
+th{color:#b9e8d0;font-weight:800}
 td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}
-details summary{cursor:pointer;color:var(--soft);font-weight:600}
-.dbgb{font:600 11px Inter,sans-serif;border:1px solid var(--line);background:transparent;color:var(--soft);border-radius:10px;padding:2px 8px;margin-left:6px;cursor:pointer}
-details.grp{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
-details.grp[open]{border-color:var(--ink)}
-details.grp summary{padding:2px 0 6px;color:var(--ink)}
-details.grp .q{margin-top:6px}
-.nmL{color:inherit;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;cursor:pointer}
-.chars span{display:block;font-size:11px}
-.mono{background:repeating-linear-gradient(90deg,var(--red) 0 12%,#fff 12% 24%)}
+.clubc{display:block;width:100%;text-align:left;padding:10px 11px;margin-bottom:7px;border:1px solid #376454;border-radius:12px;background:linear-gradient(145deg,#13382f,#0a2724);color:var(--ink)}
+.clubc .row{align-items:flex-start}
+.clubc .cl{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;color:#bddace;margin-top:7px}
+.clubc .cl b{color:var(--ink)}
+.dvd{height:1px;background:#436d5c80;margin:8px 0}
+.foot .btn.ic{flex:0 0 auto}
 </style>
 </head>
 <body>
-<div class="device"><div class="screen">
-  <div class="top"><div class="bar" id="bar"></div><div class="tabs" id="tabs"></div><div id="wk"></div></div>
-  <div class="main" id="app"></div>
+<div class="app">
+  <header class="top" id="bar"></header>
+  <nav class="tabs" id="tabs"></nav>
+  <div id="wk"></div>
+  <main class="main" id="app"></main>
   <div class="foot" id="foot"></div>
-</div></div>
+</div>
 <div id="ov"></div>
 <script>
 {
@@ -619,13 +692,14 @@ function evenementsDu(d) {
 }
 function semaineHtml() {
   const s = sem(G.d), d0 = (s - 1) * 7;
-  return `<div class="wk"><div class="wkr">${JN.map((j, i) => {
-    const di = d0 + i, f = G.fait[di];
-    if (di < G.d) return `<div class="done"><b>${j}</b><span>${f ? f.ic : ''}</span></div>`;
+  return `<div class="wkr">${JN.map((j, i) => {
+    const di = d0 + i, f = G.fait[di], n = dateDe(di).getDate();
+    if (di < G.d) return `<div class="done" title="${f ? esc(f.lab) : ''}"><b>${j}</b><span>${n}</span><i>${icon('check', 11)}</i></div>`;
     const ev = evenementsDu(di), m = ev.filter(e => e.t === 'm').length, p = ev.filter(e => e.t === 'p').length, r = ev.some(e => e.t === 'r');
-    const lab = r ? '<span class="mt">rapport</span>' : m ? `<span class="mt">${m} match${m > 1 ? 's' : ''}</span>` : p ? `${p} piste${p > 1 ? 's' : ''}` : di === G.d ? 'auj.' : '';
-    return `<div class="${di === G.d ? 'now' : ''}"><b>${j}</b><span>${lab}</span></div>`;
-  }).join('')}</div></div>`;
+    const lab = [r ? 'rapport à rendre' : '', m ? `${m} match${m > 1 ? 's' : ''}` : '', p ? `${p} piste${p > 1 ? 's' : ''} joue${p > 1 ? 'nt' : ''}` : ''].filter(Boolean).join(', ');
+    const mk = r ? icon('report', 11) : m ? icon('ball', 11) + (m > 1 ? `<small>${m}</small>` : '') : p ? '•' : di === G.d ? icon('play', 9) : '';
+    return `<div class="${di === G.d ? 'now' : ''} ${m ? 'mt' : ''} ${r ? 'rp' : ''}" title="${esc(lab)}"><b>${j}</b><span>${n}</span><i>${mk}</i></div>`;
+  }).join('')}</div>`;
 }
 function finJour(lab, ic) { G.fait[G.d] = { lab, ic }; G.d++; }
 
@@ -735,9 +809,9 @@ function ficheRapide(uid) {
       <p class="ink b" style="font-size:20px;margin:8px 0 0">${D.vu[uid] ? esc(D.vu[uid]) : 'pas encore vu jouer'}</p>`;
   }
   const peutChanger = !cible && D.statut === 'ouvert' && !bouge;
-  $('ov').innerHTML = `<div class="overlay" id="fr"><div class="card"><div class="who"><div class="ava s">${ini(J)}</div><div><b>${esc(J.nom)}</b><div class="small soft">${J.age} ans · ${J.poste} · ${esc(J.club)}</div></div></div>
-    <p class="small soft" style="margin:8px 0">Dossier : « ${esc(D.titre)} »</p>${corps}
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${cible && !bouge ? '<button class="btn" id="frf">Fiche complète</button>' : ''}${peutChanger ? '<button class="btn" id="frc">En faire le joueur principal</button>' : ''}<button class="btn alt" id="frx">Fermer</button></div>
+  $('ov').innerHTML = `<div class="overlay" id="fr"><div class="card">${titre('Fiche rapide', cible ? 'joueur principal' : 'piste')}<div class="who"><div class="ava l">${ini(J)}</div><div class="grow"><div class="pn">${esc(J.nom)}</div><div class="pm">${J.age} ans · ${J.poste} · ${esc(J.club)}</div></div></div>
+    <div class="gl" style="margin-top:8px">Dossier : <span class="scribble">${esc(D.titre)}</span></div>${corps}
+    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:12px">${cible && !bouge ? '<button class="btn" id="frf">Fiche complète</button>' : ''}${peutChanger ? '<button class="btn" id="frc">En faire le joueur principal</button>' : ''}<button class="btn alt" id="frx">Fermer</button></div>
     ${peutChanger ? `<p class="small soft" style="margin:8px 0 0">Le dossier suivra ${esc(J.prenom)} à la place de ${esc(D.k.prenom)}. Ce que tu sais de ${esc(D.k.prenom)} est gardé, et il reste dans tes pistes.</p>` : ''}</div></div>`;
   $('frx').onclick = () => { $('ov').innerHTML = ''; };
   $('fr').onclick = ev => { if (ev.target.id === 'fr') $('ov').innerHTML = ''; };
@@ -750,14 +824,27 @@ document.addEventListener('click', ev => {
 }, true);
 
 /* ---------- cartes de pistes ---------- */
+const statC = t => t.replace(/, \d+ passes? déc\./, '').replace('cote ≈ ', '');
 function carteProspect(p, opts = {}) {
   const D = DS[p.ds], dans = D.liste.includes(p.uid), c = D.vu[p.uid];
-  return `<div style="padding:6px 0"><b>${nmL(p, titreP(p))}</b>${p.vuTxt ? `<div class="small soft">${esc(p.vuTxt)}</div>` : ''}${opts.stat ? `<div class="small soft">${esc(p.stat)}</div>` : ''}
-    ${c ? `<div class="ink b" style="font-size:20px;line-height:1.15;margin-top:4px">${esc(c)}</div>` : ''}
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${dans ? '<span class="tag b">✓ mis de côté, à aller voir</span>' : `<button class="tag b" data-pa="${p.uid}" style="border:0;min-height:34px;cursor:pointer">Mettre de côté pour aller le voir</button>`}</div></div>`;
+  return `<div class="card" style="margin-bottom:7px"><div class="who"><div class="ava">${ini(p)}</div><div class="grow"><div class="pn" style="font-size:14px">${nmL(p, p.nom)}</div><div class="pm">${p.age} ans · ${esc(p.poste)} · ${esc(p.club)}</div></div><span class="tag d">${esc(NOMPOSTE[p.poste])}</span></div>
+    ${p.vuTxt ? `<div class="small soft" style="margin-top:6px">${esc(p.vuTxt)}</div>` : ''}${opts.stat ? `<div class="small soft" style="margin-top:6px">${esc(p.stat)}</div>` : ''}
+    ${c ? `<div class="ink b" style="font-size:19px;line-height:1.15;margin-top:4px">${esc(c)}</div>` : ''}
+    ${sigBtn(p)}<div style="display:flex;margin-top:8px">${dans ? `<button class="btn" disabled style="min-height:36px;font-size:12.5px;background:linear-gradient(120deg,#9affb4,#35d17a);color:#073124;opacity:.9">✓ Mis de côté, à aller voir</button>` : `<button class="btn alt" data-pa="${p.uid}" style="min-height:36px;font-size:12.5px">Mettre de côté pour aller le voir</button>`}</div></div>`;
+}
+// signaler au club un joueur repéré en match, hors de la demande : une fois par semaine
+const sigDe = u => G.sig.find(x => x.uid === u);
+function sigBtn(p) {
+  if (!p.vuTxt || p.club === G.club.nom) return '';
+  const x = sigDe(p.uid);
+  if (x) return `<div class="scribble" style="margin-top:8px">${x.revu ? 'signalé, revu : le club le suit' : 'signalé au club : retourne le voir'}</div>`;
+  const deja = G.sig.some(y => sem(y.d) === sem(G.d));
+  return `<div style="display:flex;margin-top:8px"><button class="btn" data-sg="${p.uid}" ${deja ? 'disabled' : ''} style="min-height:36px;font-size:12.5px">${deja ? 'Déjà un signalement cette semaine' : 'Signaler au club : à suivre'}</button></div>`;
 }
 function brancherProspects(box, opts = {}) {
   box.addEventListener('click', ev => {
+    const g = ev.target.closest('[data-sg]');
+    if (g) { const p = ALLP[+g.dataset.sg], D = DS[p.ds]; if (!sigDe(p.uid)) G.sig.push({ uid: p.uid, d: G.d, ds: D.id }); if (!D.liste.includes(p.uid)) D.liste.push(p.uid); box.querySelectorAll('[id^=pi]').forEach(z => { const q = ALLP[+z.id.slice(2)]; if (q) z.innerHTML = carteProspect(q, opts); }); return; }
     const b = ev.target.closest('[data-pa]'); if (!b) return;
     const p = ALLP[+b.dataset.pa], D = DS[p.ds];
     if (!D.liste.includes(p.uid)) D.liste.push(p.uid);
@@ -765,8 +852,8 @@ function brancherProspects(box, opts = {}) {
   });
 }
 function propHtml() {
-  if (!S.liste.length) return '<p class="small soft">Ta liste est vide : aucune piste à proposer.</p>';
-  return S.liste.map(u => ALLP[u]).map(p => `<button class="q" data-pp="${p.uid}" style="${S.proposees.includes(p.uid) ? 'border-color:var(--ink);border-width:2px' : ''}"><span class="tag ${S.proposees.includes(p.uid) ? 'b' : ''}">${S.proposees.includes(p.uid) ? '✓ proposé' : 'proposer'}</span><br><b>${esc(titreP(p))}</b><br><span class="small soft">${S.vu[p.uid] ? esc(S.vu[p.uid]) : 'pas encore vu jouer'}</span></button>`).join('');
+  if (!S.liste.length) return '<p class="small soft">Aucune piste mise de côté : pas de plan B.</p>';
+  return S.liste.map(u => ALLP[u]).map(p => { const on = S.proposees.includes(p.uid), vu = !!S.vu[p.uid]; return `<button class="act ${on ? 'hot' : ''}" ${vu ? `data-pp="${p.uid}"` : 'disabled style="opacity:.55"'}><span class="ic">${icon('user')}</span><span class="mn">${esc(p.nom)} <span style="font-weight:500;color:var(--soft)">· ${p.age} ans · ${esc(p.poste)} · ${esc(p.club)}</span><span class="ds">${S.vu[p.uid] ? esc(S.vu[p.uid]) : 'pas encore vu jouer'}</span></span><span class="tag ${on ? 'b' : 'd'}">${on ? '✓ plan B' : vu ? 'choisir' : 'à voir jouer'}</span></button>`; }).join('');
 }
 
 function pictoDe(n) {
@@ -836,9 +923,9 @@ const angle = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]);
 const PW = 400, PH = 262;
 function terrain(svg) {
   const m = 10, cx = PW / 2, cy = PH / 2;
-  svg.appendChild(el('rect', { width: PW, height: PH, rx: 10, fill: 'var(--pitch)' }));
-  for (let i = 1; i < 8; i += 2) svg.appendChild(el('rect', { x: m + i * (PW - 2 * m) / 8, y: m, width: (PW - 2 * m) / 8, height: PH - 2 * m, fill: '#fff', opacity: 0.04 }));
-  const pl = { fill: 'none', stroke: 'var(--pline)', 'stroke-width': 1.5, opacity: 0.85 };
+  svg.appendChild(el('rect', { width: PW, height: PH, rx: 8, fill: '#0c5335' }));
+  for (let i = 0; i < 14; i += 2) svg.appendChild(el('rect', { x: i * PW / 14, y: 0, width: PW / 14, height: PH, fill: '#105b3b' }));
+  const pl = { fill: 'none', stroke: 'var(--pline)', 'stroke-width': 1.6, opacity: 0.8 };
   svg.appendChild(el('rect', { x: m, y: m, width: PW - 2 * m, height: PH - 2 * m, ...pl }));
   svg.appendChild(el('line', { x1: cx, y1: m, x2: cx, y2: PH - m, ...pl }));
   svg.appendChild(el('circle', { cx, cy, r: 30, ...pl }));
@@ -856,7 +943,7 @@ function cage(svg) {
 }
 const SIGNE = ['−', '=', '+', '++'];
 const annot = n => `${AN[n.k].toLowerCase()} ${SIGNE[n.ti]}`;
-const couleurPitch = ti => ti >= 2 ? '#bfe2ff' : ti === 0 ? '#ffc2b8' : '#ffffff';
+const couleurPitch = ti => ti >= 2 ? '#b8ffc8' : ti === 0 ? '#ffc2b8' : '#ffffff';
 const couleurTier = ti => ti >= 2 ? 'var(--blue)' : ti === 0 ? 'var(--red)' : 'var(--pen)';
 // Dessine l'action d'une note sur le terrain ; renvoie la position finale du joueur
 function dessiner(n, svg, gsvg, pos) {
@@ -866,7 +953,7 @@ function dessiner(n, svg, gsvg, pos) {
   svg.insertBefore(g, $('kofi'));
   const cote = COTE[M.poste] || 'c', AD = cote === 'd', lane = AD ? 214 + jt(16) : cote === 'g' ? 48 + jt(16) : 131 + jt(30), x0 = 130 + Math.random() * 110, ti = n.ti;
   const it = []; let fin = [x0 + 90, lane - 8], ang = 0;
-  const run = pts => { it.push({ d: wob(pts, 0.5), c: 'red', w: 3, lead: 1 }); const a = pts[pts.length - 2], b = pts[pts.length - 1]; it.push(fleche(b[0], b[1], angle(a, b))); fin = b; };
+  const run = pts => { it.push({ d: wob(pts, 0.5), c: 'run', w: 3, lead: 1 }); const a = pts[pts.length - 2], b = pts[pts.length - 1]; it.push(fleche(b[0], b[1], angle(a, b))); fin = b; };
   switch (n.k) {
     case 'vit': { const l = ti === 0 ? 60 : 90 + ti * 15; run(curve(x0, lane, x0 + l / 2, lane - 14, x0 + l, lane - 4, 8)); if (ti === 0) it.push(...croix(fin[0] + 12, fin[1] - 6, 5, '')); break; }
     case 'end': run(curve(x0 + 60, lane - 30, x0 - 20, lane - 50, x0 - 30, lane - 6, 8)); break;
@@ -925,10 +1012,11 @@ function carteFamilles(opts = {}) {
     const vrai = opts.verite ? R(ks.reduce((a, [k]) => a + S.k.v[k], 0) / ks.length) : null;
     const prevs = ks.map(a => S.prev[a[0]]).filter(Boolean);
     const prev = !opts.verite && prevs.length ? { lo: R(prevs.reduce((a, p) => a + p.lo, 0) / prevs.length), hi: R(prevs.reduce((a, p) => a + p.hi, 0) / prevs.length) } : null;
-    return `<button type="button" class="fam" data-f="${f}">${nouv ? '<span class="nw ink r">+</span>' : ''}<div class="nm">${nm}</div>
-      <div class="rv ${x ? '' : 'unk'}">${x ? (opts.verite ? vrai : `${x.lo}–${x.hi}`) : '?'}</div>
+    const ct = x && !opts.verite ? certi(x.hw)[0] : '';
+    return `<button type="button" class="fam" data-f="${f}">${nouv ? '<span class="nw ink b">+</span>' : ''}<div class="hd"><span><span class="nm">${nm}</span><span class="sb">${ks.map(a => a[1]).join(', ')}</span></span>
+      <span class="rv ${x ? '' : 'unk'}">${x ? (opts.verite ? vrai : `${x.lo}–${x.hi}`) : '?'}</span></div>
       ${bande(x, prev && x && (prev.lo !== x.lo || prev.hi !== x.hi) ? prev : null, vrai)}
-      <div class="cx"><span>${!x ? 'pas encore vu' : opts.verite ? `noté ${x.lo}–${x.hi}` : x.nv ? `dont ${x.nv} attribut${x.nv > 1 ? 's' : ''} non vu${x.nv > 1 ? 's' : ''}` : 'tout vu'}</span><span>${x && !opts.verite ? certi(x.hw)[0] : ''}</span></div></button>`;
+      <div class="cx"><span>${!x ? 'Pas encore vu' : opts.verite ? `noté ${x.lo}–${x.hi}` : x.nv ? `dont ${x.nv} attribut${x.nv > 1 ? 's' : ''} non vu${x.nv > 1 ? 's' : ''}` : 'tout vu'}</span>${ct ? `<span class="tag ${{ Flou: 'r', Correct: 'a', Solide: 'b', 'Sûr': 'b' }[ct]}">${ct}</span>` : ''}</div></button>`;
   }).join('')}</div><div id="det"></div>`;
 }
 function brancherFamilles(opts = {}) {
@@ -960,7 +1048,7 @@ function envoyerRapport(D) {
   [D.T, D.R] = G.eff[D.k.poste];
   D.rapD = G.d; D.statut = 'rendu';
   if (G.d > D.ech) { D.retard = G.d - D.ech; conf(-3, `Rapport sur ${D.k.nom} rendu en retard`); }
-  D.sig = signature(D);
+  D.sig = signature(D); planB(D, D.sig);
 }
 function signature(D) {
   const K = D.k, C = G.conf, abs = D.reco === 'abs', o = { val: K.val };
@@ -982,6 +1070,17 @@ function signature(D) {
   if (D.signe === 'nous') { D.prix = o.prix; if (o.prix > 5) { G.rep = clamp(G.rep + 8, 0, 100); o.rep = 8; } }
   return o;
 }
+// plan B : si le joueur principal ne signe pas, le club tente le nom que le scout a choisi
+function planB(D, o) {
+  const u = D.proposees[0]; if (D.signe === 'nous' || u == null) return;
+  const p = ALLP[u], b = o.b = { p };
+  if (!D.vu[u]) { b.cas = 'pasvu'; return; }
+  if (G.conf < 40) { b.cas = 'range'; return; }
+  b.prix = p.val * 0.9;
+  if (b.prix > G.club.maxT) { b.cas = 'cher'; return; }
+  const ch = 0.5 + 0.3 * (G.club.prestige - G.club.prestR) + (/^vu en vrai/.test(D.vu[u]) ? 0.1 : 0);
+  if (rnd() < ch) { b.cas = 'signe'; D.planB = u; D.prixB = b.prix; } else b.cas = 'refus';
+}
 function sixMois(D) {
   const K = D.k, [a, b] = D.pot, v = verite(K), signer = ['abs', 'oui'].includes(D.reco), L = [];
   if (signer && D.signe === 'nous') L.push([`${K.nom} a signé chez nous`, 2]);
@@ -989,7 +1088,7 @@ function sixMois(D) {
   const f = K.age < 22 ? 0.21 : K.age < 26 ? 0.25 : 0.17;
   const n6 = R(K.niveau + (v - K.niveau) * f + gauss() * 1.5), lo = R(K.niveau + (a - K.niveau) * f) - 1, hi = R(K.niveau + (b - K.niveau) * f) + 1;
   L.push([`Sa forme : niveau ${K.niveau} → ${n6} ; ta fourchette laissait attendre ${lo} à ${hi}`, n6 >= lo && n6 <= hi ? 1 : n6 > hi ? 0 : -1]);
-  for (const u of D.proposees) { const p = ALLP[u], q = verite(p) + gauss() * 6, r = q >= D.T ? ['bonne première saison', 1] : q >= D.R ? ['en rodage', 0] : ['peine à s\'imposer', -1]; L.push([`${p.nom} (${p.poste}), proposé : ${r[0]}`, r[1]]); }
+  if (D.planB != null) { const p = ALLP[D.planB], q = verite(p) + gauss() * 6, r = q >= D.T ? ['bonne première saison', 2] : q >= D.R ? ['en rodage', 0] : ['peine à s\'imposer', -2]; L.push([`${p.nom}, ton plan B signé chez nous : ${r[0]}`, r[1]]); }
   if (D.dem.impose) L.push(['Le président a eu ton avis sur le joueur qu\'il t\'avait signalé', 1]);
   return L;
 }
@@ -1021,11 +1120,13 @@ function jugement(D) {
   L.push([`Tu avais écrit « ${RECON[D.reco]} » et ${['il plafonne sous le remplaçant (' + D.R + ')', 'il est devenu un joueur correct pour le poste', 'il a explosé, au-dessus du titulaire (' + D.T + ')'][cl]}`, RV[D.reco][cl]]);
   const att = recoAttendue((a + b) / 2, D);
   if (Math.abs(RANG[D.reco] - RANG[att]) >= 2) L.push([`Rapport incohérent : avec ton estimation (${a}–${b}), l'effectif au poste (titulaire ${D.T}, remplaçant ${D.R}) et la demande, tu aurais dû écrire « ${RECON[att]} »`, -4]);
-  for (const u of D.proposees) { const p = ALLP[u], vp = verite(p); L.push([`${p.nom} (${p.poste}), proposé, a atteint ${vp} : ${vp >= D.T + 3 ? 'une vraie trouvaille' : vp >= D.R ? 'un bon joueur' : 'pas au niveau'}`, vp >= D.T + 3 ? 4 : vp >= D.R ? 1 : -3]); }
+  let bonusB = 0;
+  if (D.planB != null) { const p = ALLP[D.planB], vp = verite(p); L.push([`${p.nom}, ton plan B, a atteint ${vp} : ${vp >= D.T + 3 ? 'une vraie trouvaille' : vp >= D.R ? 'un bon joueur pour le poste' : 'pas au niveau'}`, vp >= D.T + 3 ? 6 : vp >= D.R ? 2 : -5]); if (vp >= D.T + 3) bonusB = 3; }
   if (D.signe === 'nous' && D.prix >= G.club.maxT * 0.3 && v < D.R) L.push(['Une recrue chère qui échoue', -15]);
   let rep = 0;
   if (D.signe === 'nous' && v >= D.T + 3) rep += 3;
   if (D.signe === 'nous' && D.prix > 5 && v < D.R) rep -= 5;
+  rep += bonusB;
   return { L, v, rep };
 }
 function rapportAuto(D) {
@@ -1037,18 +1138,55 @@ function rapportAuto(D) {
 }
 
 /* ---------- rendu ---------- */
+/* ---------- interface V4 : icônes, dates, en-têtes, cartes ---------- */
+const IC = {
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',
+  folder: '<path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  user: '<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
+  users: '<circle cx="9" cy="8" r="3"/><path d="M2 19v-1a7 7 0 0 1 14 0v1M17 7a3 3 0 0 1 0 6M18 15a5 5 0 0 1 4 5"/>',
+  play: '<path d="m8 5 11 7-11 7z"/>', pause: '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>',
+  fast: '<path d="m3 5 9 7-9 7zM12 5l9 7-9 7z"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 5 5"/>', check: '<path d="m4 12 5 5L20 6"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>', whistle: '<path d="M4 13c1-3 5-5 8-5h6v7a5 5 0 0 1-10 0M4 13H2M18 8l3-3"/>',
+  car: '<path d="M3 13 5 7h14l2 6M3 13h18v6H3zM6 19v2m12-2v2M6 16h1m10 0h1"/>',
+  ball: '<circle cx="12" cy="12" r="9"/><path d="m12 6 4 3-1 5h-6L8 9zM8 9 4 8m5 6-3 5m9-5 3 5m-2-10 4-1"/>',
+  down: '<path d="m6 9 6 6 6-6"/>', star: '<path d="m12 2 3 6 7 .9-5 5 .9 7-5.9-3-5.9 3 .9-7-5-5L9 8z"/>', target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>', flag: '<path d="M5 22V3h14l-3 5 3 5H5"/>', bed: '<path d="M3 8v12M21 13v7M3 14h18M5 10h6v4H5zM11 12h8a2 2 0 0 1 2 2"/>',
+  chat: '<path d="M4 4h16v13H9l-5 4z"/>', report: '<path d="M7 2h10l4 4v15H3V6zM7 11h10M7 15h7"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 10v7m0-11v1"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>', eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'
+};
+const icon = (id, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[id] || IC.info}</svg>`;
+// la saison commence le lundi 6 juillet
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const MC = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const dateDe = d => new Date(2026, 6, 6 + d);
+const jourLong = d => { const x = dateDe(d); return `${JL[d % 7]} ${x.getDate()} ${MOIS[x.getMonth()]}`; };
+const jourCourt = d => { const x = dateDe(d); return `${JN[d % 7]} ${x.getDate()} ${MC[x.getMonth()]}`; };
+const BLASON = { rouen: ['FCR', '#c8102e', '#5a0a16'], grenoble: ['GF38', '#1d75ae', '#0d304b'], famalicao: ['FCF', '#2a5bb8', '#0b1f45'], lille: ['LOSC', '#d0102a', '#1a2350'], liverpool: ['LFC', '#c8102e', '#4a0610'] };
+const eur = x => x.toLocaleString('fr-FR');
+const titre = (t, etat, r) => `<div class="sh"><h1>${t}</h1>${etat ? `<span class="eyebrow ${r ? 'r' : ''}">${etat}</span>` : ''}</div>`;
+// six segments de 40 à 100 : plein sous le bas de la fourchette, sombre jusqu'au haut
+const barsNiv = (lo, hi) => `<div class="bars">${[0, 1, 2, 3, 4, 5].map(i => `<i class="${lo >= 50 + i * 10 ? 'on' : hi > 40 + i * 10 ? 'mb' : ''}"></i>`).join('')}</div>`;
+const jPlus = d => { const n = d - G.d; return n > 0 ? `J+${n}` : n === 0 ? 'aujourd\'hui' : `en retard`; };
+const dl = v => `<span class="dl ${v > 0 ? 'p' : v < 0 ? 'm' : 'z'}">${v > 0 ? '+' : ''}${virg(v)}</span>`;
+const prochainMatchDe = J => { for (let d = G.d; d < G.d + 14; d++) if (matchDe(J, d)) return d; return null; };
+function carteJoueur(K, o = {}) {
+  const nf = o.nf || niveauFourchette(K.poste);
+  return `<div class="card emph"><div class="who"><div class="ava l">${ini(K)}</div><div class="grow"><div class="pn">${o.lien === false ? esc(K.nom) : nmL(K)}</div><div class="pm">${o.sous || `${K.age} ans · ${K.poste} · ${esc(K.club)}`}</div></div><div class="lv"><small>${o.lab || 'Niveau estimé'}</small><b>${o.val || `${nf[0]}–${nf[1]}`}</b>${o.val ? '' : barsNiv(nf[0], nf[1])}</div></div>${o.pied || ''}</div>`;
+}
 const $ = id => document.getElementById(id);
 let ECR = 'accueil', M = null;
 const ONGLETS = [['agenda', 'Semaine'], ['bureau', 'Dossiers'], ['fiche', 'Fiche']];
 const ongletDe = n => ({ avantMatch: 'match', visite: 'match', decision: 'rapport', six: 'rapport', nouvelles: 'rapport', verite: 'rapport', bilan: 'bureau', finSaison: 'bureau', pistes: 'agenda', arrivees: 'bureau' }[n] || n);
 const virg = x => String(x).replace('.', ',');
 function barre() {
-  if (ECR === 'accueil') { $('bar').innerHTML = '<span>Foot Scout · <b>une saison</b></span>'; $('tabs').innerHTML = ''; $('wk').innerHTML = ''; return; }
-  $('bar').innerHTML = `<span><b>${esc(G.club.court)}</b> · S${sem(G.d)} · ${periode(sem(G.d))}${TREVES.includes(sem(G.d)) ? ' · trêve' : ''}</span><span><b>${G.euros.toLocaleString('fr-FR')} €</b><button type="button" class="dbgb" id="dbg">debug</button></span>`;
-  $('wk').innerHTML = semaineHtml();
+  if (ECR === 'accueil') { $('bar').innerHTML = '<div class="shield">FS</div><div class="headclub"><strong>Foot Scout</strong><small>Une saison de scout · juillet à septembre</small></div>'; $('tabs').innerHTML = ''; $('wk').innerHTML = ''; return; }
+  const bl = BLASON[G.club.id] || ['FS', '#1d75ae', '#0d304b'], s = sem(G.d), rest = Math.max(0, G.club.budget - G.euros);
+  $('bar').innerHTML = `<div class="shield" style="--c1:${bl[1]};--c2:${bl[2]}">${bl[0]}</div><div class="headclub"><strong>${esc(G.club.nom)}</strong><small title="${periode(s)}">S${s} · ${jourCourt(G.d)} · ${TREVES.includes(s) ? 'trêve' : s <= 9 ? 'mercato d\'été' : 'mercato fermé'}</small></div>
+    <div class="budget" title="Budget de déplacements restant">${eur(rest)} € / ${eur(G.club.budget)} €<div class="bt"><i style="width:${R(rest / G.club.budget * 100)}%"></i></div></div><button type="button" class="dbgb" id="dbg" aria-label="Fenêtre debug">${icon('settings', 15)}</button>`;
   const libre = ['agenda', 'fiche', 'bureau'].includes(ECR), on = ongletDe(ECR);
-  // en match, en entretien ou au rapport : les onglets restent visibles mais ne quittent pas l'écran en cours
-  $('tabs').innerHTML = libre ? ONGLETS.map(([id, nm]) => `<button type="button" data-t="${id}" class="${id === on ? 'on' : ''} ${id !== on && (id !== 'fiche' || (S && S.k)) ? 'go' : ''}">${id === 'fiche' && S && S.k ? 'Fiche ' + esc(S.k.prenom) : nm}</button>`).join('') : '';
+  $('wk').innerHTML = libre ? `<div class="wk">${semaineHtml()}</div>` : '';
+  // en match, en entretien ou au rapport : pas d'onglets, on ne quitte pas l'écran en cours
+  const ICO = { agenda: 'calendar', bureau: 'folder', fiche: 'user' };
+  $('tabs').innerHTML = libre ? ONGLETS.map(([id, nm]) => `<button type="button" data-t="${id}" class="${id === on ? 'on' : ''} ${id !== on && (id !== 'fiche' || (S && S.k)) ? 'go' : ''}">${icon(ICO[id], 14)}<span>${id === 'fiche' && S && S.k ? 'Fiche ' + esc(S.k.prenom) : nm}</span></button>`).join('') : '';
   if (libre) document.querySelectorAll('[data-t]').forEach(b => { if (b.classList.contains('go')) b.onclick = () => ecran(b.dataset.t, { retour: 1 }); });
   $('dbg').onclick = debug;
 }
@@ -1086,32 +1224,33 @@ function debug() {
     ['Rendre tout de suite les dossiers ouverts (rapport auto)', () => { ouverts().concat(G.dossiers.filter(D => D.statut === 'nouveau')).forEach(rapportAuto); suite(); }],
     ['Fin de saison : tous les rapports en auto, puis bilan', () => { for (const dem of G.demandes) if (!DS[dem.id]) creerDossier(dem); G.dossiers.filter(D => D.statut !== 'rendu').forEach(D => { D.vuArr = 1; rapportAuto(D); }); G.d = FIN; suite(); }]
   ];
-  $('ov').innerHTML = `<div class="overlay"><div class="card"><h1 style="font-size:22px">Debug</h1><p class="meta">Pour aller vite. Ne montre jamais la vérité d'un joueur.</p>${L.map((x, i) => `<button class="q" data-dbg="${i}">${esc(x[0])}</button>`).join('')}<button class="q" data-dbg="x" style="text-align:center">Fermer</button></div></div>`;
+  $('ov').innerHTML = `<div class="overlay"><div class="card dbgw">${titre('Fenêtre debug', 'développement')}<p class="meta">Pour aller vite. Ne montre jamais la vérité d'un joueur.</p>${L.map((x, i) => `<button class="act" data-dbg="${i}"><span class="ic">${icon(['fast', 'calendar', 'clock', 'report', 'flag'][i] || 'fast')}</span><span class="mn">${esc(x[0])}</span><span class="ch">›</span></button>`).join('')}<div style="display:flex;margin-top:8px"><button class="btn alt" data-dbg="x">Fermer</button></div></div></div>`;
   document.querySelectorAll('[data-dbg]').forEach(b => b.onclick = () => { $('ov').innerHTML = ''; if (b.dataset.dbg !== 'x') L[+b.dataset.dbg][1](); });
 }
 
 
-const lignesHtml = L => `<ul class="tl">${L.map(l => `<li><span class="ink ${l[1] > 0 ? 'b' : l[1] < 0 ? 'r' : ''}" style="font-size:24px">${l[1] > 0 ? '+' : ''}${l[1]}</span><span>${esc(l[0])}</span><span></span></li>`).join('')}</ul>`;
-const ini = J => `<div class="mono"><b>${esc(J.prenom[0] + J.nom.split(' ').pop()[0])}</b><span>${esc(J.poste)}</span></div>`;
+const lignesHtml = L => `<ul class="tl">${L.map(l => `<li><span class="bd">${esc(l[0])}</span>${dl(l[1])}</li>`).join('')}</ul>`;
+const ini = J => esc(J.prenom[0] + J.nom.split(' ').pop()[0]);
 const nfTxt = D => { const nf = niveauFourchette(D.k.poste); return `${nf[0]}–${nf[1]}`; };
 const VUES = {
   accueil() {
-    $('app').innerHTML = `<h1>Une saison de scout</h1><p class="meta">Choisis ton club. La saison couvre juillet, août et septembre : le mercato, le début du championnat, puis trois semaines plus calmes.</p>
-    <p class="small soft">Le club fixe ton budget de déplacements, l'effectif à chaque poste (donc ce qu'il attend d'une recrue), le prestige face aux rivaux et les championnats où tu chercheras.</p>
-    ${CLUBS.map((c, i) => `<button class="q" data-c="${i}"><b>${esc(c.nom)}</b> <span class="tag">${esc(c.div)}</span><br><span class="small soft">${esc(c.desc)}</span><br><span class="small">Titulaires vers ${c.T0} · budget ${c.budget.toLocaleString('fr-FR')} € · transfert max ${mv(c.maxT)}</span></button>`).join('')}
-    <p class="small soft">Clubs réels, joueurs inventés.</p>`;
+    $('app').innerHTML = `${titre('Choix du club')}<p class="meta">Trois mois pour faire tes preuves. Le club fixe ton budget et ce qu'il attend.</p>
+    ${CLUBS.map((c, i) => { const bl = BLASON[c.id]; return `<button class="clubc" data-c="${i}"><div class="row"><div class="shield" style="--c1:${bl[1]};--c2:${bl[2]}">${bl[0]}</div><div class="grow"><div class="pn">${esc(c.nom)}</div><div class="pm">${esc(c.div)} · titulaires vers ${c.T0}</div></div><span class="tag">Choisir</span></div>
+      <div class="small soft" style="margin-top:6px">${esc(c.desc)}</div><div class="cl"><span>Déplacements : <b>${eur(c.budget)} €</b></span><span>Transfert max : <b>${mv(c.maxT)}</b></span></div></button>`; }).join('')}
+    <p class="legend">Clubs réels, joueurs inventés.</p>`;
     document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => commencer(CLUBS[+b.dataset.c]));
     foot([]);
   },
   arrivees() {
     const L = G.dossiers.filter(D => D.statut === 'nouveau' || (D.statut === 'ouvert' && !D.vuArr));
-    const carte = D => `<div class="card" id="ds${D.id}"><h2 style="margin:0 0 2px">Demande n° ${D.id} · à rendre ${quand(D.ech)}</h2><div class="ink r" style="font-size:22px;line-height:1.15">« ${esc(D.titre)} »</div>
-      <p class="small soft" style="margin:4px 0 8px">À ce poste aujourd'hui : titulaire ${G.eff[D.dem.poste][0]}, remplaçant ${G.eff[D.dem.poste][1]}.</p>
-      ${D.dem.impose ? `<div class="who"><div class="ava s">${ini(D.k)}</div><div><b>${esc(titreP(D.k))}</b><div class="small soft">${esc(D.k.stat)}</div></div></div><div class="ink r" style="font-size:19px;margin-top:6px">le président : « on m'a parlé de lui, je veux ton avis »</div>`
-      : D.k ? `<div class="who"><div class="ava s">${ini(D.k)}</div><div><b>${esc(titreP(D.k))}</b><div class="small soft">ton dossier principal</div></div></div>${Object.values(D.prosp).filter(p => D.cands.includes(p)).map(p => `<div id="pi${p.uid}">${carteProspect(p, { stat: 1 })}</div>`).join('')}`
-      : `<p class="small" style="margin:0 0 4px">Trois noms. Choisis celui que tu suis à fond ; les autres, tu pourras les mettre de côté.</p>${D.cands.map(c => `<button class="q" data-pr="${D.id}:${c.uid}"><b>${esc(titreP(c))}</b><br><span class="small soft">${esc(c.stat)}</span></button>`).join('')}`}</div>`;
+    const carte = D => `<div class="card ${D.k ? '' : 'emph'}" id="ds${D.id}"><div class="gh" style="margin-bottom:4px">Demande ${String(D.id).padStart(2, '0')}<span class="tag ${D.ech - G.d <= 7 ? 'r' : 'a'}" style="margin-left:auto">Échéance ${jPlus(D.ech)}</span></div>
+      <div class="scribble" style="margin:2px 0 6px">${esc(D.titre)}</div>
+      <div class="gl" style="justify-content:space-between"><span>Titulaire <b>${G.eff[D.dem.poste][0]}</b></span><span>Remplaçant <b>${G.eff[D.dem.poste][1]}</b></span></div>
+      ${D.dem.impose ? `<div class="who"><div class="ava">${ini(D.k)}</div><div class="grow"><div class="pn" style="font-size:14px">${esc(D.k.nom)}</div><div class="pm">${D.k.age} ans · ${D.k.poste} · ${esc(D.k.club)}</div><div class="small soft">${esc(D.k.stat)}</div></div></div><div class="scribble" style="color:#ff9e95;border-color:#ff9e9588;margin-top:8px">le président : « on m'a parlé de lui, je veux ton avis »</div>`
+      : D.k ? `<div class="act hot" style="cursor:default"><span class="ic">${icon('check')}</span><span class="mn">${esc(D.k.nom)}<span class="ds">${D.k.age} ans · ${D.k.poste} · ${esc(D.k.club)} · ton dossier principal</span></span></div>${Object.values(D.prosp).filter(p => D.cands.includes(p)).map(p => `<div id="pi${p.uid}">${carteProspect(p, { stat: 1 })}</div>`).join('')}`
+      : `${D.cands.map(c => `<button class="act" data-pr="${D.id}:${c.uid}"><span class="ic">${icon('user')}</span><span class="mn">${esc(c.nom)}<span class="ds">${c.age} ans · ${c.poste} · ${esc(c.club)}</span><span class="ds">${esc(statC(c.stat))}</span></span><span class="ch">›</span></button>`).join('')}`}</div>`;
     const draw = () => {
-      $('app').innerHTML = `<h1>${L.length > 1 ? 'Nouvelles demandes' : 'Nouvelle demande'}</h1><p class="meta">${JL[G.d % 7]}, semaine ${sem(G.d)} · le directeur sportif de ${esc(G.club.nom)} t'écrit</p>${L.map(carte).join('')}`;
+      $('app').innerHTML = `${titre(L.length > 1 ? 'Nouvelles demandes' : 'Nouvelle demande')}<p class="meta">Choisis un joueur par demande.</p>${L.map(carte).join('')}`;
       document.querySelectorAll('[data-pr]').forEach(b => b.onclick = () => { const [di, u] = b.dataset.pr.split(':').map(Number); ouvrirDossier(DS[di], ALLP[u]); draw(); });
       foot([['Au travail', () => { L.forEach(D => D.vuArr = 1); S = L[0]; suite(); }, '', L.some(D => !D.k)]]);
     };
@@ -1120,13 +1259,14 @@ const VUES = {
   },
   bureau() {
     const ouv = ouverts(), rendus = G.dossiers.filter(D => D.statut === 'rendu');
-    const prochainMatch = J => { for (let d = G.d; d < G.d + 14; d++) if (matchDe(J, d)) return `${JL[d % 7]} S${sem(d)}`; return 'pas avant deux semaines'; };
-    $('app').innerHTML = `<h1>${esc(G.club.nom)}</h1><p class="meta">${esc(G.club.div)} · ${periode(sem(G.d))}</p>
-    <div class="chars"><div>Confiance du club<b>${G.conf}</b></div><div>Réputation<b>${G.rep}</b></div><div>Budget restant<b>${(G.club.budget - G.euros).toLocaleString('fr-FR')} €</b></div></div>
-    <h3>Dossiers ouverts (${ouv.length})</h3>${ouv.length ? ouv.map(D => `<button class="q" data-fi="${D.id}"><span class="tag ${G.d > D.ech ? 'r' : ''}">rapport ${quand(D.ech)}</span><br><b>${esc(D.titre)}</b><br>suivi : ${esc(D.k.nom)}, ${D.k.age} ans, ${D.k.poste} · ${esc(D.k.club)}${D.liste.length ? ` · ${D.liste.length} piste${D.liste.length > 1 ? 's' : ''}` : ''}<br><span class="small soft">niveau ${nfTxt(D)} · ${D.vus.length} match${D.vus.length > 1 ? 's' : ''} vu${D.vus.length > 1 ? 's' : ''} · prochain match : ${prochainMatch(D.k)}</span></button>`).join('') : '<p class="small soft">Aucun dossier ouvert. Le club te fera signe.</p>'}
-    ${rendus.length ? `<h3>Rapports rendus (${rendus.length})</h3><div class="card"><ul class="tl">${rendus.map(D => `<li><span class="d">S${sem(D.rapD)}</span><span><b style="font-weight:600">${esc(D.k.nom)}</b> (${D.k.poste}, ${D.k.age} ans)<br><span class="small soft">${RECON[D.reco]} · ${D.pot[0]}–${D.pot[1]} · ${D.signe === 'nous' ? 'signé chez nous' : D.sig.cas === 'offre' ? 'parti chez ' + esc(D.rival) : D.sig.cas === 'cher' ? 'trop cher pour le club' : D.sig.cas === 'pasvu' ? 'jamais vu jouer' : D.sig.cas === 'inconnu' ? 'personne ne lui a parlé' : 'pas d\'offre'}${D.six ? ' · six mois : ' + (D.six.tot >= 0 ? '+' : '') + D.six.tot : ''}</span>${D.news && D.news.length && !D.six ? `<br><span class="small">dernières nouvelles : ${esc(D.news[D.news.length - 1].L.map(l => l[0]).join(' · '))}</span>` : ''}</span><span></span></li>`).join('')}</ul></div>` : ''}
-    <h3>L'effectif, poste par poste</h3><div class="card scroll"><table><tr><th>Poste</th><th class="n">Titulaire</th><th class="n">Remplaçant</th></tr>${POSTES.map(p => `<tr><td>${NOMPOSTE[p]}</td><td class="n">${G.eff[p][0]}</td><td class="n">${G.eff[p][1]}</td></tr>`).join('')}</table>
-    <p class="small soft" style="margin:8px 0 0">C'est l'attente du club : une recrue se juge face au titulaire et au remplaçant de son poste.</p></div>`;
+    const prochainMatch = J => { const d = prochainMatchDe(J); return d != null ? jourLong(d) : 'pas avant deux semaines'; };
+    const rest = G.club.budget - G.euros;
+    $('app').innerHTML = `${titre('Bureau des dossiers', esc(G.club.div))}
+    <div class="chars" style="grid-template-columns:1fr 1fr"><div>Confiance du club<b>${G.conf} %</b></div><div>Réputation<b>${G.rep}</b></div></div>
+    <div class="card" style="margin-top:8px"><div class="row" style="justify-content:space-between"><span class="small soft">Budget déplacements restant</span><b>${eur(rest)} € / ${eur(G.club.budget)} €</b></div><div class="track"><span class="band" style="left:0;width:${R(Math.max(0, rest) / G.club.budget * 100)}%"></span></div></div>
+    <h3>Dossiers ouverts (${ouv.length})</h3>${ouv.length ? ouv.map(D => `<button class="act" data-fi="${D.id}"><span class="ava" style="height:40px;width:38px;font-size:13px">${ini(D.k)}</span><span class="mn">${esc(D.k.nom)} <span style="font-weight:500;color:var(--soft)">· ${D.k.age} ans · ${D.k.poste}</span><span class="ds"><span class="scribble" style="font-size:15px">${esc(D.titre)}</span></span><span class="ds">niveau ${nfTxt(D)} · ${D.vus.length} match${D.vus.length > 1 ? 's' : ''} vu${D.vus.length > 1 ? 's' : ''}${D.liste.length ? ` · ${D.liste.length} piste${D.liste.length > 1 ? 's' : ''}` : ''} · prochain match : ${prochainMatch(D.k)}</span></span><span class="tag ${G.d >= D.ech ? 'r' : 'a'}">Rapport ${jPlus(D.ech)}</span></button>`).join('') : '<div class="card small soft">Aucun dossier ouvert. Le club te fera signe.</div>'}
+    <h3>Rapports déjà rendus</h3>${rendus.length ? `<div class="card"><ul class="tl">${rendus.map(D => `<li><span class="d">S${sem(D.rapD)}</span><span class="bd"><b>${esc(D.k.nom)}</b> (${D.k.poste}, ${D.k.age} ans)<small>${RECON[D.reco]} · ${D.pot[0]}–${D.pot[1]} · ${D.signe === 'nous' ? 'signé chez nous' : D.sig.cas === 'offre' ? 'parti chez ' + esc(D.rival) : D.sig.cas === 'cher' ? 'trop cher pour le club' : D.sig.cas === 'pasvu' ? 'jamais vu jouer' : D.sig.cas === 'inconnu' ? 'personne ne lui a parlé' : 'pas d\'offre'}</small>${D.news && D.news.length && !D.six ? `<small style="color:#cfe4da">dernières nouvelles : ${esc(D.news[D.news.length - 1].L.map(l => l[0]).join(' · '))}</small>` : ''}</span>${D.six ? dl(D.six.tot) : ''}</li>`).join('')}</ul></div>` : '<div class="card small soft">Aucun rapport rendu pour le moment.</div>'}
+    <h3>Effectif du club</h3><div class="card scroll"><table><tr><th>Poste</th><th class="n">Titulaire</th><th class="n">Remplaçant</th></tr>${POSTES.map(p => `<tr><td>${NOMPOSTE[p]}</td><td class="n">${G.eff[p][0]}</td><td class="n">${G.eff[p][1]}</td></tr>`).join('')}</table></div>`;
     document.querySelectorAll('[data-fi]').forEach(b => b.onclick = () => { S = DS[+b.dataset.fi]; ecran('fiche', { retour: 1 }); });
     foot([['La semaine', () => ecran('agenda')]]);
   },
@@ -1134,27 +1274,30 @@ const VUES = {
     const d = G.d, ouv = ouverts(), budget = G.club.budget - G.euros;
     const groupes = ouv.map(D => {
       const K = D.k, o = [], m = matchDe(K, d);
-      if (m) o.push({ t: `Aller au stade : ${m.dom} – ${m.ext}`, s: `${m.comp} · ${m.lieu} · ${m.cout} €${m.gros ? ' · gros match' : ''}`, go: () => { S = D; S.cur = m; ecran('avantMatch'); }, cout: m.cout, mt: 1 });
+      if (m) o.push({ t: `Aller au stade : ${m.dom} – ${m.ext}`, s: `${m.comp} · ${m.lieu} · ${m.cout} €${m.gros ? ' · gros match' : ''}`, go: () => { S = D; S.cur = m; ecran('avantMatch'); }, cout: m.cout, mt: 1, ic: 'ball' });
       for (const u of D.liste) {
         const p = ALLP[u], mp = matchDe(p, d), vuVrai = /^vu en vrai/.test(D.vu[u] || '');
-        if (mp && !vuVrai) o.push({ t: `Aller voir ${p.nom} jouer`, s: `piste · ${p.poste} · ${p.club} · ${mp.lieu} · ${mp.cout} €`, go: () => { S = D; ecran('visite', { u, mode: 'vrai', m: mp }); }, cout: mp.cout, vis: 1 });
-        if (!vuVrai && !D.vuVid[u]) o.push({ t: `Regarder les séquences de ${p.nom}`, s: `piste · ${p.poste} · ${p.club} · vidéo envoyée par son club`, go: () => { S = D; ecran('visite', { u, mode: 'video' }); }, vis: 1 });
+        if (mp && !vuVrai) o.push({ t: `Aller voir ${p.nom} jouer`, s: `piste · ${p.poste} · ${p.club} · ${mp.lieu} · ${mp.cout} €`, go: () => { S = D; ecran('visite', { u, mode: 'vrai', m: mp }); }, cout: mp.cout, vis: 1, ic: 'car' });
+        if (!vuVrai && !D.vuVid[u]) o.push({ t: `Regarder les séquences de ${p.nom}`, s: `piste · ${p.poste} · ${p.club} · vidéo envoyée par son club`, go: () => { S = D; ecran('visite', { u, mode: 'video' }); }, vis: 1, ic: 'play' });
       }
-      if (!D.faitVideo) o.push({ t: `Le résumé envoyé par l'agent de ${K.prenom}`, s: 'au bureau · des actions choisies par l\'agent', go: () => { S = D; S.cur = { id: d, video: 1, dom: K.club, ext: '', comp: 'Résumé envoyé par son agent', lieu: 'au bureau', cout: 0 }; ecran('avantMatch'); } });
-      for (const pid of Object.keys(PERS)) if (!D.entretiens.includes(pid)) o.push({ t: `Entretien : ${titrePers(pid, K)}`, s: remplirD(D, SCENES[pid][D.scene[pid]].lieu) + (pid === 'parents' ? ' · leur confiance pèsera sur la signature' : ''), go: () => { S = D; ecran('entretien', pid); } });
-      if (D.faitBase !== sem(d)) o.push({ t: 'Chercher d\'autres joueurs dans la base', s: `${NOMPOSTE[D.dem.poste]}s, temps de jeu en hausse · une fois par semaine`, go: () => { S = D; ecran('pistes'); } });
-      o.push({ t: `Écrire le rapport sur ${K.nom}`, s: `à rendre ${quand(D.ech)}`, go: () => { S = D; ecran('rapport'); }, rap: 1, late: d >= D.ech });
+      if (!D.faitVideo) o.push({ t: `Regarder le résumé vidéo de l'agent`, s: `${K.prenom} · au bureau · un montage choisi par l'agent`, go: () => { S = D; S.cur = { id: d, video: 1, dom: K.club, ext: '', comp: 'Résumé envoyé par son agent', lieu: 'au bureau', cout: 0 }; ecran('avantMatch'); }, ic: 'play' });
+      for (const pid of Object.keys(PERS)) if (!D.entretiens.includes(pid)) o.push({ t: `Entretien : ${titrePers(pid, K)}`, s: remplirD(D, SCENES[pid][D.scene[pid]].lieu) + (pid === 'parents' ? ' · leur confiance pèsera sur la signature' : ''), go: () => { S = D; ecran('entretien', pid); }, ic: { joueur: 'chat', parents: 'users', coach: 'whistle' }[pid] });
+      if (D.faitBase !== sem(d)) o.push({ t: 'Chercher d\'autres pistes', s: `${NOMPOSTE[D.dem.poste]}s, temps de jeu en hausse · une fois par semaine`, go: () => { S = D; ecran('pistes'); }, ic: 'search' });
+      o.push({ t: `Écrire le rapport sur ${K.nom}`, s: `à rendre ${quand(D.ech)}`, go: () => { S = D; ecran('rapport'); }, rap: 1, late: d >= D.ech, ic: 'report' });
       return { D, o };
     });
     const flat = [];
-    const btn = o => { const k = flat.push(o) - 1, off = o.cout && o.cout > budget; return `<button class="q" data-o="${k}" ${off ? 'disabled' : ''}>${o.mt ? '<span class="tag r">match aujourd\'hui</span><br>' : o.vis ? '<span class="tag b">piste mise de côté</span><br>' : o.rap ? `<span class="tag ${o.late ? 'r' : ''}">rapport</span><br>` : ''}<b>${esc(o.t)}</b><br><span class="small soft">${esc(o.s)}${off ? ' · budget épuisé' : ''}</span></button>`; };
+    const btn = o => { const k = flat.push(o) - 1, off = o.cout && o.cout > budget; return `<button class="act ${o.mt ? 'mtc' : ''}" data-o="${k}" ${off ? 'disabled' : ''}><span class="ic">${icon(o.ic || 'info')}</span><span class="mn">${esc(o.t)}<span class="ds">${esc(o.s)}${off ? ' · budget épuisé' : ''}</span></span>${o.mt ? '<span class="tag r">match</span>' : o.vis ? '<span class="tag b">piste</span>' : o.rap ? `<span class="tag ${o.late ? 'r' : 'a'}">rapport</span>` : '<span class="ch">›</span>'}</button>`; };
     const prochaineDem = G.demandes.find(dem => !DS[dem.id]);
     const avenir = [];
-    for (let x = d + 1; x < Math.min(d + 10, FIN); x++) { const ev = evenementsDu(x); if (ev.length) avenir.push(`<li><span class="d">${JN[x % 7]}</span><span>${ev.map(e => e.t === 'm' ? `<b style="font-weight:600">${e.J ? nmL(e.J, e.nom) : esc(e.nom)}</b> joue` : e.t === 'p' ? `${e.J ? nmL(e.J, e.nom) : esc(e.nom)} (piste) joue` : e.t === 'r' ? `<span class="ink r" style="font-size:19px">rapport ${esc(e.nom)}</span>` : 'nouvelles demandes du club').join(' · ')}</span><span class="small soft">S${sem(x)}</span></li>`); }
-    $('app').innerHTML = `<h1>Que fais-tu aujourd'hui ?</h1><p class="meta">${JL[d % 7]}, semaine ${sem(d)} · ${periode(sem(d))} · ${ouv.length} dossier${ouv.length > 1 ? 's' : ''} ouvert${ouv.length > 1 ? 's' : ''}</p>
-    ${groupes.map((g, i) => `<details class="grp" data-g="${g.D.id}" ${G.ouv && G.ouv[g.D.id] ? 'open' : ''}><summary><b>${esc(g.D.titre)}</b>${g.o.some(o => o.mt) ? ' <span class="tag r">match</span>' : ''}<br><span class="small">suivi : ${nmL(g.D.k)}${g.D.liste.length ? ` · pistes : ${g.D.liste.map(u => nmL(ALLP[u])).join(', ')}` : ''}</span><br><span class="small soft">rapport ${quand(g.D.ech)}</span></summary>${g.o.map(btn).join('')}</details>`).join('')}
-    ${btn(ouv.length ? { t: 'Repos', s: 'une journée sans rien : utile quand personne ne joue' } : { t: 'Attendre la prochaine demande du club', s: prochaineDem ? `semaine ${prochaineDem.s}` : 'plus de demande cette saison : direction le bilan', wait: 1 })}
-    ${avenir.length ? `<h3>Les jours qui viennent</h3><div class="card"><ul class="tl">${avenir.join('')}</ul></div>` : ''}`;
+    for (let x = d + 1; x < Math.min(d + 10, FIN); x++) { const ev = evenementsDu(x); if (ev.length) avenir.push(`<li><span class="d">${JN[x % 7]}<br>${dateDe(x).getDate()}</span><span class="bd">${ev.map(e => e.t === 'm' ? `<b>${e.J ? nmL(e.J, e.nom) : esc(e.nom)}</b> joue` : e.t === 'p' ? `${e.J ? nmL(e.J, e.nom) : esc(e.nom)} (piste) joue` : e.t === 'r' ? `<span class="scribble" style="color:#ff9e95;font-size:16px">rapport ${esc(e.nom)}</span>` : 'nouvelles demandes du club').join(' · ')}</span><span class="small soft">S${sem(x)}</span></li>`); }
+    const pmTxt = J => { const x = prochainMatchDe(J); return x == null ? 'Pas de match avant deux semaines' : x === d ? 'Match aujourd\'hui' : `Prochain match ${jourLong(x)}`; };
+    $('app').innerHTML = `${titre('Que fais-tu aujourd\'hui ?')}
+    ${groupes.map(g => { const D = g.D, nf = niveauFourchette(D.k.poste), mt = g.o.some(o => o.mt); return `<details class="grp" data-g="${D.id}" ${G.ouv && G.ouv[D.id] ? 'open' : ''}><summary><div class="gh">${icon('folder', 16)} Dossier ${String(D.id).padStart(2, '0')}${mt ? ' <span class="tag r">match aujourd\'hui</span>' : ''}<span class="tag ${d >= D.ech ? 'r' : 'a'}" style="margin-left:auto">Rapport ${jPlus(D.ech)}</span><span class="cv">${icon('down', 16)}</span></div>
+      <div class="who"><div class="ava">${ini(D.k)}</div><div class="grow"><div class="pn" style="font-size:14px">${nmL(D.k)}</div><div class="pm">${D.k.age} ans · ${D.k.poste} · ${esc(D.k.club)}</div></div><div class="lv"><b style="font-size:19px">${nf[0]}–${nf[1]}</b>${barsNiv(nf[0], nf[1])}</div></div></summary>
+      <div class="gb"><div class="gl">${icon('ball', 14)} ${pmTxt(D.k)}</div><div class="gl">Demande du DS : <span class="scribble">${esc(D.titre)}</span></div>${D.liste.length ? `<div class="gl">Pistes : ${D.liste.map(u => nmL(ALLP[u])).join(', ')}</div>` : ''}${g.o.map(btn).join('')}</div></details>`; }).join('')}
+    ${btn(ouv.length ? { t: 'Repos', s: 'rien ce jour-là', ic: 'bed' } : { t: 'Attendre la prochaine demande du club', s: prochaineDem ? `semaine ${prochaineDem.s}` : 'plus de demande cette saison : direction le bilan', wait: 1, ic: 'clock' })}
+    ${avenir.length ? `<h3>Les jours qui viennent</h3><div class="card" style="padding:4px 11px"><ul class="tl">${avenir.join('')}</ul></div>` : ''}`;
     document.querySelectorAll('details[data-g]').forEach(x => x.ontoggle = () => { G.ouv = G.ouv || {}; G.ouv[x.dataset.g] = x.open; });
     document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => {
       const o = flat[+b.dataset.o];
@@ -1168,22 +1311,30 @@ const VUES = {
   avantMatch() {
     const e = S.cur, K = S.k;
     M = preparerMatch(e);
-    $('app').innerHTML = `<h1>${esc(e.video ? K.nom : `${e.dom} – ${e.ext}`)}</h1><p class="meta">${esc(e.comp)} · ${esc(e.lieu)}</p>
-    ${e.video ? `<div class="card"><p style="margin:0">${esc(S.noms.agent)}, l'agent de ${esc(K.prenom)}, t'a envoyé un montage de ses actions. Pas de match entier : il a choisi ce qu'il te montre.</p></div>` : `<div class="card"><p style="margin:0">Coup d'envoi 20 h · ${esc(K.prenom)} titulaire, n° ${K.num}${e.cout ? ` · déplacement ${e.cout} €` : ''}</p></div>`}
-    ${e.gros ? '<div class="verdict r"><div class="ink">gros match ce soir</div></div>' : ''}`;
+    $('app').innerHTML = e.video ? `${titre('Résumé vidéo', 'prêt')}${carteJoueur(K)}
+    <div class="card"><h2>Montage envoyé par l'agent</h2><p style="margin:0" class="small">${esc(S.noms.agent)}, l'agent de ${esc(K.prenom)}, t'a envoyé un montage de ses actions. Pas de match entier : il a choisi ce qu'il te montre. Les actions ne reflètent pas forcément la régularité du joueur.</p></div>
+    <div class="card row" style="font-size:12px;color:#cfe4da"><span style="color:var(--green)">${icon('info', 16)}</span>Reconstitution tactique en 2D, sans vidéo de match. Ses actions se tracent sur le terrain.</div>`
+    : `${titre('Avant-match', 'préparation')}
+    <div class="card emph"><div class="score"><div>${esc(e.dom)}</div><div><div class="sc">VS</div><div class="small soft">${esc(e.comp)}</div></div><div>${esc(e.ext)}</div></div>
+    <div class="dvd"></div><div class="pl"><span>${nmL(K)} · ${K.poste} · n° ${K.num}</span><span class="tag d">Coup d'envoi 20 h</span></div></div>
+    <div class="card" style="padding:4px 11px"><ul class="tl"><li><span class="d">${JN[G.d % 7]}<br>${dateDe(G.d).getDate()}</span><span class="bd"><b>${jourLong(G.d)}</b><small>${esc(e.lieu)} · stade de ${esc(e.dom)}</small></span></li>${e.cout ? `<li><span class="d">${icon('car', 16)}</span><span class="bd">Frais de déplacement<small>déduits du budget du scout</small></span><b>${e.cout} €</b></li>` : ''}</ul></div>
+    ${e.gros ? '<div class="verdict r"><div class="ink">Gros match ce soir</div></div>' : ''}
+    <h3>Ton objectif</h3><div class="card small">Observe ${esc(K.prenom)} au stade. Ses actions se dessinent sur le terrain tactique et s'écrivent dans tes notes ; en vrai, tu vois aussi ce qu'un montage ne montre pas.</div>`;
     foot([[e.video ? 'Lecture' : 'Coup d\'envoi', () => { G.euros += e.cout; if (e.video) S.faitVideo = 1; ecran('match'); }]]);
   },
   match() {
     const e = M.def, K = S.k;
-    $('app').innerHTML = `<div class="score"><div>${esc(e.video ? K.club : e.dom)}</div><div class="sc" id="sc" style="${e.video ? 'font-size:18px' : ''}">${e.video ? 'Résumé vidéo' : '0 – 0'}</div><div>${esc(e.ext)}</div></div>
-    <div class="clock"><i id="clk"></i></div><div class="small soft" style="display:flex;justify-content:space-between"><span id="mn">${e.video ? '' : "0'"}</span><span>${e.video ? `Résumé de l'agent · ${nmL(K)}` : `${nmL(K, K.prenom)} n° ${K.num} · ${M.poste} · on attaque vers la droite`}</span></div>
-    <div class="card fig" style="margin-top:10px"><svg id="pitch" viewBox="0 0 ${PW} ${PH}" role="img" aria-label="Terrain : ses actions dessinées au stylet"></svg></div>
-    <div class="card"><h2 style="margin:0 0 4px">Fil du match</h2><ul class="feed" id="nt"><li><span></span><span class="m">${e.video ? '' : "0'"}</span><span class="soft">La tablette attend sa première action…</span></li></ul></div>
-    <div class="card fig"><h2 style="margin:0 0 4px 4px">Ses frappes</h2><svg id="goal" viewBox="0 0 400 118" role="img" aria-label="La cage, avec chacune de ses frappes"></svg></div>`;
+    $('app').innerHTML = `<div class="sh"><h1>${e.video ? 'Résumé vidéo' : 'Match au stade'}</h1><span class="eyebrow" id="etat">${e.video ? 'lecture' : 'en direct'}</span></div>
+    <div class="card emph" style="padding:8px 11px"><div class="score"><div>${esc(e.video ? K.club : e.dom)}</div><div><div class="sc" id="sc" style="${e.video ? 'font-size:16px' : ''}">${e.video ? 'Montage' : '0 – 0'}</div><span class="timer" id="mn">${e.video ? 'séquence 1' : "0'"}</span></div><div>${esc(e.video ? '' : e.ext)}</div></div>
+    <div class="clock"><i id="clk"></i></div><div class="pl"><span>${nmL(K)} · ${M.poste} · n° ${K.num}</span><span class="tag r" id="stt">${e.video ? 'Résumé de l\'agent' : 'Match en cours'}</span></div></div>
+    <div class="pl" style="margin:0 2px 4px"><span class="soft">${esc(K.club)} attaque vers la droite</span><span class="scribble" id="hint" style="font-size:15px"></span></div>
+    <div class="fig"><svg id="pitch" viewBox="0 0 ${PW} ${PH}" role="img" aria-label="Terrain tactique : ses actions tracées en direct"></svg></div>
+    <h3 style="margin-top:10px">Fil du match</h3><div class="card" style="padding:2px 11px"><ul class="feed" id="nt"><li><span class="m">${e.video ? '…' : "0'"}</span><span class="fx soft">La tablette attend sa première action…</span></li></ul></div>
+    <div class="card gk"><h2>Ses frappes</h2><svg id="goal" viewBox="0 0 400 118" role="img" aria-label="La cage, avec chacune de ses frappes"></svg></div>`;
     const P = $('pitch'), Gs = $('goal');
     terrain(P); cage(Gs);
-    const kg = el('g', { id: 'kofi' }); kg.appendChild(el('circle', { r: 8, fill: 'var(--red)', stroke: '#fff', 'stroke-width': 2 }));
-    const kt = el('text', { y: 4, 'font-size': 11, 'text-anchor': 'middle', fill: '#fff', style: 'font-family:Inter,sans-serif;font-weight:700' }); kt.textContent = K.num; kg.appendChild(kt); P.appendChild(kg);
+    const kg = el('g', { id: 'kofi' }); kg.appendChild(el('circle', { r: 10, fill: '#b23f4c', stroke: '#a8ffae', 'stroke-width': 2.5 }));
+    const kt = el('text', { y: 4, 'font-size': 10, 'text-anchor': 'middle', fill: '#fff', style: 'font-family:Inter,sans-serif;font-weight:800;stroke:none' }); kt.textContent = K.num; kg.appendChild(kt); P.appendChild(kg);
     let pos = COTE[M.poste] === 'd' ? [150, 214] : COTE[M.poste] === 'g' ? [150, 48] : [190, 131];
     const placer = p => { pos = p; kg.setAttribute('transform', `translate(${p[0]} ${p[1]})`); };
     placer(pos);
@@ -1192,13 +1343,14 @@ const VUES = {
     const mot = n => n.ti != null ? `<span class="ink ${n.ti >= 2 ? 'b' : n.ti === 0 ? 'r' : ''}">${n.w}</span>` : n.trait ? `<span class="ink">${esc(n.trait)} ?</span>` : n.tags[0][1] === 'amb' ? '<span class="ink">?</span>' : '';
     let typ = null;
     const draw = () => {
-      $('nt').innerHTML = shown.slice().reverse().map((n, i) => `<li class="${i === 0 ? 'hot' : ''}">${picto(n)}<span class="m">${n.lab || n.min + "'"}</span><span>${i === 0 ? '<span id="typ"></span>' : esc(n.txt)}${i === 0 ? '<span id="typm" style="opacity:0;transition:opacity .4s"> ' + (n.mot || '') + '</span>' : n.mot || ''}</span></li>`).join('');
+      $('nt').innerHTML = shown.slice().reverse().map((n, i) => `<li class="${i === 0 ? 'hot' : ''}"><span class="m">${n.lab || n.min + "'"}</span><span class="fx">${i === 0 ? '<span id="typ"></span>' : esc(n.txt)}${i === 0 ? '<span id="typm" style="opacity:0;transition:opacity .4s"> ' + (n.mot || '') + '</span>' : n.mot || ''}</span>${picto(n)}</li>`).join('');
       clearInterval(typ);
       const n = shown[shown.length - 1]; if (!n) return;
+      if (n.w || n.trait) $('hint').textContent = n.w ? n.w : n.trait + ' ?';
       const mots = n.txt.split(' '); let k = 0;
       typ = setInterval(() => { const sp = $('typ'); if (!sp) return clearInterval(typ); sp.textContent = mots.slice(0, ++k).join(' '); if (k >= mots.length) { clearInterval(typ); const m = $('typm'); if (m) m.style.opacity = 1; } }, 35 / FAST);
     };
-    const setPause = p => { paused = p; last = performance.now(); foot([['⏩ Tout', () => { tout = true; setPause(false); }, 'alt dbg'], [p ? 'Reprendre' : 'Pause', () => setPause(!paused), 'alt']]); };
+    const setPause = p => { paused = p; last = performance.now(); if (!mt || !p) $('etat').textContent = p ? 'pause' : e.video ? 'lecture' : 'en direct'; foot([['Tout', () => { tout = true; setPause(false); }, 'dbg'], [p ? 'Reprendre' : 'Pause', () => setPause(!paused), 'alt']]); };
     setPause(false);
     const tick = now => {
       if (ECR !== 'match') return;
@@ -1208,7 +1360,7 @@ const VUES = {
       if (!mt && min >= 45) { mt = true; if (!e.video && !tout) { t = 5; paused = true; mitemps(); } }
       const cur = mt || min < 45 ? min : 45;
       $('clk').style.width = (cur / 90 * 100) + '%';
-      $('mn').textContent = e.video ? `séquence ${Math.min(ni + 1, M.notes.length)} sur ${M.notes.length}` : R(cur) + "'";
+      $('mn').textContent = e.video ? `séquence ${Math.min(ni + 1, M.notes.length)}/${M.notes.length}` : R(cur) + "'";
       while (ni < M.notes.length && M.notes[ni].min <= cur) {
         const n = M.notes[ni++]; n.apply(); if (n.ti != null) n.w = annot(n); n.mot = mot(n); shown.push(n);
         if (n.k) placer(dessiner(n, P, Gs, pos));
@@ -1226,17 +1378,21 @@ const VUES = {
     requestAnimationFrame(tick);
     function mitemps() {
       foot([]);
-      $('ov').innerHTML = `<div class="overlay"><div class="card"><h1 style="font-size:24px">Mi-temps · ${sd} – ${se}</h1><p class="meta">Relis tes notes. Le match reprend quand tu veux.</p><ul class="feed">${shown.filter(n => n.tags[0][0] !== 'Score').slice().reverse().map(n => `<li>${picto(n)}<span class="m">${n.min}'</span><span>${esc(n.txt)}${n.mot || ''}</span></li>`).join('') || '<li><span></span><span></span><span class="soft">Rien de marquant pour l\'instant.</span></li>'}</ul><div style="display:flex;margin-top:12px"><button class="btn" id="rep">Seconde période</button></div></div></div>`;
+      $('etat').textContent = 'mi-temps';
+      $('ov').innerHTML = `<div class="overlay"><div class="card">${titre('Mi-temps', 'pause')}<div class="card emph" style="padding:8px 11px"><div class="score"><div>${esc(e.dom)}</div><div><div class="sc">${sd} – ${se}</div><span class="timer">45'</span></div><div>${esc(e.ext)}</div></div><div class="dvd"></div><div class="pl"><span>${esc(K.nom)} · n° ${K.num}</span><span class="scribble" style="font-size:15px">Relis tes notes</span></div></div>
+      <h3>Observations · 1re période</h3><ul class="feed">${shown.filter(n => n.tags[0][0] !== 'Score').slice().reverse().map(n => `<li><span class="m">${n.min}'</span><span class="fx">${esc(n.txt)}${n.mot || ''}</span>${picto(n)}</li>`).join('') || '<li><span class="m">–</span><span class="fx soft">Rien de marquant pour l\'instant.</span></li>'}</ul><div style="display:flex;margin-top:12px"><button class="btn" id="rep">Seconde période</button></div></div></div>`;
       $('rep').onclick = () => { $('ov').innerHTML = ''; setPause(false); };
     }
     function finMatch() {
       S.vus.push(e.id);
       S.journal.push({ e, sc: e.video ? 'résumé' : sd + ' – ' + se, notes: shown.filter(n => n.tags[0][0] !== 'Score').map(n => ({ min: n.lab || n.min + "'", txt: n.txt, pic: n.pic })) });
       if (S.moralSignes >= 2 && !S.moralSu) S.moralSu = 'signes';
-      $('mn').textContent = e.video ? 'fin du résumé' : "90' · terminé";
+      $('mn').textContent = e.video ? 'fin' : "90'";
+      $('etat').textContent = 'terminé'; $('stt').textContent = e.video ? 'Résumé complet' : 'Final';
+      $('app').querySelector('h1').textContent = e.video ? 'Résumé vidéo' : 'Fin du match';
       const rep = shown.filter(n => n.prosp).map(n => n.prosp);
       if (rep.length) {
-        $('app').insertAdjacentHTML('afterbegin', `<div class="card" id="pistes" style="border-color:var(--ink)"><h2>Fin du match · joueur repéré</h2>${rep.map(p => `<div id="pi${p.uid}">${carteProspect(p)}</div>`).join('')}</div>`);
+        $('app').querySelector('.sh').insertAdjacentHTML('afterend', `<div id="pistes"><h2>Joueur repéré</h2>${rep.map(p => `<div id="pi${p.uid}">${carteProspect(p)}</div>`).join('')}</div>`);
         brancherProspects($('pistes'));
       }
       foot([[e.video ? 'Fin du résumé · voir la fiche' : 'Fin du match · voir la fiche', () => { finJour(e.video ? `résumé vidéo de ${K.nom}` : `${e.dom} – ${e.ext} (${K.prenom})`, e.video ? 'vidéo' : 'match'); ecran('fiche', { apres: 1 }); }]]);
@@ -1248,19 +1404,19 @@ const VUES = {
     const traits = Object.keys(S.tr).map(t => { const st = statutTrait(t); return `<span class="tag ${st === 'confirmé' ? (TRAITS[t].pos ? 'b' : 'r') : ''}">${esc(t)} ${st === 'confirmé' ? '✓' : '?'}</span>`; }).join('') || '<span class="small soft">Aucun trait repéré pour l\'instant.</span>';
     const pfr = S.piedVu ? (() => { const e = Math.max(0, 3 - S.piedVu); return e ? `${clamp(K.pf - e + 1, 1, 5)} à ${clamp(K.pf + e - 1, 1, 5)}` : `${K.pf}`; })() : '?';
     const mor = S.moralSu ? `${MORAL[K.moral][0]}${moralFx() ? ` (corrigé ${-moralFx() > 0 ? '+' : ''}${-moralFx()})` : ''}` : S.moralSignes ? 'des signes, à vérifier' : '?';
-    const lastJ = S.journal[S.journal.length - 1], [T, Rr] = repere(S);
-    $('app').innerHTML = `${o.apres && lastJ ? `<p class="meta" style="margin-top:0">${esc(lastJ.e.video ? 'Résumé vidéo' : lastJ.e.dom + ' – ' + lastJ.e.ext)} (${lastJ.sc}) · ${S.vuMatch.length} attributs observés</p>` : ''}
-    <div class="card lvl"><div class="ava s">${ini(K)}</div><div><b>${esc(K.nom)}</b><div class="small soft">${K.age} ans · ${K.poste}${S.poste2Su && K.poste2 ? ` · ${K.poste2} à l'aise` : ''} · ${esc(K.club)} · ${S.vus.length} match${S.vus.length > 1 ? 's' : ''} vu${S.vus.length > 1 ? 's' : ''}</div></div><div><div class="small soft" style="text-align:right">Niveau</div><div class="v">${nf[0]}–${nf[1]}</div></div></div>
-    <p class="small soft">Demande : « ${esc(S.titre)} » · à ce poste, titulaire ${T}, remplaçant ${Rr} · ${S.statut === 'rendu' ? 'rapport rendu' : 'rapport ' + quand(S.ech)} · ${esc(K.stat)}</p>
-    <h3>Ce que tu as vu</h3>${carteFamilles(o)}
-    <p class="legend">Touche une famille pour voir le détail. Bande pâle : encore flou ; pleine : sûr. Pointillé : avant ce match.</p>
-    <h3>Traits</h3><div class="tags">${traits}</div><p class="legend">« ? » : soupçonné, vu une fois. « ✓ » : confirmé par un deuxième match ou une source.</p>
-    <div class="chars" style="margin-top:12px"><div>Pied faible<b>${pfr} / 5</b></div><div>Moral<b style="font-size:14px;white-space:normal">${esc(mor)}</b></div><div>Exigence<b style="font-size:14px;white-space:normal">${S.exig ? EXIGS[K.exig][0] : '?'}</b></div></div>
+    const lastJ = S.journal[S.journal.length - 1], [T, Rr] = repere(S), nObs = S.vus.length + S.entretiens.length;
+    $('app').innerHTML = `${titre('Fiche ' + esc(K.prenom), o.apres && lastJ ? (lastJ.e.video ? 'après vidéo' : 'après match') : '')}${o.apres && lastJ ? `<p class="meta">${esc(lastJ.e.video ? 'Résumé vidéo' : lastJ.e.dom + ' – ' + lastJ.e.ext)} (${lastJ.sc}) · ${S.vuMatch.length} attributs observés</p>` : ''}
+    ${carteJoueur(K, { sous: `${K.age} ans · ${K.poste}${S.poste2Su && K.poste2 ? ` · ${K.poste2} à l'aise` : ''} · ${esc(K.club)}` })}
+    <div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><span><b class="small">Demande du DS</b><span class="small soft" style="display:block;margin-top:2px">${nObs} observation${nObs > 1 ? 's' : ''} · ${S.vus.length} match${S.vus.length > 1 ? 's' : ''} vu${S.vus.length > 1 ? 's' : ''}</span></span><span style="text-align:right"><span class="scribble">${esc(S.titre)}</span><br><span class="tag ${S.statut === 'rendu' ? 'b' : G.d >= S.ech ? 'r' : 'a'}" style="margin-top:5px">${S.statut === 'rendu' ? 'Rapport rendu' : 'Rapport ' + jPlus(S.ech)}</span></span></div>
+    <div class="dvd"></div><div class="small soft">Titulaire ${T} · remplaçant ${Rr} · ${esc(K.stat)}</div></div>
+    <h3>${S.vus.length ? 'Ce que tu as vu' : 'Ce que tu ne sais pas encore'}</h3>${carteFamilles(o)}
+    <h3>Traits</h3><div class="tags">${traits}</div>
+    <div class="chars" style="margin-top:10px"><div>Pied faible<b>${pfr} / 5</b></div><div>Moral<b style="font-size:12.5px;white-space:normal">${esc(mor)}</b></div><div>Exigence<b style="font-size:12.5px;white-space:normal">${S.exig ? EXIGS[K.exig][0] : '?'}</b></div></div>
     <h3>Caractère</h3>${caractere(false)}
-    ${S.statut === 'ouvert' ? `<h3>Ton estimation</h3><p class="small soft">Facultatif ici : tu pourras la changer jusqu'au rapport.</p>${curseur()}` : ''}
-    <h3>Joueurs à aller voir</h3>${S.liste.length ? `<ul class="wants">${S.liste.map(u => ALLP[u]).map(p => `<li><b>Piste</b><span><span class="ink" style="font-size:21px">${nmL(p, titreP(p))}</span><br><span class="small soft">${S.vu[p.uid] ? esc(S.vu[p.uid]) : 'pas encore vu jouer'}</span></span></li>`).join('')}</ul>` : '<p class="small soft">Les joueurs repérés en match ou dans la base, si tu choisis de les garder.</p>'}
-    ${Object.values(S.prosp).filter(p => !S.liste.includes(p.uid)).length ? `<details style="margin-top:10px"><summary>Noms écartés (${Object.values(S.prosp).filter(p => !S.liste.includes(p.uid)).length})</summary><div id="ecartes">${Object.values(S.prosp).filter(p => !S.liste.includes(p.uid)).map(p => `<div id="pi${p.uid}">${carteProspect(p, { stat: 1 })}</div>`).join('')}</div></details>` : ''}
-    ${S.journal.length ? `<details style="margin-top:14px"><summary>Carnet des matchs</summary>${S.journal.map(j => `<p style="margin:10px 0 2px"><b>${esc(j.e.video ? 'Résumé vidéo' : j.e.dom + ' – ' + j.e.ext)}</b> <span class="soft">${j.sc}</span></p><ul class="feed">${j.notes.map(n => `<li>${picto(n)}<span class="m">${n.min}</span><span class="small">${esc(n.txt)}</span></li>`).join('')}</ul>`).join('')}</details>` : ''}`;
+    ${S.statut === 'ouvert' ? `<h3>Ton estimation</h3><p class="legend" style="margin:-4px 0 6px">Facultatif ici : tu pourras la changer jusqu'au rapport.</p>${curseur()}` : ''}
+    <h3>Joueurs à aller voir</h3>${S.liste.length ? `<div class="card" style="padding:2px 11px"><ul class="wants">${S.liste.map(u => ALLP[u]).map(p => `<li><b class="small">${nmL(p, titreP(p))}</b><br><span class="ink b" style="font-size:17px">${S.vu[p.uid] ? esc(S.vu[p.uid]) : 'pas encore vu jouer'}</span></li>`).join('')}</ul></div>` : '<p class="legend">Les joueurs repérés en match ou dans la base, si tu choisis de les garder.</p>'}
+    ${Object.values(S.prosp).filter(p => !S.liste.includes(p.uid)).length ? `<details style="margin-top:10px"><summary>Noms écartés (${Object.values(S.prosp).filter(p => !S.liste.includes(p.uid)).length})</summary><div id="ecartes" style="margin-top:6px">${Object.values(S.prosp).filter(p => !S.liste.includes(p.uid)).map(p => `<div id="pi${p.uid}">${carteProspect(p, { stat: 1 })}</div>`).join('')}</div></details>` : ''}
+    ${S.journal.length ? `<details style="margin-top:12px"><summary>Carnet des matchs</summary>${S.journal.map(j => `<p style="margin:10px 0 2px"><b>${esc(j.e.video ? 'Résumé vidéo' : j.e.dom + ' – ' + j.e.ext)}</b> <span class="soft">${j.sc}</span></p><ul class="feed">${j.notes.map(n => `<li><span class="m">${n.min}</span><span class="fx small">${esc(n.txt)}</span>${picto(n)}</li>`).join('')}</ul>`).join('')}</details>` : ''}`;
     brancherFamilles(o); if (S.statut === 'ouvert') brancherCurseur();
     if ($('ecartes')) brancherProspects($('ecartes'), { stat: 1 });
     foot([[o.retour ? 'Retour' : 'Continuer', () => o.retour ? ecran('agenda') : suite()]]);
@@ -1269,9 +1425,9 @@ const VUES = {
     S.faitBase = sem(G.d);
     const trouves = [genPiste(S), genPiste(S, { age: 17 + Math.floor(rnd() * 4) })];
     if (rnd() < 0.5) trouves.push(genPiste(S, { poste: pick(POSTE2[S.dem.poste]) }));
-    $('app').innerHTML = `<h1>Recherche de pistes</h1><p class="meta">Base de données · ${NOMPOSTE[S.dem.poste]}s et postes voisins</p>
-    <div class="card" id="trouves">${trouves.map(p => `<div id="pi${p.uid}">${carteProspect(p, { stat: 1 })}</div>`).join('<hr style="border:0;border-top:1px solid var(--line);margin:8px 0">')}</div>
-    <p class="small soft">Un nom n'est qu'un nom tant que tu ne l'as pas vu jouer. Ceux que tu mets de côté apparaissent dans ton agenda les jours où ils jouent.</p>`;
+    $('app').innerHTML = `${titre('Recherche de pistes', 'base de données')}<p class="meta">Un nom ne vaut rien tant que tu ne l'as pas vu jouer.</p>
+    <div class="card row" style="padding:9px 11px;font-size:12.5px"><span style="color:var(--green)">${icon('search', 16)}</span><span class="grow">Poste : ${NOMPOSTE[S.dem.poste]} et postes voisins</span><span class="soft">${trouves.length} résultats</span></div>
+    <div id="trouves">${trouves.map(p => `<div id="pi${p.uid}">${carteProspect(p, { stat: 1 })}</div>`).join('')}</div>`;
     brancherProspects($('app'), { stat: 1 });
     foot([['Terminer la journée', () => { finJour(`recherche de pistes (${S.k.prenom})`, 'base'); suite(); }]]);
   },
@@ -1279,26 +1435,30 @@ const VUES = {
     const p = ALLP[o.u], vid = o.mode === 'video', r = sequencesPiste(p, vid);
     if (!vid) G.euros += o.m.cout; else S.vuVid[p.uid] = 1;
     barre();
-    $('app').innerHTML = `<h1>${nmL(p)}</h1><p class="meta">${esc(p.poste)} · ${esc(p.club)} · ${vid ? 'séquences vidéo envoyées par son club' : `${esc(o.m.dom)} – ${esc(o.m.ext)} · tu es en tribune`}</p>
-    <div class="clock"><i id="clk"></i></div><div class="small soft" id="mn" style="margin-bottom:8px">${vid ? 'séquence 1 sur ' + r.notes.length : "0'"}</div>
-    <div class="card fig"><svg id="pitch" viewBox="0 0 ${PW} ${PH}" role="img" aria-label="Terrain : ses actions dessinées au stylet"></svg></div>
-    <div class="card"><h2 style="margin:0 0 4px">Tes notes</h2><ul class="feed" id="nt"><li><span></span><span></span><span class="soft">${vid ? 'La vidéo se charge…' : 'Coup d\'envoi…'}</span></li></ul></div>
-    <div class="card fig"><h2 style="margin:0 0 4px 4px">Ses frappes</h2><svg id="goal" viewBox="0 0 400 118" role="img" aria-label="La cage"></svg></div><div id="res"></div>`;
+    $('app').innerHTML = `<div class="sh"><h1>${vid ? 'Séquences d\'une piste' : 'Voir jouer une piste'}</h1><span class="eyebrow" id="etat">observation</span></div>
+    ${carteJoueur(p, { lab: 'Niveau', val: '?', sous: `${p.age} ans · ${esc(p.poste)} · ${esc(p.club)}` })}
+    <div class="card" style="padding:8px 11px"><div class="pl"><b id="mn">${vid ? 'Séquence 1 sur ' + r.notes.length : "0'"}</b><span class="soft">${vid ? 'vidéo envoyée par son club' : `${esc(o.m.dom)} – ${esc(o.m.ext)} · en tribune`}</span></div><div class="clock" style="margin-bottom:0"><i id="clk"></i></div></div>
+    <div class="fig"><svg id="pitch" viewBox="0 0 ${PW} ${PH}" role="img" aria-label="Terrain tactique : ses actions tracées"></svg></div>
+    <div id="res"></div>
+    <h3 style="margin-top:10px">Tes notes</h3><div class="card" style="padding:2px 11px"><ul class="feed" id="nt"><li><span class="m">…</span><span class="fx soft">${vid ? 'La vidéo se charge…' : 'Coup d\'envoi…'}</span></li></ul></div>
+    <div class="card gk"><h2>Ses frappes</h2><svg id="goal" viewBox="0 0 400 118" role="img" aria-label="La cage"></svg></div>`;
     const P = $('pitch'), Gs = $('goal');
     M = { poste: p.poste }; terrain(P); cage(Gs);
-    const kg = el('g', { id: 'kofi' }); kg.appendChild(el('circle', { r: 8, fill: 'var(--blue)', stroke: '#fff', 'stroke-width': 2 }));
-    const kt = el('text', { y: 4, 'font-size': 10, 'text-anchor': 'middle', fill: '#fff', style: 'font-family:Inter,sans-serif;font-weight:700' }); kt.textContent = p.num; kg.appendChild(kt); P.appendChild(kg);
+    const kg = el('g', { id: 'kofi' }); kg.appendChild(el('circle', { r: 10, fill: '#b23f4c', stroke: '#a8ffae', 'stroke-width': 2.5 }));
+    const kt = el('text', { y: 4, 'font-size': 10, 'text-anchor': 'middle', fill: '#fff', style: 'font-family:Inter,sans-serif;font-weight:800;stroke:none' }); kt.textContent = p.num; kg.appendChild(kt); P.appendChild(kg);
     let pos = [150, 131]; const placer = q => { pos = q; kg.setAttribute('transform', `translate(${q[0]} ${q[1]})`); }; placer(pos);
     const shown = []; let k = 0, tout = false;
     const fin = () => {
-      $('mn').textContent = vid ? 'fin des séquences' : "90' · terminé";
-      const AV = [['rare', 'Il a quelque chose de rare'], ['suivre', 'Bon joueur, à suivre'], ['moyen', 'Correct, sans plus'], ['non', 'Pas pour nous']];
-      $('res').innerHTML = `<h3>Ton avis</h3><p class="small soft" style="margin-top:-4px">${vid ? 'Des séquences choisies par son club : utile, mais moins sûr que de le voir en vrai.' : 'Un seul match : une impression, pas une certitude.'} À toi de juger, d'après tes notes.</p><div class="seg4" id="avis">${AV.map(([k, t]) => `<button data-av="${k}"><b>${t}</b></button>`).join('')}</div>`;
+      $('mn').textContent = vid ? 'Fin des séquences' : "90' · terminé"; $('etat').textContent = 'terminé';
+      const AV = [['rare', 'Il a quelque chose de rare', 'star'], ['suivre', 'Bon joueur, à suivre', 'check'], ['moyen', 'Correct, sans plus', 'info'], ['non', 'Pas pour nous', 'flag']];
+      $('res').innerHTML = `<h3>Ton avis sur la piste</h3><p class="legend" style="margin:-4px 0 7px">${vid ? 'Des séquences choisies par son club : utile, mais moins sûr que de le voir en vrai.' : 'Un seul match : une impression, pas une certitude.'} À toi de juger, d'après tes notes.</p><div id="avis">${AV.map(([k, t, ic]) => `<button class="act" data-av="${k}"><span class="ic">${icon(ic)}</span><span class="mn">${t}</span></button>`).join('')}</div>`;
+      $('res').scrollIntoView({ behavior: 'smooth', block: 'start' });
       foot([['Retour à la semaine', () => {}, '', true]]);
       $('avis').onclick = ev => {
         const b = ev.target.closest('[data-av]'); if (!b) return;
         document.querySelectorAll('[data-av]').forEach(x => x.classList.toggle('on', x === b));
         S.vu[p.uid] = `${vid ? 'vu en vidéo' : 'vu en vrai'} · ton avis : ${b.innerText.toLowerCase()}`;
+        { const x = sigDe(p.uid); if (x && G.d > x.d && !x.revu) x.revu = G.d; }
         foot([['Retour à la semaine', () => { finJour(`${vid ? 'vidéo de' : 'vu'} ${p.nom} (piste)`, 'piste'); suite(); }]]);
       };
     };
@@ -1308,11 +1468,11 @@ const VUES = {
       const n = r.notes[k++]; shown.unshift(n);
       if (n.k) placer(dessiner(n, P, Gs, pos));
       $('clk').style.width = (k / r.notes.length * 100) + '%';
-      $('mn').textContent = vid ? `séquence ${k} sur ${r.notes.length}` : n.lab;
-      $('nt').innerHTML = shown.map((x, j) => `<li class="${j === 0 ? 'hot' : ''}">${picto(x)}<span class="m">${x.lab}</span><span>${esc(x.txt)} ${x.mot || ''}</span></li>`).join('');
+      $('mn').textContent = vid ? `Séquence ${k} sur ${r.notes.length}` : n.lab;
+      $('nt').innerHTML = shown.map((x, j) => `<li class="${j === 0 ? 'hot' : ''}"><span class="m">${x.lab || '–'}</span><span class="fx">${esc(x.txt)} ${x.mot || ''}</span>${picto(x)}</li>`).join('');
       setTimeout(step, tout ? 30 : 650 / FAST);
     };
-    foot([['⏩ Tout', () => { tout = true; }, 'alt dbg']]);
+    foot([['Tout', () => { tout = true; }, 'dbg']]);
     setTimeout(step, 300 / FAST);
   },
   entretien(pid) {
@@ -1324,15 +1484,19 @@ const VUES = {
     const reps = [];
     const draw = () => {
       const tr = S.trust[pid];
-      $('app').innerHTML = `<h1>Entretien · ${esc(titre)}</h1><p class="meta">${esc(remplir(SC.lieu))} · fiabilité ${virg(P.fiab)}</p>
-      <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span class="small soft">Confiance</span><span class="trust">${[1, 2, 3, 4, 5].map(i => `<i class="${tr >= i ? 'on' : tr >= i - 0.5 ? 'half' : ''}"></i>`).join('')}</span></div>
-      <div class="card"><p style="margin:0">${esc(remplir(SC.intro))}</p>${ev[0] ? `<p class="small" style="margin:8px 0 0;font-style:italic">${esc(remplir(ev[0]))}</p>` : ''}${tell ? `<p style="margin:10px 0 0"><span class="small soft">Tu remarques</span><br><span class="ink" style="font-size:21px;line-height:1.15">${esc(remplir(tell))}</span></p>` : ''}</div>
-      ${reps.length ? `<div class="card chat">${reps.map(r => `<div class="qb">${esc(r.q)}</div>${r.a ? `<div class="ab">« ${esc(r.a)} »${r.info ? `<span class="ink ${r.bon ? 'b' : ''}">${esc(r.info)}</span>` : ''}${r.re ? `<span class="small soft" style="display:block;margin-top:4px;font-style:italic">${esc(r.re)}</span>` : ''}</div>` : `<div class="ab" style="font-style:italic">${esc(r.re)}</div>`}`).join('')}</div>` : ''}
-      ${etat === 'acc' ? `<h2>Pour commencer</h2>${SC.acc.map(([t], i) => `<button class="q" data-a="${i}">${esc(remplir(t))}</button>`).join('')}` : ''}
-      ${etat === 'q' ? `<h2>Question ${poses + 1} sur 3</h2>` + (relance ? `<button class="q" data-q="r" style="border-color:var(--ink)"><span class="tag">relancer</span><br>${esc(relance[1])}</button>` : '') + qs.map((q, i) => `<button class="q" data-q="${i}" ${q.used ? 'disabled' : ''}>${esc(q[1])}</button>`).join('') : ''}
-      ${etat === 'fin' ? (secret ? `<div class="verdict"><div class="ink">on te fait confiance</div><p style="margin:6px 0 0">${esc(secret.txt)}</p><div class="ink b" style="font-size:20px">${esc(secret.info)}</div></div>` : `<div class="card"><p class="small soft" style="margin:0">${tr >= 2.5 ? 'L\'échange était correct, mais on ne t\'a rien confié de plus.' : 'On garde sûrement des choses pour soi : la confiance n\'est pas venue.'}</p></div>`) : ''}`;
+      const trl = tr >= 4 ? ['Très forte', 'b'] : tr >= 3 ? ['En hausse', 'b'] : tr >= 2 ? ['Neutre', 'a'] : ['Fragile', 'r'];
+      $('app').innerHTML = `<div class="sh"><h1>Entretien</h1><span class="eyebrow">${{ acc: 'début', q: 'questions', fin: 'terminé' }[etat]}</span></div>
+      <div class="card emph"><div class="who"><div class="ava">${ini(K)}</div><div class="grow"><div class="pn" style="font-size:14px">${esc(titre)}</div><div class="pm">${nmL(K)} · ${esc(remplir(SC.lieu))} · fiabilité ${virg(P.fiab)}</div></div></div></div>
+      <div class="card trb"><div class="row" style="justify-content:space-between"><span class="small soft">Confiance</span><span class="row" style="gap:8px"><span class="trust">${[1, 2, 3, 4, 5].map(i => `<i class="${tr >= i ? 'on' : tr >= i - 0.5 ? 'half' : ''}"></i>`).join('')}</span><span class="tag ${trl[1]}">${trl[0]}</span></span></div></div>
+      ${etat === 'acc' ? `<div class="scene"><span>${icon(pid === 'joueur' ? 'user' : pid === 'parents' ? 'users' : 'whistle', 34)}</span><span>${esc(remplir(SC.intro))}${ev[0] ? `<span style="display:block;margin-top:6px;font-style:italic;color:#bcd9cb">${esc(remplir(ev[0]))}</span>` : ''}</span></div>` : `<details class="card" style="padding:8px 11px"><summary class="small">La scène</summary><p class="small" style="margin:6px 0 0">${esc(remplir(SC.intro))}</p>${ev[0] ? `<p class="small soft" style="margin:4px 0 0;font-style:italic">${esc(remplir(ev[0]))}</p>` : ''}</details>`}
+      ${tell ? `<div class="card"><span class="small soft">Tu remarques</span><br><span class="scribble" style="font-size:18px">${esc(remplir(tell))}</span></div>` : ''}
+      ${reps.length ? `<div class="card chat">${reps.map(r => `<div class="qb"><b>Toi :</b> ${esc(r.q)}</div>${r.a ? `<div class="ab">« ${esc(r.a)} »${r.info ? `<span class="ink ${r.bon ? 'b' : ''}">${esc(r.info)}</span>` : ''}${r.re ? `<span class="small soft" style="display:block;margin-top:4px;font-style:italic">${esc(r.re)}</span>` : ''}</div>` : `<div class="ab" style="font-style:italic">${esc(r.re)}</div>`}`).join('')}</div>` : ''}
+      ${etat === 'acc' ? `<h3>Pour commencer</h3>${SC.acc.map(([t], i) => `<button class="act" data-a="${i}"><span class="ic">${icon('chat')}</span><span class="mn">${esc(remplir(t))}</span><span class="ch">›</span></button>`).join('')}` : ''}
+      ${etat === 'q' ? `<h3>Question ${poses + 1} sur 3 · choisis</h3>` + (relance ? `<button class="act hot" data-q="r"><span class="ic">${icon('fast')}</span><span class="mn">${esc(relance[1])}<span class="ds">relancer sur ce sujet</span></span></button>` : '') + qs.map((q, i) => `<button class="act" data-q="${i}" ${q.used ? 'disabled' : ''}><span class="mn" style="font-weight:600">${esc(q[1])}</span><span class="ch">›</span></button>`).join('') : ''}
+      ${etat === 'fin' ? (secret ? `<div class="verdict"><div class="ink">On te fait confiance.</div><p class="small" style="margin:6px 0 0">${esc(secret.txt)}</p><div class="scribble" style="color:#9cffae;border-color:#9cffae88;margin-top:4px">${esc(secret.info)}</div></div>` : `<div class="card"><p class="small soft" style="margin:0">${tr >= 2.5 ? 'L\'échange était correct, mais on ne t\'a rien confié de plus.' : 'On garde sûrement des choses pour soi : la confiance n\'est pas venue.'}</p></div>`) : ''}`;
       document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => accroche(+b.dataset.a));
       document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => poser(b.dataset.q));
+      const lq = [...document.querySelectorAll('.qb')].pop(); if (lq) lq.scrollIntoView({ block: 'start' });
       foot(etat === 'fin' ? [['Terminer l\'entretien', () => { finJour(`entretien : ${titre.toLowerCase()}`, 'entr.'); suite(); }]] : []);
     };
     const accroche = i => {
@@ -1366,21 +1530,21 @@ const VUES = {
   },
   rapport() {
     const K = S.k, nf = niveauFourchette(K.poste), [T, Rr] = repere(S), ty = TYPES[S.dem.type];
-    $('app').innerHTML = `<h1>Ton rapport</h1><p class="meta">${JL[G.d % 7]}, semaine ${sem(G.d)} · ${G.d > S.ech ? `<span style="color:var(--red)">en retard de ${G.d - S.ech} j : −3 de confiance</span>` : 'dans les temps'}. Le club lit ce que tu envoies, pas ce que tu penses.</p>
-    <div class="card lvl"><div class="ava s">${ini(K)}</div><div><b>${esc(K.nom)}, ${K.age} ans</b><div class="small soft">${Object.keys(S.tr).map(t => t + (statutTrait(t) === 'confirmé' ? ' ✓' : ' ?')).join(', ') || 'aucun trait noté'}</div></div><div><div class="small soft" style="text-align:right">Niveau</div><div class="v">${nf[0]}–${nf[1]}</div></div></div>
+    $('app').innerHTML = `<div class="sh"><h1>Rapport de scouting</h1><span class="eyebrow" id="rst">${S.reco ? 'prêt à envoyer' : 'à compléter'}</span></div><p class="meta">${jourLong(G.d)} · ${G.d > S.ech ? `<span style="color:var(--red)">en retard de ${G.d - S.ech} j : −3 de confiance</span>` : 'dans les temps'}</p>
+    ${carteJoueur(K, { sous: `${K.age} ans · ${K.poste} · ${esc(K.club)}`, pied: `<div class="small soft" style="margin-top:7px">Traits : ${Object.keys(S.tr).map(t => t + (statutTrait(t) === 'confirmé' ? ' ✓' : ' ?')).join(', ') || 'aucun trait noté'}</div>` })}
     <h3>Ton estimation</h3>${curseur()}
-    <h3>Ta recommandation</h3><p class="small soft" style="margin-top:-4px">La demande : « ${esc(S.titre)} ». À ce poste, ${esc(G.club.court)} a un titulaire à ${T} et un remplaçant à ${Rr}.${ty[2] ? (ty[2] > 0 ? ' Le club cherche un remplaçant : il attend un cran de plus pour un même niveau.' : ' Le club veut un titulaire tout de suite : il faut un cran de plus pour le convaincre.') : ''} Ta recommandation doit coller à ton estimation et à cet effectif.</p><div class="seg4" id="reco">${RECO.map(([k, nm, sous]) => `<button data-reco="${k}" class="${S.reco === k ? 'on' : ''}"><b>${nm}</b><span>${sous}</span></button>`).join('')}</div>
-    ${!S.vus.length || !S.entretiens.length ? `<div class="verdict r"><div class="ink">pas de signature possible</div><div class="small soft" style="margin-top:4px">${!S.vus.length ? `Tu n'as jamais vu ${esc(K.prenom)} jouer, ni en match ni en vidéo : le club ne signera pas.` : `Personne ne lui a parlé, ni à sa famille, ni à son entraîneur : ${esc(K.prenom)} ne signera pas chez vous.`}</div></div>` : ''}
-    <h3>Autres pistes pour le club</h3><p class="small soft" style="margin-top:-4px">Deux au plus, parmi ta liste.</p><div id="prop">${propHtml()}</div>`;
+    <h3>Ta recommandation</h3><p class="legend" style="margin:-4px 0 7px"><span class="scribble" style="font-size:15px">${esc(S.titre)}</span> · titulaire ${T} · remplaçant ${Rr}${ty[2] ? (ty[2] > 0 ? ' · le club attend un cran de plus' : ' · il faut un cran de plus') : ''}</p><div class="seg4" id="reco">${RECO.map(([k, nm, sous]) => `<button data-reco="${k}" class="${S.reco === k ? 'on' : ''}"><b>${nm}</b><span>${sous}</span></button>`).join('')}</div>
+    ${!S.vus.length || !S.entretiens.length ? `<div class="verdict r" style="margin-top:9px"><div class="ink">Pas de signature possible</div><div class="small soft" style="margin-top:4px">${!S.vus.length ? `Tu n'as jamais vu ${esc(K.prenom)} jouer, ni en match ni en vidéo : le club ne signera pas.` : `Personne ne lui a parlé, ni à sa famille, ni à son entraîneur : ${esc(K.prenom)} ne signera pas chez vous.`}</div></div>` : ''}
+    <h3>Plan B</h3><p class="legend" style="margin:-4px 0 7px">Si ton joueur ne signe pas, le club tente celui-ci (un joueur que tu as vu jouer).</p><div id="prop">${propHtml()}</div>`;
     brancherCurseur();
-    $('prop').onclick = ev => { const b = ev.target.closest('[data-pp]'); if (!b) return; const u = +b.dataset.pp, k = S.proposees.indexOf(u); if (k >= 0) S.proposees.splice(k, 1); else if (S.proposees.length < 2) S.proposees.push(u); $('prop').innerHTML = propHtml(); };
+    $('prop').onclick = ev => { const b = ev.target.closest('[data-pp]'); if (!b) return; const u = +b.dataset.pp, k = S.proposees.indexOf(u); S.proposees = k >= 0 ? [] : [u]; $('prop').innerHTML = propHtml(); };
     const maj = () => foot([['Retour', () => ecran('agenda'), 'alt'], ['Envoyer le rapport', () => { envoyerRapport(S); ecran('decision'); }, '', S.reco === null]]);
-    $('reco').onclick = ev => { const b = ev.target.closest('[data-reco]'); if (!b) return; S.reco = b.dataset.reco; document.querySelectorAll('[data-reco]').forEach(x => x.classList.toggle('on', x === b)); maj(); };
+    $('reco').onclick = ev => { const b = ev.target.closest('[data-reco]'); if (!b) return; S.reco = b.dataset.reco; document.querySelectorAll('[data-reco]').forEach(x => x.classList.toggle('on', x === b)); $('rst').textContent = 'prêt à envoyer'; maj(); };
     maj();
   },
   decision() {
     const K = S.k, o = S.sig;
-    let html = `<h1>La décision</h1><p class="meta">${esc(K.nom)} · cote ≈ ${mv(o.val)}</p>`;
+    let html = `${titre('La décision', 'signature')}${carteJoueur(K, { sous: `${K.age} ans · ${K.poste} · ${esc(K.club)} · cote ≈ ${mv(o.val)}` })}`;
     if (o.cas === 'non') html += `<div class="verdict r"><div class="ink">${S.reco === 'non' ? 'tu déconseilles la signature' : 'à revoir plus tard'}</div><div class="small soft" style="margin-top:4px">Le club ne fait pas d'offre. Quelques semaines plus tard, ${esc(K.prenom)} signe chez ${esc(S.rival)}.</div></div>`;
     else if (o.cas === 'range') html += `<div class="verdict r"><div class="ink">le club range ton rapport</div><div class="small soft" style="margin-top:4px">Confiance du club : ${G.conf}. Sous 40, il ne suit plus tes avis, sauf si tu te dis très sûr (marge ±5) et que tu écris « Signer absolument ».</div></div>`;
     else if (o.cas === 'pasvu') html += `<div class="verdict r"><div class="ink">le club refuse</div><div class="small soft" style="margin-top:4px">Tu ne l'as jamais vu jouer, ni en match ni en vidéo : le club ne signe pas un joueur sur un nom. ${esc(K.prenom)} part chez ${esc(S.rival)}.</div></div>`;
@@ -1388,8 +1552,8 @@ const VUES = {
     else if (o.cas === 'cher') html += `<div class="verdict r"><div class="ink">trop cher pour nous</div><div class="small soft" style="margin-top:4px">Il faudrait mettre ${mv(o.prix)} : ${esc(G.club.nom)} ne peut pas dépasser ${mv(G.club.maxT)}. ${esc(S.rival)} s'en charge.</div></div>`;
     else {
       const c = (x, k) => (x * k).toFixed(3).replace('.', ','), sg = x => (x >= 0 ? '+' : '') + virg(x);
-      html += `<div class="card"><p style="margin:0">Confiance du club : ${G.conf}. ${o.mise >= 1.1 ? `Tu as écrit « Signer absolument » : le club met le prix, ${mv(o.prix)}, un peu plus que ${esc(S.rival)}. Il s'en souviendra si tu te trompes.` : o.mise >= 0.9 ? `Le club te suit : offre à 90 % de la cote, ${mv(o.prix)}.` : `Le club suit ton avis, mais prudemment : offre à 80 % de la cote, ${mv(o.prix)}.`}</p></div>
-      <h3>${esc(K.prenom)} choisit</h3><div class="card scroll"><table><tr><th>Critère</th><th class="n">${esc(G.club.court)}</th><th class="n">${esc(S.rival)}</th></tr>
+      html += `<div class="verdict ${S.signe === 'nous' ? '' : 'r'}"><div class="ink">${S.signe === 'nous' ? `${esc(K.prenom)} signe à ${esc(G.club.court)} !` : `${esc(K.prenom)} part chez ${esc(S.rival)}`}</div><div class="small soft" style="margin-top:4px">${S.signe === 'nous' ? 'Ton travail auprès de lui et de sa famille a payé.' + (o.rep ? ' Un transfert de plus de 5 M€ : ta réputation prend +8.' : '') : !S.exig ? `Tu n'as pas su ce qu'il voulait vraiment : ${EXIGS[K.exig][0]}.` : 'La confiance de sa famille n\'était pas assez forte.'}</div></div>
+      <details style="margin-top:10px"><summary>Pourquoi ce choix ?</summary><div class="card scroll" style="margin-top:8px"><table><tr><th>Critère</th><th class="n">${esc(G.club.court)}</th><th class="n">${esc(S.rival)}</th></tr>
       <tr><td>Argent</td><td class="n">${c(o.fa.a, .3)}</td><td class="n">${c(o.be.a, .3)}</td></tr>
       <tr><td>Exigences${S.exig ? '' : '<br><span class="ink r" style="font-size:17px">tu ne les connais pas</span>'}</td><td class="n">${c(o.fa.e, .3)}</td><td class="n">${c(o.be.e, .3)}</td></tr>
       <tr><td>Confiance de la famille${S.entretiens.includes('parents') ? '' : '<br><span class="ink r" style="font-size:17px">jamais rencontrée</span>'}</td><td class="n">${c(o.fa.f, .25)}</td><td class="n">${c(o.be.f, .25)}</td></tr>
@@ -1397,9 +1561,10 @@ const VUES = {
       <tr><td>Ce qu'on t'a confié${o.atouts ? '' : '<br><span class="ink r" style="font-size:17px">rien</span>'}</td><td class="n">${sg(o.at)}</td><td class="n">0</td></tr>
       <tr><td>Petit hasard</td><td class="n">${sg(o.hf)}</td><td class="n">${sg(o.hb)}</td></tr>
       <tr><th>Score</th><th class="n">${o.sf.toFixed(3).replace('.', ',')}</th><th class="n">${o.sb.toFixed(3).replace('.', ',')}</th></tr></table></div>
-      <div class="verdict ${S.signe === 'nous' ? '' : 'r'}"><div class="ink">${S.signe === 'nous' ? `${esc(K.prenom)} signe à ${esc(G.club.court)} !` : `${esc(K.prenom)} part chez ${esc(S.rival)}`}</div><div class="small soft" style="margin-top:4px">${S.signe === 'nous' ? 'Ton travail auprès de lui et de sa famille a payé.' + (o.rep ? ' Un transfert de plus de 5 M€ : ta réputation prend +8.' : '') : !S.exig ? `Tu n'as pas su ce qu'il voulait vraiment : ${EXIGS[K.exig][0]}.` : 'La confiance de sa famille n\'était pas assez forte.'}</div></div>`;
+      <div class="card small"><p style="margin:0">Confiance du club : ${G.conf}. ${o.mise >= 1.1 ? `Tu as écrit « Signer absolument » : le club met le prix, ${mv(o.prix)}, un peu plus que ${esc(S.rival)}. Il s'en souviendra si tu te trompes.` : o.mise >= 0.9 ? `Le club te suit : offre à 90 % de la cote, ${mv(o.prix)}.` : `Le club suit ton avis, mais prudemment : offre à 80 % de la cote, ${mv(o.prix)}.`}</p></div></details>`;
     }
-    html += `<p class="small soft">Le verdict viendra plus tard : six mois après le rapport, puis ${tranche(K.age).quand}.</p>`;
+    if (o.b) { const b = o.b, p = b.p; html += `<h3>Plan B</h3><div class="verdict ${b.cas === 'signe' ? '' : 'r'}"><div class="ink">${b.cas === 'signe' ? `${esc(p.prenom)} signe à ${esc(G.club.court)} !` : b.cas === 'refus' ? `${esc(p.prenom)} refuse aussi` : 'le club ne tente pas ton plan B'}</div><div class="small soft" style="margin-top:4px">${esc(p.nom)} · ${p.age} ans · ${esc(p.poste)} · ${b.cas === 'signe' ? `offre à 90 % de sa cote, ${mv(b.prix)}` : b.cas === 'refus' ? 'il préfère rester où il est' : b.cas === 'pasvu' ? 'tu ne l\'as jamais vu jouer' : b.cas === 'cher' ? `trop cher : ${mv(b.prix)}` : 'confiance trop basse (sous 40)'}</div></div>`; }
+    html += `<p class="legend">Le verdict viendra plus tard : six mois après le rapport, puis ${tranche(K.age).quand}.</p>`;
     $('app').innerHTML = html;
     foot([['Retour à la semaine', () => { finJour(`rapport : ${K.nom}`, 'rapport'); suite(); }]]);
   },
@@ -1409,12 +1574,10 @@ const VUES = {
     const i = D.news.length, L = nouvelle(D, i), K = D.k;
     D.news.push({ d: G.d, L });
     const ton = { 0: 'r', 1: '', 2: 'b' };
-    $('app').innerHTML = `<h1>Des nouvelles ${/^[AEIOUYÉÈÊÂH]/i.test(K.prenom) ? 'd\'' : 'de '}${esc(K.prenom)}</h1><p class="meta">${NEWS[i][1]} chez ${esc(G.club.court)}</p>
-    <div class="card"><div class="who"><div class="ava s">${ini(K)}</div><div><b>${esc(K.nom)}</b><div class="small soft">${K.age} ans · ${K.poste} · signé semaine ${sem(D.rapD)}${D.prix ? ` pour ${virg(R(D.prix * 10) / 10)} M€` : ''}</div></div></div>
-    <p class="small soft" style="margin:8px 0 0">Ton rapport : « ${RECON[D.reco]} », estimation ${D.pot[0]}–${D.pot[1]} · au poste : titulaire ${D.T}, remplaçant ${D.R}</p></div>
-    <div class="card"><ul class="tl">${L.map(l => `<li><span></span><span class="ink ${ton[l[1]] || ''}" style="font-size:20px;line-height:1.2">${esc(l[0])}</span><span></span></li>`).join('')}</ul></div>
-    ${D.news.length > 1 ? `<h3>Ce qu'on t'a déjà dit</h3><div class="card"><ul class="tl">${D.news.slice(0, -1).map((n, j) => `<li><span class="d">S${sem(n.d)}</span><span class="small">${n.L.map(l => esc(l[0])).join(' · ')}</span><span></span></li>`).join('')}</ul></div>` : ''}
-    <p class="small soft">De simples nouvelles : rien ne se compte ici. Le club fera le point à six mois.</p>`;
+    $('app').innerHTML = `${titre(`Des nouvelles ${/^[AEIOUYÉÈÊÂH]/i.test(K.prenom) ? 'd\'' : 'de '}${esc(K.prenom)}`, 'le coach')}<p class="meta">${NEWS[i][1]} chez ${esc(G.club.court)}</p>
+    ${carteJoueur(K, { lab: 'Ton estimation', val: `${D.pot[0]}–${D.pot[1]}`, sous: `${K.age} ans · ${K.poste} · signé semaine ${sem(D.rapD)}${D.prix ? ` pour ${virg(R(D.prix * 10) / 10)} M€` : ''}`, pied: `<div class="small soft" style="margin-top:7px">Ton rapport : « ${RECON[D.reco]} » · au poste : titulaire ${D.T}, remplaçant ${D.R}</div>` })}
+    <div class="card" style="padding:4px 11px"><ul class="tl">${L.map(l => `<li><span class="d" style="color:${['#ffb2a4', '#ffe49d', '#90fbaa'][l[1]] || '#ffe49d'}">${icon(l[0].startsWith('Temps') ? 'clock' : 'whistle', 16)}</span><span class="bd" style="font-size:13px">${esc(l[0])}</span></li>`).join('')}</ul></div>
+    ${D.news.length > 1 ? `<h3>Ce qu'on t'a déjà dit</h3><div class="card" style="padding:4px 11px"><ul class="tl">${D.news.slice(0, -1).map((n, j) => `<li><span class="d">S${sem(n.d)}</span><span class="bd small">${n.L.map(l => esc(l[0])).join(' · ')}</span></li>`).join('')}</ul></div>` : ''}`;
     foot([['Continuer', () => suite()]]);
   },
   six(D) {
@@ -1422,10 +1585,10 @@ const VUES = {
     const avant = G.conf;
     if (!D.six) { const L0 = sixMois(D); D.six = { L: L0, tot: L0.reduce((x, l) => x + l[1], 0) }; conf(D.six.tot, `Six mois : ${D.k.nom}`); }
     const { L, tot } = D.six;
-    $('app').innerHTML = `<h1>Six mois plus tard</h1><p class="meta">Le club refait le point sur ton rapport : ${esc(D.k.nom)}, ${RECON[D.reco]}</p>
-    <div class="card"><div class="who"><div class="ava s">${ini(D.k)}</div><div><b>${esc(D.k.nom)}</b><div class="small soft">${D.k.age} ans · ${D.k.poste} · ${esc(D.k.club)} · rapport rendu semaine ${sem(D.rapD)} · estimation ${D.pot[0]}–${D.pot[1]}</div></div></div></div>
-    <div class="card">${lignesHtml(L)}</div>
-    <div class="verdict ${tot >= 0 ? '' : 'r'}"><div class="ink">confiance du club : ${avant} → ${G.conf}</div><div class="small soft" style="margin-top:4px">Six mois, c'est tôt : ces premiers signes comptent peu. Le vrai verdict tombera ${tranche(D.k.age).quand}.</div></div>`;
+    $('app').innerHTML = `${titre('Six mois après', 'premiers signes')}<p class="meta">Le club refait le point sur ton rapport : ${esc(D.k.nom)}, ${RECON[D.reco]}</p>
+    ${carteJoueur(D.k, { lab: 'Ton estimation', val: `${D.pot[0]}–${D.pot[1]}`, sous: `${D.k.age} ans · ${D.k.poste} · ${esc(D.k.club)} · rapport S${sem(D.rapD)}` })}
+    <div class="card" style="padding:4px 11px">${lignesHtml(L)}</div>
+    <div class="verdict ${tot >= 0 ? '' : 'r'}"><div class="ink">Confiance du club : ${avant} → ${G.conf}</div><div class="small soft" style="margin-top:4px">Six mois, c'est tôt : ces premiers signes comptent peu. Le vrai verdict tombera ${tranche(D.k.age).quand}.</div></div>`;
     foot([['Continuer', () => suite()]]);
   },
   finSaison() {
@@ -1434,11 +1597,17 @@ const VUES = {
     const avant = G.conf;
     const sixL = [];
     for (const D of G.dossiers.filter(D => D.statut === 'rendu' && !D.six)) { S = D; const l = sixMois(D), tot = l.reduce((x, y) => x + y[1], 0); D.six = { L: l, tot }; conf(tot, `Six mois : ${D.k.nom}`); sixL.push([`${D.k.nom} : ${l.map(x => x[0]).join(' ; ')}`, tot]); }
+    const sigL = [];
+    if (!G.sigFait) { G.sigFait = 1; for (const x of G.sig) { const p = ALLP[x.uid], vp = verite(p), [T, Rr] = G.eff[p.poste], top = vp >= T + 3, bon = vp >= Rr;
+      const pts = top ? (x.revu ? 6 : 3) : bon ? (x.revu ? 2 : 1) : -2;
+      sigL.push([`${p.nom} (${p.poste}, ${p.club}) a atteint ${vp} : ${top ? 'une vraie trouvaille, c\'est toi qui l\'as déniché' : bon ? 'un bon joueur pour le poste' : 'pas au niveau'}${x.revu ? '' : ' · jamais revu'}`, pts]);
+      conf(pts, `Signalement : ${p.nom}`); if (top) G.rep = clamp(G.rep + (x.revu ? 3 : 1), 0, 100); } G.sigL = sigL; }
     G.vi = 0; G.c6 = G.conf;
-    $('app').innerHTML = `<h1>Fin de saison</h1><p class="meta">Semaine 44 · le club fait le bilan de tes rapports</p>
-    ${L.length ? `<h3>Demandes restées sans réponse</h3><div class="card">${lignesHtml(L)}</div>` : ''}
-    ${sixL.length ? `<h3>Six mois après, en accéléré</h3><div class="card">${lignesHtml(sixL)}</div>` : ''}
-    <div class="verdict"><div class="ink">confiance du club : ${G.conf}</div><div class="small soft" style="margin-top:4px">Le temps file. Pour chaque rapport, voici ce que le joueur est devenu, quand la réponse à ta question est connue.</div></div>`;
+    $('app').innerHTML = `${titre('Fin de saison', 'bilan')}<p class="meta">Fin septembre · le club fait le bilan de tes rapports</p>
+    ${L.length ? `<h3>Demandes restées sans réponse</h3><div class="card" style="padding:4px 11px">${lignesHtml(L)}</div>` : ''}
+    ${sixL.length ? `<h3>Six mois après, en accéléré</h3><div class="card" style="padding:4px 11px">${lignesHtml(sixL)}</div>` : ''}
+    ${(G.sigL || []).length ? `<h3>Tes signalements</h3><div class="card" style="padding:4px 11px">${lignesHtml(G.sigL)}</div>` : ''}
+    <div class="verdict"><div class="ink">Confiance du club : ${G.conf}</div><div class="small soft" style="margin-top:4px">Voici ce que chaque joueur est devenu.</div></div>`;
     const rendus = G.dossiers.filter(D => D.statut === 'rendu');
     foot([[rendus.length ? 'Les années passent…' : 'Le bilan', () => rendus.length ? ecran('verite', rendus[0]) : ecran('bilan')]]);
   },
@@ -1448,18 +1617,19 @@ const VUES = {
     if (!D.verdict) { D.verdict = { ...j, tot }; conf(tot, `Vérité : ${K.nom}`); G.rep = clamp(G.rep + j.rep, 0, 100); }
     const ok = ATT.filter(([k]) => { const f = fourchette(k); return f && K.v[k] >= f.lo && K.v[k] <= f.hi; }).length, vus = ATT.filter(([k]) => fourchette(k)).length;
     const rendus = G.dossiers.filter(x => x.statut === 'rendu'), i = rendus.indexOf(D), tr = tranche(K.age);
-    $('app').innerHTML = `<h1>${tr.ans}</h1><p class="meta">${esc(K.nom)} · ${K.poste} · ${K.age} ans au moment du rapport · dossier ${i + 1} sur ${rendus.length}</p>
-    <div class="card" style="text-align:center"><div class="small soft">${tr.mot}</div><div class="potv">${j.v}</div>
-    <div style="margin:10px 4px 6px">${bande({ lo: pc(a), hi: pc(b), hw: 0 }, null, pc(j.v))}</div>
-    <div class="small soft">Ta fourchette : ${a} à ${b} · repères du poste : remplaçant ${D.R}, titulaire ${D.T} · ${D.signe === 'nous' ? 'signé chez nous' : 'pas chez nous'}</div></div>
-    <h3>Le club juge ton travail</h3><div class="card">${lignesHtml(D.verdict.L)}</div>
-    <div class="verdict ${tot >= 0 ? '' : 'r'}"><div class="ink">confiance du club : ${tot >= 0 ? '+' : ''}${tot}</div>${j.rep ? `<div class="small soft" style="margin-top:4px">Réputation ${j.rep > 0 ? '+' : ''}${j.rep} : ${j.rep > 0 ? 'une découverte qui joue au-dessus du titulaire' : 'un flop dont la presse parle'}.</div>` : ''}</div>
+    $('app').innerHTML = `${titre(tr.ans, `verdict ${i + 1}/${rendus.length}`)}
+    ${carteJoueur(K, { lab: 'Ton estimation', val: `${a}–${b}`, sous: `${K.age} ans au rapport · ${K.poste} · ${D.signe === 'nous' ? 'signé chez nous' : 'pas chez nous'}` })}
+    <div class="verdict ${j.v >= a && j.v <= b ? '' : 'r'}"><div class="small soft">${tr.mot}</div><div style="font-size:64px;font-weight:900;letter-spacing:-2px;line-height:1">${j.v}</div><span class="scribble">${j.v >= a && j.v <= b ? 'Bien vu !' : j.v > b ? 'Sous-estimé' : 'Surestimé'}</span>
+    <div style="margin:8px 4px 4px">${bande({ lo: pc(a), hi: pc(b), hw: 0 }, null, pc(j.v))}</div>
+    <div class="small soft">Ta fourchette : ${a} à ${b} · repères du poste : remplaçant ${D.R}, titulaire ${D.T}</div></div>
+    <h3>Le club juge ton travail</h3><div class="card" style="padding:4px 11px">${lignesHtml(D.verdict.L)}</div>
+    <div class="verdict ${tot >= 0 ? '' : 'r'}"><div class="ink">Confiance du club : ${tot >= 0 ? '+' : ''}${tot}</div>${j.rep ? `<div class="small soft" style="margin-top:4px">Réputation ${j.rep > 0 ? '+' : ''}${j.rep} : ${j.rep > 0 ? 'une découverte qui joue au-dessus du titulaire' : 'un flop dont la presse parle'}.</div>` : ''}</div>
     <h3>Tes fourchettes face au vrai</h3><p class="small soft" style="margin-top:-4px">${ok} sur ${vus} attributs observés tombent dans ta fourchette (la règle vise environ 8 sur 10). Le trait noir est la vraie valeur.</p>
     ${carteFamilles({ verite: 1 })}
     <h3>Ce que tu ne voyais pas</h3>
     <div class="chars"><div>Traits<b style="font-size:14px;white-space:normal">${K.traits.join(', ') || 'aucun'}</b></div><div>Moral<b style="font-size:14px;white-space:normal">${MORAL[K.moral][0]}</b></div><div>Pied faible<b>${K.pf} / 5</b></div><div>Poste 2<b style="font-size:14px">${K.poste2 || 'aucun'}</b></div><div>Niveau au rapport<b>${K.niveau}</b></div><div>Exigence<b style="font-size:14px;white-space:normal">${EXIGS[K.exig][0]}</b></div></div>
     <h3>Caractère réel</h3>${caractere(true)}
-    ${Object.keys(D.vu).length || D.proposees.length ? `<h3>Tes pistes</h3><div class="card"><ul class="tl">${[...new Set([...D.liste, ...D.proposees])].map(u => ALLP[u]).map(p => `<li><span class="ink ${verite(p) >= D.T + 3 ? 'b' : ''}" style="font-size:24px">${verite(p)}</span><span><b style="font-weight:600">${esc(titreP(p))}</b><br><span class="small soft">${D.proposees.includes(p.uid) ? 'proposé au club' : 'dans ta liste'}${D.vu[p.uid] ? ' · ' + esc(D.vu[p.uid]) : ''}</span></span><span></span></li>`).join('')}</ul></div>` : ''}`;
+    ${Object.keys(D.vu).length || D.proposees.length ? `<h3>Tes pistes</h3><div class="card" style="padding:4px 11px"><ul class="tl">${[...new Set([...D.liste, ...D.proposees])].map(u => ALLP[u]).map(p => `<li><span class="d" style="font-size:14px;${verite(p) >= D.T + 3 ? 'color:#90fbaa' : ''}">${verite(p)}</span><span class="bd"><b>${esc(titreP(p))}</b><small>${D.planB === p.uid ? 'plan B, signé' : D.proposees.includes(p.uid) ? 'plan B' : 'dans ta liste'}${D.vu[p.uid] ? ' · ' + esc(D.vu[p.uid]) : ''}</small></span></li>`).join('')}</ul></div>` : ''}`;
     brancherFamilles({ verite: 1 });
     foot([[i + 1 < rendus.length ? 'Dossier suivant' : 'Le bilan de la saison', () => i + 1 < rendus.length ? ecran('verite', rendus[i + 1]) : ecran('bilan')]]);
   },
@@ -1468,19 +1638,18 @@ const VUES = {
     const justes = rendus.filter(D => D.verdict && D.verdict.L[0][1] > 0).length;
     const offres = Rp >= 70 ? 'Des grands clubs t\'appellent.' : Rp >= 45 ? 'Des clubs du niveau au-dessus te font des offres.' : Rp >= 25 ? 'Des clubs du même niveau te font des offres.' : 'Pas d\'offre d\'un autre club : ta réputation est encore trop faible (25 pour les premières offres).';
     const poste = C >= 75 && Rp >= 30 ? 'Le club te propose le poste de chef scout.' : C < 35 ? 'Le club ne renouvelle pas ton contrat.' : C >= 65 ? 'Le club augmente ton budget de 25 % pour la saison prochaine.' : 'Le club te garde pour une saison de plus.';
-    $('app').innerHTML = `<h1>Bilan de la saison</h1><p class="meta">${esc(G.club.nom)} · ${rendus.length} rapport${rendus.length > 1 ? 's' : ''} rendu${rendus.length > 1 ? 's' : ''} · ${G.euros.toLocaleString('fr-FR')} € dépensés sur ${G.club.budget.toLocaleString('fr-FR')}</p>
+    $('app').innerHTML = `${titre('Bilan de la saison', 'fin')}<p class="meta">${esc(G.club.nom)} · ${rendus.length} rapport${rendus.length > 1 ? 's' : ''} rendu${rendus.length > 1 ? 's' : ''} · ${G.euros.toLocaleString('fr-FR')} € dépensés sur ${G.club.budget.toLocaleString('fr-FR')}</p>
     <div class="chars"><div>Confiance du club<b>50 → ${G.c6} → ${C}</b><span>départ, six mois, vérité</span></div><div>Réputation<b>5 → ${Rp}</b></div><div>Estimations justes<b>${justes} / ${rendus.length}</b></div></div>
-    <div class="verdict ${C >= 50 ? '' : 'r'}" style="margin-top:12px"><div class="ink">${esc(poste)}</div><div class="small soft" style="margin-top:4px">${esc(offres)}</div></div>
+    <div class="verdict ${C >= 50 ? '' : 'r'}" style="margin-top:10px"><div class="ink">${esc(poste)}</div><div class="small soft" style="margin-top:4px">${esc(offres)}</div></div>
     <h3>Tes rapports</h3><div class="card scroll"><table><tr><th>Joueur</th><th class="n">Ton estim.</th><th class="n">Vérité</th><th>Avis</th><th class="n">Pts</th></tr>${rendus.map(D => `<tr><td>${esc(D.k.nom)}<br><span class="small soft">${D.k.poste}, ${D.k.age} ans${D.signe === 'nous' ? ' · signé' : ''}</span></td><td class="n">${D.pot[0]}–${D.pot[1]}</td><td class="n">${D.verdict ? D.verdict.v : '?'}</td><td class="small">${RECON[D.reco]}</td><td class="n">${D.six ? D.six.tot + (D.verdict ? D.verdict.tot : 0) : ''}</td></tr>`).join('')}</table></div>
-    <details style="margin-top:12px"><summary>Le détail de la confiance</summary><div class="card" style="margin-top:8px">${lignesHtml(G.hist)}</div></details>
-    <p class="small soft" style="margin-top:14px">Chaque saison tire de nouveaux joueurs, de nouvelles demandes et un nouvel effectif.</p>`;
+    <h3>Évolution de la confiance</h3><details><summary>Le détail, ligne par ligne</summary><div class="card" style="margin-top:8px;padding:4px 11px">${lignesHtml(G.hist)}</div></details>`;
     foot([['Nouvelle saison', () => ecran('accueil')]]);
   }
 };
 function remplirD(D, t) { const s = S; S = D; const r = remplir(t); S = s; return r; }
 function commencer(club) {
   seed = (Date.now() ^ (Math.random() * 1e9)) % 2147483647 || 7;
-  G = { club, d: 0, euros: 0, conf: 50, rep: 5, dossiers: [], fait: {}, hist: [], eff: {} };
+  G = { club, d: 0, euros: 0, conf: 50, rep: 5, dossiers: [], fait: {}, hist: [], eff: {}, sig: [] };
   for (const p of POSTES) { const T = R(club.T0 + gauss() * 3), Rr = R(T - 4 - rnd() * 7); G.eff[p] = [T, Rr]; }
   for (const p of shuffle(POSTES.slice()).slice(0, 2)) G.eff[p][0] = Math.max(G.eff[p][1] + 2, G.eff[p][0] - 6); // titulaire en fin de contrat : poste à pourvoir
   G.demandes = genDemandes();
@@ -1491,12 +1660,12 @@ function commencer(club) {
 const pc = v => (v - 40) / 59 * 100;
 function curseur() {
   const K = S.k, nf = niveauFourchette(K.poste), [T, Rr] = repere(S), tr = tranche(K.age);
-  return `<div class="card"><p style="margin:0"><b>${tr.q}</b></p>
-  <p class="small soft" style="margin:2px 0 8px">${K.age} ans : réponse ${tr.quand}. Place ton estimation, puis choisis ta marge. Plus elle est serrée, plus tu gagnes si tu as raison. S'il fait moins bien : −10. S'il fait mieux : rien jusqu'à 5 points au-dessus, −5 jusqu'à 10, −10 au-delà.</p>
+  return `<div class="card"><p style="margin:0" class="small"><b>${tr.q}</b></p>
+  <p class="legend" style="margin:2px 0 8px">Réponse ${tr.quand}. Marge serrée : plus de points si tu as raison.</p>
   <div class="potv" id="pv"></div>
   <div class="dual"><div class="tr"></div><div class="fi" id="pf"></div><span class="now" style="left:${pc((nf[0] + nf[1]) / 2)}%" title="son niveau aujourd'hui"></span><input type="range" id="pc" min="42" max="97" value="${S.potC}" aria-label="Ton estimation"></div>
-  <div class="ech"><span style="left:${pc(Rr)}%"><b>${Rr}</b>rempl.</span><span style="left:${pc(T)}%"><b>${T}</b>titulaire</span></div>
-  <div class="small soft" style="margin:4px 0 8px">Le petit trait : son niveau aujourd'hui (${nf[0]}–${nf[1]}). Repères : l'effectif de ${esc(G.club.court)} à ce poste.</div>
+  <div class="ech"><span class="lo" style="left:${pc(Rr)}%"><b>${Rr}</b>rempl.</span><span class="hi" style="left:${pc(T)}%"><b>${T}</b>titulaire</span></div>
+  <div class="small soft" style="margin:4px 0 8px">Petit trait : son niveau aujourd'hui (${nf[0]}–${nf[1]}).</div>
   <div class="seg4" id="marge" style="grid-template-columns:1fr 1fr 1fr">${[[5, 'Sûr', '+8'], [10, 'Assez sûr', '+4'], [15, 'Prudent', '+1']].map(([m, nm, g]) => `<button data-m="${m}" class="${S.potM === m ? 'on' : ''}"><b>${nm}</b><span>±${m} · ${g} si juste</span></button>`).join('')}</div></div>`;
 }
 function brancherCurseur() {
@@ -1505,7 +1674,7 @@ function brancherCurseur() {
     S.potC = +c.value;
     const x = clamp(S.potC - S.potM, 40, 99), y = clamp(S.potC + S.potM, 40, 99);
     S.pot = [x, y];
-    $('pv').textContent = x + ' – ' + y;
+    $('pv').innerHTML = `<div><small>Minimum</small><b>${x}</b></div><span>—</span><div><small>Maximum</small><b>${y}</b></div>`;
     $('pf').style.left = pc(x) + '%';
     $('pf').style.width = (pc(y) - pc(x)) + '%';
   };
