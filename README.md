@@ -60,6 +60,29 @@ Entretiens variés : trois lieux par personne, une scène qui change l'humeur, p
 tirés de la nationalité, secrets différents. Les joueurs viennent de 12 pays et 10 championnats (clubs réels, joueurs
 inventés), à 8 postes de champ.
 
+### Interface V6 Premium (décembre 2026)
+
+Charte V6 Premium (pétrole/anthracite, jade, ambre), textes plus gros et plus courts, pensée pour 390 × 664 et 390 × 844.
+Barre basse à quatre onglets : **Bureau** (accueil) · **Aujourd'hui** · **Demandes** · **Réseau**. Elle disparaît pendant
+un match, un entretien, un rapport et les épilogues. « Retour » en haut à gauche, sans flèche.
+
+| Fonction | État |
+|---|---|
+| Choisir 1 à 3 candidats parmi les 3 noms du club, avec un principal (★) | fonctionnel |
+| Chaque candidat actif a sa propre fiche, ses matchs, son résumé vidéo, ses 3 entretiens | fonctionnel |
+| Comparaison des candidats sur une même échelle (brouillard, repères titulaire et remplaçant) ; 1 seul actif : fiche directe | fonctionnel |
+| Changer de principal, écarter, réactiver, ajouter une piste (3 actifs au plus) : gratuit, sans perdre de journée | fonctionnel |
+| Élargir la recherche : 1 journée, une fois par semaine et par demande | fonctionnel (règle existante) |
+| Rapport sur la demande et sur le principal ; plan B parmi les joueurs déjà vus jouer | fonctionnel |
+| Signaler au club un joueur repéré en match (un par semaine) | fonctionnel (règle existante) |
+| Terrain 2D compact : seul le joueur observé, son numéro et le ballon | fonctionnel |
+| Bureau → Joueurs suivis : recherche, filtres poste / âge / statut, tri, fiche d'archive | fonctionnel pour la saison en cours |
+| Réseau : contacts rencontrés en entretien, indices non confirmés et confidences, avec leur fiabilité | fonctionnel (données réelles des entretiens) |
+| Réseau : contacts qui appellent d'eux-mêmes, rumeurs du mercato | à concevoir (signalé à l'écran) |
+| Bureau → Carrière : saison en cours et saisons jouées dans la session | fonctionnel ; progression du scout à concevoir |
+| Bureau → Offres d'emploi, changement de club | démonstration (signalé à l'écran) |
+| Historique d'un joueur sur plusieurs saisons | à concevoir : le prototype ne simule qu'une saison |
+
 ### Plan B et signalements
 
 - **Plan B** : dans le rapport, on choisit au plus un nom de sa liste, déjà vu jouer. Si le joueur recommandé ne signe
@@ -72,9 +95,9 @@ inventés), à 8 postes de champ.
 
 ### Test rapide
 
-Ajouter `#rapide` à l'adresse pour des matchs 8 fois plus rapides. Le bouton « debug » en haut à droite permet de
+Ajouter `#rapide` à l'adresse pour des matchs 8 fois plus rapides. Le lien « Outils de test » en bas du Bureau et d'Aujourd'hui permet de
 passer un jour, d'aller au lundi suivant ou à la prochaine échéance, de rendre les dossiers ouverts en rapport
-automatique, ou de sauter à la fin de saison. Il ne montre jamais la vérité d'un joueur. Pendant un match, « ⏩ Tout »
+automatique, ou de sauter à la fin de saison. Il ne montre jamais la vérité d'un joueur. Pendant un match, « Tout »
 affiche toutes les actions d'un coup.
 
 ### Simplifications du prototype
