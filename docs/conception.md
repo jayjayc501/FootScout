@@ -640,6 +640,8 @@ Football Manager ou de jeux d'agent.
 - Les écarts de ±3 autour du titulaire sont-ils les bons ?
 - Que se passe-t-il quand la confiance du club tombe très bas (renvoi, rétrogradation) ?
 - Le public visé : fans de Football Manager, ou fans de foot qui n'y ont jamais joué ?
+- Le jeu manque de frisson, surtout dans un petit club : pistes notées dans [pistes-challenge.md](pistes-challenge.md)
+  (à creuser, rien de décidé).
 
 ---
 
