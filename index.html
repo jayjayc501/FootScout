@@ -177,6 +177,15 @@ details.more .in{padding:0 14px 14px}
 /* listes */
 .lines .e{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #3A5151;min-height:52px}
 .lines .e:last-child{border-bottom:0}
+.lines .e.mk{cursor:pointer;border-radius:10px}
+.lines .e.mk:active{background:#ffffff0d}
+.lines .e.mk.on{background:#F1C58C14}
+.lines .e.mk.on .x{color:#FFE7C4}
+.argc{display:block;width:100%;text-align:left;margin:0 0 8px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:inherit}
+.argc b{display:block;font-size:16px;line-height:1.3}
+.argc small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.argc.f3{border-color:#58D49799}.argc.f2{border-color:#F1C58C80}
+.argc:disabled{opacity:.4}
 .lines .e .d{flex:none;min-width:44px;font-weight:800;color:#a7c6b3;font-size:15px}
 .lines .e .x{flex:1;min-width:0;font-size:16px;line-height:1.3}
 .lines .e .x small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
@@ -325,9 +334,9 @@ const NATS = {
   be: { pays: 'la Belgique', sel: 'les Diables rouges', villes: ['Liège', 'Anvers', 'Charleroi', 'Gand'], pre: ['Maxime', 'Jarne', 'Senne', 'Noa', 'Arthur'], nom: ['Peeters', 'Janssens', 'Dubois', 'Claes', 'Lemaire'] }
 };
 const LIGUES = {
-  N: { nom: 'National', pays: 'fr', langue: 'français', niv: 58, nats: ['fr', 'fr', 'fr', 'sn', 'ci', 'ma'], clubs: ['FC Rouen 1899', 'US Orléans', 'FC Versailles', 'Stade Briochin', 'US Concarneau', 'Nîmes Olympique', 'FC Sochaux-Montbéliard', 'QRM', 'Paris 13 Atletico', 'LB Châteauroux'] },
-  L2: { nom: 'Ligue 2', pays: 'fr', langue: 'français', niv: 64, nats: ['fr', 'fr', 'fr', 'sn', 'ci', 'ma', 'gh'], clubs: ['Grenoble Foot 38', 'Stade Lavallois', 'Amiens SC', 'SC Bastia', 'Rodez AF', 'EA Guingamp', 'Pau FC', 'AS Saint-Étienne', 'Clermont Foot', 'Red Star FC'] },
-  L1: { nom: 'Ligue 1', pays: 'fr', langue: 'français', niv: 75, nats: ['fr', 'fr', 'sn', 'ci', 'ma', 'br', 'be'], clubs: ['LOSC Lille', 'Stade Rennais', 'RC Lens', 'OGC Nice', 'Olympique Lyonnais', 'RC Strasbourg', 'Toulouse FC', 'FC Nantes', 'Stade Brestois'] },
+  N: { nom: 'Ligue 3', pays: 'fr', langue: 'français', niv: 58, nats: ['fr', 'fr', 'fr', 'sn', 'ci', 'ma'], clubs: ['FC Rouen 1899', 'SM Caen', 'Amiens SC', 'US Orléans', 'FC Versailles', 'SC Bastia', 'Valenciennes FC', 'US Concarneau', 'Le Puy Foot', 'FC Fleury 91'] },
+  L2: { nom: 'Ligue 2', pays: 'fr', langue: 'français', niv: 64, nats: ['fr', 'fr', 'fr', 'sn', 'ci', 'ma', 'gh'], clubs: ['Grenoble Foot 38', 'FC Annecy', 'AS Saint-Étienne', 'Clermont Foot', 'Stade Lavallois', 'Rodez AF', 'EA Guingamp', 'Pau FC', 'Red Star FC', 'FC Sochaux-Montbéliard'] },
+  L1: { nom: 'Ligue 1', pays: 'fr', langue: 'français', niv: 75, nats: ['fr', 'fr', 'sn', 'ci', 'ma', 'br', 'be'], clubs: ['LOSC Lille', 'Stade Rennais', 'RC Lens', 'OGC Nice', 'Olympique Lyonnais', 'RC Strasbourg', 'Toulouse FC', 'AS Monaco', 'Stade Brestois'] },
   LP2: { nom: 'Liga 2', pays: 'pt', langue: 'portugais', niv: 62, nats: ['pt', 'pt', 'br', 'gh', 'sn'], clubs: ['Leixões SC', 'CD Feirense', 'Académico de Viseu', 'SCU Torreense', 'FC Penafiel', 'UD Oliveirense', 'FC Paços de Ferreira'] },
   LP: { nom: 'Liga Portugal', pays: 'pt', langue: 'portugais', niv: 71, nats: ['pt', 'pt', 'br', 'br', 'sn', 'gh', 'es'], clubs: ['FC Famalicão', 'SC Braga', 'Vitória SC', 'Gil Vicente', 'Moreirense FC', 'Rio Ave FC', 'Casa Pia AC', 'Estoril Praia', 'FC Arouca'] },
   BE: { nom: 'Pro League', pays: 'be', langue: 'français', niv: 70, nats: ['be', 'be', 'nl', 'fr', 'ci', 'gh', 'ma'], clubs: ['Club Brugge', 'KRC Genk', 'Royal Antwerp', 'KAA Gent', 'Standard de Liège', 'Union Saint-Gilloise', 'Sporting Charleroi'] },
@@ -337,15 +346,15 @@ const LIGUES = {
   BL: { nom: 'Bundesliga', pays: 'de', langue: 'allemand', niv: 79, nats: ['de', 'de', 'fr', 'nl', 'ci', 'be'], clubs: ['Bayer Leverkusen', 'RB Leipzig', 'Eintracht Francfort', 'VfB Stuttgart', 'SC Fribourg', 'Borussia Dortmund'] }
 };
 const CLUBS = [
-  { id: 'rouen', nom: 'FC Rouen 1899', court: 'Rouen', ville: 'Rouen', pays: 'fr', div: 'National', T0: 58, budget: 3000, maxT: 0.4, prestige: 0.3, rivaux: ['US Orléans', 'FC Versailles', 'Nîmes Olympique'], prestR: 0.35, feed: [['N', 0.65], ['L2', 0.35]],
-    desc: 'Troisième division française. Petit budget de déplacements, joueurs de National et de Ligue 2.' },
-  { id: 'grenoble', nom: 'Grenoble Foot 38', court: 'Grenoble', ville: 'Grenoble', pays: 'fr', div: 'Ligue 2', T0: 64, budget: 6000, maxT: 2, prestige: 0.42, rivaux: ['AS Saint-Étienne', 'Amiens SC', 'Clermont Foot'], prestR: 0.5, feed: [['N', 0.3], ['L2', 0.5], ['BE', 0.2]],
-    desc: 'Deuxième division française. On vise des joueurs de National et de Ligue 2, parfois en Belgique.' },
-  { id: 'famalicao', nom: 'FC Famalicão', court: 'Famalicão', ville: 'Famalicão', pays: 'pt', div: 'Liga Portugal, milieu de tableau', T0: 70, budget: 8000, maxT: 5, prestige: 0.5, rivaux: ['Benfica B', 'SC Braga', 'Vitória SC'], prestR: 0.72, feed: [['LP2', 0.4], ['LP', 0.4], ['BE', 0.2]],
+  { id: 'rouen', nom: 'FC Rouen 1899', court: 'Rouen', ville: 'Rouen', pays: 'fr', div: 'Ligue 3', T0: 58, budget: 3000, maxT: 0.4, prestige: 0.3, rivaux: ['SM Caen', 'Amiens SC', 'FC Versailles'], prestR: 0.4, feed: [['N', 0.65], ['L2', 0.35]],
+    desc: 'Troisième division française. Petit budget de déplacements, joueurs de Ligue 3 et de Ligue 2. Rivaux : Caen (le derby normand), Amiens, Versailles.' },
+  { id: 'grenoble', nom: 'Grenoble Foot 38', court: 'Grenoble', ville: 'Grenoble', pays: 'fr', div: 'Ligue 2', T0: 64, budget: 6000, maxT: 2, prestige: 0.42, rivaux: ['FC Annecy', 'AS Saint-Étienne', 'Clermont Foot'], prestR: 0.5, feed: [['N', 0.3], ['L2', 0.5], ['BE', 0.2]],
+    desc: 'Deuxième division française. On vise des joueurs de Ligue 3 et de Ligue 2, parfois en Belgique. Rivaux : Annecy (le derby des Alpes), Saint-Étienne, Clermont.' },
+  { id: 'famalicao', nom: 'FC Famalicão', court: 'Famalicão', ville: 'Famalicão', pays: 'pt', div: 'Liga Portugal, milieu de tableau', T0: 70, budget: 8000, maxT: 5, prestige: 0.5, rivaux: ['Vitória SC', 'SC Braga', 'Gil Vicente', 'Moreirense FC'], prestR: 0.68, feed: [['LP2', 0.4], ['LP', 0.4], ['BE', 0.2]],
     desc: 'Première division portugaise. Club d\'achat-revente : des jeunes de Liga 2 à faire grandir.' },
-  { id: 'lille', nom: 'LOSC Lille', court: 'Lille', ville: 'Lille', pays: 'fr', div: 'Ligue 1, haut de tableau', T0: 77, budget: 20000, maxT: 30, prestige: 0.72, rivaux: ['Olympique Lyonnais', 'Stade Rennais', 'RC Lens'], prestR: 0.72, feed: [['L1', 0.3], ['BE', 0.3], ['NL', 0.2], ['LP', 0.2]],
+  { id: 'lille', nom: 'LOSC Lille', court: 'Lille', ville: 'Lille', pays: 'fr', div: 'Ligue 1, haut de tableau', T0: 77, budget: 20000, maxT: 30, prestige: 0.72, rivaux: ['RC Lens', 'Olympique Lyonnais', 'AS Monaco'], prestR: 0.74, feed: [['L1', 0.3], ['BE', 0.3], ['NL', 0.2], ['LP', 0.2]],
     desc: 'Haut de tableau de Ligue 1. On cherche en France, en Belgique, aux Pays-Bas et au Portugal.' },
-  { id: 'liverpool', nom: 'Liverpool FC', court: 'Liverpool', ville: 'Liverpool', pays: 'en', div: 'Premier League', T0: 86, budget: 60000, maxT: 150, prestige: 0.97, rivaux: ['Chelsea', 'Arsenal', 'Real Madrid', 'Bayern Munich'], prestR: 0.95, feed: [['PL', 0.3], ['LL', 0.2], ['BL', 0.2], ['NL', 0.15], ['LP', 0.15]],
+  { id: 'liverpool', nom: 'Liverpool FC', court: 'Liverpool', ville: 'Liverpool', pays: 'en', div: 'Premier League', T0: 86, budget: 60000, maxT: 150, prestige: 0.97, rivaux: ['Manchester United', 'Manchester City', 'Arsenal', 'Everton'], prestR: 0.93, feed: [['PL', 0.3], ['LL', 0.2], ['BL', 0.2], ['NL', 0.15], ['LP', 0.15]],
     desc: 'Un géant européen. Gros budget, l\'Europe entière à parcourir, une barre placée très haut.' }
 ];
 const EXIGS = [
@@ -355,12 +364,16 @@ const EXIGS = [
   ['un bon salaire', 'Je ne vais pas mentir : le salaire compte. Ma famille compte sur moi.', 'L\'argent compte, on ne va pas vous mentir.']
 ];
 
-/* ---------- le temps : 46 semaines, de S1 (début juillet) à S46 (mi-mai) ---------- */
-const TREVES = [11];
-const FIN = 13 * 7; // lundi de S14, début octobre : bilan
+/* ---------- le temps : 46 semaines, de S1 (début juillet) à S46 (mi-mai) ----------
+   On ne joue jour par jour que les deux mercatos ; le reste de la saison passe en accéléré, avec un résumé. */
+const TREVES = [11, 15, 20, 38];
+const FIN = 46 * 7; // lundi de S47, mi-mai : bilan
+const FENETRES = [{ nom: 'Mercato d\'été', de: 0, a: 63 }, { nom: 'Mercato d\'hiver', de: 182, a: 210 }];
+const fenetre = d => FENETRES.find(f => d >= f.de && d < f.a);
+const NB_SAISONS = 2;
 const JN = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'], JL = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
 const sem = d => Math.floor(d / 7) + 1;
-const periode = s => s <= 5 ? 'Mercato, préparation' : s <= 9 ? 'Mercato, championnat' : s <= 13 ? 'Mercato fermé' : 'Fin de saison';
+const periode = s => s <= 9 ? 'Mercato d\'été' : s <= 26 ? 'Saison, en accéléré' : s <= 30 ? 'Mercato d\'hiver' : 'Fin de saison, en accéléré';
 const DIST = { region: ['ta région', 80], pays: ['même pays', 220], europe: ['à l\'étranger', 450] };
 const H = (a, b) => { let x = (Math.imul(a, 73856093) ^ Math.imul(b + 7, 19349663)) >>> 0; x = Math.imul(x ^ (x >>> 13), 1274126177) >>> 0; return (x ^ (x >>> 16)) >>> 0; };
 const quand = d => { const n = d - G.d; return n <= 0 ? (n === 0 ? 'aujourd\'hui' : `en retard de ${-n} j`) : `dans ${n} j (${JL[d % 7]} S${sem(d)})`; };
@@ -407,15 +420,40 @@ function genJoueur(o) {
   const J = { nk, uid: ++UID, prenom, nom: `${prenom} ${pick(N.nom)}`, age, poste, poste2: rnd() < 0.5 ? pick(POSTE2[poste]) : null, nat: N, lg: o.lg,
     club: pick(L.clubs.filter(c => c !== G.club.nom)), v, h, pot, niveau: nv, traits, moral, pf: 1 + Math.floor(rnd() * 5), fort: gaucher ? 'gauche' : 'droit', faible: gaucher ? 'droit' : 'gauche',
     num: 2 + Math.floor(rnd() * 27), ville: pick(N.villes), exig: Math.floor(rnd() * EXIGS.length) };
+  // la pépite : rare (un sur 28 parmi les 21 ans et moins, environ un joueur sur quarante en tout), un vrai potentiel
+  // très au-dessus du titulaire du club, caché derrière un masque qui fait baisser ce que tout le monde voit (et donc sa cote)
+  if (age <= 21 && G.eff[poste] && rnd() < 1 / 28) {
+    const mq = pick(Object.keys(MASQUES));
+    J.pep = { masque: mq };
+    if (mq === 'moral') J.moral = 'deprime';
+    if (mq === 'corps') { J.v.pui = clamp(J.v.pui - 12, 20, 97); J.v.vit = clamp(J.v.vit - 6, 20, 97); J.niveau = R(niveau(J.v, poste)); }
+    if (mq === 'poste') J.poste2 = J.poste2 || pick(POSTE2[poste]);
+    if (mq === 'contexte') J.ctx = 1;
+    J.pot = clamp(G.eff[poste][0] + 12 + Math.floor(rnd() * 6), J.niveau + 10, 97);
+  } else if (rnd() < 0.06) J.ctx = 1; // équipe faible, sans rien cacher
+  J.profil = profilDe(J);
   J.dist = L.pays === G.club.pays ? (rnd() < 0.45 ? 'region' : 'pays') : 'europe';
   J.val = valeur(J);
-  const m = 8 + Math.floor(rnd() * 14), b = Math.floor(rnd() * (ATTQ.includes(poste) ? 7 : 2)), pd = Math.floor(rnd() * 5);
+  const m = 8 + Math.floor(rnd() * 14), b = Math.floor(rnd() * (ATTQ.includes(poste) ? 7 : 2)), pd = Math.floor(rnd() * 5) + (J.pep && J.pep.masque === 'corps' ? 3 : 0);
   Object.assign(J, { m, b, pd });
   J.stat = `${LIGUES[o.lg].nom} · ${m} matchs, ${b} but${b > 1 ? 's' : ''}, ${pd} passe${pd > 1 ? 's' : ''} déc. · cote ≈ ${mv(J.val)}`;
   ALLP[J.uid] = J;
   return J;
 }
 const titreP = p => `${p.nom}, ${p.age} ans, ${p.poste} · ${p.club}`;
+
+/* ---------- la pépite : le masque et le geste qui la trahit ---------- */
+const MASQUES = { poste: ['Mal placé', 'Il jouait hors de son meilleur poste.'], moral: ['Moral cassé', 'Un deuil l\'éteignait : tout ce qu\'on voyait était en dessous de lui.'], corps: ['Corps en retard', 'Petit et frêle, il n\'avait pas fini de grandir.'], contexte: ['Mauvais contexte', 'Dans une équipe faible, le ballon ne venait jamais.'] };
+const ECLAIR = ['contrôle orienté de l\'extérieur, il élimine deux joueurs d\'un seul geste : le stade se tait', 'voit une passe que personne n\'a vue, à travers trois lignes', 'accélération foudroyante, il laisse tout le monde sur place', 'pris à trois, il ressort le ballon d\'une roulette, sans regarder', 'frappe sans élan de 30 mètres, sous la barre', 'tacle glissé, se relève et relance dans la même foulée'];
+const MASQUE_NOTE = { poste: ['quand son coach le fait monter d\'un cran, il change de visage', 'app'], moral: ['tête basse… puis un éclair, et il retombe dans son coin', 'dri'], corps: ['le plus petit du terrain, mais il ne perd pas un ballon', 'sf'], contexte: ['appel parfait dans le dos, le ballon ne vient pas', 'app'] };
+const cleDe = p => Object.entries(POIDS[p]).sort((a, b) => b[1] - a[1])[0][0];
+function eclairs(K, vid) {
+  const L = [], k = cleDe(K.poste);
+  if (rnd() < (K.pep ? 0.65 : 0.06)) L.push({ k, ti: 3, eclair: 1, txt: pick(ECLAIR), tags: [['Geste rare', 'pos']], apply: () => { S.obs[k].push(K.pep ? K.pot - 4 + gauss() * 4 : K.v[k] + 8); S.vuMatch.push(k); } });
+  const m = K.pep ? K.pep.masque : !vid && rnd() < 0.05 ? pick(Object.keys(MASQUE_NOTE)) : null;
+  if (m && (!K.pep || rnd() < 0.5)) { const [txt, kk] = MASQUE_NOTE[m]; L.push({ txt, tags: [[AN[kk] + ' ?', 'amb']], apply: () => {}, pic: 'oeil' }); }
+  return L;
+}
 
 /* ---------- les matchs : un vrai calendrier par championnat ----------
    Chaque semaine, une journée : tous les clubs du championnat jouent entre eux (tableau « en cercle »),
@@ -456,7 +494,8 @@ function matchDe(J, d) {
 }
 
 /* ---------- les demandes du club : beaucoup au mercato, peu mais longues en saison ---------- */
-const DEM = [[1, 2], [1, 2], [2, 1], [3, 2], [5, 2], [6, 2], [7, 2], [10, 3]];
+// [semaine d'arrivée, semaines pour répondre] : cinq demandes l'été, trois l'hiver, toutes à rendre avant la fin du mercato
+const DEM = [[1, 2], [1, 2], [2, 2], [4, 3], [6, 3], [27, 2], [27, 2], [28, 2]];
 const TYPES = {
   normal: [p => `Un ${NOMPOSTE[p]}`, [18, 31], 0],
   jeune: [p => `Un jeune ${NOMPOSTE[p]} pour l'avenir, 20 ans au plus`, [17, 20], 0],
@@ -469,15 +508,17 @@ function genDemandes() {
   return DEM.map(([s, dl], i) => {
     const faibles = POSTES.slice().sort((a, b) => (G.eff[a][0] + rnd() * 8) - (G.eff[b][0] + rnd() * 8)).filter(p => p !== prev);
     const poste = prev = faibles[Math.floor(rnd() * 4)];
-    return { id: i + 1, s, ech: (s - 1 + dl) * 7, poste, type: types[i], impose: rnd() < 0.3 };
+    return { id: (G.saison - 1) * 100 + i + 1, s, ech: (s - 1 + dl) * 7, poste, type: types[i], impose: rnd() < 0.3 };
   });
 }
 function creerDossier(dem) {
   const [T, Rr] = G.eff[dem.poste], ty = TYPES[dem.type];
   const centre = { jeune: T - 2, titulaire: T + 1, remplacant: Rr + 2, normal: T - 2 }[dem.type];
   const cands = Array.from({ length: dem.impose ? 1 : 3 }, () => genJoueur({ lg: feeder(), poste: dem.poste, age: ty[1][0] + Math.floor(rnd() * (ty[1][1] - ty[1][0] + 1)), cible: centre + gauss() * 11 }));
-  const D = { id: dem.id, dem, titre: ty[0](dem.poste), cands, k: null, actifs: [], star: null, ecartes: [], arch: {}, arr: (dem.s - 1) * 7, ech: dem.ech, statut: 'nouveau', prosp: {}, liste: [], vu: {}, vuVid: {}, proposees: [], rival: pick(G.club.rivaux) };
+  const D = { id: dem.id, saison: G.saison, dem, titre: ty[0](dem.poste), cands, k: null, actifs: [], star: null, ecartes: [], arch: {}, arr: (dem.s - 1) * 7, ech: dem.ech, statut: 'nouveau', prosp: {}, liste: [], vu: {}, vuVid: {}, mq: {}, parti: {}, proposees: [], rival: pick(G.club.rivaux) };
   cands.forEach(c => { c.ds = D.id; D.prosp[c.uid] = c; });
+  // la course : un scout rival vise parfois le meilleur des noms proposés, et peut le faire signer avant ton rapport
+  if (!dem.impose && rnd() < 0.4) { const u = cands.slice().sort((a, b) => verite(b) - verite(a))[0].uid; D.course = { u, d: D.arr + 6 + Math.floor(rnd() * 7), club: D.rival, su: 0, fini: 0 }; }
   DS[D.id] = D; G.dossiers.push(D);
   if (dem.impose) ouvrirDossier(D, [cands[0].uid]);
   return D;
@@ -491,7 +532,7 @@ function ouvrirDossier(D, uids, star) {
 // ce que le scout sait d'un candidat : propre à chaque joueur
 function etatNeuf(D, J) {
   const e = { obs: Object.fromEntries(ATT.map(a => [a[0], []])), prev: {}, vuMatch: [], hobs: Object.fromEntries(HORS.map(a => [a[0], []])), tr: {}, moralSu: false, moralSignes: 0, exig: false, poste2Su: false, piedVu: 0,
-    trust: { joueur: 2.5, parents: 2.5, coach: 2.5 }, vus: [], journal: [], secrets: {}, entretiens: [], potC: G.eff[J.poste][0], potM: 10, pot: null, faitVideo: 0, sens: {}, humeur: {}, scene: {}, carnet: [] };
+    trust: { joueur: 2.5, parents: 2.5, coach: 2.5 }, vus: [], journal: [], secrets: {}, entretiens: [], potC: G.eff[J.poste][0], potM: 10, pot: null, faitVideo: 0, sens: {}, humeur: {}, scene: {}, carnet: [], rivInfo: null };
   for (const [id, P] of Object.entries(PERS)) { const tops = [...new Set(P.q.map(q => q[2]))]; e.sens[id] = shuffle(tops).slice(0, 2); e.humeur[id] = (rnd() - 0.5) * 0.5; e.scene[id] = Math.floor(rnd() * SCENES[id].length); }
   if (J.nk !== LIGUES[J.lg].pays) e.scene.parents = 2; // famille restée au pays : en visio
   e.prefs = Object.fromEntries(Object.keys(PERS).map(id => [id, pick(['foot', 'perso', 'direct'])]));
@@ -710,10 +751,58 @@ const PERS = {
   joueur: { fiab: 0.6, biais: 'Minimise ses défauts', moi: 1,
     q: [['D', 'Tu te vois où dans deux ans ?', 'amb'], ['I', 'Comment se passent les entraînements ?', 'ser'], ['A', 'Tu te sens bien ici, loin de {ville} ?', 'moral'], ['D', 'Qu\'est-ce qu\'il te faut pour signer chez nous ?', 'exig'], ['I', 'Ton coach te parle souvent après les matchs ?', 'hum'], ['A', 'Ta famille te soutient dans tout ça ?', 'ent'], ['D', 'Tu as déjà eu des blessures ?', 'fragile'], ['I', 'Ça t\'arrive de t\'énerver sur le terrain ?', 'dis'], ['A', 'Tu t\'es fait des amis au club ?', 'ada']] },
   parents: { fiab: 0.7, biais: 'Cachent une blessure 1 fois sur 2', moi: 0,
-    q: [['A', 'Comment va {prenom}, en ce moment ?', 'moral'], ['I', 'Il était comment, petit ?', 'ser'], ['D', 'Combien voulez-vous pour qu\'il signe ?', 'ent'], ['A', 'Qu\'est-ce qui compte pour vous dans son choix ?', 'exig'], ['I', 'Il écoute ses entraîneurs ?', 'dis'], ['D', 'Est-ce qu\'il se blesse souvent ?', 'fragile'], ['I', 'Il a la tête sur les épaules ?', 'hum'], ['A', 'Il s\'est bien habitué à {club} ?', 'ada']] },
+    q: [['A', 'Comment va {prenom}, en ce moment ?', 'moral'], ['I', 'Il était comment, petit ?', 'ser'], ['D', 'Combien voulez-vous pour qu\'il signe ?', 'ent'], ['A', 'Qu\'est-ce qui compte pour vous dans son choix ?', 'exig'], ['I', 'Il écoute ses entraîneurs ?', 'dis'], ['D', 'Est-ce qu\'il se blesse souvent ?', 'fragile'], ['I', 'Il a la tête sur les épaules ?', 'hum'], ['A', 'Il s\'est bien habitué à {club} ?', 'ada'], ['A', 'Il a beaucoup changé, ces derniers temps ?', 'cache']] },
   coach: { fiab: 0.8, biais: 'Information dépassée 3 fois sur 10', moi: 0,
-    q: [['D', 'Quel est son vrai point faible ?', 'tneg'], ['I', 'Il bosse à l\'entraînement ?', 'ser'], ['I', 'Il peut jouer à un autre poste ?', 'poste'], ['A', 'Qu\'est-ce qui le rend unique ?', 'tpos'], ['D', 'Il a déjà posé problème ?', 'dis'], ['I', 'Comment il a réagi à son dernier contrat ?', 'hum'], ['A', 'Il rêve de quoi, ce garçon ?', 'amb']] }
+    q: [['D', 'Quel est son vrai point faible ?', 'tneg'], ['I', 'Il bosse à l\'entraînement ?', 'ser'], ['I', 'Il peut jouer à un autre poste ?', 'poste'], ['A', 'Qu\'est-ce qui le rend unique ?', 'tpos'], ['D', 'Il a déjà posé problème ?', 'dis'], ['I', 'Comment il a réagi à son dernier contrat ?', 'hum'], ['A', 'Il rêve de quoi, ce garçon ?', 'amb'], ['I', 'Qu\'est-ce que les autres ne voient pas chez lui ?', 'cache']] }
 };
+/* ---------- l'entretien change selon le joueur : sa situation, qui l'accompagne, ce qu'il cache ---------- */
+const PROFILS = {
+  timide: { vu: 'Très jeune, il viendra avec son père',
+    intro: { joueur: 'Son père est venu aussi. Il s\'assoit à côté de {prenom}, qui répond en regardant ses chaussures. Le père finit ses phrases.' },
+    q: { joueur: [['A', 'Et toi, {prenom}, tu en penses quoi, vraiment ?', 'voix'], ['D', 'Monsieur, qu\'est-ce que vous attendez de nous, concrètement ?', 'pere']], parents: [['D', 'C\'est vous qui décidez pour lui ?', 'pere']] },
+    imp: { joueur: ['Avant ta première question, le père pose les mains sur la table : « On parle d\'abord de l\'argent. »', -0.25] } },
+  star: { vu: 'Il ne se déplace pas sans son agent',
+    intro: { joueur: '{prenom} arrive avec vingt minutes de retard, suivi de son agent, {agent}, qui pose deux téléphones sur la table et commande pour tout le monde.' },
+    q: { joueur: [['D', 'Pourquoi c\'est ton agent qui répond ?', 'agent'], ['I', 'Qu\'est-ce qui te ferait vraiment choisir un club ?', 'vraiexig']], coach: [['I', 'Il est facile à gérer, au quotidien ?', 'caprice']] },
+    imp: { joueur: ['{agent} coupe ta première phrase : « On a peu de temps. D\'autres clubs attendent. »', -0.25] } },
+  blesse: { vu: 'Il sort d\'une période compliquée',
+    intro: { joueur: '{prenom} arrive en boitant légèrement. Il s\'assoit vite, comme pour que tu ne remarques rien.' },
+    q: { joueur: [['A', 'Tu boites un peu, non ? Ça va ?', 'boite']], coach: [['D', 'Il était à l\'infirmerie cette semaine ?', 'infirmerie']] },
+    imp: { coach: ['Il raccroche son téléphone : « Le médecin. {prenom} s\'est fait mal ce matin. Rien de grave, paraît-il. »', 0] } },
+  exile: { vu: 'Loin de chez lui',
+    intro: { joueur: 'Il parle de {ville} toutes les trois phrases. Sur son téléphone, le fond d\'écran est une photo de famille.' },
+    q: { joueur: [['A', 'Qu\'est-ce qui te manque le plus, de {ville} ?', 'malpays']], parents: [['A', 'Vous arrivez à le voir souvent ?', 'malpays']] },
+    imp: { parents: ['La connexion coupe deux fois. Quand l\'image revient, la mère s\'essuie les yeux.', 0.25] } },
+  leader: { vu: 'Un ancien, capitaine de son équipe',
+    intro: { joueur: '{prenom} dit « nous » en parlant de son équipe. Il te tutoie tout de suite et te pose plus de questions que toi.' },
+    q: { joueur: [['D', 'À ton âge, tu tiens encore 90 minutes ?', 'age']], coach: [['I', 'Il a encore les jambes pour le haut niveau ?', 'age']] },
+    imp: { joueur: ['Il te teste : « {rival} m\'a appelé hier. Vous offrez combien, vous ? »', -0.15] } },
+  normal: { vu: '', intro: {}, q: {},
+    imp: { joueur: ['Son téléphone sonne. Il décroche : « Oui, coach… non, je suis avec quelqu\'un. » Il te sourit, gêné.', 0.1], coach: ['Un adjoint passe la tête : « Coach, le bus part dans dix minutes. » Il faudra faire court.', -0.1] } }
+};
+function profilDe(J) {
+  if (J.traits.includes('Fragile') && rnd() < 0.7) return 'blesse';
+  if (J.age <= 20 && rnd() < 0.55) return 'timide';
+  if (J.age >= 19 && J.h.hum < 52 && rnd() < 0.7) return 'star';
+  if (J.nk !== LIGUES[J.lg].pays && rnd() < 0.7) return 'exile';
+  if (J.age >= 27 && rnd() < 0.7) return 'leader';
+  return rnd() < 0.15 ? 'blesse' : 'normal';
+}
+// une question écrite à partir de ce que tu as vu : la personne voit que tu as fait ton travail
+const TRAITQ = { 'Fragile': ['tu t\'es tenu la cuisse en fin de match', 'Il s\'est tenu la cuisse en fin de match'], 'Violent': ['un geste d\'énervement envers l\'arbitre', 'Il s\'en est pris à l\'arbitre'], 'Fébrile': ['tu as disparu dans le gros match', 'Il a disparu dans le gros match'], 'Maladroit': ['des ratés sur des gestes simples', 'Il a raté des gestes simples'], 'Irrégulier': ['un match fantôme, sans raison', 'Un match fantôme, sans raison'], 'Perso': ['tu as gardé le ballon alors qu\'un partenaire était seul', 'Il garde le ballon quand un partenaire est seul'],
+  'Costaud': ['tu passes en force à chaque duel', 'Il passe en force à chaque duel'], 'Magicien': ['des gestes que personne n\'ose', 'Il tente des gestes que personne n\'ose'], 'Renard des surfaces': ['tu es toujours au bon endroit dans la surface', 'Il est toujours au bon endroit dans la surface'], 'Pied magique': ['une frappe de loin terrible', 'Une frappe de loin terrible'], 'Guerrier': ['tu ne lâches jamais le porteur', 'Il ne lâche jamais le porteur'], 'Maître des airs': ['tu gagnes tout de la tête', 'Il gagne tout de la tête'], 'Capitaine': ['tu parles beaucoup aux autres', 'Il parle beaucoup aux autres'], 'Se transcende': ['tu étais partout dans le gros match', 'Il était partout dans le gros match'] };
+function questionsDossier(pid) {
+  const Q = [];
+  if (pid === 'parents') return Q;
+  const notes = S.journal.flatMap(j => j.notes.filter(n => n.k && (n.ti === 0 || n.ti === 3)).map(n => ({ ...n, e: j.e })));
+  if (notes.length) {
+    const n = pick(notes), mn = parseInt(n.min, 10), quand = n.e.video ? 'Dans le résumé de ton agent' : `Contre ${n.e.dom === S.k.club ? n.e.ext : n.e.dom}${mn ? `, à la ${mn}e minute` : ''}`;
+    Q.push(['I', pid === 'joueur' ? `${quand}, j'ai noté : « ${n.txt} ». Ça t'arrive souvent ?` : `${quand.replace('ton agent', 'son agent')}, j'ai noté : « ${n.txt} ». C'est habituel chez lui ?`, 'note', n.k, n.ti]);
+  }
+  const tp = Object.keys(S.tr).filter(t => TRAITQ[t] && statutTrait(t) === 'possible');
+  if (tp.length) { const t = pick(tp); Q.push(['D', pid === 'joueur' ? `J'ai cru voir quelque chose : ${TRAITQ[t][0]}. Tu m'expliques ?` : `${TRAITQ[t][1]}. C'est fréquent ?`, 'trait', t]); }
+  return Q;
+}
 
 
 /* ---------- la semaine, toujours affichée en haut ---------- */
@@ -788,7 +877,11 @@ function preparerMatch(def) {
     if (def.adv !== G.club.nom) pr.club = def.adv; pr.vuTxt = `le ${NOMPOSTE[pr.poste]} de ${pr.club}, ${pick(['gros volume de jeu', 'très rapide', 'élégant balle au pied', 'agressif au pressing', 'calme sous la pression'])}`;
     notes.push({ prosp: pr, txt: 'remarqué : ' + pr.vuTxt, tags: [['À revoir', '']], apply: () => {}, pic: 'oeil' });
   }
-  if (def.gros) notes.push({ txt: `un scout de ${S.rival} est en tribune, deux rangs devant toi`, tags: [['Rival', '']], apply: () => {} });
+  const C = S.course;
+  if (!def.video && C && C.u === K.uid && !C.fini && rnd() < 0.85) notes.push({ txt: `le scout de ${C.club} est en tribune, il ne lâche pas ${K.prenom} des yeux`, tags: [['Course', 'neg']], apply: () => { C.su = 1; }, pic: 'oeil' });
+  else if (def.gros) notes.push({ txt: `un scout de ${S.rival} est en tribune, deux rangs devant toi`, tags: [['Rival', '']], apply: () => {} });
+  // la pépite se trahit par un geste rare ; un joueur ordinaire en a parfois un aussi (faux signe)
+  notes.push(...eclairs(K, def.video));
   if (def.video) for (let i = notes.length - 1; i >= 0; i--) if (notes[i].ti === 0 && rnd() < 0.7) notes.splice(i, 1);
   // assez d'actions à lire : une vidéo reçue montre 5 à 8 séquences ; un match en vrai, au moins 4 actions par mi-temps (souvent 5 à 7)
   { const cible = def.video ? 5 + Math.floor(rnd() * 4) : 8 + Math.floor(rnd() * 7), ks = shuffle(Object.keys(POIDS[poste]));
@@ -818,6 +911,7 @@ function sequencesPiste(p, vid) {
     notes.push(n);
   }
   if (vid) for (let i = notes.length - 1; i >= 0 && notes.length > 5; i--) if (notes[i].ti === 0 && rnd() < 0.7) notes.splice(i, 1);
+  if (rnd() < (p.pep ? 0.6 : 0.06)) { const k = cleDe(p.poste), n = { k, ti: 3, eclair: 1, txt: pick(ECLAIR) }; n.w = annot(n); n.pic = pictoDe(n); n.mot = `<span class="ink b">${n.w}</span>`; notes.splice(1 + Math.floor(rnd() * (notes.length - 1)), 0, n); notes.forEach((x, i) => { x.lab = vid ? `séq. ${i + 1}` : `${R(4 + i * (84 / notes.length) + rnd() * 4)}'`; }); }
   if (!vid) { const car = pick([['parle beaucoup à ses partenaires, organise', 'Capitaine ?'], ['baisse la tête après une erreur', 'Fébrile ?'], ['reste concentré tout le match', ''], ['râle sur chaque décision', 'Violent ?']]); notes.splice(3 + Math.floor(rnd() * 3), 0, { txt: car[0], mot: car[1] ? `<span class="ink">${car[1]}</span>` : '', pic: 'oeil', lab: '' }); notes.forEach((n, k) => { if (!n.k) n.lab = `${R(4 + k * (84 / notes.length))}'`; }); }
   return { notes };
 }
@@ -825,7 +919,7 @@ function sequencesPiste(p, vid) {
 /* ---------- un nom cliquable, partout : ouvre la fiche rapide ---------- */
 const nmL = (J, txt) => `<a class="nmL" data-nm="${J.uid}">${esc(txt || J.nom)}</a>`;
 // état propre au joueur suivi : gardé de côté quand on change de joueur principal
-const ETAT = ['obs', 'prev', 'vuMatch', 'hobs', 'tr', 'moralSu', 'moralSignes', 'exig', 'poste2Su', 'piedVu', 'trust', 'vus', 'journal', 'secrets', 'entretiens', 'potC', 'potM', 'pot', 'faitVideo', 'sens', 'humeur', 'scene', 'prefs', 'evt', 'noms', 'carnet'];
+const ETAT = ['obs', 'prev', 'vuMatch', 'hobs', 'tr', 'moralSu', 'moralSignes', 'exig', 'poste2Su', 'piedVu', 'trust', 'vus', 'journal', 'secrets', 'entretiens', 'potC', 'potM', 'pot', 'faitVideo', 'sens', 'humeur', 'scene', 'prefs', 'evt', 'noms', 'carnet', 'rivInfo'];
 // signaler au club un joueur repéré en match, hors de la demande : une fois par semaine
 const sigDe = u => G.sig.find(x => x.uid === u);
 
@@ -1016,22 +1110,38 @@ function recoAttendue(c, D) {
   return RK[clamp(base + TYPES[D.dem.type][2], 0, 3)];
 }
 const conf = (delta, lab) => { if (!delta) return; G.conf = clamp(G.conf + delta, 0, 100); G.hist.push([lab, delta]); };
-function envoyerRapport(D) {
+function envoyerRapport(D, auto) {
   [D.T, D.R] = G.eff[D.k.poste];
   D.rapD = G.d; D.statut = 'rendu';
   if (G.d > D.ech) { D.retard = G.d - D.ech; conf(-3, `Rapport sur ${D.k.nom} rendu en retard`); }
-  D.sig = signature(D); planB(D, D.sig);
+  D.sig = signature(D);
+  if (D.sig.cas === 'nego') { if (!auto) return; finirSignature(D, Math.min(D.sig.nego.p0 * 0.85, D.sig.plafond)); }
+  planB(D, D.sig);
 }
 function signature(D) {
   const K = D.k, C = G.conf, abs = D.reco === 'abs', o = { val: K.val };
   if (!['abs', 'oui'].includes(D.reco)) { D.signe = 'rival'; o.cas = 'non'; return o; }
+  // le scout rival a été plus rapide
+  if (D.parti[K.uid] || (D.course && D.course.u === K.uid && G.d > D.course.d)) { D.signe = 'rival'; o.cas = 'course'; if (D.course) D.course.su = 1; return o; }
   // on ne signe pas un joueur que personne n'a vu jouer, ni un joueur à qui personne n'a parlé
   if (!D.vus.length) { D.signe = 'rival'; o.cas = 'pasvu'; return o; }
   if (!D.entretiens.length) { D.signe = 'rival'; o.cas = 'inconnu'; return o; }
   const mise = C >= 70 ? (abs ? 1.1 : 0.9) : C >= 40 ? 0.8 : abs && D.potM === 5 ? 0.8 : 0;
-  o.mise = mise; o.prix = K.val * mise;
+  o.mise = mise;
   if (!mise) { D.signe = 'rival'; o.cas = 'range'; return o; }
-  if (o.prix > G.club.maxT) { D.signe = 'rival'; o.cas = 'cher'; return o; }
+  // le club fixe un plafond ; l'agent ouvre plus haut : c'est au scout de faire baisser le prix
+  o.plafond = Math.min(G.club.maxT, K.val * (abs ? 1.3 : 1.1) * (C >= 70 ? 1.1 : 1));
+  const ag = D.noms.agent, cr = credDe(ag), cv = D.course && D.course.u === K.uid;
+  const p0 = K.val * (1.18 + rnd() * 0.15) * (1 + (2.5 - cr) * 0.06);
+  o.nego = { agent: ag, p0, prix: p0, ech: [], fin: 0, rivalDit: cv || rnd() < 0.5 ? D.rival : null, rivalVrai: !!cv };
+  o.cas = 'nego';
+  return o;
+}
+const credDe = ag => G.cred[ag] != null ? G.cred[ag] : 2.5;
+function finirSignature(D, prix) {
+  const K = D.k, o = D.sig, mise = o.mise;
+  o.prix = prix;
+  if (prix > o.plafond + 1e-6) { D.signe = 'rival'; o.cas = 'cher'; return; }
   const fam = D.entretiens.includes('parents') ? D.trust.parents : 2.5;
   o.fa = { a: mise >= 1.1 ? 0.85 : mise >= 0.9 ? 0.7 : 0.6, e: D.exig ? 0.95 : 0.7, f: fam / 5, p: G.club.prestige };
   o.be = { a: 0.8, e: 0.6, f: 0.5, p: G.club.prestR };
@@ -1039,8 +1149,41 @@ function signature(D) {
   o.atouts = Object.values(D.secrets).filter(x => x.atout).length; o.at = R(o.atouts * 0.03 * 1000) / 1000;
   o.hf = hasard(); o.hb = hasard(); o.sf = sc(o.fa) + o.hf + o.at; o.sb = sc(o.be) + o.hb;
   D.signe = o.sf > o.sb ? 'nous' : 'rival'; o.cas = 'offre';
-  if (D.signe === 'nous') { D.prix = o.prix; if (o.prix > 5) { G.rep = clamp(G.rep + 8, 0, 100); o.rep = 8; } }
-  return o;
+  if (D.signe === 'nous') {
+    D.prix = prix;
+    if (prix > 5) { G.rep = clamp(G.rep + 8, 0, 100); o.rep = 8; }
+    if (prix <= K.val * 0.92) { o.affaire = 1; conf(2, `Bonne négociation : ${K.nom}`); }
+  }
+}
+/* ---------- l'agent : trois échanges, des arguments tirés de ce que tu as vraiment vu ---------- */
+const ARGT = { 'Fragile': 'Il se blesse trop. Les ischios, plusieurs fois cette saison.', 'Violent': 'Ses cartons bêtes, ça coûte des matchs.', 'Fébrile': 'Dans les gros matchs, il disparaît.', 'Maladroit': 'Il rate des gestes simples.', 'Irrégulier': 'Un bon match, puis trois matchs fantômes.', 'Perso': 'Il joue pour lui. Il ne passe pas.' };
+function argumentsNego(D) {
+  const K = D.k, A = [], cv = D.course && D.course.u === K.uid;
+  for (const t of Object.keys(D.tr)) if (ARGT[t]) { const st = statutTrait(t); A.push({ id: 't' + t, txt: ARGT[t], src: st === 'confirmé' ? `Trait confirmé : ${t}` : `Trait soupçonné : ${t} ?`, f: st === 'confirmé' ? 3 : 2, vrai: K.traits.includes(t), faux: `« ${t} ? Il n'a jamais eu ce problème. Vous confondez avec un autre. »` }); }
+  const fa = ATT.map(([k]) => [k, fourchette(k)]).filter(([k, f]) => f && w(K.poste, k) >= 2 && (f.lo + f.hi) / 2 < 62).sort((a, b) => (a[1].lo + a[1].hi) - (b[1].lo + b[1].hi)).slice(0, 2);
+  for (const [k, f] of fa) A.push({ id: 'a' + k, txt: `${AN[k]} : il est juste. Je l'ai vu en difficulté.`, src: `Tes observations : ${AN[k].toLowerCase()} ${f.lo}–${f.hi}`, f: f.hw <= 8 ? 2 : 1, vrai: K.v[k] < 64, faux: `« ${AN[k]} ? Regardez ses derniers matchs avant de dire ça. »` });
+  if (D.piedVu && K.pf <= 3) A.push({ id: 'pied', txt: `Il ne joue que du pied ${K.fort}. Ça se voit, ça se défend.`, src: 'Tes observations : son pied faible', f: 1, vrai: K.pf <= 2, faux: '« Son pied faible ? Il tire les corners des deux pieds. »' });
+  if (D.moralSu && ['doute', 'deprime'].includes(K.moral)) A.push({ id: 'mor', txt: 'Il traverse une passe difficile. Ça se voit sur le terrain.', src: 'Entretien : son moral', f: 2, vrai: true });
+  if (Object.values(D.secrets).some(x => /vendre/.test(x.txt))) A.push({ id: 'sec', txt: `${K.club} doit vendre avant l'hiver. Vous le savez comme moi.`, src: 'Confidence de son entraîneur', f: 3, vrai: true });
+  A.push({ id: 'riv', txt: 'Personne d\'autre n\'a fait d\'offre sérieuse. Je le sais.', src: D.rivInfo === 'bluff' ? 'Ce que tu sais : l\'agent bluffe' : (D.rivInfo === 'vrai' || (cv && D.course.su)) ? 'Risqué : tu sais qu\'un rival est sur le coup' : 'Au culot : tu n\'en sais rien', f: 3, vrai: !cv, faux: `« Personne ? ${D.rival} m'a envoyé une offre ferme hier. »`, revele: 1 });
+  if (D.exig) A.push({ id: 'ex', txt: `On lui garantit ${EXIGS[K.exig][0]}. C'est ce qu'il veut, non ?`, src: 'Ce qu\'il t\'a confié', f: 2, vrai: true });
+  if (ATTQ.includes(K.poste) && K.b <= 2) A.push({ id: 'stat', txt: `${cap(plur(K.b, 'but'))} en ${K.m} matchs, pour un joueur offensif…`, src: 'Chiffres publics', f: 1, vrai: true });
+  else if (K.m <= 14) A.push({ id: 'stat', txt: `Seulement ${K.m} matchs cette saison. Il n'est pas indispensable chez lui.`, src: 'Chiffres publics', f: 1, vrai: true });
+  if (momentsDe(D).some(n => n.eclair || n.ti === 3)) A.push({ id: 'trop', txt: 'On sait ce qu\'il vaut vraiment. On l\'a vu faire des choses rares.', src: 'Tes moments marquants', f: -1, vrai: true });
+  return A;
+}
+function jouerArg(D, a) {
+  const n = D.sig.nego, cr = credDe(n.agent), eff = 1 + (cr - 2.5) * 0.08;
+  let rep, dp;
+  if (a.f < 0) { dp = 0.1; rep = '« Ah, vous l\'avez vu aussi ? Alors on ne parle plus du même prix. »'; }
+  else if (a.vrai) {
+    dp = -[0, 0.05, 0.09, 0.13][a.f] * eff;
+    rep = a.f === 3 ? pick(['« … Vous êtes bien renseigné. »', '« D\'accord. On peut en parler. »']) : a.f === 2 ? pick(['« Admettons. »', '« C\'est un point. »']) : pick(['« Ça ne change pas grand-chose. »', '« Si vous voulez. »']);
+    if (a.f === 3) G.cred[n.agent] = clamp(cr + 0.25, 0, 5);
+  } else { dp = 0.06; rep = a.faux; G.cred[n.agent] = clamp(cr - 1, 0, 5); if (a.revele && D.course) D.course.su = 1; }
+  n.prix = Math.max(D.k.val * 0.72, n.prix + n.p0 * dp);
+  n.ech.push({ id: a.id, txt: a.txt, rep, prix: n.prix, ok: a.vrai && a.f > 0, faux: !a.vrai });
+  if (n.ech.length >= 3) n.fin = 1;
 }
 // plan B : si le joueur principal ne signe pas, le club tente le nom que le scout a choisi
 function planB(D, o) {
@@ -1083,6 +1226,7 @@ function nouvelle(D, i) {
   }
   return L;
 }
+const momentsDe = e => e.journal.flatMap(j => j.notes.filter(n => n.marque).map(n => ({ ...n, e: j.e })));
 function jugement(D) {
   const K = D.k, [a, b] = D.pot, v = verite(K), larg = b - a, dedans = v >= a && v <= b, dessus = v > b, ecart = dessus ? v - b : a - v, tr = tranche(K.age);
   const gain = dedans ? (larg <= 10 ? 8 : larg <= 20 ? 4 : 1) : dessus ? (ecart <= 5 ? 0 : ecart <= 10 ? -5 : -10) : -10;
@@ -1096,6 +1240,13 @@ function jugement(D) {
   if (D.planB != null) { const p = ALLP[D.planB], vp = verite(p); L.push([`${p.nom}, ton plan B, a atteint ${vp} : ${vp >= D.T + 3 ? 'une vraie trouvaille' : vp >= D.R ? 'un bon joueur pour le poste' : 'pas au niveau'}`, vp >= D.T + 3 ? 6 : vp >= D.R ? 2 : -5]); if (vp >= D.T + 3) bonusB = 3; }
   if (D.signe === 'nous' && D.prix >= G.club.maxT * 0.3 && v < D.R) L.push(['Une recrue chère qui échoue', -15]);
   let rep = 0;
+  if (K.pep) {
+    const nous = D.signe === 'nous', reco = RANG[D.reco] >= 2;
+    L.push([`C'était une pépite (${MASQUES[K.pep.masque][0].toLowerCase()}) : ${nous ? 'tu l\'as fait venir pour le prix d\'un joueur moyen' : reco ? 'tu l\'avais recommandée, le club l\'a ratée' : 'elle t\'a échappé'}`, nous ? 6 : reco ? 2 : 0]);
+    rep += nous ? 8 : reco ? 3 : 0;
+  }
+  const eclairMarque = momentsDe(D).find(n => n.eclair);
+  if (eclairMarque && K.pep) { L.push([`Tu avais marqué : « ${eclairMarque.txt} ». Tu avais vu juste.`, 2]); rep += 2; }
   if (D.signe === 'nous' && v >= D.T + 3) rep += 3;
   if (D.signe === 'nous' && D.prix > 5 && v < D.R) rep -= 5;
   rep += bonusB;
@@ -1107,7 +1258,7 @@ function rapportAuto(D) {
   focus(D, D.star); S = D;
   const nf = niveauFourchette(D.k.poste), c = R((nf[0] + nf[1]) / 2 + (D.k.age < 22 ? 6 : 0));
   D.potM = 10; D.pot = [clamp(c - 10, 40, 99), clamp(c + 10, 40, 99)]; D.reco = recoAttendue(c, D);
-  envoyerRapport(D);
+  envoyerRapport(D, true);
 }
 
 /* ---------- rendu ---------- */
@@ -1130,7 +1281,7 @@ const icon = (id, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24
 // la saison commence le lundi 6 juillet
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const MC = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
-const dateDe = d => new Date(2026, 6, 6 + d);
+const dateDe = d => new Date(2026, 6, 6 + d + 364 * ((G && G.saison || 1) - 1));
 const jourLong = d => { const x = dateDe(d); return `${JL[d % 7]} ${x.getDate()} ${MOIS[x.getMonth()]}`; };
 const jourCourt = d => { const x = dateDe(d); return `${JN[d % 7]} ${x.getDate()} ${MC[x.getMonth()]}`; };
 const BLASON = { rouen: ['FCR', '#c8102e', '#5a0a16'], grenoble: ['GF38', '#1d75ae', '#0d304b'], famalicao: ['FCF', '#2a5bb8', '#0b1f45'], lille: ['LOSC', '#d0102a', '#1a2350'], liverpool: ['LFC', '#c8102e', '#4a0610'] };
@@ -1164,7 +1315,7 @@ const plur = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 const posteNom = D => cap(NOMPOSTE[D.dem.poste]);
 let ECR = 'accueil', ARG = null, M = null, PILE = [];
 const CARRIERE = [];
-const IMMERSIF = ['accueil', 'arrivees', 'avantMatch', 'match', 'visite', 'entretien', 'rapport', 'decision', 'nouvelles', 'six', 'finSaison', 'verite', 'bilan', 'pistes'];
+const IMMERSIF = ['accelere', 'revue', 'nego', 'accueil', 'arrivees', 'avantMatch', 'match', 'visite', 'entretien', 'rapport', 'decision', 'nouvelles', 'six', 'finSaison', 'verite', 'bilan', 'pistes'];
 const TABDE = { bureau: 'bureau', suivis: 'bureau', archive: 'bureau', emplois: 'bureau', emploi: 'bureau', carriere: 'bureau', effectif: 'bureau', aujourdhui: 'aujourdhui', actions: 'aujourdhui', contacts: 'aujourdhui', demandes: 'demandes', demande: 'demandes', fiche: 'demandes', vivier: 'demandes', rendus: 'demandes', reseau: 'reseau', info: 'reseau' };
 const ONGLETS = [['bureau', 'Bureau', 'brief'], ['aujourdhui', 'Aujourd\'hui', 'calendar'], ['demandes', 'Demandes', 'list'], ['reseau', 'Réseau', 'users']];
 
@@ -1176,7 +1327,7 @@ const nObs = e => e ? e.vus.length + e.entretiens.length : 0;
 const vuJouer = (D, u) => { const e = lire(D, u); return !!((e && e.vus.length) || D.vu[u]); };
 const vuEnVrai = (D, u) => { const e = lire(D, u); return !!((e && e.journal.some(j => !j.e.video)) || /^vu en vrai/.test(D.vu[u] || '')); };
 const statutDe = (D, u) => D.actifs.includes(u) ? (D.star === u ? 'principal' : 'actif') : D.ecartes.includes(u) ? 'ecarte' : 'piste';
-const peutActiver = (D, u) => D.statut === 'ouvert' && D.actifs.length < 3 && ALLP[u].poste === D.dem.poste && !D.actifs.includes(u);
+const peutActiver = (D, u) => D.statut === 'ouvert' && !D.parti[u] && D.actifs.length < 3 && ALLP[u].poste === D.dem.poste && !D.actifs.includes(u);
 function activer(D, u) {
   if (!peutActiver(D, u)) return;
   D.actifs.push(u); D.ecartes = D.ecartes.filter(x => x !== u); D.liste = D.liste.filter(x => x !== u);
@@ -1188,6 +1339,17 @@ function ecarter(D, u) {
   if (D.star === u) D.star = null;
   D.proposees = D.proposees.filter(x => x !== u);
 }
+// le scout rival a gagné la course : le joueur signe ailleurs
+function courses() {
+  for (const D of ouverts()) {
+    const c = D.course; if (!c || c.fini || G.d <= c.d) continue;
+    c.fini = 1; c.su = 1; D.parti[c.u] = c.club;
+    const J = ALLP[c.u];
+    if (D.actifs.includes(c.u)) ecarter(D, c.u);
+    G.flash.push([`Trop tard pour ${J.nom}`, `Le scout de ${c.club} l'a fait signer chez eux. ${D.actifs.length ? 'Continue avec tes autres candidats.' : 'Il te faut un autre candidat : réactive une piste ou élargis la recherche.'}`]);
+  }
+}
+const courseTag = (D, u) => { const c = D.course; if (!c || c.u !== u || !c.su) return ''; return c.fini ? `<span class="tag red">Signé chez ${esc(c.club)}</span>` : `<span class="tag red">Course : ${esc(c.club)} le veut, signature possible vers le ${jourCourt(c.d)}</span>`; };
 function confirmer(titre, txt, oui, fn) {
   $('ov').innerHTML = `<div class="ov" id="ovb"><div class="modal"><h2>${titre}</h2><p>${txt}</p><div class="row"><button class="btn sec" id="mno">Annuler</button><button class="btn" id="myes">${oui}</button></div></div></div>`;
   $('mno').onclick = () => { $('ov').innerHTML = ''; };
@@ -1198,10 +1360,10 @@ function confirmer(titre, txt, oui, fn) {
 /* ---------- navigation ---------- */
 function barre() {
   const top = $('top');
-  if (ECR === 'accueil') top.innerHTML = '<div class="crest" style="--c1:#2f6b55;--c2:#183a31">FS</div><div class="tmain"><b>Foot Scout</b><span>Une saison de scout · juillet à septembre</span></div>';
+  if (ECR === 'accueil') top.innerHTML = '<div class="crest" style="--c1:#2f6b55;--c2:#183a31">FS</div><div class="tmain"><b>Foot Scout</b><span>Deux saisons de scout · les mercatos se jouent</span></div>';
   else {
     const bl = BLASON[G.club.id] || ['FS', '#2f6b55', '#183a31'], s = sem(G.d), rest = Math.max(0, G.club.budget - G.euros);
-    top.innerHTML = `${PILE.length ? '<button class="back" id="bk">Retour</button>' : `<div class="crest" style="--c1:${bl[1]};--c2:${bl[2]}">${bl[0]}</div>`}<div class="tmain"><b>${esc(G.club.court)}</b><span>Semaine ${s} · ${cap(MOIS[dateDe(G.d).getMonth()])}${TREVES.includes(s) ? ' · trêve' : ''}</span></div><span class="money" title="Ton budget de déplacements (tes frais de scout), pas l'argent du club"><small>Tes frais</small>${eur(rest)} €</span>`;
+    top.innerHTML = `${PILE.length ? '<button class="back" id="bk">Retour</button>' : `<div class="crest" style="--c1:${bl[1]};--c2:${bl[2]}">${bl[0]}</div>`}<div class="tmain"><b>${esc(G.club.court)}</b><span>Saison ${G.saison} · ${fenetre(G.d) ? fenetre(G.d).nom : 'en accéléré'}</span></div><span class="money" title="Ton budget de déplacements (tes frais de scout), pas l'argent du club"><small>Tes frais</small>${eur(rest)} €</span>`;
     if ($('bk')) $('bk').onclick = retour;
   }
   const cache = IMMERSIF.includes(ECR);
@@ -1221,6 +1383,8 @@ const refaire = () => ecran(ECR, ARG, true);
 // le jour suivant : nouvelles demandes, verdicts à six mois, fin de saison
 function suite() {
   if (G.d >= FIN) return ecran('finSaison');
+  if (!fenetre(G.d)) return ecran('accelere');
+  courses();
   for (const dem of G.demandes) if (!DS[dem.id] && (dem.s - 1) * 7 <= G.d) creerDossier(dem);
   if (G.dossiers.some(D => D.statut === 'nouveau' || (D.statut === 'ouvert' && !D.vuArr))) return ecran('arrivees');
   const six = G.dossiers.find(D => D.statut === 'rendu' && !D.six && G.d >= D.rapD + 182);
@@ -1232,6 +1396,7 @@ function suite() {
 function sauter(cible, lab) {
   while (G.d < cible && G.d < FIN) {
     finJour(lab, lab);
+    if (!fenetre(G.d)) break;
     if (G.demandes.some(dem => !DS[dem.id] && (dem.s - 1) * 7 <= G.d)) break;
     if (G.dossiers.some(D => D.statut === 'rendu' && !D.six && G.d >= D.rapD + 182)) break;
     if (G.dossiers.some(newsDue)) break;
@@ -1244,18 +1409,19 @@ function debug() {
     ['Jour suivant (repos)', () => sauter(G.d + 1, 'repos')],
     ['Lundi suivant (repos)', () => sauter(sem(G.d) * 7, 'repos')],
     [`Prochaine échéance (S${sem(prochaine)})`, () => sauter(prochaine, 'repos')],
+    ['Fin du mercato (passer en accéléré)', () => { const f = fenetre(G.d); if (f) sauter(f.a, 'repos'); }],
     ['Rendre les demandes ouvertes (rapport auto)', () => { ouverts().concat(G.dossiers.filter(D => D.statut === 'nouveau')).forEach(rapportAuto); suite(); }],
-    ['Fin de saison : rapports auto, puis bilan', () => { for (const dem of G.demandes) if (!DS[dem.id]) creerDossier(dem); G.dossiers.filter(D => D.statut !== 'rendu').forEach(D => { D.vuArr = 1; rapportAuto(D); }); G.d = FIN; suite(); }]
+    ['Fin de saison : rapports auto, puis bilan', () => { for (const dem of G.demandes) if (!DS[dem.id]) creerDossier(dem); G.dossiers.filter(D => D.statut !== 'rendu').forEach(D => { D.vuArr = 1; rapportAuto(D); }); G.acc = { 1: G.acc && G.acc[1] || 'saute', 2: 'saute' }; G.d = FIN; suite(); }]
   ];
-  $('ov').innerHTML = `<div class="ov"><div class="modal"><h2>Outils de test</h2><p>Pour aller vite. Ne montre jamais la vérité d'un joueur.</p>${L.map((x, i) => tile(`data-dbg="${i}"`, ['fast', 'calendar', 'clock', 'report', 'flag'][i], esc(x[0]))).join('')}<div class="row"><button class="btn sec" data-dbg="x">Fermer</button></div></div></div>`;
+  $('ov').innerHTML = `<div class="ov"><div class="modal"><h2>Outils de test</h2><p>Pour aller vite. Ne montre jamais la vérité d'un joueur.</p>${L.map((x, i) => tile(`data-dbg="${i}"`, ['fast', 'calendar', 'clock', 'fast', 'report', 'flag'][i], esc(x[0]))).join('')}<div class="row"><button class="btn sec" data-dbg="x">Fermer</button></div></div></div>`;
   on('[data-dbg]', d => { $('ov').innerHTML = ''; if (d.dbg !== 'x') L[+d.dbg][1](); });
 }
 
 /* ---------- morceaux communs ---------- */
 const besoin = D => `<div class="besoin"><small>Le club cherche</small><b>${esc(D.titre)}</b><div class="row between"><span class="mini" style="color:#E9D3B0">Rapport attendu</span>${tagJ(D.ech)}</div></div>`;
 const transfert = J => `<span class="row wrap" style="gap:6px;margin-top:6px"><span class="tag gray">Transfert estimé ≈ ${mv(J.val)}</span>${prixTag(J).replace(' style="margin-top:6px"', '')}</span>`;
-const statsDe = J => `${J.m} matchs · ${plur(J.b, 'but')} · cote ${mv(J.val)}`;
-// prix de transfert face au budget de recrutement du club (le club paie de 80 % à 110 % de la cote)
+const statsDe = J => `${J.m} matchs · ${plur(J.b, 'but')} · ${plur(J.pd, 'passe')} déc. · cote ${mv(J.val)}${J.ctx ? ' · son équipe est dernière' : ''}`;
+// prix de transfert face au budget de recrutement du club (après négociation, souvent autour de la cote)
 const prixTag = J => { const m = G.club.maxT, v = J.val; const [c, t] = v * 1.1 <= m ? ['', 'dans le budget du club'] : v * 0.8 <= m ? ['gold', 'à la limite du budget du club'] : ['red', 'trop cher pour le club']; return `<span class="tag ${c}" style="margin-top:6px">${t}</span>`; };
 // le rapport porte sur un seul joueur : on le choisit ici, à égalité avec les autres jusque-là
 function allerRapport(D) {
@@ -1268,7 +1434,7 @@ function allerRapport(D) {
 }
 function ligneCand(D, u, droite = '') {
   const J = ALLP[u], nf = nfDe(D, u);
-  return `<div class="row" style="padding:6px 0"><span class="ava s">${ini(J)}</span><span class="grow"><span class="nm" style="font-size:16px">${esc(J.prenom)} ${J.age} ans${D.star === u ? ' <span class="amb">★</span>' : ''}</span><span class="dt" style="display:block">${nf ? `${nf[0]}–${nf[1]} · ` : ''}${plur(nObs(lire(D, u)), 'observation')}</span></span>${droite}</div>`;
+  return `<div class="row" style="padding:6px 0"><span class="ava s">${ini(J)}</span><span class="grow"><span class="nm" style="font-size:16px">${esc(J.prenom)} ${J.age} ans${D.star === u ? ' <span class="amb">★</span>' : ''}</span><span class="dt" style="display:block">${nf ? `${nf[0]}–${nf[1]} · ` : ''}${plur(nObs(lire(D, u)), 'observation')}</span>${courseTag(D, u)}</span>${droite}</div>`;
 }
 // une piste du vivier : repérée en match, trouvée en base, pas retenue au départ ou écartée
 function cartePiste(D, u) {
@@ -1297,7 +1463,10 @@ function joursHtml() {
   }).join('')}</div>`;
 }
 const sigNote = n => n.ti != null ? (n.ti >= 2 ? '<span class="sign pos">+</span>' : n.ti === 0 ? '<span class="sign neg">−</span>' : '<span class="sign muted">=</span>') : n.trait || (n.tags && n.tags[0][1] === 'amb') ? '<span class="sign amb">?</span>' : n.prosp ? `<span class="sign">${icon('eye', 18)}</span>` : '<span class="sign"></span>';
-const ligneNote = n => `<div class="e"><span class="d">${n.lab || n.min + "'"}</span><span class="x">${esc(n.txt)}</span>${sigNote(n)}</div>`;
+const ligneNote = n => `<div class="e"><span class="d">${n.lab || n.min + "'"}</span><span class="x">${n.marque ? '<b class="amb">★</b> ' : ''}${esc(n.txt)}</span>${sigNote(n)}</div>`;
+// un toucher sur une action la marque comme moment marquant : elle ira dans le rapport
+const ligneMk = (n, i) => ligneNote(n).replace('<div class="e">', `<div class="e mk ${n.marque ? 'on' : ''}" data-mk="${i}" role="button" tabindex="0" aria-pressed="${!!n.marque}">`);
+const marquables = L => L.filter(n => !n.tags || n.tags[0][0] !== 'Score');
 function marqueur(P, num) {
   const kg = el('g', { id: 'kofi' });
   kg.appendChild(el('circle', { r: 11, fill: '#c0404e', stroke: '#a8ffae', 'stroke-width': 2.5 }));
@@ -1309,9 +1478,10 @@ function marqueur(P, num) {
 /* ---------- les écrans ---------- */
 const VUES = {
   accueil() {
-    $('main').innerHTML = `${H1('Nouvelle carrière', 'Choisis ton club', 'Trois mois pour faire tes preuves comme recruteur.')}
+    $('main').innerHTML = `${H1('Nouvelle carrière', 'Choisis ton club', 'Deux saisons pour faire tes preuves comme recruteur.')}
+    <div class="panel"><b>Comment se joue une saison</b><p class="mini" style="margin:4px 0 0">Tu joues jour par jour les deux mercatos (juillet-août, puis janvier). Le reste de la saison passe en accéléré, avec un résumé. Au début de la saison 2, tu vois ce que sont devenus les joueurs que tu as recommandés… et ceux que tu as refusés.</p></div>
     <p class="mini">Deux budgets différents. <b>Tes déplacements</b> : ton argent de scout pour aller voir les matchs (stade, trajets). <b>Le recrutement</b> : ce que le club peut payer pour acheter un joueur ; ce n'est pas toi qui le dépenses. Clubs réels, joueurs inventés.</p>
-    ${CLUBS.map((c, i) => { const bl = BLASON[c.id]; return `<button class="tile" data-c="${i}"><span class="crest" style="--c1:${bl[1]};--c2:${bl[2]}">${bl[0]}</span><span class="grow"><span class="lab">${esc(c.nom)}</span><span class="meta">${esc(c.div)} · titulaires vers ${c.T0}</span><span class="meta">Tes déplacements : <b>${eur(c.budget)} €</b></span><span class="meta">Recrutement du club : jusqu'à <b>${mv(c.maxT)}</b> par joueur</span></span></button>`; }).join('')}
+    ${CLUBS.map((c, i) => { const bl = BLASON[c.id]; return `<button class="tile" data-c="${i}"><span class="crest" style="--c1:${bl[1]};--c2:${bl[2]}">${bl[0]}</span><span class="grow"><span class="lab">${esc(c.nom)}</span><span class="meta">${esc(c.div)} · titulaires vers ${c.T0}</span><span class="meta">Tes déplacements : <b>${eur(c.budget)} €</b></span><span class="meta">Recrutement du club : jusqu'à <b>${mv(c.maxT)}</b> par joueur</span><span class="meta">Rivaux : ${esc(c.rivaux.join(', '))}</span></span></button>`; }).join('')}
     `;
     on('[data-c]', d => commencer(CLUBS[+d.c]));
   },
@@ -1320,7 +1490,7 @@ const VUES = {
     const [T, Rr] = G.eff[D.dem.poste], k = `Demande du club${L.length > 1 ? ` · 1 sur ${L.length}` : ''}`;
     const tete = `${H1(k, posteNom(D), D.dem.impose ? 'Le président impose un nom.' : 'Choisis de 1 à 3 joueurs à suivre.')}${besoin(D)}
       <div class="grid2"><div class="metric"><span>Titulaire actuel</span><b>${T}</b></div><div class="metric"><span>Remplaçant</span><b>${Rr}</b></div></div>
-      <div class="metric" style="margin:10px 0 12px"><div class="row between"><span style="margin:0">Budget recrutement du club</span><b style="font-size:20px">${mv(G.club.maxT)}</b></div><span style="margin:4px 0 0">Le plus que le club paiera pour un joueur. Son offre tourne autour de la cote (80 à 110 %).</span></div>`;
+      <div class="metric" style="margin:10px 0 12px"><div class="row between"><span style="margin:0">Budget recrutement du club</span><b style="font-size:20px">${mv(G.club.maxT)}</b></div><span style="margin:4px 0 0">Le plus que le club paiera pour un joueur. L'agent demande souvent plus que la cote : c'est toi qui négocies.</span></div>`;
     if (D.dem.impose) {
       const J = D.cands[0];
       $('main').innerHTML = `${tete}${SH('Le nom du président')}<div class="choice on" style="cursor:default"><span class="ava">${ini(J)}</span><span class="grow"><span class="nm">${esc(J.nom)}</span><span class="dt" style="display:block">${J.age} ans · ${esc(J.club)}</span><span class="am" style="display:block">${statsDe(J)}</span>${prixTag(J)}</span></div>
@@ -1365,24 +1535,27 @@ const VUES = {
   },
   aujourdhui() {
     // un jour qui commence passe d'abord par les nouvelles demandes et les verdicts
-    if (G.d >= FIN || G.dossiers.some(D => D.statut === 'nouveau' || (D.statut === 'ouvert' && !D.vuArr) || (D.statut === 'rendu' && !D.six && G.d >= D.rapD + 182) || newsDue(D))) return suite();
-    const d = G.d, ouv = ouverts(), budget = G.club.budget - G.euros, prochaineDem = G.demandes.find(dem => !DS[dem.id]);
+    if (G.d >= FIN || !fenetre(G.d) || G.dossiers.some(D => D.statut === 'nouveau' || (D.statut === 'ouvert' && !D.vuArr) || (D.statut === 'rendu' && !D.six && G.d >= D.rapD + 182) || newsDue(D))) return suite();
+    const d = G.d, ouv = ouverts(), budget = G.club.budget - G.euros, F = fenetre(d), prochaineDem = G.demandes.find(dem => !DS[dem.id] && (dem.s - 1) * 7 < F.a);
+    const flash = (G.flash || []).splice(0);
     const matchs = [];
     for (const D of ouv) for (const u of D.actifs) { const m = matchDe(ALLP[u], d); if (m) matchs.push({ D, u, m }); }
     const avenir = [];
     for (let x = d + 1; x < Math.min(d + 8, FIN) && avenir.length < 5; x++) { const ev = evenementsDu(x).filter(e => e.t !== 'p'); if (ev.length) avenir.push(`<div class="e"><span class="d">${JN[x % 7]} ${dateDe(x).getDate()}</span><span class="x">${ev.map(e => e.t === 'm' ? `${esc(e.nom)} joue` : e.t === 'r' ? `<span class="amb">rapport ${esc(posteNom(e.D).toLowerCase())}</span>` : 'nouvelles demandes').join(' · ')}</span></div>`); }
     $('main').innerHTML = `${H1(jourLong(d), 'Aujourd\'hui', 'Une seule action pour la journée.')}${joursHtml()}
+    <div class="row between" style="margin:-4px 0 12px"><span class="mini" style="margin:0">${F.nom} : ${F.a - d > 1 ? `encore ${F.a - d} jours` : 'dernier jour'}. Ensuite, ${F.de === 0 ? 'septembre à décembre passent en accéléré' : 'la fin de saison passe en accéléré'}.</span></div>
+    ${flash.map(x => `<div class="panel bad"><b>${esc(x[0])}</b><p class="mini" style="margin:4px 0 0">${esc(x[1])}</p></div>`).join('')}
     ${matchs.map(({ D, u, m }) => `<div class="panel on"><div class="row between"><b style="font-size:17px">Match aujourd'hui</b><span class="tag gold">frais ${m.cout} €</span></div><p style="margin:6px 0 2px" class="muted">${esc(m.dom)} – ${esc(m.ext)}</p><div class="row between"><span>${esc(ALLP[u].nom)}</span><button class="link" data-stade="${D.id}:${u}" ${m.cout > budget ? 'disabled' : ''}>${m.cout > budget ? 'Budget épuisé' : 'Voir le match ›'}</button></div></div>`).join('')}
     ${ouv.length ? SH('Tes priorités', `<span class="tag">${plur(ouv.length, 'demande')}</span>`) : ''}
     ${ouv.map(D => `<div class="req"><div class="row between"><span class="t">${posteNom(D)}</span>${tagJ(D.ech)}</div><div class="row between" style="margin-top:8px;gap:8px"><span class="s grow">${D.actifs.length ? `${plur(D.actifs.length, 'candidat')}${D.star != null ? ` · ★ ${esc(ALLP[D.star].prenom)}` : ''}` : 'Aucun candidat actif'}</span><button class="chip" data-cmp="${D.id}">${D.actifs.length === 1 ? 'Fiche' : 'Comparer'}</button><button class="chip" data-agir="${D.id}">Agir</button></div></div>`).join('')}
-    ${SH('Autre possibilité')}${ouv.length ? tile('data-repos="1"', 'bed', 'Repos', 'Avance d\'une journée sans observer') : tile('data-wait="1"', 'clock', 'Attendre la prochaine demande', prochaineDem ? `Semaine ${prochaineDem.s}` : 'Plus de demande cette saison : direction le bilan')}
+    ${SH('Autre possibilité')}${ouv.length ? tile('data-repos="1"', 'bed', 'Repos', 'Avance d\'une journée sans observer') : tile('data-wait="1"', 'clock', prochaineDem ? 'Attendre la prochaine demande' : 'Finir le mercato', prochaineDem ? `Semaine ${prochaineDem.s}` : 'Plus de demande pendant ce mercato : la suite en accéléré')}
     ${avenir.length ? `${SH('Les jours qui viennent')}<div class="lines">${avenir.join('')}</div>` : ''}
     <button class="ghostlink" id="dbg">Outils de test</button>`;
     on('[data-stade]', x => { const [di, u] = x.stade.split(':').map(Number); allerStade(DS[di], u); });
     on('[data-cmp]', x => ouvrirDemande(DS[+x.cmp]));
     on('[data-agir]', x => aller('actions', { D: DS[+x.agir] }));
     on('[data-repos]', () => { finJour('repos', 'repos'); suite(); });
-    on('[data-wait]', () => sauter(prochaineDem ? (prochaineDem.s - 1) * 7 : FIN, 'repos'));
+    on('[data-wait]', () => sauter(prochaineDem ? (prochaineDem.s - 1) * 7 : F.a, 'repos'));
     $('dbg').onclick = debug;
   },
   actions(o) {
@@ -1409,7 +1582,7 @@ const VUES = {
     const pm = J ? prochainMatchDe(J) : null;
     $('main').innerHTML = `${H1('Une seule action aujourd\'hui', 'Que veux-tu faire ?', `${posteNom(D)} · rapport ${jm(D.ech).toLowerCase()}`)}
     ${D.actifs.length > 1 ? `<div class="row wrap" style="gap:8px;margin-bottom:12px">${D.actifs.map(x => `<button class="chip ${x === u ? 'on' : 'ghost'}" data-u="${x}">${D.star === x ? '★ ' : ''}${esc(ALLP[x].prenom)}</button>`).join('')}</div>` : ''}
-    ${J ? `<button class="panel row" data-fiche="${u}" style="width:100%;text-align:left;color:inherit"><span class="ava s">${ini(J)}</span><span class="grow"><span class="nm">${esc(J.nom)}</span><span class="dt" style="display:block">${J.age} ans · ${J.poste} · ${esc(J.club)}</span>${transfert(J)}<span class="dt" style="display:block">${pm == null ? 'Pas de match avant deux semaines' : pm === d ? 'Joue aujourd\'hui' : 'Prochain match ' + jourLong(pm)}</span></span><span class="tag">${(nfDe(D, u) || []).join('–')}</span></button>` : `<div class="panel warn">Aucun candidat actif. Réactive une piste ou élargis la recherche.</div>${tile('data-viv="1"', 'users', 'Pistes et écartés', 'Gratuit, sans perdre de journée')}`}
+    ${J ? `<button class="panel row" data-fiche="${u}" style="width:100%;text-align:left;color:inherit"><span class="ava s">${ini(J)}</span><span class="grow"><span class="nm">${esc(J.nom)}</span><span class="dt" style="display:block">${J.age} ans · ${J.poste} · ${esc(J.club)}</span>${transfert(J)}${courseTag(D, u)}<span class="dt" style="display:block">${pm == null ? 'Pas de match avant deux semaines' : pm === d ? 'Joue aujourd\'hui' : 'Prochain match ' + jourLong(pm)}</span></span><span class="tag">${(nfDe(D, u) || []).join('–')}</span></button>` : `<div class="panel warn">Aucun candidat actif. Réactive une piste ou élargis la recherche.</div>${tile('data-viv="1"', 'users', 'Pistes et écartés', 'Gratuit, sans perdre de journée')}`}
     ${opts.join('')}${pistes.length ? SH('Pistes à revoir') + pistes.join('') : ''}
     <p class="mini" style="margin-top:12px">Une action fait avancer la journée. Consulter une fiche ou le Bureau ne coûte rien.</p>`;
     on('[data-u]', x => ecran('actions', { D, u: +x.u }, true));
@@ -1427,7 +1600,7 @@ const VUES = {
   contacts(o) {
     const D = o.D, J = ALLP[o.u]; focus(D, o.u); S = D;
     $('main').innerHTML = `${H1('Entretiens · ' + esc(J.prenom), 'À qui parler ?', 'Chaque interlocuteur t\'apprend autre chose.')}
-    ${Object.keys(PERS).map(pid => { const fait = S.entretiens.includes(pid); return tile(`data-p="${pid}" ${fait ? 'disabled' : ''}`, { joueur: 'user', parents: 'users', coach: 'whistle' }[pid], esc(titrePers(pid, J)), fait ? 'Déjà rencontré' : esc(remplir(SCENES[pid][S.scene[pid]].lieu)) + (pid === 'parents' ? ' · leur confiance compte pour la signature' : '')); }).join('')}
+    ${Object.keys(PERS).map(pid => { const fait = S.entretiens.includes(pid); return tile(`data-p="${pid}" ${fait ? 'disabled' : ''}`, { joueur: 'user', parents: 'users', coach: 'whistle' }[pid], esc(titrePers(pid, J)), fait ? 'Déjà rencontré' : esc(remplir(SCENES[pid][S.scene[pid]].lieu)) + (pid === 'parents' ? ' · leur confiance compte pour la signature' : '') + (pid === 'joueur' && PROFILS[J.profil].vu ? ` · ${esc(PROFILS[J.profil].vu.toLowerCase())}` : '')); }).join('')}
     <p class="mini">L'entretien prend la journée. Fiabilité : joueur 0,6 · famille 0,7 · entraîneur 0,8.</p>`;
     on('[data-p]', x => { S = D; focus(D, o.u); ecran('entretien', x.p); });
   },
@@ -1517,7 +1690,7 @@ const VUES = {
     const statTag = st === 'principal' ? '<span class="tag gold">★ Principal</span>' : st === 'ecarte' ? '<span class="tag red">Écarté</span>' : st === 'actif' ? '<span class="tag">Candidat</span>' : '';
     $('main').innerHTML = `${H1(o.apres && lastJ ? (lastJ.e.video ? 'Après le résumé' : 'Après le match') : 'Fiche d\'observation', esc(K.nom))}
     ${o.apres && lastJ ? `<p class="sub">${esc(lastJ.e.video ? 'Résumé vidéo' : lastJ.e.dom + ' – ' + lastJ.e.ext)} (${lastJ.sc}) · ${plur(S.vuMatch.length, 'attribut')} observé${S.vuMatch.length > 1 ? 's' : ''}</p>` : ''}
-    <div class="panel on"><div class="row" style="align-items:flex-start"><span class="ava l">${ini(K)}</span><span class="grow"><span class="nm" style="font-size:19px">${K.age} ans · ${K.poste}${S.poste2Su && K.poste2 ? ` / ${K.poste2}` : ''}</span><span class="dt" style="display:block;font-size:15px">${esc(K.club)} · ${LIGUES[K.lg].nom}</span><span class="row wrap" style="gap:6px;margin-top:6px">${statTag}<span class="tag gray">${posteNom(D)}</span></span>${transfert(K)}</span></div>
+    <div class="panel on"><div class="row" style="align-items:flex-start"><span class="ava l">${ini(K)}</span><span class="grow"><span class="nm" style="font-size:19px">${K.age} ans · ${K.poste}${S.poste2Su && K.poste2 ? ` / ${K.poste2}` : ''}</span><span class="dt" style="display:block;font-size:15px">${esc(K.club)} · ${LIGUES[K.lg].nom}</span><span class="row wrap" style="gap:6px;margin-top:6px">${statTag}<span class="tag gray">${posteNom(D)}</span>${courseTag(D, u)}</span>${transfert(K)}</span></div>
       <div style="border-top:1px solid #3A5151;margin:12px 0 8px"></div>
       <div class="row between" style="align-items:flex-end"><span><span class="mini">${D.statut === 'rendu' && D.k.uid === u ? 'Ton estimation au rapport' : 'Niveau estimé'}</span><span class="big" style="display:block">${D.statut === 'rendu' && D.k.uid === u ? `${D.pot[0]}–${D.pot[1]}` : `${nf[0]}–${nf[1]}`}</span></span><span class="tag ${etat[1]}">${etat[0]}</span></div>
       <div class="meter"><i style="left:${pctN(nf[0])}%;width:${Math.max(2, pctN(nf[1]) - pctN(nf[0]))}%;opacity:${S.vus.length ? 1 : .45}"></i><u style="left:${pctN(T)}%"></u></div><div class="scale"><span>40</span><span>repère titulaire : ${T}</span><span>100</span></div></div>
@@ -1526,7 +1699,7 @@ const VUES = {
     <div style="height:14px"></div>
     <details class="more"><summary>Traits et caractère</summary><div class="in"><div class="row wrap" style="gap:6px;margin-bottom:10px">${traits}</div>
       <div class="chars" style="margin-bottom:8px"><div>Pied faible<b>${pfr} / 5</b></div><div>Moral<b>${esc(mor)}</b></div><div>Exigence<b>${S.exig ? EXIGS[K.exig][0] : '?'}</b></div><div>Entretiens<b>${S.entretiens.length} / 3</b></div></div>${caractere(false)}</div></details>
-    <details class="more"><summary>Carnet d'observation</summary><div class="in">${S.journal.length || S.carnet.length ? [...S.journal.map(j => `<p style="margin:10px 0 4px"><b>${esc(j.e.video ? 'Résumé vidéo' : j.e.dom + ' – ' + j.e.ext)}</b> <span class="muted">${j.sc}</span></p><div class="lines feed">${j.notes.map(n => `<div class="e"><span class="d">${n.min}</span><span class="x">${esc(n.txt)}</span></div>`).join('')}</div>`), ...S.carnet.map(c => `<p style="margin:10px 0 4px"><b>Entretien : ${esc(c.qui)}</b></p>${c.infos.map(i => `<p class="mini" style="margin:0 0 4px">${esc(i)}</p>`).join('')}`)].join('') : '<p class="mini">Rien encore : un match, un résumé ou un entretien rempliront ce carnet.</p>'}</div></details>
+    <details class="more"><summary>Carnet d'observation</summary><div class="in">${S.journal.length || S.carnet.length ? [...S.journal.map(j => `<p style="margin:10px 0 4px"><b>${esc(j.e.video ? 'Résumé vidéo' : j.e.dom + ' – ' + j.e.ext)}</b> <span class="muted">${j.sc}</span></p><div class="lines feed">${j.notes.map(n => `<div class="e"><span class="d">${n.min}</span><span class="x">${n.marque ? '<b class="amb">★</b> ' : ''}${esc(n.txt)}</span></div>`).join('')}</div>`), ...S.carnet.map(c => `<p style="margin:10px 0 4px"><b>Entretien : ${esc(c.qui)}</b></p>${c.infos.map(i => `<p class="mini" style="margin:0 0 4px">${esc(i)}</p>`).join('')}`)].join('') : '<p class="mini">Rien encore : un match, un résumé ou un entretien rempliront ce carnet.</p>'}</div></details>
     <details class="more"><summary>Infos publiques</summary><div class="in"><div class="chars"><div>Matchs<b>${K.m}</b></div><div>Buts<b>${K.b}</b></div><div>Passes déc.<b>${K.pd}</b></div><div>Cote<b>${mv(K.val)}</b></div></div></div></details>`;
     brancherFamilles(o);
     on('[data-re]', () => { activer(D, u); refaire(); });
@@ -1557,7 +1730,7 @@ const VUES = {
     <div class="row between"><b style="font-size:17px">${esc(K.nom)}</b><span class="tag" id="mn">${e.video ? 'séquence 1' : "0'"}</span></div>${transfert(K)}
     <div class="pitch"><svg id="pitch" viewBox="0 0 ${PW} ${PH}" role="img" aria-label="Terrain : seul le joueur observé y figure"></svg></div>
     <div id="rep"></div><div id="inc"></div>
-    ${SH(e.video ? 'Les séquences' : 'Fil du match', '<span class="tag" id="nobs">0 observation</span>')}<div class="lines feed" id="nt"><div class="e"><span class="d">…</span><span class="x muted">En attente de sa première action.</span></div></div>
+    ${SH(e.video ? 'Les séquences' : 'Fil du match', '<span class="tag" id="nobs">0 observation</span>')}<p class="mini" style="margin:-4px 0 6px">Un moment marquant ? Touche-le : il ira dans ton rapport.</p><div class="lines feed" id="nt"><div class="e"><span class="d">…</span><span class="x muted">En attente de sa première action.</span></div></div>
     <svg id="goal" viewBox="0 0 400 118"></svg>`;
     const P = $('pitch'), Gs = $('goal');
     terrain(P); cage(Gs);
@@ -1572,9 +1745,13 @@ const VUES = {
     const draw = () => {
       const obs = shown.filter(n => n.tags[0][0] !== 'Score'), n = shown[shown.length - 1];
       $('nobs').textContent = plur(obs.length, 'observation');
-      if (n) $('inc').innerHTML = `<div class="inc"><span class="w">${n.lab || n.min + "'"} · à l'instant</span><h3>${esc(cap(n.txt))}</h3>${n.tags && n.tags[0][0] !== 'Score' ? `<div class="labels">${n.tags.map(t => `<span>${t[1] === 'pos' ? '+ ' : t[1] === 'neg' ? '− ' : ''}${esc(t[0])}</span>`).join('')}</div>` : ''}</div>`;
-      $('nt').innerHTML = shown.slice(0, -1).reverse().map(ligneNote).join('') || `<div class="e"><span class="x muted">${e.video ? 'Les séquences s\'affichent ici.' : 'Le fil se remplit au fil du match.'}</span></div>`;
+      const mkOk = n && n.tags && n.tags[0][0] !== 'Score';
+      if (n) $('inc').innerHTML = `<div class="inc"><span class="w">${n.lab || n.min + "'"} · à l'instant</span><h3>${esc(cap(n.txt))}</h3>${mkOk ? `<div class="labels">${n.tags.map(t => `<span>${t[1] === 'pos' ? '+ ' : t[1] === 'neg' ? '− ' : ''}${esc(t[0])}</span>`).join('')}</div><button class="chip ${n.marque ? 'on' : 'ghost'}" id="mk" style="margin-top:10px">${n.marque ? '★ Moment marquant' : '☆ Marquer ce moment'}</button>` : ''}</div>`;
+      $('nt').innerHTML = shown.slice(0, -1).map((x, i) => [x, i]).reverse().map(([x, i]) => x.tags && x.tags[0][0] === 'Score' ? ligneNote(x) : ligneMk(x, i)).join('') || `<div class="e"><span class="x muted">${e.video ? 'Les séquences s\'affichent ici.' : 'Le fil se remplit au fil du match.'}</span></div>`;
+      if ($('mk')) $('mk').onclick = () => marquer(n);
+      on('#nt [data-mk]', x => marquer(shown[+x.mk]));
     };
+    const marquer = n => { n.marque = !n.marque; if (n.jn) n.jn.marque = n.marque; draw(); };
     const setPause = p => { paused = p; last = performance.now(); foot([[p ? 'Reprendre' : 'Pause', () => setPause(!paused), 'sec'], [vit > 1 ? 'Ralentir' : 'Accélérer', () => { vit = vit > 1 ? 1 : 2.5; setPause(paused); }, 'sec'], ['Tout', () => { tout = true; setPause(false); }]]); };
     setPause(false);
     const tick = now => {
@@ -1610,7 +1787,7 @@ const VUES = {
     function finMatch() {
       S = D;
       S.vus.push(e.id);
-      S.journal.push({ e, sc: e.video ? 'résumé' : sd + ' – ' + se, notes: shown.filter(n => n.tags[0][0] !== 'Score').map(n => ({ min: n.lab || n.min + "'", txt: n.txt, pic: n.pic })) });
+      S.journal.push({ e, sc: e.video ? 'résumé' : sd + ' – ' + se, notes: shown.filter(n => n.tags[0][0] !== 'Score').map(n => (n.jn = { min: n.lab || n.min + "'", txt: n.txt, pic: n.pic, k: n.k, ti: n.ti, eclair: n.eclair, marque: n.marque })) });
       if (S.moralSignes >= 2 && !S.moralSu) S.moralSu = 'signes';
       $('mn').textContent = e.video ? 'fin' : 'terminé';
       $('kk').textContent = e.video ? 'Résumé terminé' : 'Match terminé';
@@ -1628,12 +1805,16 @@ const VUES = {
     $('main').innerHTML = `<p class="kick" id="kk">${vid ? 'Séquences d\'une piste' : 'Voir jouer une piste'}</p><h1 class="hd">${esc(p.nom)}</h1>
     <div class="row between"><span class="mini">${p.age} ans · ${p.poste} · ${esc(p.club)}</span><span class="tag" id="mn">${vid ? 'séquence 1' : "0'"}</span></div>
     <div class="pitch"><svg id="pitch" viewBox="0 0 ${PW} ${PH}" role="img" aria-label="Terrain : seul le joueur observé y figure"></svg></div>
-    <div id="res"></div>${SH('Tes notes')}<div class="lines feed" id="nt"><div class="e"><span class="x muted">${vid ? 'La vidéo se charge…' : 'Coup d\'envoi…'}</span></div></div><svg id="goal" viewBox="0 0 400 118"></svg>`;
+    <div id="res"></div>${SH('Tes notes')}<p class="mini" style="margin:-4px 0 6px">Touche une action pour la marquer.</p><div class="lines feed" id="nt"><div class="e"><span class="x muted">${vid ? 'La vidéo se charge…' : 'Coup d\'envoi…'}</span></div></div><svg id="goal" viewBox="0 0 400 118"></svg>`;
     const P = $('pitch'), Gs = $('goal');
     M = { poste: p.poste }; terrain(P); cage(Gs);
     const placer0 = marqueur(P, p.num);
     let pos = [150, 131]; const placer = q => { pos = q; placer0(q); }; placer(pos);
     const shown = []; let k = 0, tout = false;
+    const dessinerNotes = () => {
+      $('nt').innerHTML = shown.map((x, i) => ligneMk(x, i)).join('');
+      on('#nt [data-mk]', x => { const n = shown[+x.mk]; n.marque = !n.marque; D.mq[p.uid] = shown.filter(y => y.marque).map(y => ({ txt: y.txt, eclair: y.eclair })); dessinerNotes(); });
+    };
     const fin = () => {
       $('mn').textContent = 'terminé'; $('kk').textContent = vid ? 'Séquences terminées' : 'Match terminé';
       const AV = [['rare', 'Il a quelque chose de rare'], ['suivre', 'Bon joueur, à suivre'], ['moyen', 'Correct, sans plus'], ['non', 'Pas pour nous']];
@@ -1653,7 +1834,7 @@ const VUES = {
       const n = r.notes[k++]; shown.unshift(n);
       if (n.k) placer(dessiner(n, P, Gs, pos));
       $('mn').textContent = vid ? `séquence ${k}/${r.notes.length}` : n.lab;
-      $('nt').innerHTML = shown.map(ligneNote).join('');
+      dessinerNotes();
       setTimeout(step, tout ? 30 : 2600 / FAST / vit);
     };
     let vit = 1;
@@ -1662,11 +1843,15 @@ const VUES = {
     setTimeout(step, 300 / FAST);
   },
   entretien(pid) {
-    const P = PERS[pid], K = S.k, SC = SCENES[pid][S.scene[pid]], ev = S.evt[pid], qui = titrePers(pid, K), D = S;
+    const P = PERS[pid], K = S.k, SC = SCENES[pid][S.scene[pid]], qui = titrePers(pid, K), D = S, prof = PROFILS[K.profil] || PROFILS.normal;
+    // un imprévu casse le script une fois sur trois ; sinon, la petite scène habituelle
+    const imp = rnd() < 0.35 ? (prof.imp[pid] || PROFILS.normal.imp[pid]) : null, ev = imp || S.evt[pid];
     S.entretiens.push(pid);
     S.humeur[pid] += ev[1];
     const note = { qui, pid, d: G.d, infos: [], tell: null, secret: null }; S.carnet.push(note);
-    const qs = shuffle(P.q.slice()).slice(0, 5).map(q => [q[0], remplir(q[1]), q[2]]);
+    // les questions : d'abord celles tirées de ton dossier et de la situation du joueur, puis des questions générales
+    const dq = questionsDossier(pid), pq = prof.q[pid] || [], deja = [...dq, ...pq].map(q => q[2]);
+    const qs = shuffle([...dq, ...pq, ...shuffle(P.q.slice()).filter(q => !deja.includes(q[2]))].slice(0, 5)).map(q => [q[0], remplir(q[1]), q[2], q[3], q[4]]);
     let etat = 'acc', poses = 0, relance = null, tell = null, secret = null;
     const reps = [];
     const draw = () => {
@@ -1674,7 +1859,7 @@ const VUES = {
       const tr = S.trust[pid], trl = tr >= 4 ? ['Très forte', ''] : tr >= 3 ? ['En hausse', ''] : tr >= 2 ? ['Neutre', 'gold'] : ['Fragile', 'red'];
       $('main').innerHTML = `<p class="kick">Entretien · ${esc(qui)}</p><h1 class="hd">${esc(K.nom)}</h1>
       <div class="trustbar"><div class="panel row between" style="margin:0"><span>Confiance</span><span class="row" style="gap:8px"><span class="trust">${[1, 2, 3, 4, 5].map(i => `<i class="${tr >= i ? 'on' : tr >= i - 0.5 ? 'half' : ''}"></i>`).join('')}</span><span class="tag ${trl[1]}">${trl[0]}</span></span></div></div>
-      ${etat === 'acc' ? `<div class="panel"><p class="mini" style="margin:0 0 4px">${esc(remplir(SC.lieu))}</p><p style="margin:0">${esc(remplir(SC.intro))}</p>${ev[0] ? `<p class="mini" style="margin:8px 0 0;font-style:italic">${esc(remplir(ev[0]))}</p>` : ''}</div>` : ''}
+      ${etat === 'acc' ? `<div class="panel"><p class="mini" style="margin:0 0 4px">${esc(remplir(SC.lieu))}</p><p style="margin:0">${esc(remplir(SC.intro))}</p>${prof.intro[pid] ? `<p style="margin:8px 0 0">${esc(remplir(prof.intro[pid]))}</p>` : ''}${ev[0] ? `<p class="mini" style="margin:8px 0 0;font-style:italic">${imp ? '<b>Imprévu.</b> ' : ''}${esc(remplir(ev[0]))}</p>` : ''}</div>` : ''}
       ${tell ? `<p class="note">Tu remarques ${esc(remplir(tell))}</p>` : ''}
       ${reps.length ? `<div class="chat">${reps.map(r => `<div class="bubble me"><small>Toi</small>${esc(r.q)}</div>${r.a ? `<div class="bubble them">« ${esc(r.a)} »${r.info ? `<span class="hand ${r.bon ? 'pos' : ''}">${esc(r.info)}</span>` : ''}${r.re ? `<span class="re">${esc(r.re)}</span>` : ''}</div>` : `<div class="bubble them"><span class="re" style="margin:0">${esc(r.re)}</span></div>`}`).join('')}</div>` : ''}
       ${etat === 'acc' ? SH('Ta première phrase') + SC.acc.map(([t2], i) => tile(`data-ac="${i}"`, 'chat', esc(remplir(t2)), '')).join('') : ''}
@@ -1700,7 +1885,7 @@ const VUES = {
       if (id !== 'r') q.used = 1;
       poses++;
       const tr0 = S.trust[pid], sensible = S.sens[pid].includes(q[2]);
-      let d = QT[q[0]][3] + S.humeur[pid] + (rnd() - 0.5) * 0.3 + (sensible ? -0.8 : 0.15);
+      let d = QT[q[0]][3] + S.humeur[pid] + (rnd() - 0.5) * 0.3 + (sensible ? -0.8 : 0.15) + (q[2] === 'note' || q[2] === 'trait' ? 0.3 : 0);
       if (q[0] === 'R' && tr0 >= 3.5 && !sensible) d = 0.1;
       const bloque = sensible && tr0 < 2.5 && rnd() < 0.6;
       const r = bloque ? { a: pick(['Je préfère ne pas parler de ça.', 'Ça, c\'est notre affaire.', 'Pourquoi vous me demandez ça ?', 'On en reparlera une autre fois.']), info: 'Rien appris : sujet sensible.' } : reponse(pid, q);
@@ -1719,7 +1904,8 @@ const VUES = {
   rapport(D) {
     focus(D, D.star); S = D;
     const K = S.k, nf = niveauFourchette(K.poste), [T, Rr] = repere(S), ty = TYPES[S.dem.type], tr = tranche(K.age);
-    const autres = Object.keys(D.prosp).map(Number).filter(u => u !== D.star && (D.actifs.includes(u) || D.ecartes.includes(u) || D.liste.includes(u)));
+    const autres = Object.keys(D.prosp).map(Number).filter(u => u !== D.star && !D.parti[u] && (D.actifs.includes(u) || D.ecartes.includes(u) || D.liste.includes(u)));
+    const mks = momentsDe(S);
     const draw = () => {
       const x = clamp(S.potC - S.potM, 40, 99), y = clamp(S.potC + S.potM, 40, 99); S.pot = [x, y];
       $('main').innerHTML = `${H1('Rapport · ' + posteNom(D).toLowerCase(), 'Ton verdict', 'Le rapport porte sur la demande du club.')}
@@ -1730,6 +1916,7 @@ const VUES = {
       <div class="seg c3" style="margin-bottom:6px">${[[5, 'Sûr', '+8'], [10, 'Assez sûr', '+4'], [15, 'Prudent', '+1']].map(([m, nm, g]) => `<button data-m="${m}" class="${S.potM === m ? 'on' : ''}">${nm}<small>±${m} · ${g} si juste</small></button>`).join('')}</div>
       ${SH('Ta recommandation')}<p class="mini" style="margin-top:-4px">Titulaire ${T} · remplaçant ${Rr}${ty[2] ? (ty[2] > 0 ? ' · demande « rotation »' : ' · demande « titulaire tout de suite »') : ''}</p>
       <div class="seg c2">${RECO.map(([k, nm]) => `<button data-reco="${k}" class="${S.reco === k ? 'on' : ''}">${nm}</button>`).join('')}</div>
+      ${SH('Moments marquants', `<span class="tag">${mks.length}</span>`)}${mks.length ? `<div class="lines">${mks.map(n => `<div class="e"><span class="d">${esc(n.min)}</span><span class="x"><b class="amb">★</b> ${esc(n.txt)}<small>${esc(n.e.video ? 'Résumé vidéo' : n.e.dom + ' – ' + n.e.ext)}</small></span></div>`).join('')}</div><p class="mini">Ils partent avec ton rapport.</p>` : '<p class="mini">Aucun moment marqué. Pendant un match ou une vidéo, touche une action pour la garder.</p>'}
       ${!S.vus.length || !S.entretiens.length ? `<div class="panel bad" style="margin-top:12px">${!S.vus.length ? `Tu n'as jamais vu ${esc(K.prenom)} jouer : le club ne signera pas.` : `Personne ne lui a parlé : ${esc(K.prenom)} ne signera pas chez vous.`}</div>` : ''}
       ${SH('Plan B', '<span class="tag">Facultatif · 1 max</span>')}<p class="mini" style="margin-top:-4px">Si ${esc(K.prenom)} ne signe pas, le club tente ce joueur (déjà vu jouer).</p>
       ${autres.map(u => { const p = ALLP[u], ok = vuJouer(D, u), sel = D.proposees.includes(u), nfp = lire(D, u) ? nfDe(D, u) : null; return `<button class="choice ${sel ? 'on' : ''}" data-pb="${u}" ${ok ? '' : 'disabled'}><span class="radio">${sel ? icon('check', 16) : ''}</span><span class="grow"><span class="nm" style="font-size:16px">${esc(p.nom)}</span><span class="dt" style="display:block">${ok ? (nfp ? `estimé ${nfp[0]}–${nfp[1]}` : esc(D.vu[u])) : 'pas encore vu jouer'}</span></span></button>`; }).join('') || '<p class="mini">Aucune autre piste : pas de plan B.</p>'}`;
@@ -1744,19 +1931,35 @@ const VUES = {
         b.onpointerup = b.onpointerleave = b.onpointercancel = stop;
         b.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pas(); } };
       });
-      foot([['Envoyer le rapport', () => { envoyerRapport(S); ecran('decision', D); }, '', S.reco == null]]);
+      foot([['Envoyer le rapport', () => { envoyerRapport(S); ecran(D.sig.cas === 'nego' ? 'nego' : 'decision', D); }, '', S.reco == null]]);
     };
     draw();
+  },
+  nego(D) {
+    S = D;
+    const K = D.k, o = D.sig, n = o.nego, cr = credDe(n.agent), A = argumentsNego(D), used = n.ech.map(x => x.id), trop = n.prix > o.plafond + 1e-6;
+    const ouverture = `${mv(n.p0)}, et il veut ${EXIGS[K.exig][0]}.${n.rivalDit ? ` ${n.rivalDit} est sur le coup.` : ''} C'est à prendre ou à laisser.`;
+    $('main').innerHTML = `${H1('Le club suit ton rapport', `Négocier avec l'agent`, 'Trois échanges, pas plus. Ce que tu as vraiment observé fait baisser le prix ; un argument faux te coûte ta crédibilité.')}
+    <div class="panel row"><span class="ava">${esc(n.agent.split(' ').map(x => x[0]).join(''))}</span><span class="grow"><span class="nm">${esc(n.agent)}</span><span class="dt" style="display:block">Agent de ${esc(K.nom)}</span></span><span style="text-align:right"><span class="trust">${[1, 2, 3, 4, 5].map(i => `<i class="${cr >= i ? 'on' : cr >= i - 0.5 ? 'half' : ''}"></i>`).join('')}</span><span class="mini" style="display:block;margin:4px 0 0">ta crédibilité</span></span></div>
+    <div class="grid2"><div class="metric" ${trop ? 'style="border-color:var(--coral)"' : ''}><b>${mv(n.prix)}</b><span>Il demande</span></div><div class="metric"><b>${mv(o.plafond)}</b><span>Le club t'autorise</span></div></div>
+    <p class="mini" style="margin:8px 0 0">Transfert estimé ≈ ${mv(K.val)} · au-dessus de ${mv(o.plafond)}, le club refusera.</p>
+    <div class="chat"><div class="bubble them"><small>${esc(n.agent)}</small>« ${esc(ouverture)} »</div>
+    ${n.ech.map(x => `<div class="bubble me"><small>Toi</small>« ${esc(x.txt)} »</div><div class="bubble them">${esc(x.rep)}<span class="hand ${x.ok ? 'pos' : ''}">${x.faux ? 'Argument faux : crédibilité −1 · ' : ''}il demande ${mv(x.prix)}</span></div>`).join('')}
+    ${n.fin ? `<div class="bubble them">« Mon dernier mot : ${mv(n.prix)}. »</div>` : ''}</div>
+    ${n.fin ? '' : `${SH(`Échange ${n.ech.length + 1} sur 3`)}<p class="mini" style="margin-top:-4px">Tes arguments, tirés de ton dossier :</p>${A.map((a, i) => `<button class="argc f${Math.max(0, a.f)}" data-arg="${i}" ${used.includes(a.id) ? 'disabled' : ''}><b>« ${esc(a.txt)} »</b><small>${esc(a.src)}</small></button>`).join('')}`}`;
+    on('[data-arg]', x => { S = D; jouerArg(D, A[+x.arg]); refaire(); });
+    const lq = [...document.querySelectorAll('.bubble')].pop(); if (lq && n.ech.length) lq.scrollIntoView({ block: 'center' });
+    foot([['Laisser filer', () => { D.signe = 'rival'; o.cas = 'rupture'; planB(D, o); ecran('decision', D); }, 'sec'], [`Accepter ${mv(n.prix)}`, () => { finirSignature(D, n.prix); planB(D, o); ecran('decision', D); }]]);
   },
   decision(D) {
     S = D;
     const K = D.k, o = D.sig, bien = D.signe === 'nous';
-    const raison = { non: [D.reco === 'non' ? 'Tu déconseilles la signature' : 'À revoir plus tard', `Le club ne fait pas d'offre. ${K.prenom} signe chez ${D.rival}.`], range: ['Le club range ton rapport', `Confiance du club : ${G.conf}. Sous 40, il ne suit plus tes avis, sauf « Signer absolument » avec une marge ±5.`], pasvu: ['Le club refuse', `Tu ne l'as jamais vu jouer. ${K.prenom} part chez ${D.rival}.`], inconnu: [`${K.prenom} refuse`, `Personne de ${G.club.court} ne lui a parlé. Il signe chez ${D.rival}.`], cher: ['Trop cher pour nous', `Il faudrait ${mv(o.prix || 0)} : le club ne dépasse pas ${mv(G.club.maxT)}.`] }[o.cas];
+    const raison = { non: [D.reco === 'non' ? 'Tu déconseilles la signature' : 'À revoir plus tard', `Le club ne fait pas d'offre. ${K.prenom} signe chez ${D.rival}.`], range: ['Le club range ton rapport', `Confiance du club : ${G.conf}. Sous 40, il ne suit plus tes avis, sauf « Signer absolument » avec une marge ±5.`], pasvu: ['Le club refuse', `Tu ne l'as jamais vu jouer. ${K.prenom} part chez ${D.rival}.`], inconnu: [`${K.prenom} refuse`, `Personne de ${G.club.court} ne lui a parlé. Il signe chez ${D.rival}.`], cher: ['Trop cher pour nous', `Il faudrait ${mv(o.prix || 0)} : le club ne dépasse pas ${mv(o.plafond || G.club.maxT)}.`], course: ['Trop tard', `Le scout de ${D.course ? D.course.club : D.rival} l'a fait signer${D.course ? ` le ${jourLong(D.course.d)}` : ''}, avant ton rapport.`], rupture: ['Tu as laissé filer', `Pas d'accord avec ${o.nego ? o.nego.agent : 'son agent'}. ${K.prenom} signe chez ${D.rival}.`] }[o.cas];
     let html = `${H1('Après ton rapport', 'La décision')}`;
     if (raison) html += `<div class="endcard bad"><div class="ic">✕</div><h2>${esc(raison[0])}</h2><p>${esc(raison[1])}</p></div>`;
     else {
       const c = (x, k) => (x * k).toFixed(2).replace('.', ',');
-      html += `<div class="endcard ${bien ? '' : 'bad'}"><div class="ic">${bien ? '✓' : '✕'}</div><h2>${bien ? `${esc(K.prenom)} signe au ${esc(G.club.court)}` : `${esc(K.prenom)} part chez ${esc(D.rival)}`}</h2><p>${bien ? `Offre à ${R(o.mise * 100)} % de sa cote : ${mv(o.prix)}.${o.rep ? ' Réputation +8.' : ''}` : !D.exig ? `Tu n'as pas su ce qu'il voulait : ${EXIGS[K.exig][0]}.` : 'La confiance de sa famille n\'était pas assez forte.'}</p></div>
+      html += `<div class="endcard ${bien ? '' : 'bad'}"><div class="ic">${bien ? '✓' : '✕'}</div><h2>${bien ? `${esc(K.prenom)} signe au ${esc(G.club.court)}` : `${esc(K.prenom)} part chez ${esc(D.rival)}`}</h2><p>${bien ? `Accord à ${mv(o.prix)}, ${R(o.prix / K.val * 100)} % de sa cote.${o.affaire ? ' Bonne affaire : confiance +2.' : ''}${o.rep ? ' Réputation +8.' : ''}` : !D.exig ? `Tu n'as pas su ce qu'il voulait : ${EXIGS[K.exig][0]}.` : 'La confiance de sa famille n\'était pas assez forte.'}</p></div>
       ${SH('Pourquoi ?')}<div class="scroll"><table><tr><th>Critère</th><th class="n">${esc(G.club.court)}</th><th class="n">Rival</th></tr>
       <tr><td>Argent</td><td class="n">${c(o.fa.a, .3)}</td><td class="n">${c(o.be.a, .3)}</td></tr>
       <tr><td>Exigences${D.exig ? '' : ' <span class="neg">?</span>'}</td><td class="n">${c(o.fa.e, .3)}</td><td class="n">${c(o.be.e, .3)}</td></tr>
@@ -1767,6 +1970,7 @@ const VUES = {
       <tr><th>Score</th><th class="n">${o.sf.toFixed(2).replace('.', ',')}</th><th class="n">${o.sb.toFixed(2).replace('.', ',')}</th></tr></table></div>`;
     }
     if (o.b) { const b = o.b, p = b.p; html += `${SH('Plan B')}<div class="panel ${b.cas === 'signe' ? 'on' : 'bad'}"><b>${b.cas === 'signe' ? `${esc(p.nom)} signe au ${esc(G.club.court)}` : b.cas === 'refus' ? `${esc(p.nom)} refuse aussi` : 'Le club ne tente pas ton plan B'}</b><p class="mini" style="margin:4px 0 0">${b.cas === 'signe' ? `Offre à 90 % de sa cote : ${mv(b.prix)}` : b.cas === 'refus' ? 'Il préfère rester où il est.' : b.cas === 'pasvu' ? 'Tu ne l\'as jamais vu jouer.' : b.cas === 'cher' ? `Trop cher : ${mv(b.prix)}` : 'Confiance trop basse (sous 40).'}</p></div>`; }
+    if (o.nego && o.nego.ech.length) html += `<p class="mini" style="margin-top:12px">Négociation avec ${esc(o.nego.agent)} : ${mv(o.nego.p0)} demandés au départ, ${mv(o.nego.prix)} à la fin. Ta crédibilité auprès de lui : ${virg(credDe(o.nego.agent))} sur 5.</p>`;
     html += `<p class="note">Le verdict viendra plus tard : six mois après, puis ${tranche(K.age).quand}.</p>`;
     $('main').innerHTML = html;
     foot([['Retour au bureau', () => { finJour(`rapport : ${K.nom}`, 'rapport'); suite(); }]]);
@@ -1796,10 +2000,10 @@ const VUES = {
     for (const D of G.dossiers.filter(D => D.statut === 'rendu' && !D.six)) { S = D; const l = sixMois(D), tot = l.reduce((x, y) => x + y[1], 0); D.six = { L: l, tot }; conf(tot, `Six mois : ${D.k.nom}`); sixL.push([`${D.k.nom} : ${l.map(x => x[0]).join(' ; ')}`, tot]); }
     if (!G.sigFait) { G.sigFait = 1; G.sigL = []; for (const x of G.sig) { const p = ALLP[x.uid], vp = verite(p), [T, Rr] = G.eff[p.poste], top = vp >= T + 3, bon = vp >= Rr;
       const pts = top ? (x.revu ? 6 : 3) : bon ? (x.revu ? 2 : 1) : -2;
-      G.sigL.push([`${p.nom} (${p.poste}) a atteint ${vp} : ${top ? 'une vraie trouvaille' : bon ? 'un bon joueur pour le poste' : 'pas au niveau'}${x.revu ? '' : ' · jamais revu'}`, pts]);
+      G.sigL.push([`${p.nom} (${p.poste}) a atteint ${vp} : ${p.pep ? 'une pépite, que tu avais flairée' : top ? 'une vraie trouvaille' : bon ? 'un bon joueur pour le poste' : 'pas au niveau'}${x.revu ? '' : ' · jamais revu'}`, pts]); if (p.pep) G.rep = clamp(G.rep + 3, 0, 100);
       conf(pts, `Signalement : ${p.nom}`); if (top) G.rep = clamp(G.rep + (x.revu ? 3 : 1), 0, 100); } }
     G.c6 = G.conf;
-    $('main').innerHTML = `${H1('Fin septembre', 'Fin de saison', 'Le club fait le bilan de tes rapports.')}
+    $('main').innerHTML = `${H1(`Mi-mai · saison ${G.saison}`, 'Fin de saison', 'Le club fait le bilan de tes rapports.')}
     ${L.length ? SH('Sans réponse') + lignesHtml(L) : ''}${sixL.length ? SH('Six mois après, en accéléré') + lignesHtml(sixL) : ''}${(G.sigL || []).length ? SH('Tes signalements') + lignesHtml(G.sigL) : ''}
     <div class="endcard" style="margin-top:14px"><h2>Confiance du club : ${G.conf}</h2><p>Voici ce que chaque joueur est devenu.</p></div>`;
     const rendus = G.dossiers.filter(D => D.statut === 'rendu');
@@ -1814,7 +2018,9 @@ const VUES = {
     $('main').innerHTML = `${H1(`${tr.ans} · ${i + 1}/${rendus.length}`, `La vérité sur ${esc(K.prenom)}`)}
     <div class="endcard ${juste ? '' : 'bad'}"><p class="mini">${tr.mot}</p><div class="big" style="font-size:72px">${j.v}</div><p>Ton estimation : ${a}–${b}</p><div class="meter" style="margin:12px 6px 4px"><i style="left:${pctN(a)}%;width:${pctN(b) - pctN(a)}%"></i><u style="left:${pctN(j.v)}%;background:#fff"></u></div></div>
     <div class="grid2"><div class="metric"><b class="${D.verdict.tot >= 0 ? 'pos' : 'neg'}">${D.verdict.tot >= 0 ? '+' : ''}${D.verdict.tot}</b><span>Confiance</span></div><div class="metric"><b>${ok}/${vus}</b><span>Attributs dans ta fourchette</span></div></div>
+    ${K.pep ? `<div class="panel on" style="margin-top:12px"><p class="kick">Une pépite</p><b style="font-size:19px">${MASQUES[K.pep.masque][0]}</b><p class="mini" style="margin:4px 0 0">${MASQUES[K.pep.masque][1]} Sa cote à l'époque : ${mv(K.val)}. Aujourd'hui : ${mv(coteApres(K, j.v, 3))}.</p></div>` : ''}
     <p class="note">« ${juste ? 'Tu avais vu juste.' : j.v > b ? 'Tu l\'as sous-estimé.' : 'Tu l\'as surestimé.'} »</p>
+    ${momentsDe(D).length ? SH('Tes moments marquants') + `<div class="lines">${momentsDe(D).map(n => `<div class="e"><span class="d">${esc(n.min)}</span><span class="x"><b class="amb">★</b> ${esc(n.txt)}</span></div>`).join('')}</div>` : ''}
     ${SH('Le club juge ton travail')}${lignesHtml(D.verdict.L)}${j.rep ? `<p class="mini">Réputation ${j.rep > 0 ? '+' : ''}${j.rep}.</p>` : ''}
     <details class="more" style="margin-top:12px"><summary>Tes fourchettes face au vrai</summary><div class="in">${carteFamilles({ verite: 1 })}</div></details>
     <details class="more"><summary>Ce que tu ne voyais pas</summary><div class="in"><div class="chars" style="margin-bottom:8px"><div>Traits<b>${K.traits.join(', ') || 'aucun'}</b></div><div>Moral<b>${MORAL[K.moral][0]}</b></div><div>Pied faible<b>${K.pf} / 5</b></div><div>Exigence<b>${EXIGS[K.exig][0]}</b></div></div>${caractere(true)}</div></details>`;
@@ -1829,10 +2035,38 @@ const VUES = {
     if (!G.carr) { G.carr = 1; CARRIERE.unshift({ club: G.club.nom, conf: C, rep: Rp, n: rendus.length, justes, poste, offres }); }
     $('main').innerHTML = `${H1('Fin de saison', 'Ton bilan')}
     <div class="endcard ${C >= 35 ? '' : 'bad'}"><div class="ic">${C >= 65 ? '★' : C >= 35 ? '✓' : '✕'}</div><h2>${esc(poste)}</h2><p>${esc(offres)}</p></div>
-    <div class="grid2"><div class="metric"><b>${rendus.length}</b><span>Rapports remis</span></div><div class="metric"><b>${justes}</b><span>Estimations justes</span></div><div class="metric"><b>50 → ${C}</b><span>Confiance du club</span></div><div class="metric"><b>${eur(Math.max(0, G.club.budget - G.euros))} €</b><span>Frais de déplacement restants</span></div></div>
+    <div class="grid2"><div class="metric"><b>${rendus.length}</b><span>Rapports remis</span></div><div class="metric"><b>${justes}</b><span>Estimations justes</span></div><div class="metric"><b>${G.c0} → ${C}</b><span>Confiance du club</span></div><div class="metric"><b>${eur(Math.max(0, G.club.budget - G.euros))} €</b><span>Frais de déplacement restants</span></div></div>
     ${SH('Tes rapports')}<div class="lines">${rendus.map(D => `<div class="e"><span class="x">${esc(D.k.nom)}<small>${D.pot[0]}–${D.pot[1]} · vérité ${D.verdict ? D.verdict.v : '?'} · ${RECON[D.reco]}</small></span>${dl((D.six ? D.six.tot : 0) + (D.verdict ? D.verdict.tot : 0))}</div>`).join('')}</div>
-    <details class="more" style="margin-top:12px"><summary>La confiance, ligne par ligne</summary><div class="in">${lignesHtml(G.hist)}</div></details>`;
-    foot([['Nouvelle saison', () => ecran('accueil')]]);
+    ${SH('Classement des scouts', `<span class="tag gray">${esc(G.club.div.split(',')[0])}</span>`)}<div class="lines">${classement(justes, rendus.length).map((x, i) => `<div class="e"><span class="d">${ieme(i + 1)}</span><span class="x">${x.moi ? '<b>Toi</b>' : esc(x.nom)}<small>${esc(x.det)}</small></span><b>${x.pts}</b></div>`).join('')}</div>
+    <details class="more" style="margin-top:12px"><summary>La confiance, ligne par ligne</summary><div class="in">${lignesHtml(G.hist)}</div></details>
+    ${G.saison < NB_SAISONS && C < 35 ? '<p class="mini">Dans le prototype, tu continues quand même : le club te laisse une dernière chance.</p>' : ''}`;
+    foot([G.saison < NB_SAISONS ? [`Saison ${G.saison + 1} : que sont-ils devenus ?`, nouvelleSaison] : ['Deux ans après', () => ecran('revue', 'final')]]);
+  },
+  accelere() {
+    const ph = G.d < 182 ? 1 : 2, fin = ph === 1 ? 182 : FIN;
+    if (!G.acc[ph]) G.acc[ph] = resumeAccelere(ph, fin);
+    const A = G.acc[ph];
+    $('main').innerHTML = `${H1(ph === 1 ? `Saison ${G.saison} · semaines 10 à 26` : `Saison ${G.saison} · semaines 31 à 46`, ph === 1 ? 'Septembre à décembre' : 'Février à mai', 'Le mercato est fermé : la saison passe en accéléré.')}
+    <div class="panel on"><b style="font-size:18px">${esc(A.club)}</b></div>
+    ${A.abandons.length ? SH('Sans réponse') + lignesHtml(A.abandons) : ''}
+    ${A.recrues.length ? SH('Tes recrues') + A.recrues.map(r => `<div class="panel"><b>${esc(r.J.nom)}</b>${r.L.map(l => `<p class="mini" style="margin:4px 0 0">${esc(l[0])}</p>`).join('')}</div>`).join('') : ''}
+    ${A.ailleurs.length ? SH('Ailleurs') + `<div class="lines">${A.ailleurs.map(t => `<div class="e"><span class="x">${esc(t)}</span></div>`).join('')}</div>` : ''}
+    ${!A.recrues.length && !A.ailleurs.length ? '<p class="mini">Aucun de tes dossiers ne fait parler de lui pour l\'instant.</p>' : ''}
+    <div class="panel" style="margin-top:12px"><b>${ph === 1 ? 'Prochaine étape : le mercato d\'hiver' : 'Prochaine étape : le bilan'}</b><p class="mini" style="margin:4px 0 0">${ph === 1 ? `Du ${jourLong(182)} au ${jourLong(209)}. Trois demandes du club, à rendre avant la fermeture.` : 'Six mois après tes rapports, puis la vérité de chaque dossier et ton bilan de saison.'}</p></div>`;
+    foot([[ph === 1 ? 'Reprendre en janvier' : 'Voir la fin de saison', () => { G.d = fin; suite(); }]]);
+  },
+  revue(k) {
+    if (k === 'final' && !G.revues.final) G.revues.final = { out: revueCalc(G.saison - 1, 2, false), maj: [], ans: 2, final: 1 };
+    const Rv = G.revues[k], O = Rv.out;
+    const ligne = x => `<div class="e"><span class="ava s">${ini(x.J)}</span><span class="x">${esc(x.J.nom)} · ${x.J.age + x.ans} ans · ${x.J.poste}${x.J.pep ? ' <span class="tag gold">pépite</span>' : ''}<small>${esc(x.txt)}</small><small>Niveau ${x.J.niveau} → ${x.nv} · cote ${mv(x.J.val)} → ${mv(x.cote)}</small><small style="color:#E9D3B0">${esc(x.ta)}</small></span>${x.pts && !Rv.final ? dl(x.pts) : ''}</div>`;
+    const bloc = (t, L) => L.length ? SH(t, `<span class="tag gray">${L.length}</span>`) + `<div class="lines">${L.map(ligne).join('')}</div>` : '';
+    const vide = !Object.values(O).some(L => L.length);
+    $('main').innerHTML = `${H1(Rv.final ? 'Deux ans après ta première saison' : `Début de la saison ${k} · un an après`, 'Que sont-ils devenus ?', Rv.final ? 'Les joueurs de ta première saison, deux ans plus tard.' : 'Les joueurs de ta saison passée : ceux que tu as recommandés… et ceux que tu as refusés.')}
+    ${bloc('Tes recrues', O.recrues)}${bloc('Recommandés, pas signés', O.recos)}${bloc('Ceux que tu as déconseillés', O.refus)}${bloc('Vus, puis laissés', O.laisses)}${bloc('Tes signalements', O.sig)}
+    ${vide ? '<p class="mini">Aucun joueur à suivre de ta saison passée : pas de rapport rendu.</p>' : ''}
+    ${Rv.maj.length ? SH('L\'effectif change') + `<div class="lines">${Rv.maj.map(t => `<div class="e"><span class="x">${esc(t)}</span></div>`).join('')}</div><p class="mini">Les repères de tes rapports (titulaire, remplaçant) changent avec.</p>` : ''}
+    ${!Rv.final ? `<div class="endcard ${Rv.apres >= Rv.avant ? '' : 'bad'}" style="margin-top:14px"><h2>Confiance du club : ${Rv.avant} → ${Rv.apres}</h2><p>Nouvelle saison, mêmes règles : le mercato d'été se joue jour par jour.</p></div>` : `<div class="endcard" style="margin-top:14px"><h2>Fin du prototype</h2><p>Deux saisons jouées. Confiance du club : ${G.conf} · réputation : ${G.rep}.</p></div>`}`;
+    foot(Rv.final ? [['Nouvelle carrière', () => ecran('accueil')]] : [['Commencer le mercato d\'été', () => suite()]]);
   },
   /* ---------- Bureau : joueurs suivis, carrière, offres ---------- */
   suivis() {
@@ -1865,8 +2099,8 @@ const VUES = {
       <div style="border-top:1px solid #3A5151;margin:12px 0 8px"></div><div class="row between"><span class="mini">Ton estimation passée</span><span class="big" style="font-size:34px">${x.est ? x.est.join('–') : '?'}</span></div>
       <p class="mini" style="margin:6px 0 0">${revele ? `Vérité connue : ${D.verdict.v} (${tranche(J.age).mot.toLowerCase()}).` : 'Le niveau réel reste caché tant que le verdict n\'est pas tombé.'}</p></div>
     ${SH('Saison actuelle')}<div class="grid2"><div class="metric"><b>${J.m}</b><span>Matchs</span></div><div class="metric"><b>${J.b}</b><span>Buts</span></div><div class="metric"><b>${J.pd}</b><span>Passes décisives</span></div><div class="metric"><b>${mv(J.val)}</b><span>Cote actuelle</span></div></div>
-    ${SH('Parcours')}<div class="timeline"><div><b>2026-27 · ${esc(J.club)}</b><small>${LIGUES[J.lg].nom} · ${J.m} matchs · ${plur(J.b, 'but')}</small></div></div>
-    <p class="mini" style="margin-top:10px">Clubs précédents et saisons suivantes : à concevoir, le prototype ne simule qu'une saison.</p>
+    ${SH('Parcours')}<div class="timeline"><div><b>${2025 + G.saison}-${String(26 + G.saison)} · ${esc(J.club)}</b><small>${LIGUES[J.lg].nom} · ${J.m} matchs · ${plur(J.b, 'but')}</small></div></div>
+    <p class="mini" style="margin-top:10px">Ce qu'il devient : dans la revue de début de saison suivante.</p>
     ${SH('Ton suivi')}<div class="lines"><div class="e"><span class="x">Demande : ${posteNom(D).toLowerCase()}<small>${D.statut === 'rendu' ? 'rapport rendu' : D.statut === 'ouvert' ? 'en cours' : 'sans rapport'}</small></span></div>
       ${e ? `<div class="e"><span class="x">${plur(e.vus.length, 'match')} vu${e.vus.length > 1 ? 's' : ''} · ${plur(e.entretiens.length, 'entretien')}</span></div>` : ''}${D.vu[u] ? `<div class="e"><span class="x">${esc(D.vu[u])}</span></div>` : ''}${sigDe(u) ? '<div class="e"><span class="x">Signalé au club</span></div>' : ''}</div>`;
     if (D.statut === 'ouvert' && J.poste === D.dem.poste && !D.actifs.includes(u)) foot([['Reprendre le suivi', () => { activer(D, u); aller('fiche', { D, u }); }, '', !peutActiver(D, u)]]);
@@ -1889,7 +2123,7 @@ const VUES = {
   carriere() {
     const rendus = G.dossiers.filter(D => D.statut === 'rendu').length;
     $('main').innerHTML = `${H1('Bureau · carrière', 'Mon parcours')}
-    <div class="panel on"><p class="kick">Saison 2026 · en cours</p><b style="font-size:19px">${esc(G.club.nom)}</b><div class="grid2" style="margin-top:10px"><div class="metric"><b>${G.conf} %</b><span>Confiance</span></div><div class="metric"><b>${G.rep}</b><span>Réputation</span></div></div><p class="mini" style="margin:10px 0 0">${plur(rendus, 'rapport')} rendu${rendus > 1 ? 's' : ''} · ${plur(G.sig.length, 'signalement')}</p></div>
+    <div class="panel on"><p class="kick">Saison ${2025 + G.saison}-${String(26 + G.saison)} · en cours</p><b style="font-size:19px">${esc(G.club.nom)}</b><div class="grid2" style="margin-top:10px"><div class="metric"><b>${G.conf} %</b><span>Confiance</span></div><div class="metric"><b>${G.rep}</b><span>Réputation</span></div></div><p class="mini" style="margin:10px 0 0">${plur(rendus, 'rapport')} rendu${rendus > 1 ? 's' : ''} · ${plur(G.sig.length, 'signalement')}</p></div>
     ${SH('Saisons précédentes')}${CARRIERE.length ? `<div class="timeline">${CARRIERE.map(c => `<div><b>${esc(c.club)}</b><small>Confiance ${c.conf} · réputation ${c.rep} · ${c.justes}/${c.n} estimations justes</small><small>${esc(c.poste)}</small></div>`).join('')}</div>` : '<p class="mini">Première saison comme scout.</p>'}
     <p class="mini" style="margin-top:12px">Les saisons jouées dans cette session s'ajoutent ici. Progression du scout et changement de club : à concevoir.</p>`;
   },
@@ -1961,10 +2195,95 @@ function reseauDonnees() {
   return { infos: infos.reverse(), contacts };
 }
 
+/* ---------- plusieurs saisons : ce que deviennent les joueurs ---------- */
+function niveauApres(J, ans) {
+  const bruit = (H(J.uid, R(ans * 10)) % 5) - 2;
+  if (J.age < 22) { const nb = J.age < 19 ? 5 : 3.5; return R(J.niveau + (J.pot - J.niveau) * Math.min(1, ans / nb) + bruit); }
+  if (J.age < 26) return R(J.niveau + (verite(J) - J.niveau) * Math.min(1, ans / 2) + bruit);
+  let n = J.niveau; for (let i = 1; i <= Math.ceil(ans); i++) n -= 1.5 * Math.max(0, J.age + i - 29); return R(n + bruit);
+}
+const coteApres = (J, nv, ans) => { const a = J.age + ans, N = nv + (a < 22 ? 5 : 0); return Math.max(0.05, 0.091 * Math.exp((N - 50) / 6) * (a < 22 ? 1.3 : a >= 30 ? 0.5 : a >= 27 ? 0.8 : 1)); };
+const ieme = n => n === 1 ? '1er' : n + 'e';
+function ouEst(J, nv, nous, chez) {
+  if (nous) return G.club.court;
+  const L = LIGUES[J.lg];
+  if (nv >= L.niv + 8) { // il est parti plus haut
+    const lg = Object.keys(LIGUES).filter(k => LIGUES[k].niv > L.niv).sort((a, b) => Math.abs(LIGUES[a].niv - nv) - Math.abs(LIGUES[b].niv - nv))[0];
+    if (lg) { const cl = LIGUES[lg].clubs.filter(c => c !== G.club.nom); return cl[H(J.uid, 3) % cl.length]; }
+  }
+  return chez || J.club;
+}
+function majEffectif(p, nv, J) {
+  const [T, Rr] = G.eff[p];
+  if (nv > T) { G.eff[p] = [nv, T]; G.majEff.push(`${cap(NOMPOSTE[p])} : ${J.nom} devient titulaire (${T} → ${nv})`); }
+  else if (nv > Rr) { G.eff[p] = [T, nv]; G.majEff.push(`${cap(NOMPOSTE[p])} : ${J.nom} devient le remplaçant (${Rr} → ${nv})`); }
+}
+// la revue : recrues, recommandés, refusés, joueurs vus puis laissés, signalements
+function revueCalc(sn, ans, appliquer) {
+  const out = { recrues: [], recos: [], refus: [], laisses: [], sig: [] }, role = (nv, D) => nv >= D.T ? 'titulaire' : nv >= D.R ? 'remplaçant' : 'peu utilisé';
+  const pts = (x, lab) => { if (appliquer && x.pts) conf(x.pts, lab); };
+  for (const D of G.anciens.filter(D => D.saison === sn)) {
+    const vus = new Set();
+    if (D.statut === 'rendu') {
+      const K = D.k, nv = niveauApres(K, ans), nous = D.signe === 'nous', club = ouEst(K, nv, nous, D.rival); vus.add(K.uid);
+      const x = { J: K, nv, ans, club, cote: coteApres(K, nv, ans), ta: `Ton rapport : « ${RECON[D.reco]} », ${D.pot[0]}–${D.pot[1]}${D.prix ? ` · acheté ${mv(D.prix)}` : ''}` };
+      if (nous) { x.txt = `${cap(role(nv, D))} chez nous`; x.pts = nv >= D.T ? 2 : nv >= D.R ? 0 : -2; out.recrues.push(x); if (appliquer) majEffectif(K.poste, nv, K); pts(x, `Un an après : ${K.nom}`); }
+      else if (RANG[D.reco] >= 2) { x.txt = `${nv >= D.T + 3 ? 'Il brille' : nv >= D.R ? 'Il joue' : 'Il peine'} à ${club}${D.sig.cas === 'course' ? ' (le rival a été plus rapide)' : ''}`; x.pts = 0; out.recos.push(x); }
+      else { const ex = nv >= D.T + 3; x.txt = ex ? `Il a explosé à ${club}` : nv < D.R ? `Il plafonne à ${club} : tu avais raison` : `Correct, à ${club}`; x.pts = ex ? -2 : nv < D.R ? 1 : 0; out.refus.push(x); pts(x, `Un an après : ${K.nom}`); }
+      if (D.planB != null) { const p = ALLP[D.planB], n2 = niveauApres(p, ans); vus.add(p.uid); const y = { J: p, nv: n2, ans, club: G.club.court, cote: coteApres(p, n2, ans), txt: `${cap(role(n2, D))} chez nous`, pts: n2 >= D.T ? 2 : n2 >= D.R ? 0 : -1, ta: 'Ton plan B' }; out.recrues.push(y); if (appliquer) majEffectif(p.poste, n2, p); pts(y, `Un an après : ${p.nom}`); }
+    }
+    // les autres joueurs vus : seulement ceux qui ont percé (ou une pépite)
+    for (const p of Object.values(D.prosp)) {
+      if (vus.has(p.uid)) continue;
+      const e = lire(D, p.uid); if (!((e && e.vus.length) || D.vu[p.uid])) continue;
+      const nv = niveauApres(p, ans), T = G.eff[p.poste][0];
+      if (nv < T + 2 && !p.pep) continue;
+      const nf = e && e.vus.length ? nfDe(D, p.uid) : null;
+      out.laisses.push({ J: p, nv, ans, club: D.parti[p.uid] || ouEst(p, nv, false), cote: coteApres(p, nv, ans), txt: D.parti[p.uid] ? `Il a percé à ${D.parti[p.uid]} (le rival a gagné la course)` : `Il a percé à ${ouEst(p, nv, false)}`, ta: D.vu[p.uid] ? cap(D.vu[p.uid]) : nf ? `Tu l'estimais ${nf[0]}–${nf[1]}, puis tu l'as laissé` : 'Vu, puis laissé' });
+    }
+  }
+  for (const x of G.sigAnciens.filter(x => x.saison === sn)) {
+    const p = ALLP[x.uid], nv = niveauApres(p, ans), T = G.eff[p.poste][0];
+    out.sig.push({ J: p, nv, ans, club: ouEst(p, nv, false), cote: coteApres(p, nv, ans), txt: nv >= T + 2 ? `Il a percé à ${ouEst(p, nv, false)} : tu l'avais vu avant tout le monde` : `Toujours à ${ouEst(p, nv, false)}`, ta: 'Tu l\'avais signalé au club', pts: 0 });
+  }
+  return out;
+}
+function nouvelleSaison() {
+  G.anciens.push(...G.dossiers); G.sigAnciens.push(...G.sig.map(x => ({ ...x, saison: G.saison })));
+  G.saison++; G.d = 0; G.euros = 0; G.dossiers = []; G.fait = {}; G.sig = []; G.carr = 0; G.sigFait = 0; G.sigL = []; G.acc = {}; G.flash = []; G.majEff = [];
+  // l'effectif bouge un peu ; un titulaire s'en va
+  for (const p of POSTES) { const [T, Rr] = G.eff[p]; G.eff[p] = [R(T + gauss() * 1.2), R(Rr + gauss() * 1.2)]; if (G.eff[p][1] >= G.eff[p][0]) G.eff[p][1] = G.eff[p][0] - 2; }
+  const p0 = pick(POSTES); G.eff[p0][0] = Math.max(G.eff[p0][1] + 2, G.eff[p0][0] - 6); G.majEff.push(`${cap(NOMPOSTE[p0])} : le titulaire est parti, le poste est à pourvoir (${G.eff[p0][0]})`);
+  const avant = G.conf;
+  const out = revueCalc(G.saison - 1, 1, true);
+  G.revues[G.saison] = { out, maj: G.majEff, avant, apres: G.conf, ans: 1 };
+  G.c0 = G.conf;
+  G.demandes = genDemandes();
+  ecran('revue', G.saison);
+}
+// le résumé de ce qui se passe pendant qu'on ne joue pas
+function resumeAccelere(ph, fin) {
+  const A = { abandons: [], recrues: [], ailleurs: [] };
+  for (const D of G.dossiers) if (D.statut === 'ouvert' || D.statut === 'nouveau') { D.statut = 'abandon'; A.abandons.push([`Demande sans rapport : ${posteNom(D).toLowerCase()}`, -5]); conf(-5, 'Demande sans rapport'); }
+  for (const D of G.dossiers) {
+    if (D.course && D.course.fini && !D.course.acc) { D.course.acc = 1; A.ailleurs.push(`${ALLP[D.course.u].nom} a signé chez ${D.course.club} : leur scout a été plus rapide`); }
+    if (D.statut !== 'rendu') continue;
+    if (D.signe === 'nous') {
+      D.news = D.news || []; S = D;
+      while (D.news.length < NEWS.length && fin >= D.rapD + NEWS[D.news.length][0]) { const i = D.news.length; D.news.push({ d: D.rapD + NEWS[i][0], L: nouvelle(D, i) }); }
+      if (D.news.length) A.recrues.push({ J: D.k, L: D.news[D.news.length - 1].L });
+    } else if (!D.accVu) { D.accVu = 1; const K = D.k, nv = niveauApres(K, 0.5); A.ailleurs.push(`${K.nom} (ton avis : « ${RECON[D.reco]} ») joue à ${D.rival} : ${nv >= D.T ? 'titulaire, il marque les esprits' : nv >= D.R ? 'un match sur deux' : 'il ne joue presque pas'}`); }
+    if (D.planB != null && !D.accB) { D.accB = 1; const p = ALLP[D.planB], nv = niveauApres(p, 0.5); A.recrues.push({ J: p, L: [[`Ton plan B : ${nv >= D.T ? 'il a pris la place du titulaire' : nv >= D.R ? 'il entre souvent en cours de match' : 'il ne joue pas beaucoup'}`, 1]] }); }
+  }
+  const sc = G.dossiers.filter(D => D.signe === 'nous').reduce((x, D) => x + (verite(D.k) >= D.T ? 1.5 : verite(D.k) >= D.R ? 0.5 : -1), 0);
+  const pos = clamp(R(9 - sc * 1.5 + gauss() * 2), 1, 18);
+  A.club = ph === 1 ? `À la trêve, ${G.club.court} est ${ieme(pos)} de son championnat.` : `${G.club.court} termine la saison ${ieme(pos)}.`;
+  return A;
+}
 function remplirD(D, t) { const s = S; S = D; const r = remplir(t); S = s; return r; }
 function commencer(club) {
   seed = (Date.now() ^ (Math.random() * 1e9)) % 2147483647 || 7;
-  G = { club, d: 0, euros: 0, conf: 50, rep: 5, dossiers: [], fait: {}, hist: [], eff: {}, sig: [] };
+  G = { club, saison: 1, d: 0, euros: 0, conf: 50, c0: 50, rep: 5, dossiers: [], anciens: [], fait: {}, hist: [], eff: {}, sig: [], sigAnciens: [], cred: {}, flash: [], acc: {}, revues: {} };
   for (const p of POSTES) { const T = R(club.T0 + gauss() * 3), Rr = R(T - 4 - rnd() * 7); G.eff[p] = [T, Rr]; }
   for (const p of shuffle(POSTES.slice()).slice(0, 2)) G.eff[p][0] = Math.max(G.eff[p][1] + 2, G.eff[p][0] - 6); // titulaire en fin de contrat : poste à pourvoir
   G.demandes = genDemandes();
@@ -1973,11 +2292,83 @@ function commencer(club) {
 }
 
 const pc = v => (v - 40) / 59 * 100;
+// le classement des scouts de la division : toi et les scouts des clubs rivaux
+function classement(justes, n) {
+  const moi = { moi: 1, pts: R(G.conf * 0.6 + G.rep * 0.8 + justes * 4), det: `${justes}/${n} estimations justes · réputation ${G.rep}` };
+  const autres = G.club.rivaux.slice(0, 3).map((c, i) => ({ nom: `Le scout de ${c}`, pts: R(48 + ((H(hs(c), G.saison) % 21) - 10) + G.saison * 2), det: ['rapide, se trompe souvent', 'il a les agents', 'rare, mais il voit juste'][i] }));
+  return [moi, ...autres].sort((a, b) => b.pts - a.pts);
+}
 
 function reponse(pid, q) {
   const P = PERS[pid], K = S.k, [ty, , topic] = q, tr = S.trust[pid], franc = tr >= 3.5;
   const sd = (25 * (1 - P.fiab) + 4) * QT[ty][2];
   const lui = P.moi ? 0 : 1;
+  const D = S, C = D.course && D.course.u === K.uid ? D.course : null;
+  if (topic === 'note') {
+    // une action précise : la réponse en dit plus qu'un match entier sur ce point
+    const k = q[3], neg = q[4] === 0, v = K.v[k] + (pid === 'joueur' && !franc ? 5 : 0), t = tierOf(v + gauss() * 3);
+    S.obs[k].push(v + gauss() * 5); S.obs[k].push(v + gauss() * 5);
+    const A = P.moi ? (neg ? ['Oui… c\'est mon point faible, je le sais. Je bosse dessus.', 'Ça arrive. Pas tous les matchs.', 'Un mauvais jour. D\'habitude, ça passe.', 'Ça ? Jamais. Revenez samedi, vous verrez.'] : ['Un coup de chance, honnêtement.', 'Ça m\'arrive de temps en temps.', 'Je le travaille tous les jours.', 'C\'est mon jeu. Je fais ça chaque semaine.'])
+      : (neg ? ['Oui. C\'est sa vraie limite, on le sait tous.', 'Ça lui arrive. Il doit progresser là-dessus.', 'Un jour sans. Ce n\'est pas lui, d\'habitude.', 'Ce match-là ? Une exception. C\'est un de ses points forts.'] : ['Un éclair. Ne vous emballez pas.', 'Il en est capable, pas tous les week-ends.', 'Il fait ça souvent, oui.', 'Toutes les semaines. C\'est ce qui le rend spécial.']);
+    return { a: A[t], info: `${AN[k]} : ta question précise vaut plus qu'un match` };
+  }
+  if (topic === 'trait') {
+    const t = q[3], vrai = K.traits.includes(t), avoue = vrai && (pid === 'coach' ? rnd() < 0.8 : franc || rnd() < 0.35);
+    if (avoue) { noterTrait(t, 0.9); return { a: P.moi ? 'Bon… oui. Vous avez l\'œil, vous.' : 'Vous avez bien vu. C\'est lui, ça.', info: `Trait confirmé : ${t}.` }; }
+    if (!vrai && pid === 'coach' && rnd() < 0.8) { delete S.tr[t]; return { a: 'Lui ? Non. Ce jour-là, c\'était un hasard.', info: `Fausse piste : pas de « ${t} », d'après son entraîneur.` }; }
+    return { a: P.moi ? 'Un fait de jeu, rien de plus.' : 'Je n\'ai pas remarqué.', info: vrai ? 'Il dément. À toi de voir.' : 'Il dément. À toi de voir.' };
+  }
+  if (topic === 'voix') {
+    if (tr < 2.5 && ty !== 'A') return { a: 'Il hausse les épaules. Son père répond à sa place : « Il est content, c\'est tout. »', info: 'Rien appris : le père a répondu.' };
+    S.hobs.amb.push({ v: K.h.amb + gauss() * 6, sd: 7 });
+    return { a: ['Moi… je veux juste jouer. Le reste, c\'est mon père qui voit.', 'Je veux progresser. Pas forcément partir loin.', 'Je veux aller très haut. Papa a peur que ce soit trop tôt.'][htier(K.h.amb)], info: 'Ambition : il a parlé pour lui-même, pas son père.' };
+  }
+  if (topic === 'pere') {
+    S.exig = true; S.hobs.ent.push({ v: K.h.ent + gauss() * 6, sd: 8 });
+    return { a: K.h.ent < 50 ? 'Une prime à la signature pour la famille. Sinon, on ira voir ailleurs.' : K.h.ent < 70 ? `Qu'il ait ${EXIGS[K.exig][0]}. Et qu'on soit tenus au courant de tout.` : 'Qu\'il joue, et qu\'il finisse ses études. Le reste viendra.', info: `Exigence connue : ${EXIGS[K.exig][0]}. ${K.h.ent < 50 ? 'Le père pense d\'abord à l\'argent.' : 'Une famille qui le protège.'}` };
+  }
+  if (topic === 'agent') {
+    if (C && !C.fini) { C.su = 1; S.rivInfo = 'vrai'; return { a: `C'est {agent} qui coupe : « Parce que ${C.club} a déjà fait une offre. On ne perd pas de temps. »`.replace('{agent}', S.noms.agent), info: `Course : ${C.club} le veut aussi, et ${K.prenom} n'a pas l'air surpris.` }; }
+    S.rivInfo = 'bluff';
+    return { a: `${S.noms.agent} répond : « Parce que plusieurs clubs anglais nous appellent. » ${K.prenom} lève les yeux, surpris.`, info: 'L\'agent parle d\'autres offres. Son joueur a l\'air surpris : sans doute du bluff.' };
+  }
+  if (topic === 'vraiexig') {
+    if (tr < 2) return { a: 'C\'est mon agent qui gère ça.', info: 'Rien appris.' };
+    S.exig = true;
+    return { a: `Quand ${S.noms.agent} sort téléphoner, il se penche vers toi : « ${EXIGS[K.exig][1]} »`, info: `Exigence connue : ${EXIGS[K.exig][0]}. Pas celle que l'agent met en avant.` };
+  }
+  if (topic === 'caprice') {
+    S.hobs.hum.push({ v: K.h.hum + gauss() * 8, sd: 9 });
+    return { a: ['Il arrive en retard, il boude quand il ne joue pas. Le talent, oui. Le reste…', 'Il a son caractère. On fait avec.', 'Facile ? Oui. Derrière l\'agent, c\'est un gamin adorable.'][htier(K.h.hum)], info: 'Humilité : indice noté.' };
+  }
+  if (topic === 'boite') {
+    const f = K.traits.includes('Fragile');
+    if (!f) return { a: 'Un coup reçu samedi. Regarde, je cours déjà.', info: 'Un simple coup, apparemment.' };
+    if (franc) { noterTrait('Fragile', 0.9); return { a: 'Une déchirure. Le club ne l\'a pas annoncée. Ne le répète pas.', info: 'Trait confirmé : Fragile. Le club le cache.' }; }
+    noterTrait('Fragile', 0.4); return { a: 'Un coup, rien du tout. On parle d\'autre chose ?', info: 'Il minimise. À vérifier auprès de son entraîneur.' };
+  }
+  if (topic === 'infirmerie') {
+    const f = K.traits.includes('Fragile');
+    if (f && rnd() < 0.7) { noterTrait('Fragile', 0.9); return { a: 'Trois fois cette saison. Les ischios. Je préfère vous le dire.', info: 'Trait confirmé : Fragile.' }; }
+    return { a: f ? 'Non, non, il va bien.' : 'Jamais. Il est solide comme un roc.', info: f ? 'L\'entraîneur le protège, peut-être.' : 'Pas de blessure, d\'après lui.' };
+  }
+  if (topic === 'malpays') {
+    S.moralSu = true; S.hobs.ada.push({ v: K.h.ada + gauss() * 7, sd: 8 });
+    const m = K.moral === 'deprime' || K.moral === 'doute';
+    return { a: P.moi ? (m ? 'Tout. Je ne dors plus très bien. Je compte les jours avant les vacances.' : 'Ma mère, sa cuisine. Mais ici, je me sens bien.') : (m ? 'On ne le voit presque plus. Au téléphone, il ne parle pas beaucoup.' : 'Tous les mois. Il est heureux là-bas, on le sent.'), info: `Moral : ${MORAL[K.moral][0]}. Adaptation : indice noté.` };
+  }
+  if (topic === 'age') {
+    S.obs.end.push(K.v.end + gauss() * 4);
+    return { a: K.v.end < 62 ? (P.moi ? 'Honnêtement ? Je gère mes efforts. À 70 minutes, je sens que ça tire.' : 'Il gère. Je le sors souvent à l\'heure de jeu.') : (P.moi ? 'Je fais encore les meilleurs chiffres de courses de l\'équipe.' : 'Plus que les jeunes. Il court comme à 22 ans.'), info: 'Endurance : précisée.' };
+  }
+  if (topic === 'cache') {
+    if (tr < 2.5) return { a: P.moi ? '…' : 'Rien de spécial.', info: 'Rien appris.' };
+    const m = K.pep ? K.pep.masque : rnd() < 0.06 ? pick(Object.keys(MASQUES)) : null;
+    if (!m) return { a: pid === 'coach' ? pick(['Rien de spécial. Ce que vous voyez, c\'est ce qu\'il est.', 'Il est comme ça depuis toujours : régulier.']) : 'Non, il est comme avant.', info: 'Rien de caché, a priori.' };
+    const T = pid === 'coach' ? { poste: 'Chez nous, il dépanne. Lui veut jouer plus haut… et là-haut, c\'est un autre joueur.', contexte: 'Personne ne vient jamais nous voir ici. Avec de vrais joueurs autour de lui…', moral: 'C\'était le meilleur de mes jeunes. Depuis quelques mois, il s\'est éteint.', corps: 'Il est encore tout petit. Attendez qu\'il grandisse.' }
+      : { poste: 'Petit, il jouait devant. Ici, on le fait défendre.', contexte: 'Son équipe perd tout le temps. Il rentre fatigué de courir pour rien.', moral: 'Depuis le départ de son grand-père, il n\'est plus le même. Avant, c\'était le meilleur de tous.', corps: 'Il a pris huit centimètres cette année. Son père fait 1,90 m.' };
+    return { a: T[m], info: 'Une piste à recouper : il y a peut-être plus que ce qu\'on voit.' };
+  }
   if (HN[topic]) {
     let v = K.h[topic];
     if (pid === 'joueur' && !franc && v < 50) v += 10;
