@@ -41,7 +41,7 @@ Jeu de gestion où l'on incarne un scout de football. Les règles de référence
 Une seule page web statique, `index.html`, sans serveur ni compte, jouable sur téléphone. Pour la lancer :
 ouvrir `index.html` dans un navigateur. Le prototype v12 (deux semaines autour de Kofi) reste dans l'historique git.
 
-1. **Choix du club** parmi cinq : FC Rouen 1899 (National), Grenoble Foot 38 (Ligue 2), FC Famalicão (Liga Portugal),
+1. **Choix du club** parmi cinq : FC Rouen 1899 (Ligue 3), Grenoble Foot 38 (Ligue 2), FC Famalicão (Liga Portugal),
    LOSC Lille (haut de Ligue 1), Liverpool FC. Le club fixe le budget de déplacements (3 000 à 60 000 €), le transfert
    maximum (0,4 à 150 M€), le prestige face aux rivaux, les championnats où l'on cherche et l'effectif poste par poste
    (titulaire et remplaçant, vers 58 à Rouen et 86 à Liverpool ; deux postes « à pourvoir » plus faibles).

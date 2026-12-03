@@ -334,9 +334,9 @@ const NATS = {
   be: { pays: 'la Belgique', sel: 'les Diables rouges', villes: ['Liège', 'Anvers', 'Charleroi', 'Gand'], pre: ['Maxime', 'Jarne', 'Senne', 'Noa', 'Arthur'], nom: ['Peeters', 'Janssens', 'Dubois', 'Claes', 'Lemaire'] }
 };
 const LIGUES = {
-  N: { nom: 'National', pays: 'fr', langue: 'français', niv: 58, nats: ['fr', 'fr', 'fr', 'sn', 'ci', 'ma'], clubs: ['FC Rouen 1899', 'US Orléans', 'FC Versailles', 'Stade Briochin', 'US Concarneau', 'Nîmes Olympique', 'FC Sochaux-Montbéliard', 'QRM', 'Paris 13 Atletico', 'LB Châteauroux'] },
-  L2: { nom: 'Ligue 2', pays: 'fr', langue: 'français', niv: 64, nats: ['fr', 'fr', 'fr', 'sn', 'ci', 'ma', 'gh'], clubs: ['Grenoble Foot 38', 'Stade Lavallois', 'Amiens SC', 'SC Bastia', 'Rodez AF', 'EA Guingamp', 'Pau FC', 'AS Saint-Étienne', 'Clermont Foot', 'Red Star FC'] },
-  L1: { nom: 'Ligue 1', pays: 'fr', langue: 'français', niv: 75, nats: ['fr', 'fr', 'sn', 'ci', 'ma', 'br', 'be'], clubs: ['LOSC Lille', 'Stade Rennais', 'RC Lens', 'OGC Nice', 'Olympique Lyonnais', 'RC Strasbourg', 'Toulouse FC', 'FC Nantes', 'Stade Brestois'] },
+  N: { nom: 'Ligue 3', pays: 'fr', langue: 'français', niv: 58, nats: ['fr', 'fr', 'fr', 'sn', 'ci', 'ma'], clubs: ['FC Rouen 1899', 'SM Caen', 'Amiens SC', 'US Orléans', 'FC Versailles', 'SC Bastia', 'Valenciennes FC', 'US Concarneau', 'Le Puy Foot', 'FC Fleury 91'] },
+  L2: { nom: 'Ligue 2', pays: 'fr', langue: 'français', niv: 64, nats: ['fr', 'fr', 'fr', 'sn', 'ci', 'ma', 'gh'], clubs: ['Grenoble Foot 38', 'FC Annecy', 'AS Saint-Étienne', 'Clermont Foot', 'Stade Lavallois', 'Rodez AF', 'EA Guingamp', 'Pau FC', 'Red Star FC', 'FC Sochaux-Montbéliard'] },
+  L1: { nom: 'Ligue 1', pays: 'fr', langue: 'français', niv: 75, nats: ['fr', 'fr', 'sn', 'ci', 'ma', 'br', 'be'], clubs: ['LOSC Lille', 'Stade Rennais', 'RC Lens', 'OGC Nice', 'Olympique Lyonnais', 'RC Strasbourg', 'Toulouse FC', 'AS Monaco', 'Stade Brestois'] },
   LP2: { nom: 'Liga 2', pays: 'pt', langue: 'portugais', niv: 62, nats: ['pt', 'pt', 'br', 'gh', 'sn'], clubs: ['Leixões SC', 'CD Feirense', 'Académico de Viseu', 'SCU Torreense', 'FC Penafiel', 'UD Oliveirense', 'FC Paços de Ferreira'] },
   LP: { nom: 'Liga Portugal', pays: 'pt', langue: 'portugais', niv: 71, nats: ['pt', 'pt', 'br', 'br', 'sn', 'gh', 'es'], clubs: ['FC Famalicão', 'SC Braga', 'Vitória SC', 'Gil Vicente', 'Moreirense FC', 'Rio Ave FC', 'Casa Pia AC', 'Estoril Praia', 'FC Arouca'] },
   BE: { nom: 'Pro League', pays: 'be', langue: 'français', niv: 70, nats: ['be', 'be', 'nl', 'fr', 'ci', 'gh', 'ma'], clubs: ['Club Brugge', 'KRC Genk', 'Royal Antwerp', 'KAA Gent', 'Standard de Liège', 'Union Saint-Gilloise', 'Sporting Charleroi'] },
@@ -346,15 +346,15 @@ const LIGUES = {
   BL: { nom: 'Bundesliga', pays: 'de', langue: 'allemand', niv: 79, nats: ['de', 'de', 'fr', 'nl', 'ci', 'be'], clubs: ['Bayer Leverkusen', 'RB Leipzig', 'Eintracht Francfort', 'VfB Stuttgart', 'SC Fribourg', 'Borussia Dortmund'] }
 };
 const CLUBS = [
-  { id: 'rouen', nom: 'FC Rouen 1899', court: 'Rouen', ville: 'Rouen', pays: 'fr', div: 'National', T0: 58, budget: 3000, maxT: 0.4, prestige: 0.3, rivaux: ['US Orléans', 'FC Versailles', 'Nîmes Olympique'], prestR: 0.35, feed: [['N', 0.65], ['L2', 0.35]],
-    desc: 'Troisième division française. Petit budget de déplacements, joueurs de National et de Ligue 2.' },
-  { id: 'grenoble', nom: 'Grenoble Foot 38', court: 'Grenoble', ville: 'Grenoble', pays: 'fr', div: 'Ligue 2', T0: 64, budget: 6000, maxT: 2, prestige: 0.42, rivaux: ['AS Saint-Étienne', 'Amiens SC', 'Clermont Foot'], prestR: 0.5, feed: [['N', 0.3], ['L2', 0.5], ['BE', 0.2]],
-    desc: 'Deuxième division française. On vise des joueurs de National et de Ligue 2, parfois en Belgique.' },
-  { id: 'famalicao', nom: 'FC Famalicão', court: 'Famalicão', ville: 'Famalicão', pays: 'pt', div: 'Liga Portugal, milieu de tableau', T0: 70, budget: 8000, maxT: 5, prestige: 0.5, rivaux: ['Benfica B', 'SC Braga', 'Vitória SC'], prestR: 0.72, feed: [['LP2', 0.4], ['LP', 0.4], ['BE', 0.2]],
+  { id: 'rouen', nom: 'FC Rouen 1899', court: 'Rouen', ville: 'Rouen', pays: 'fr', div: 'Ligue 3', T0: 58, budget: 3000, maxT: 0.4, prestige: 0.3, rivaux: ['SM Caen', 'Amiens SC', 'FC Versailles'], prestR: 0.4, feed: [['N', 0.65], ['L2', 0.35]],
+    desc: 'Troisième division française. Petit budget de déplacements, joueurs de Ligue 3 et de Ligue 2. Rivaux : Caen (le derby normand), Amiens, Versailles.' },
+  { id: 'grenoble', nom: 'Grenoble Foot 38', court: 'Grenoble', ville: 'Grenoble', pays: 'fr', div: 'Ligue 2', T0: 64, budget: 6000, maxT: 2, prestige: 0.42, rivaux: ['FC Annecy', 'AS Saint-Étienne', 'Clermont Foot'], prestR: 0.5, feed: [['N', 0.3], ['L2', 0.5], ['BE', 0.2]],
+    desc: 'Deuxième division française. On vise des joueurs de Ligue 3 et de Ligue 2, parfois en Belgique. Rivaux : Annecy (le derby des Alpes), Saint-Étienne, Clermont.' },
+  { id: 'famalicao', nom: 'FC Famalicão', court: 'Famalicão', ville: 'Famalicão', pays: 'pt', div: 'Liga Portugal, milieu de tableau', T0: 70, budget: 8000, maxT: 5, prestige: 0.5, rivaux: ['Vitória SC', 'SC Braga', 'Gil Vicente', 'Moreirense FC'], prestR: 0.68, feed: [['LP2', 0.4], ['LP', 0.4], ['BE', 0.2]],
     desc: 'Première division portugaise. Club d\'achat-revente : des jeunes de Liga 2 à faire grandir.' },
-  { id: 'lille', nom: 'LOSC Lille', court: 'Lille', ville: 'Lille', pays: 'fr', div: 'Ligue 1, haut de tableau', T0: 77, budget: 20000, maxT: 30, prestige: 0.72, rivaux: ['Olympique Lyonnais', 'Stade Rennais', 'RC Lens'], prestR: 0.72, feed: [['L1', 0.3], ['BE', 0.3], ['NL', 0.2], ['LP', 0.2]],
+  { id: 'lille', nom: 'LOSC Lille', court: 'Lille', ville: 'Lille', pays: 'fr', div: 'Ligue 1, haut de tableau', T0: 77, budget: 20000, maxT: 30, prestige: 0.72, rivaux: ['RC Lens', 'Olympique Lyonnais', 'AS Monaco'], prestR: 0.74, feed: [['L1', 0.3], ['BE', 0.3], ['NL', 0.2], ['LP', 0.2]],
     desc: 'Haut de tableau de Ligue 1. On cherche en France, en Belgique, aux Pays-Bas et au Portugal.' },
-  { id: 'liverpool', nom: 'Liverpool FC', court: 'Liverpool', ville: 'Liverpool', pays: 'en', div: 'Premier League', T0: 86, budget: 60000, maxT: 150, prestige: 0.97, rivaux: ['Chelsea', 'Arsenal', 'Real Madrid', 'Bayern Munich'], prestR: 0.95, feed: [['PL', 0.3], ['LL', 0.2], ['BL', 0.2], ['NL', 0.15], ['LP', 0.15]],
+  { id: 'liverpool', nom: 'Liverpool FC', court: 'Liverpool', ville: 'Liverpool', pays: 'en', div: 'Premier League', T0: 86, budget: 60000, maxT: 150, prestige: 0.97, rivaux: ['Manchester United', 'Manchester City', 'Arsenal', 'Everton'], prestR: 0.93, feed: [['PL', 0.3], ['LL', 0.2], ['BL', 0.2], ['NL', 0.15], ['LP', 0.15]],
     desc: 'Un géant européen. Gros budget, l\'Europe entière à parcourir, une barre placée très haut.' }
 ];
 const EXIGS = [
@@ -1481,7 +1481,7 @@ const VUES = {
     $('main').innerHTML = `${H1('Nouvelle carrière', 'Choisis ton club', 'Deux saisons pour faire tes preuves comme recruteur.')}
     <div class="panel"><b>Comment se joue une saison</b><p class="mini" style="margin:4px 0 0">Tu joues jour par jour les deux mercatos (juillet-août, puis janvier). Le reste de la saison passe en accéléré, avec un résumé. Au début de la saison 2, tu vois ce que sont devenus les joueurs que tu as recommandés… et ceux que tu as refusés.</p></div>
     <p class="mini">Deux budgets différents. <b>Tes déplacements</b> : ton argent de scout pour aller voir les matchs (stade, trajets). <b>Le recrutement</b> : ce que le club peut payer pour acheter un joueur ; ce n'est pas toi qui le dépenses. Clubs réels, joueurs inventés.</p>
-    ${CLUBS.map((c, i) => { const bl = BLASON[c.id]; return `<button class="tile" data-c="${i}"><span class="crest" style="--c1:${bl[1]};--c2:${bl[2]}">${bl[0]}</span><span class="grow"><span class="lab">${esc(c.nom)}</span><span class="meta">${esc(c.div)} · titulaires vers ${c.T0}</span><span class="meta">Tes déplacements : <b>${eur(c.budget)} €</b></span><span class="meta">Recrutement du club : jusqu'à <b>${mv(c.maxT)}</b> par joueur</span></span></button>`; }).join('')}
+    ${CLUBS.map((c, i) => { const bl = BLASON[c.id]; return `<button class="tile" data-c="${i}"><span class="crest" style="--c1:${bl[1]};--c2:${bl[2]}">${bl[0]}</span><span class="grow"><span class="lab">${esc(c.nom)}</span><span class="meta">${esc(c.div)} · titulaires vers ${c.T0}</span><span class="meta">Tes déplacements : <b>${eur(c.budget)} €</b></span><span class="meta">Recrutement du club : jusqu'à <b>${mv(c.maxT)}</b> par joueur</span><span class="meta">Rivaux : ${esc(c.rivaux.join(', '))}</span></span></button>`; }).join('')}
     `;
     on('[data-c]', d => commencer(CLUBS[+d.c]));
   },
