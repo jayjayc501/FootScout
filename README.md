@@ -6,7 +6,37 @@ Document de conception complet : [docs/conception.md](docs/conception.md).
 Jeu de gestion où l'on incarne un scout de football. Les règles de référence sont dans la fiche
 « Règles chiffrées V1 : Foot Scout » (claude.ai).
 
-## Prototype jouable : une saison (v13)
+## Prototype jouable : deux saisons (v14)
+
+### Nouveautés v14 (décembre 2026)
+
+- **Rythme** : on ne joue jour par jour que les mercatos (été : S1 à S9, cinq demandes ; hiver : S27 à S30,
+  trois demandes). Septembre à décembre, puis février à mai passent **en accéléré** avec un résumé (classement
+  du club, nouvelles des recrues, joueurs partis ailleurs). Une demande pas rendue à la fermeture : −5.
+- **Deux saisons** : au début de la saison 2, l'écran **« Que sont-ils devenus ? »** montre, un an après, les
+  recrues, les joueurs recommandés mais pas signés, ceux qu'on a déconseillés, ceux vus puis laissés qui ont
+  percé, et les signalements (niveau, club, cote). Les recrues changent l'effectif (et donc les repères des
+  rapports). En fin de saison 2 : « Deux ans après » sur la saison 1, puis fin du prototype.
+- **L'agent** : quand le club suit le rapport, l'agent annonce un prix (au-dessus de la cote) et le club fixe
+  un plafond. Trois échanges : on joue des arguments tirés de son dossier (trait confirmé ou soupçonné,
+  attribut faible observé, pied faible, moral, confidence, « personne d'autre n'a fait d'offre », exigence,
+  chiffres publics). Un argument juste fait baisser le prix, un faux le fait remonter et coûte de la
+  crédibilité auprès de cet agent, pour toute la partie. Parler de ses gestes rares fait monter le prix.
+- **Entretiens** : chaque joueur a une situation (jeune timide venu avec son père, star avec son agent,
+  blessé qui minimise, exilé loin de chez lui, ancien capitaine, ou rien de spécial) qui change la scène,
+  ajoute ses propres questions et un imprévu une fois sur trois. Deux questions sont tirées du dossier :
+  une action notée en match (« à la 63e, j'ai noté… ») et un trait soupçonné. Elles en apprennent plus et
+  font gagner la confiance ; certaines réponses démentent, à tort ou à raison.
+- **Vidéos et matchs** : pas de note à donner ; un toucher sur une action la marque comme **moment
+  marquant**. Les moments marqués partent dans le rapport et reviennent à la vérité.
+- **La pépite** : environ un joueur sur quarante, toujours 21 ans au plus, avec des stats et une cote
+  moyennes, cachée par un masque (mal placé, moral cassé, corps en retard, équipe faible). Elle se trahit
+  surtout par un **geste rare** en match ou en séquences (un joueur ordinaire en a parfois un aussi), et par
+  des indices en entretien (« qu'est-ce que les autres ne voient pas chez lui ? »). Révélée à la vérité, avec
+  bonus si elle a signé ou si on avait marqué son geste.
+- **Le scout rival** : sur une demande sur trois environ, un rival vise le meilleur des noms proposés. On le
+  découvre en tribune ou par l'agent ; s'il signe avant ton rapport, le joueur est perdu. **Classement** des
+  scouts de la division au bilan.
 
 Une seule page web statique, `index.html`, sans serveur ni compte, jouable sur téléphone. Pour la lancer :
 ouvrir `index.html` dans un navigateur. Le prototype v12 (deux semaines autour de Kofi) reste dans l'historique git.
@@ -36,8 +66,7 @@ ouvrir `index.html` dans un navigateur. Le prototype v12 (deux semaines autour d
 8. **Six mois après chaque rapport** (en cours de saison pour les rapports d'été), puis **en fin de saison, en accéléré**,
    la vérité de chaque dossier et le **bilan** : confiance du club, réputation, offres, poste proposé.
 
-La saison couvre juillet, août et septembre (13 semaines, 8 demandes) : le mercato, le début du championnat, puis
-une période plus creuse. On ne peut signer un joueur que si on l'a vu jouer (en match ou en vidéo) et si on a parlé
+Chaque saison va de juillet à mi-mai ; seuls les deux mercatos se jouent jour par jour (voir v14). On ne peut signer un joueur que si on l'a vu jouer (en match ou en vidéo) et si on a parlé
 à quelqu'un (lui, sa famille ou son entraîneur). En haut : trois onglets (Semaine, Dossiers, Fiche), les cartouches
 de la semaine sont repliées au départ, le terrain est réduit pendant les matchs.
 
@@ -81,7 +110,8 @@ un match, un entretien, un rapport et les épilogues. « Retour » en haut à ga
 | Réseau : contacts qui appellent d'eux-mêmes, rumeurs du mercato | à concevoir (signalé à l'écran) |
 | Bureau → Carrière : saison en cours et saisons jouées dans la session | fonctionnel ; progression du scout à concevoir |
 | Bureau → Offres d'emploi, changement de club | démonstration (signalé à l'écran) |
-| Historique d'un joueur sur plusieurs saisons | à concevoir : le prototype ne simule qu'une saison |
+| Historique d'un joueur sur plusieurs saisons | revue « Que sont-ils devenus ? » en début de saison 2, puis « Deux ans après » |
+| Sauvegarde d'une partie (sessions de 10 à 15 minutes) | à concevoir : la partie se perd si on ferme la page |
 
 ### Plan B et signalements
 
