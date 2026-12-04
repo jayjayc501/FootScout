@@ -88,6 +88,11 @@ p{margin:0 0 10px}
 .ava.l{width:64px;height:64px;font-size:22px;border-radius:14px}
 .ib{flex:none;width:38px;height:38px;border-radius:9px;background:#2A4440;color:#A2F0C1;display:grid;place-items:center}
 .ib.gold{background:#544733;color:#F1C58C}
+.pcard{display:block;width:100%;text-align:left;color:var(--ink);background:linear-gradient(135deg,#3B3426,#2B2820);border:1px solid #8A6D45;border-left:5px solid var(--amber);border-radius:14px;padding:12px 14px 14px;margin-bottom:4px}
+.pcard .pk{color:#F9D29A;text-transform:uppercase;letter-spacing:1.2px;font-size:11px;font-weight:800}
+.pcard .ava{background:linear-gradient(145deg,#5C4A2E,#3B3426);border-color:#A88555;color:#FBE3BC}
+.pcard .niv{flex:none;display:flex;flex-direction:column;align-items:flex-end;font-weight:900;font-size:19px;color:#F9D29A;line-height:1.1}
+.pcard .niv small{font-size:11px;font-weight:700;color:#CDB48C;text-transform:uppercase;letter-spacing:.8px}
 .tile{width:100%;display:flex;align-items:center;gap:12px;text-align:left;min-height:64px;padding:12px;background:#1C2C30;border:1px solid #374E50;border-radius:11px;margin-bottom:9px;color:var(--ink)}
 .tile:active{border-color:var(--green)}
 .tile.hot{border-color:#4B9675;background:linear-gradient(128deg,#233A37,#1C2C30)}
@@ -291,6 +296,8 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const R = Math.round;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const FAST = /rapide/.test(location.hash) ? 8 : 1;
+// vitesse des matchs et des séquences : normale, accélérée (multiplient le temps de base)
+const VN = 2.2, VA = 3;
 /* ---------- règles (fiche V1) ---------- */
 const ATT = [
   ['vit', 'Vitesse', 'phy'], ['end', 'Endurance', 'phy'], ['pui', 'Puissance', 'phy'],
@@ -1012,32 +1019,157 @@ const SIGNE = ['−', '=', '+', '++'];
 const annot = n => `${AN[n.k].toLowerCase()} ${SIGNE[n.ti]}`;
 const couleurPitch = ti => ti >= 2 ? '#b8ffc8' : ti === 0 ? '#ffc2b8' : '#ffffff';
 const couleurTier = ti => ti >= 2 ? 'var(--blue)' : ti === 0 ? 'var(--red)' : 'var(--pen)';
-// Dessine l'action d'une note sur le terrain ; renvoie la position finale du joueur
+// Dessine l'action d'une note sur le terrain (on attaque vers la droite, on défend à gauche).
+// Rouge : adversaires ; blanc : partenaires et ballon ; vert clair : la course du joueur suivi.
+// Renvoie { st, fin } : où le joueur part et où il finit.
+const ZONE = { DC: [80, 250], DD: [110, 255], DG: [110, 255], MC: [165, 255], MOC: [205, 285], AD: [215, 300], AG: [215, 300], BU: [235, 320] };
+const CLE_ECLAIR = ['dri', 'vis', 'vit', 'sf', 'fin', 'tac'];
 function dessiner(n, svg, gsvg, pos) {
-  const g = el('g', {});
-  svg.querySelectorAll('g.act').forEach(x => x.classList.add('old'));
-  g.classList.add('act');
+  svg.querySelectorAll('g.act').forEach(x => x.remove());
+  const g = el('g', {}); g.classList.add('act');
   svg.insertBefore(g, $('kofi'));
-  const cote = COTE[M.poste] || 'c', AD = cote === 'd', lane = AD ? 214 + jt(16) : cote === 'g' ? 48 + jt(16) : 131 + jt(30), x0 = 130 + Math.random() * 110, ti = n.ti;
-  const it = []; let fin = [x0 + 90, lane - 8], ang = 0;
-  const run = pts => { it.push({ d: wob(pts, 0.5), c: 'run', w: 3, lead: 1 }); const a = pts[pts.length - 2], b = pts[pts.length - 1]; it.push(fleche(b[0], b[1], angle(a, b))); fin = b; };
-  switch (n.k) {
-    case 'vit': { const l = ti === 0 ? 60 : 90 + ti * 15; run(curve(x0, lane, x0 + l / 2, lane - 14, x0 + l, lane - 4, 8)); if (ti === 0) it.push(...croix(fin[0] + 12, fin[1] - 6, 5, '')); break; }
-    case 'end': run(curve(x0 + 60, lane - 30, x0 - 20, lane - 50, x0 - 30, lane - 6, 8)); break;
-    case 'pui': run(seg(x0, lane, x0 + 26, lane - 4, 3)); if (ti >= 2) { run(seg(x0 + 26, lane - 4, x0 + 70, lane - 10, 3)); } else it.push(...croix(x0 + 26, lane - 4, 5)); break;
-    case 'dri': { const pts = [[x0, lane], [x0 + 25, lane - 16], [x0 + 50, lane + 2], [x0 + 75, lane - 14], [x0 + 100, lane - 2]]; if (ti === 0) { run(pts.slice(0, 3)); it.push(...croix(fin[0] + 8, fin[1], 5, '')); } else run(pts); break; }
-    case 'pas': { run(seg(x0, lane, x0 + 50, lane - 6, 3)); const tgt = ti === 0 ? [x0 + 110, 254] : [346 + jt(14), 118 + jt(40)]; it.push({ d: wob(seg(fin[0], fin[1], tgt[0], tgt[1], 5), 1), w: 2.4, dash: '1 7' }); if (ti === 0) it.push(...croix(tgt[0], tgt[1] - 2, 5)); break; }
-    case 'fin': { const st = [298 + jt(20), AD ? 176 : 140]; run(curve(x0 + 40, lane - 6, st[0] - 30, st[1] + 20, st[0], st[1], 6)); const off = ti === 0; it.push({ d: wob(seg(st[0], st[1], 388, off ? 92 : 128 + jt(14), 4), 0.8), w: 2.4, dash: '1 7' }); tirSurCage(gsvg, n); break; }
-    case 'tet': { it.push({ d: wob(seg(388, 250, 352, 130, 5), 1), w: 2.2, dash: '1 7' }); it.push({ d: wob(circ(352, 128, 10), 0.6), c: ti >= 2 ? 'blue' : 'red', w: 2.4, lead: 1 }); fin = [352, 128]; if (ti === 0) it.push(...croix(352, 128, 5)); break; }
-    case 'mar': case 'tac': { run(seg(x0 + 70, lane - 16, x0 - 10, lane - 8, 4)); if (ti === 0) it.push(...croix(fin[0] - 12, fin[1], 5)); break; }
-    case 'vis': { run(seg(x0, lane, x0 + 20, lane - 6, 2)); const tgt = [300 + jt(30), AD ? 50 + jt(20) : 220]; it.push({ d: wob(curve(fin[0], fin[1], (fin[0] + tgt[0]) / 2, AD ? 90 : 250, tgt[0], tgt[1], 8), 1), w: 2.2, dash: ti >= 2 ? '6 6' : '1 7' }); break; }
-    case 'app': run(curve(x0 + 30, lane, 320, lane - 10, 348 + jt(10), AD ? 150 : 110, 10)); if (ti === 0) it.push(...croix(fin[0] + 10, fin[1] - 8, 5, '')); break;
-    case 'sf': { const c = [x0 + 40, lane - 10]; it.push({ d: wob(circ(c[0], c[1], 26, 16, 22), 1.5), c: ti >= 2 ? 'blue' : 'red', w: 2.2, lead: 1 }); fin = c; break; }
-    default: return pos;
+  const p = M.poste, cote = COTE[p] || 'c', Z = ZONE[p] || [150, 260], ti = n.ti, txt = n.txt || '';
+  const k = n.eclair ? (CLE_ECLAIR[ECLAIR.indexOf(txt)] || n.k) : n.k;
+  const DEF = ['DC', 'DD', 'DG', 'MC'].includes(p);
+  const ly = cote === 'd' ? 210 + jt(10) : cote === 'g' ? 52 + jt(10) : 131 + jt(40);
+  const sv = ly > 131 ? -1 : 1; // vers l'intérieur du terrain
+  const cx = x => clamp(x, 16, 384), cy = y => clamp(y, 14, 248);
+  const P = (x, y) => [cx(x), cy(y)];
+  const it = []; let st = null, fin = null, bal = null;
+  const run = (pts, dash) => { pts = pts.map(q => P(...q)); it.push({ d: wob(pts, 0.5), c: 'run', w: 3, lead: 1, dash }); const a = pts[pts.length - 2], b = pts[pts.length - 1]; it.push(fleche(b[0], b[1], angle(a, b), 'run', 9)); if (!st) st = pts[0]; fin = b; };
+  const opp = (pts, dash) => { pts = pts.map(q => P(...q)); it.push({ d: wob(pts, 0.5), c: 'red', w: 2, dash }); const a = pts[pts.length - 2], b = pts[pts.length - 1]; it.push(fleche(b[0], b[1], angle(a, b), 'red', 7)); return b; };
+  const A = (x, y) => { const q = P(x, y); it.push({ d: wob(circ(q[0], q[1], 7, 10), 0.3), c: 'red', w: 2.2 }); return q; };
+  const C = (x, y) => { const q = P(x, y); it.push({ d: wob(circ(q[0], q[1], 7, 10), 0.3), w: 2.2 }); return q; };
+  const B = (pts, dash = '1 7', c = '') => { pts = pts.map(q => [clamp(q[0], 2, 398), clamp(q[1], 2, 260)]); it.push({ d: wob(pts, 0.8), w: 2.4, dash, c }); bal = pts[pts.length - 1]; return bal; };
+  const X = q => it.push(...croix(q[0], q[1], 5));
+  const Xp = q => X([q[0] + 14, q[1] - 12]); // croix à côté du joueur (le marqueur la cacherait)
+  const O = (q, r = 16) => it.push({ d: wob(circ(q[0], q[1], r), 0.6), c: 'blue', w: 2.4 });
+  const touche = y => y > 131 ? 258 : 4;
+  switch (k) {
+    case 'vit': { // course en profondeur, un défenseur à côté
+      const x = Math.min(Z[1] - 70, 240), L = ti === 0 ? 70 : ti === 1 ? 95 : 125, y = ly, o = [x + 8, y + sv * 16];
+      A(...o); run(curve(x, y, x + L / 2, y - sv * 4, x + L, y, 8));
+      const oe = opp(seg(o[0] + 8, o[1], x + L + [10, -4, -40, -75][ti], ti === 0 ? y + sv * 4 : o[1], 3));
+      if (ti === 0) { Xp(fin); bal = oe; } else bal = [fin[0] + 12, fin[1]];
+      break;
+    }
+    case 'end': { // contre-attaque adverse : il revient (ou pas)
+      const x = Math.max(Z[1] - 10, 170), oy = 131 + jt(30), o = opp(seg(x + 10, oy, x - 140, oy, 3));
+      bal = [o[0] - 10, o[1]];
+      if (ti === 0) { run(seg(x, ly, x - 25, ly, 2), '3 6'); Xp(fin); }
+      else if (ti === 1) run(seg(x, ly, x - 75, ly + sv * 10, 3), '5 5');
+      else if (ti === 2) run(curve(x, ly, x - 60, ly + sv * 10, x - 115, ly + sv * 20, 8));
+      else { run(curve(x, ly, x - 70, (ly + oy) / 2, o[0] + 4, o[1], 8)); O(fin); bal = [fin[0] + 10, fin[1]]; }
+      break;
+    }
+    case 'pui': { // duel épaule contre épaule
+      const x = cx(DEF ? (Z[0] + Z[1]) / 2 : Z[1] - 20), o = A(x + 6, ly + sv * 12);
+      if (ti >= 2) { run(seg(x - 30, ly, x + 50, ly - sv * 2, 4)); opp(seg(o[0], o[1], o[0] - 6, o[1] + sv * 20, 2)); bal = [fin[0] + 12, fin[1]]; }
+      else { run(seg(x - 30, ly, x, ly, 2)); run(seg(x, ly, x - 10, ly - sv * 18, 2), '3 5'); Xp(fin); bal = opp(seg(o[0], o[1], o[0] + 40, o[1] - sv * 6, 2)); }
+      break;
+    }
+    case 'dri': { // dribble face à un ou deux défenseurs
+      const x = Math.min(Z[1] - 50, 270), y = ly, z = sv * 12;
+      const pts = [[x, y], [x + 22, y - z], [x + 44, y + z * 0.2], [x + 66, y - z], [x + 92, y]];
+      const o1 = A(x + 34, y + z * 0.4);
+      if (ti === 0) { run(pts.slice(0, 2)); X(o1); bal = opp(seg(o1[0], o1[1], o1[0] - 50, o1[1], 2)); }
+      else if (ti === 1) { run(pts.slice(0, 3)); Xp(fin); B([fin, [fin[0] + 8, fin[1] + z * 2]]); }
+      else if (ti === 2) { run(pts.slice(0, 4)); bal = [fin[0] + 12, fin[1]]; }
+      else { A(x + 76, y + z * 0.4); run(pts); bal = [fin[0] + 12, fin[1]]; }
+      break;
+    }
+    case 'pas': {
+      if (/centre/.test(txt)) { // centre depuis le côté
+        const wy = cote === 'g' ? 34 : 228, x = 322 + jt(10), sens = wy < 131 ? 1 : -1;
+        run(seg(x - 30, wy, x + 18, wy, 3));
+        const s = fin;
+        if (ti === 0) { const e = B(curve(s[0], s[1], 360, 131, 399, 131 + sens * 60, 8)); X([e[0] - 6, e[1]]); }
+        else if (ti === 1) { const e = B(curve(s[0], s[1], 375, wy + sens * 50, 382, 131 - sens * 4, 8)); C(352, 131 + jt(10)); X(e); }
+        else if (ti === 2) { const t = C(368, 131 + sens * 30); B(curve(s[0], s[1], 360, wy + sens * 30, t[0], t[1], 8)); O(t); }
+        else { const t = C(346, 131); A(338, 131 + sens * 14); B(curve(s[0], s[1], 350, wy + sens * 40, t[0], t[1], 8)); O(t); }
+      } else {
+        const x = cx((Z[0] + Z[1]) / 2 + 10);
+        run(seg(x - 30, ly, x, ly, 2));
+        if (ti === 0) { const e = B(curve(x, ly, x + 40, ly + (touche(ly) - ly) * 0.4, x + 70, touche(ly), 6)); X([e[0], cy(e[1])]); }
+        else if (ti === 1) { const t = C(x + 50, ly + sv * 40); B(seg(x, ly, t[0], t[1], 4)); }
+        else if (ti === 2) { const t = C(x + 40, ly + sv * 42); B(seg(x, ly, t[0], t[1], 4)); run(seg(x, ly, x + 85, ly, 4)); B(seg(t[0], t[1], fin[0] + 6, fin[1], 4)); }
+        else { const lx = x + 70; A(lx, ly - 18); A(lx, ly + 18); const t = C(lx + 60, ly + jt(16)); B(seg(x, ly, t[0], t[1], 5)); O(t); }
+      }
+      break;
+    }
+    case 'fin': { // frappe vers le but adverse, à droite
+      const loin = n.eclair, sy = cy(cote === 'd' ? 160 + jt(14) : cote === 'g' ? 102 + jt(14) : 131 + jt(26)), sx = loin ? 268 : 316 + jt(12);
+      run(curve(sx - 40, sy + jt(20), sx - 20, sy, sx, sy, 6));
+      const gk = [384, 131 + jt(6)];
+      if (ti === 0) { const e = B(seg(sx, sy, 399, sy < 131 ? 96 : 166, 4)); X([e[0] - 6, e[1]]); }
+      else if (ti === 1) { A(...gk); B(seg(sx, sy, gk[0] - 6, gk[1], 4)); }
+      else if (ti === 2) { A(gk[0], gk[1] + (sy < 131 ? 8 : -8)); B(seg(sx, sy, 388, 131 + (sy < 131 ? 12 : -12), 4)); }
+      else { const e = B(seg(sx, sy, 395, 131 + (sy < 131 ? 10 : -10), 4), '6 5'); O(e, 10); }
+      tirSurCage(gsvg, n);
+      break;
+    }
+    case 'tet': { // centre ou corner, il monte de la tête
+      const hx = 346 + jt(8), hy = 131 + jt(18), cnr = Math.random() < 0.5 ? [392, 8] : [392, 254], s = cnr[1] < 131 ? 1 : -1;
+      run(seg(hx - 26, hy + 14 * s, hx, hy, 3));
+      if (ti === 0) { A(hx + 14, hy + 14 * s); B(curve(cnr[0], cnr[1], hx + 20, hy - 30 * s, hx - 40, hy + 40 * s, 8)); Xp([hx, hy]); }
+      else if (ti === 1) { B(curve(cnr[0], cnr[1], hx + 30, hy - 40 * s, hx, hy, 8)); B(seg(hx, hy, hx + 22, hy + 4, 2)); }
+      else if (ti === 2) { B(curve(cnr[0], cnr[1], hx + 30, hy - 40 * s, hx, hy, 8)); B(seg(hx, hy, 390, 131 + jt(10), 3)); }
+      else { A(hx - 6, hy + 18 * s); A(hx + 10, hy - 17 * s); B(curve(cnr[0], cnr[1], hx + 30, hy - 40 * s, hx, hy, 8)); O([hx, hy]); B(seg(hx, hy, 394, 124, 3), '6 5'); }
+      break;
+    }
+    case 'mar': { // un adversaire attaque vers notre but, à gauche
+      const x = cx(DEF ? Z[0] + 30 : Z[1] - 60), y = ly;
+      if (ti === 0) { run(seg(x - 4, y, x + 10, y - sv * 4, 2), '3 5'); const o = opp(curve(x + 60, y - sv * 10, x + 10, y + sv * 26, x - 50, y + sv * 10, 8)); B(curve(x + 70, 131 - sv * 70, x, 131, o[0] - 4, o[1], 6)); Xp(fin); }
+      else if (ti === 1) { const o = opp(seg(x + 60, y + sv * 14, x - 25, y + sv * 14, 3)); run(seg(x + 14, y - sv * 12, x - 10, y + sv * 4, 3), '5 5'); bal = [o[0] - 10, o[1]]; }
+      else if (ti === 2) { opp(seg(x + 70, y + sv * 10, x + 28, y + sv * 10, 2)); run(seg(x - 10, y - sv * 20, x + 10, y + sv * 8, 3)); O(fin, 10); bal = [x + 34, y + sv * 18]; }
+      else { const o = A(x + 20, y + sv * 30), s0 = [x + 130, 131 - sv * 40], ip = [o[0] + (s0[0] - o[0]) * 0.4, o[1] + (s0[1] - o[1]) * 0.4]; B(seg(s0[0], s0[1], ip[0], ip[1], 4)); run(seg(x - 10, y, ip[0], ip[1], 3)); O(fin); bal = [fin[0] + 10, fin[1]]; }
+      break;
+    }
+    case 'tac': { // l'adversaire arrive balle au pied, il tente le tacle
+      const x = cx(DEF ? Z[0] + 30 : Z[1] - 40), y = ly, o = opp(seg(x + 70, y, x + 18, y, 3));
+      run(seg(x - 14, y - sv * 14, x + 10, y - sv * 2, 3));
+      if (ti === 0) { bal = opp(seg(o[0], o[1] + sv * 4, x - 60, y + sv * 8, 3)); Xp(fin); }
+      else if (ti === 1) B(curve(x + 12, y, x + 20, (y + touche(y)) / 2, x + 30, touche(y), 6));
+      else if (ti === 2) { O(o, 11); bal = [fin[0] + 6, fin[1]]; }
+      else { O(o, 11); const t = C(x + 150, 131 + jt(40)); B(seg(x + 14, y, t[0], t[1], 6)); }
+      break;
+    }
+    case 'vis': { // ce qu'il voit avant de passer
+      const x = cx((Z[0] + Z[1]) / 2 + 20), y = ly;
+      run(seg(x - 30, y, x, y, 2));
+      if (ti === 0) { const t = C(x + 40, y + sv * 70); B(seg(x, y, t[0], t[1], 4), '2 6', 'red'); const o = A(x + 26, y + 2); Xp(fin); bal = [o[0] - 10, o[1]]; }
+      else if (ti === 1) { const t = C(x - 20, y + sv * 40); B(seg(x, y, t[0], t[1], 3)); }
+      else if (ti === 2) { const t = C(x + 80, y + sv * 170); B(curve(x, y, x + 50, y + sv * 70, t[0], t[1], 8)); }
+      else { A(x + 60, y - 16); A(x + 62, y + 18); const t0 = C(x + 40, y + sv * 50), m = P(x + 130, y + 4); it.push({ d: wob(seg(t0[0], t0[1], m[0], m[1], 4), 0.5), w: 2, dash: '5 4' }); B(seg(x, y, m[0], m[1], 5)); O(m, 10); }
+      break;
+    }
+    case 'app': { // appel sans ballon, vers le but adverse
+      const x = cx(Z[1] - 30), y = ly;
+      if (ti === 0 && /hors-jeu/.test(txt)) { it.push({ d: wob(seg(x + 50, 30, x + 50, 232, 4), 0.6), c: 'red', w: 1.6, dash: '4 6' }); run(seg(x, y, x + 80, y + sv * 10, 4)); Xp(fin); }
+      else if (ti === 0) { const o = A(x + 8, y + sv * 8); run(seg(x - 4, y, x + 6, y, 1), '3 5'); Xp(fin); B(seg(x - 90, 131, o[0] - 6, o[1], 5)); }
+      else if (ti === 1) { run(seg(x, y, x + 70, y + sv * 16, 4)); opp(seg(x + 8, y + sv * 18, x + 70, y + sv * 30, 4)); bal = [fin[0] + 10, fin[1]]; }
+      else if (/décroche/.test(txt)) { run(seg(x, y, x - 50, y + sv * 10, 3)); const t = C(x - 120, 131); B(seg(t[0], t[1], fin[0] - 6, fin[1], 5)); }
+      else if (ti === 2) { run(curve(x, y, x + 40, y + sv * 10, x + 70, 131 + jt(16), 8)); B(seg(x - 70, 131 + sv * 40, fin[0] + 8, fin[1], 5)); }
+      else { A(x + 44, y - 12); A(x + 44, y + 16); run(curve(x, y, x + 44, y + 2, 352, 131 + jt(14), 10)); B(curve(x - 60, 131, x + 40, y + sv * 50, fin[0] + 8, fin[1], 8)); O(fin); }
+      break;
+    }
+    case 'sf': { // sous la pression de deux ou trois adversaires
+      const x = cx(DEF ? Z[0] + 20 : Z[1] - 20), y = ly, q = [x, y];
+      run(seg(x - 20, y, x, y, 1));
+      const os = [[x + 26, y - 18], [x + 28, y + 16], [x - 4, y + sv * 28]].slice(0, ti === 3 ? 3 : 2);
+      for (const o of os) opp(seg(o[0] + (o[0] - x) * 0.6, o[1] + (o[1] - y) * 0.6, o[0], o[1], 2));
+      if (ti === 0) { Xp(q); bal = P(x + 20, y + 2); }
+      else if (ti === 1) { B(curve(x, y, x + 60, y - sv * 60, x + 110, touche(y), 6)); }
+      else if (ti === 2) { const t = C(x - 30, y - sv * 50); B(seg(x, y, t[0], t[1], 4)); }
+      else { run(seg(x, y, x + 50, y - sv * 4, 3)); const t = C(x + 110, 131 + jt(20)); B(seg(fin[0], fin[1], t[0], t[1], 4)); O(t); }
+      break;
+    }
+    default: return null;
   }
   encre(g, it);
-  if (n.k !== 'sf' && n.k !== 'end') g.appendChild(el('circle', { cx: clamp(fin[0] + 12, 14, 386), cy: fin[1] + 4, r: 4.5, fill: '#fff', class: 'fade', style: '--d:.5s' }));
-  return fin;
+  if (!bal && fin) bal = [fin[0] + 12, fin[1] + 4];
+  if (bal) g.appendChild(el('circle', { cx: clamp(bal[0], 6, 394), cy: clamp(bal[1], 6, 256), r: 4.5, fill: '#fff', class: 'fade', style: '--d:.6s' }));
+  return fin ? { st: st || fin, fin } : null;
 }
 function tirSurCage(gsvg, n) {
   const ti = n.ti, g = el('g', {});
@@ -1472,7 +1604,15 @@ function marqueur(P, num) {
   kg.appendChild(el('circle', { r: 11, fill: '#c0404e', stroke: '#a8ffae', 'stroke-width': 2.5 }));
   const kt = el('text', { y: 4.5, 'font-size': 12, 'text-anchor': 'middle', fill: '#fff', style: 'font-family:Inter,sans-serif;font-weight:800' }); kt.textContent = num; kg.appendChild(kt); P.appendChild(kg);
   const sx = P.clientWidth / PW || 1, sy = P.clientHeight / PH || 1, k = sx / sy;
-  return p => kg.setAttribute('transform', `translate(${p[0]} ${p[1]}) scale(1 ${k})`);
+  // dur > 0 : le marqueur glisse jusqu'au point (il suit le tracé de sa course)
+  return (p, dur = 0) => { kg.style.transition = dur ? `transform ${dur}s ease-in-out .1s` : 'none'; kg.style.transform = `translate(${p[0]}px, ${p[1]}px) scale(1, ${k})`; };
+}
+// place le joueur au départ de l'action, puis le fait courir jusqu'à son point d'arrivée
+function bouger(placer, r) {
+  if (!r) return null;
+  placer(r.st);
+  requestAnimationFrame(() => requestAnimationFrame(() => placer(r.fin, 1.1)));
+  return r.fin;
 }
 
 /* ---------- les écrans ---------- */
@@ -1566,7 +1706,7 @@ const VUES = {
     if (J) {
       const m = matchDe(J, d);
       if (m) opts.push(tile(`data-a="stade"`, 'ball', 'Aller au stade', `${esc(m.dom)} – ${esc(m.ext)} · tes frais : ${m.cout} €${m.cout > budget ? ' · plus assez de budget de déplacement' : ''}`, null, 'mt') .replace('<button', m.cout > budget ? '<button disabled' : '<button'));
-      if (!e.faitVideo) opts.push(tile('data-a="video"', 'play', 'Regarder le résumé', 'Montage envoyé par l\'agent'));
+      if (!e.faitVideo) opts.push(tile('data-a="video"', 'play', 'Regarder le résumé', 'Montage choisi par son agent · prend la journée'));
       const reste = Object.keys(PERS).filter(p => !e.entretiens.includes(p)).length;
       if (reste) opts.push(tile('data-a="entretien"', 'chat', 'Mener un entretien', `Joueur, famille ou entraîneur · ${reste} possible${reste > 1 ? 's' : ''}`));
     }
@@ -1582,7 +1722,7 @@ const VUES = {
     const pm = J ? prochainMatchDe(J) : null;
     $('main').innerHTML = `${H1('Une seule action aujourd\'hui', 'Que veux-tu faire ?', `${posteNom(D)} · rapport ${jm(D.ech).toLowerCase()}`)}
     ${D.actifs.length > 1 ? `<div class="row wrap" style="gap:8px;margin-bottom:12px">${D.actifs.map(x => `<button class="chip ${x === u ? 'on' : 'ghost'}" data-u="${x}">${D.star === x ? '★ ' : ''}${esc(ALLP[x].prenom)}</button>`).join('')}</div>` : ''}
-    ${J ? `<button class="panel row" data-fiche="${u}" style="width:100%;text-align:left;color:inherit"><span class="ava s">${ini(J)}</span><span class="grow"><span class="nm">${esc(J.nom)}</span><span class="dt" style="display:block">${J.age} ans · ${J.poste} · ${esc(J.club)}</span>${transfert(J)}${courseTag(D, u)}<span class="dt" style="display:block">${pm == null ? 'Pas de match avant deux semaines' : pm === d ? 'Joue aujourd\'hui' : 'Prochain match ' + jourLong(pm)}</span></span><span class="tag">${(nfDe(D, u) || []).join('–')}</span></button>` : `<div class="panel warn">Aucun candidat actif. Réactive une piste ou élargis la recherche.</div>${tile('data-viv="1"', 'users', 'Pistes et écartés', 'Gratuit, sans perdre de journée')}`}
+    ${J ? `<button class="pcard" data-fiche="${u}"><span class="row between" style="margin-bottom:10px"><span class="pk">Fiche du joueur</span><span class="pk">Ouvrir ›</span></span><span class="row" style="align-items:flex-start"><span class="ava">${ini(J)}</span><span class="grow"><span class="nm">${esc(J.nom)}</span><span class="dt" style="display:block">${J.age} ans · ${J.poste} · ${esc(J.club)}</span></span><span class="niv"><small>niveau</small>${(nfDe(D, u) || []).join('–')}</span></span>${transfert(J)}${courseTag(D, u)}<span class="dt" style="display:block;margin-top:6px">${pm == null ? 'Pas de match avant deux semaines' : pm === d ? 'Joue aujourd\'hui' : 'Prochain match ' + jourLong(pm)}</span></button>${SH('Tes actions')}` : `<div class="panel warn">Aucun candidat actif. Réactive une piste ou élargis la recherche.</div>${tile('data-viv="1"', 'users', 'Pistes et écartés', 'Gratuit, sans perdre de journée')}`}
     ${opts.join('')}${pistes.length ? SH('Pistes à revoir') + pistes.join('') : ''}
     <p class="mini" style="margin-top:12px">Une action fait avancer la journée. Consulter une fiche ou le Bureau ne coûte rien.</p>`;
     on('[data-u]', x => ecran('actions', { D, u: +x.u }, true));
@@ -1591,7 +1731,7 @@ const VUES = {
     on('[data-vis]', x => { const [v, mode] = x.vis.split(':'); S = D; ecran('visite', { u: +v, mode, m: matchDe(ALLP[+v], d) }); });
     on('[data-a]', x => {
       if (x.a === 'stade') return allerStade(D, u);
-      if (x.a === 'video') { S = D; focus(D, u); S.cur = { id: d, video: 1, dom: J.club, ext: '', comp: 'Résumé envoyé par son agent', lieu: 'au bureau', cout: 0 }; return aller('avantMatch'); }
+      if (x.a === 'video') { S = D; focus(D, u); S.cur = { id: d, video: 1, dom: J.club, ext: '', comp: 'Résumé envoyé par son agent', lieu: 'au bureau', cout: 0 }; M = preparerMatch(S.cur); S.faitVideo = 1; return ecran('match'); }
       if (x.a === 'entretien') return aller('contacts', { D, u });
       if (x.a === 'base') return confirmer('Élargir la recherche ?', 'Ça prend ta journée. Tu trouveras de nouveaux joueurs au poste demandé.', 'Lancer la recherche', () => { S = D; ecran('pistes'); });
       if (x.a === 'rapport') return allerRapport(D);
@@ -1709,13 +1849,6 @@ const VUES = {
   },
   avantMatch() {
     const e = S.cur, K = S.k, D = S;
-    if (e.video) {
-      $('main').innerHTML = `${H1('Observation', 'Résumé de l\'agent', `${esc(K.nom)} · un montage orienté, à lire avec prudence.`)}
-      <div class="panel row"><span class="ava">${ini(K)}</span><span class="grow"><span class="nm">${esc(K.nom)}</span><span class="dt" style="display:block">${K.age} ans · ${K.poste} · ${esc(K.club)}</span></span></div>
-      ${tile('', 'info', 'Attention aux biais', `${esc(S.noms.agent)}, son agent, a choisi ce qu'il te montre.`, '')}
-      <p class="mini">Reconstitution sur un terrain 2D, sans vidéo réelle. Prend la journée.</p>`;
-      return foot([['Lancer les séquences', () => { S = D; M = preparerMatch(e); S.faitVideo = 1; ecran('match'); }]]);
-    }
     $('main').innerHTML = `${H1('Au stade', 'Prêt pour le match ?', `${esc(K.nom)} · tes frais de déplacement : ${e.cout} €`)}
     <div class="panel on"><div class="score" style="border:0;margin:0;padding:0"><span>${esc(e.dom)}</span><strong>VS</strong><span>${esc(e.ext)}</span></div><p class="mini" style="margin:8px 0 0">${cap(jourLong(G.d))} · 20 h · ${esc(e.comp)}</p></div>
     <div class="panel row"><span class="ava s">${ini(K)}</span><span class="grow"><span class="nm">${esc(K.nom)}</span><span class="dt" style="display:block">Joueur observé · n° ${K.num}</span></span></div>
@@ -1725,12 +1858,12 @@ const VUES = {
   },
   match() {
     const e = M.def, K = S.k, D = S;
-    $('main').innerHTML = `<p class="kick" id="kk">${e.video ? 'Résumé de l\'agent' : 'Match au stade · ' + esc(e.comp)}</p>
-    <div class="score"><span>${esc(e.video ? K.club : e.dom)}</span><strong id="sc" ${e.video ? 'style="font-size:22px"' : ''}>${e.video ? 'Montage' : '0 – 0'}</strong><span>${esc(e.video ? '' : e.ext)}</span></div>
+    $('main').innerHTML = `<p class="kick" id="kk">${e.video ? 'Montage de son agent · biais possible' : 'Match au stade · ' + esc(e.comp)}</p>
+    ${e.video ? '' : `<div class="score"><span>${esc(e.dom)}</span><strong id="sc">0 – 0</strong><span>${esc(e.ext)}</span></div>`}
     <div class="row between"><b style="font-size:17px">${esc(K.nom)}</b><span class="tag" id="mn">${e.video ? 'séquence 1' : "0'"}</span></div>${transfert(K)}
     <div class="pitch"><svg id="pitch" viewBox="0 0 ${PW} ${PH}" role="img" aria-label="Terrain : seul le joueur observé y figure"></svg></div>
     <div id="rep"></div><div id="inc"></div>
-    ${SH(e.video ? 'Les séquences' : 'Fil du match', '<span class="tag" id="nobs">0 observation</span>')}<p class="mini" style="margin:-4px 0 6px">Un moment marquant ? Touche-le : il ira dans ton rapport.</p><div class="lines feed" id="nt"><div class="e"><span class="d">…</span><span class="x muted">En attente de sa première action.</span></div></div>
+    ${SH(e.video ? 'Les séquences' : 'Fil du match', '<span class="tag" id="nobs">0 observation</span>')}<div class="lines feed" id="nt"><div class="e"><span class="d">…</span><span class="x muted">En attente de sa première action.</span></div></div>
     <svg id="goal" viewBox="0 0 400 118"></svg>`;
     const P = $('pitch'), Gs = $('goal');
     terrain(P); cage(Gs);
@@ -1739,7 +1872,7 @@ const VUES = {
     const placer = p => { pos = p; placer0(p); };
     placer(pos);
     // le temps file vite entre les actions (90 minutes ≈ 6 s) ; seule pause : 3 s de lecture après chaque action
-    let t = 0, last = performance.now(), paused = false, ni = 0, ei = 0, mt = false, sd = 0, se = 0, tout = false, attente = 0, vit = 1;
+    let t = 0, last = performance.now(), paused = false, ni = 0, ei = 0, mt = false, sd = 0, se = 0, tout = false, attente = 0, vit = VN;
     const LIRE = 3, MPS = 15;
     const shown = [];
     const draw = () => {
@@ -1752,7 +1885,7 @@ const VUES = {
       on('#nt [data-mk]', x => marquer(shown[+x.mk]));
     };
     const marquer = n => { n.marque = !n.marque; if (n.jn) n.jn.marque = n.marque; draw(); };
-    const setPause = p => { paused = p; last = performance.now(); foot([[p ? 'Reprendre' : 'Pause', () => setPause(!paused), 'sec'], [vit > 1 ? 'Ralentir' : 'Accélérer', () => { vit = vit > 1 ? 1 : 2.5; setPause(paused); }, 'sec'], ['Tout', () => { tout = true; setPause(false); }]]); };
+    const setPause = p => { paused = p; last = performance.now(); foot([[p ? 'Reprendre' : 'Pause', () => setPause(!paused), 'sec'], [vit > VN ? 'Ralentir' : 'Accélérer', () => { vit = vit > VN ? VN : VA; setPause(paused); }, 'sec'], ['Tout', () => { tout = true; setPause(false); }]]); };
     setPause(false);
     const tick = now => {
       if (ECR !== 'match') return;
@@ -1762,10 +1895,10 @@ const VUES = {
       const min = Math.min(90, t * MPS);
       if (!mt && min >= 45) { mt = true; if (!e.video && !tout) { t = 45 / MPS; paused = true; mitemps(); } }
       const cur = mt || min < 45 ? min : 45;
-      $('mn').textContent = e.video ? `séquence ${Math.min(ni + 1, M.notes.length)}/${M.notes.length}` : `${R(cur)}e minute`;
+      $('mn').textContent = e.video ? `séquence ${Math.max(1, Math.min(ni, M.notes.length))}/${M.notes.length}` : `${R(cur)}e minute`;
       while (ni < M.notes.length && M.notes[ni].min <= cur && (tout || attente <= 0)) {
         const n = M.notes[ni++]; n.apply(); if (n.ti != null) n.w = annot(n); shown.push(n);
-        if (n.k) placer(dessiner(n, P, Gs, pos));
+        if (n.k) { const r = bouger(placer0, dessiner(n, P, Gs, pos)); if (r) pos = r; }
         draw(); attente = LIRE;
       }
       while (ei < M.evts.length && M.evts[ei].min <= cur) {
@@ -1790,7 +1923,7 @@ const VUES = {
       S.journal.push({ e, sc: e.video ? 'résumé' : sd + ' – ' + se, notes: shown.filter(n => n.tags[0][0] !== 'Score').map(n => (n.jn = { min: n.lab || n.min + "'", txt: n.txt, pic: n.pic, k: n.k, ti: n.ti, eclair: n.eclair, marque: n.marque })) });
       if (S.moralSignes >= 2 && !S.moralSu) S.moralSu = 'signes';
       $('mn').textContent = e.video ? 'fin' : 'terminé';
-      $('kk').textContent = e.video ? 'Résumé terminé' : 'Match terminé';
+      $('kk').textContent = e.video ? 'Montage terminé' : 'Match terminé';
       const rep = shown.filter(n => n.prosp).map(n => n.prosp);
       const dessin = () => { $('rep').innerHTML = rep.length ? `${SH('Joueur repéré')}${rep.map(p => cartePiste(D, p.uid)).join('')}` : ''; brancherPistes(dessin); };
       dessin();
@@ -1805,7 +1938,7 @@ const VUES = {
     $('main').innerHTML = `<p class="kick" id="kk">${vid ? 'Séquences d\'une piste' : 'Voir jouer une piste'}</p><h1 class="hd">${esc(p.nom)}</h1>
     <div class="row between"><span class="mini">${p.age} ans · ${p.poste} · ${esc(p.club)}</span><span class="tag" id="mn">${vid ? 'séquence 1' : "0'"}</span></div>
     <div class="pitch"><svg id="pitch" viewBox="0 0 ${PW} ${PH}" role="img" aria-label="Terrain : seul le joueur observé y figure"></svg></div>
-    <div id="res"></div>${SH('Tes notes')}<p class="mini" style="margin:-4px 0 6px">Touche une action pour la marquer.</p><div class="lines feed" id="nt"><div class="e"><span class="x muted">${vid ? 'La vidéo se charge…' : 'Coup d\'envoi…'}</span></div></div><svg id="goal" viewBox="0 0 400 118"></svg>`;
+    <div id="res"></div>${SH('Tes notes', '<span class="mini">☆ touche pour marquer</span>')}<div class="lines feed" id="nt"><div class="e"><span class="x muted">${vid ? 'La vidéo se charge…' : 'Coup d\'envoi…'}</span></div></div><svg id="goal" viewBox="0 0 400 118"></svg>`;
     const P = $('pitch'), Gs = $('goal');
     M = { poste: p.poste }; terrain(P); cage(Gs);
     const placer0 = marqueur(P, p.num);
@@ -1832,13 +1965,13 @@ const VUES = {
       if (ECR !== 'visite') return;
       if (k >= r.notes.length) return fin();
       const n = r.notes[k++]; shown.unshift(n);
-      if (n.k) placer(dessiner(n, P, Gs, pos));
+      if (n.k) { const r = bouger(placer0, dessiner(n, P, Gs, pos)); if (r) pos = r; }
       $('mn').textContent = vid ? `séquence ${k}/${r.notes.length}` : n.lab;
       dessinerNotes();
       setTimeout(step, tout ? 30 : 2600 / FAST / vit);
     };
-    let vit = 1;
-    const boutons = () => foot([[vit > 1 ? 'Ralentir' : 'Accélérer', () => { vit = vit > 1 ? 1 : 2.5; boutons(); }, 'sec'], ['Tout', () => { tout = true; }]]);
+    let vit = VN;
+    const boutons = () => foot([[vit > VN ? 'Ralentir' : 'Accélérer', () => { vit = vit > VN ? VN : VA; boutons(); }, 'sec'], ['Tout', () => { tout = true; }]]);
     boutons();
     setTimeout(step, 300 / FAST);
   },

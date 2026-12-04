@@ -8,6 +8,17 @@ Jeu de gestion où l'on incarne un scout de football. Les règles de référence
 
 ## Prototype jouable : deux saisons (v14)
 
+### Retours de test v14 (décembre 2026)
+
+- **Que veux-tu faire ?** : la fiche du joueur (niveau estimé, transfert, prochain match) est une carte ambrée « Fiche du joueur »,
+  séparée des actions par le titre « Tes actions ».
+- **Résumé de l'agent** : plus d'écran de transition, « Regarder le résumé » lance directement les séquences. Le biais tient
+  en une ligne en haut (« Montage de son agent · biais possible »). En-tête et phrase d'aide raccourcis.
+- **Dessins** : chaque type d'action a son tracé, du bon côté du terrain (on attaque vers la droite) : adversaires en rouge,
+  partenaires en blanc, course du joueur en vert clair, ballon en pointillés ; le joueur suit sa course.
+- **Vitesse** : la vitesse normale vaut 2,2 fois l'ancienne (un peu moins que l'ancien « Accélérer », 2,5) ;
+  « Accélérer » passe à 3.
+
 ### Nouveautés v14 (décembre 2026)
 
 - **Rythme** : on ne joue jour par jour que les mercatos (été : S1 à S9, cinq demandes ; hiver : S27 à S30,
@@ -72,7 +83,7 @@ de la semaine sont repliées au départ, le terrain est réduit pendant les matc
 
 Chaque dossier porte le poste recherché. On peut chercher d'autres joueurs dans la base une fois par semaine, et
 faire d'une piste le joueur principal du dossier (ce qu'on sait du premier est gardé). Toucher un nom, n'importe où,
-ouvre sa fiche rapide. Une mi-temps dure environ 5 secondes, les séquences d'une piste aussi.
+ouvre sa fiche rapide. Une séquence se lit en un peu plus d'une seconde à la vitesse normale.
 
 ### Interface V4
 
