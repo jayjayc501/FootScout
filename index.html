@@ -539,11 +539,11 @@ function ouvrirDossier(D, uids, star) {
 // ce que le scout sait d'un candidat : propre à chaque joueur
 function etatNeuf(D, J) {
   const e = { obs: Object.fromEntries(ATT.map(a => [a[0], []])), prev: {}, vuMatch: [], hobs: Object.fromEntries(HORS.map(a => [a[0], []])), tr: {}, moralSu: false, moralSignes: 0, exig: false, poste2Su: false, piedVu: 0,
-    trust: { joueur: 2.5, parents: 2.5, coach: 2.5 }, vus: [], journal: [], secrets: {}, entretiens: [], potC: G.eff[J.poste][0], potM: 10, pot: null, faitVideo: 0, sens: {}, humeur: {}, scene: {}, carnet: [], rivInfo: null };
+    trust: { joueur: 2.5, parents: 2.5, coach: 2.5, agent: 2.5 }, agSu: null, agPrix: null, vus: [], journal: [], secrets: {}, entretiens: [], potC: G.eff[J.poste][0], potM: 10, pot: null, faitVideo: 0, sens: {}, humeur: {}, scene: {}, carnet: [], rivInfo: null };
   for (const [id, P] of Object.entries(PERS)) { const tops = [...new Set(P.q.map(q => q[2]))]; e.sens[id] = shuffle(tops).slice(0, 2); e.humeur[id] = (rnd() - 0.5) * 0.5; e.scene[id] = Math.floor(rnd() * SCENES[id].length); }
   if (J.nk !== LIGUES[J.lg].pays) e.scene.parents = 2; // famille restée au pays : en visio
   e.prefs = Object.fromEntries(Object.keys(PERS).map(id => [id, pick(['foot', 'perso', 'direct'])]));
-  e.evt = Object.fromEntries(Object.keys(PERS).map(id => [id, pick(EVTS)]));
+  e.evt = Object.fromEntries(Object.keys(PERS).map(id => [id, pick(id === 'agent' ? EVTS_AG : EVTS)]));
   e.noms = { agent: pick(['Rui Teixeira', 'Paulo Sá', 'Nelson Duarte', 'Marc Olivier', 'Karim Bensaïd', 'Tom Fletcher']), soeur: pick(['Ama', 'Inès', 'Sofia', 'Lina', 'Maya']), frere: pick(['Tom', 'Malik', 'Joao', 'Elias', 'Sami']),
     coach: pick(['Bruno', 'Carlos', 'Didier', 'Pascal', 'Hélder', 'Marco']), ville: J.ville, prenom: J.prenom, pays: J.nat.pays, sel: J.nat.sel, langue: LIGUES[J.lg].langue, club: J.club, div: LIGUES[J.lg].nom,
     age: J.age, rival: D.rival, nous: G.club.court, notreVille: G.club.ville };
@@ -736,12 +736,23 @@ const SCENES = {
       acc: [['Le score est sévère, vous méritiez mieux ce soir.', 'perso'], ['Le match bascule sur ce but juste avant la pause, non ?', 'foot'], ['Je ne vous retiens pas longtemps : je viens pour {prenom}.', 'direct']],
       rea: { good: 'Il souffle : « Merci. Venez, on sera mieux dehors. »', mid: '« Oui. Bon. Allez-y. »', bad: '« Vous avez choisi votre jour, vous. »' } }]
 };
+SCENES.agent = [
+  { lieu: 'Le salon d\'un grand hôtel', intro: '{agent} t\'attend dans un fauteuil en cuir, costume clair, deux téléphones posés sur la table basse. Il se lève à peine pour te serrer la main.',
+    acc: [['Vous avez vu {prenom} samedi ? Il a fait un sacré match.', 'foot'], ['Vous suivez {prenom} depuis longtemps ?', 'perso'], ['Je viens pour {prenom}. {nous} est intéressé.', 'direct']],
+    rea: { good: 'Il pose ses téléphones écran contre la table : « Je vous écoute. »', mid: 'Il sourit, poli, et regarde sa montre.', bad: 'Il décroche un appel avant de te répondre.' } },
+  { lieu: 'Un appel vidéo, entre deux rendez-vous', intro: '{agent} marche dans une rue bruyante, l\'écouteur à l\'oreille. Il te prévient tout de suite : « Dix minutes, pas plus. »',
+    acc: [['Le championnat de {div}, vous le suivez de près ?', 'foot'], ['Vous êtes toujours entre deux avions, non ?', 'perso'], ['Je vais droit au but : on pense à {prenom}.', 'direct']],
+    rea: { good: 'Il s\'arrête et s\'assoit sur un banc : « Bon. Parlons. »', mid: '« Oui, oui… Allez-y. »', bad: '« Envoyez-moi un mail, ce sera plus simple. »' } },
+  { lieu: 'En tribune présidentielle, au match de {prenom}', intro: '{agent} serre des mains à tous les rangs. Il te fait signe de t\'asseoir à côté de lui, loin des autres recruteurs.',
+    acc: [['Il joue bien, ce soir. Vous lui avez dit quoi avant le match ?', 'foot'], ['Vous connaissez tout le monde ici, on dirait.', 'perso'], ['Je ne suis pas là par hasard : {nous} le suit.', 'direct']],
+    rea: { good: 'Il rit et baisse la voix : « Vous, au moins, vous savez regarder un match. »', mid: 'Il hoche la tête sans quitter le terrain des yeux.', bad: 'Il te tourne à moitié le dos pour saluer quelqu\'un.' } }];
 // une petite scène qui change l'humeur, sans chiffre
+const EVTS_AG = [['Un de ses téléphones sonne sans arrêt. Il finit par l\'éteindre, agacé.', -0.15], ['Il commande pour toi sans demander, puis sourit : « Ici, c\'est moi qui invite. »', 0.15], ['Un autre agent passe, lui serre la main et te dévisage.', -0.1], ['', 0], ['', 0]];
 const EVTS = [['Son téléphone vibre. Un œil sur l\'écran : « {agent} ». Il ne décroche pas, mais son visage se ferme.', -0.25], ['Une petite sœur passe, salue tout le monde, et l\'ambiance se détend.', 0.25],
   ['Dehors, il pleut des cordes. Tout le monde est un peu grognon.', -0.15], ['Un supporter vient demander un selfie. Ça le fait sourire.', 0.15],
   ['Un journal traîne, ouvert sur un article qui parle de {rival}.', -0.1], ['', 0], ['', 0], ['', 0]];
 // ce qu'on remarque avant de poser ses questions : un indice sur un sujet sensible (vrai 7 fois sur 10)
-const TELL = { amb: 'un regard échangé quand tu dis le mot « avenir »', ser: 'un petit rire gêné quand l\'entraînement est évoqué', moral: 'des yeux fatigués, une voix qui baisse quand on parle de lui', exig: 'une crispation dès que tu parles de contrat', hum: 'un sourire en coin quand tu vantes ses qualités', ent: 'un téléphone qui vibre ; on jette un œil : « l\'agent »', fragile: 'un regard vers sa jambe quand tu parles du physique', dis: 'un soupir quand tu mentionnes l\'arbitre du dernier match', ada: 'un long regard vers une photo de {ville}', tneg: 'une hésitation quand tu demandes ce qui ne va pas', tpos: 'de la fierté dès qu\'on parle de ses points forts', poste: 'un haussement d\'épaules quand tu parles de son poste' };
+const TELL = { amb: 'un regard échangé quand tu dis le mot « avenir »', ser: 'un petit rire gêné quand l\'entraînement est évoqué', moral: 'des yeux fatigués, une voix qui baisse quand on parle de lui', exig: 'une crispation dès que tu parles de contrat', hum: 'un sourire en coin quand tu vantes ses qualités', ent: 'un téléphone qui vibre ; on jette un œil : « l\'agent »', fragile: 'un regard vers sa jambe quand tu parles du physique', dis: 'un soupir quand tu mentionnes l\'arbitre du dernier match', ada: 'un long regard vers une photo de {ville}', tneg: 'une hésitation quand tu demandes ce qui ne va pas', tpos: 'de la fierté dès qu\'on parle de ses points forts', poste: 'un haussement d\'épaules quand tu parles de son poste', autres: 'un coup d\'œil à son téléphone dès que tu parles d\'autres clubs', commission: 'un sourire crispé quand le mot « prime » passe dans la conversation', agcache: 'une réponse un peu trop rapide quand tu parles de son passé médical', prix: 'des chiffres griffonnés sur une serviette, qu\'il retourne aussitôt' };
 // ce qu'on confie à un scout en qui on a confiance (confiance 3,5 ou plus à la fin)
 const SECRETS = {
   joueur: [() => ({ txt: 'En partant, il ajoute à voix basse : « Ma copine vit près de {notreVille}. Ce serait plus simple pour nous. »', info: 'Atout pour {nous} au moment de signer.', atout: 1 }),
@@ -750,18 +761,28 @@ const SECRETS = {
     () => ({ txt: '« Ce qu\'on veut, c\'est qu\'il reste sérieux. Si votre club l\'encadre bien, on dira oui. »', info: 'Atout : la famille veut un club qui l\'encadre.', atout: 1 })],
   coach: [() => S.k.traits.includes('Fragile')
     ? { txt: '« Entre nous : il a été opéré du genou à 16 ans. Le club ne le dit pas. »', info: 'Trait confirmé : Fragile.', fx: () => noterTrait('Fragile', 1) }
-    : { txt: '« Entre nous : {club} doit vendre avant l\'hiver. Le prix va baisser. »', info: 'Atout : {club} a besoin d\'argent.', atout: 1 }]
+    : { txt: '« Entre nous : {club} doit vendre avant l\'hiver. Le prix va baisser. »', info: 'Atout : {club} a besoin d\'argent.', atout: 1 }],
+  agent: [() => ({ txt: 'En te raccompagnant, il glisse : « Entre nous, {club} doit vendre avant l\'hiver. Ils accepteront moins. »', info: 'Atout : {club} a besoin d\'argent.', atout: 1 }),
+    () => ({ txt: '« Je vais être franc : votre projet me plaît plus que celui de {rival}. Je pousserai {prenom} chez vous. »', info: 'Atout : l\'agent penche pour {nous}.', atout: 1 })]
 };
-const titrePers = (pid, K) => pid === 'joueur' ? `${K.prenom} lui-même` : pid === 'parents' ? (K.age < 24 ? 'Ses parents' : 'Sa famille') : K.age < 20 ? 'Son entraîneur des jeunes' : 'Son entraîneur';
-const PK = { joueur: 'k', parents: 'p', coach: 'c' };
+const titrePers = (pid, K) => pid === 'agent' ? `Son agent, ${S.noms.agent}` : pid === 'joueur' ? `${K.prenom} lui-même` : pid === 'parents' ? (K.age < 24 ? 'Ses parents' : 'Sa famille') : K.age < 20 ? 'Son entraîneur des jeunes' : 'Son entraîneur';
+const PK = { joueur: 'k', parents: 'p', coach: 'c', agent: 'c' };
 const PERS = {
   joueur: { fiab: 0.6, biais: 'Minimise ses défauts', moi: 1,
     q: [['D', 'Tu te vois où dans deux ans ?', 'amb'], ['I', 'Comment se passent les entraînements ?', 'ser'], ['A', 'Tu te sens bien ici, loin de {ville} ?', 'moral'], ['D', 'Qu\'est-ce qu\'il te faut pour signer chez nous ?', 'exig'], ['I', 'Ton coach te parle souvent après les matchs ?', 'hum'], ['A', 'Ta famille te soutient dans tout ça ?', 'ent'], ['D', 'Tu as déjà eu des blessures ?', 'fragile'], ['I', 'Ça t\'arrive de t\'énerver sur le terrain ?', 'dis'], ['A', 'Tu t\'es fait des amis au club ?', 'ada']] },
   parents: { fiab: 0.7, biais: 'Cachent une blessure 1 fois sur 2', moi: 0,
     q: [['A', 'Comment va {prenom}, en ce moment ?', 'moral'], ['I', 'Il était comment, petit ?', 'ser'], ['D', 'Combien voulez-vous pour qu\'il signe ?', 'ent'], ['A', 'Qu\'est-ce qui compte pour vous dans son choix ?', 'exig'], ['I', 'Il écoute ses entraîneurs ?', 'dis'], ['D', 'Est-ce qu\'il se blesse souvent ?', 'fragile'], ['I', 'Il a la tête sur les épaules ?', 'hum'], ['A', 'Il s\'est bien habitué à {club} ?', 'ada'], ['A', 'Il a beaucoup changé, ces derniers temps ?', 'cache']] },
   coach: { fiab: 0.8, biais: 'Information dépassée 3 fois sur 10', moi: 0,
-    q: [['D', 'Quel est son vrai point faible ?', 'tneg'], ['I', 'Il bosse à l\'entraînement ?', 'ser'], ['I', 'Il peut jouer à un autre poste ?', 'poste'], ['A', 'Qu\'est-ce qui le rend unique ?', 'tpos'], ['D', 'Il a déjà posé problème ?', 'dis'], ['I', 'Comment il a réagi à son dernier contrat ?', 'hum'], ['A', 'Il rêve de quoi, ce garçon ?', 'amb'], ['I', 'Qu\'est-ce que les autres ne voient pas chez lui ?', 'cache']] }
+    q: [['D', 'Quel est son vrai point faible ?', 'tneg'], ['I', 'Il bosse à l\'entraînement ?', 'ser'], ['I', 'Il peut jouer à un autre poste ?', 'poste'], ['A', 'Qu\'est-ce qui le rend unique ?', 'tpos'], ['D', 'Il a déjà posé problème ?', 'dis'], ['I', 'Comment il a réagi à son dernier contrat ?', 'hum'], ['A', 'Il rêve de quoi, ce garçon ?', 'amb'], ['I', 'Qu\'est-ce que les autres ne voient pas chez lui ?', 'cache']] },
+  // l'agent vend son joueur : il en dit beaucoup, pas toujours vrai ; ce qu'on apprend sert à la négociation
+  agent: { fiab: 0.4, biais: 'Vend son joueur, peut t\'enfumer', moi: 0,
+    q: [['I', 'Qu\'est-ce que vous attendez de ce transfert, vous ?', 'agint'], ['D', 'D\'autres clubs sont vraiment sur le coup ?', 'autres'], ['I', 'Vous avez un prix en tête ?', 'prix'], ['D', 'Combien vous prenez, vous, sur l\'opération ?', 'commission'], ['A', 'Il y a quelque chose que je devrais savoir sur lui ?', 'agcache'], ['I', 'Qu\'est-ce qui le rend meilleur que les autres ?', 'pitch'], ['A', 'Ce que {prenom} veut vraiment, c\'est quoi ?', 'agexig'], ['I', 'Il rêve de quoi, ce garçon ?', 'amb']] }
 };
+// chaque agent a sa nature, la même toute la partie : gourmand ou non, franc ou non
+const agentDe = nom => { G.agents = G.agents || {}; return G.agents[nom] = G.agents[nom] || { cupide: rnd() < 0.5, franc: rnd() < 0.4 }; };
+const NEGT = ['Fragile', 'Violent', 'Fébrile', 'Maladroit', 'Irrégulier', 'Perso'];
+// parler à l'agent ne compte pas comme parler au joueur ou à son entourage
+const aParle = e => e.entretiens.some(p => p !== 'agent');
 /* ---------- l'entretien change selon le joueur : sa situation, qui l'accompagne, ce qu'il cache ---------- */
 const PROFILS = {
   timide: { vu: 'Très jeune, il viendra avec son père',
@@ -804,7 +825,8 @@ function questionsDossier(pid) {
   const notes = S.journal.flatMap(j => j.notes.filter(n => n.k && (n.ti === 0 || n.ti === 3)).map(n => ({ ...n, e: j.e })));
   if (notes.length) {
     const n = pick(notes), mn = parseInt(n.min, 10), quand = n.e.video ? 'Dans le résumé de ton agent' : `Contre ${n.e.dom === S.k.club ? n.e.ext : n.e.dom}${mn ? `, à la ${mn}e minute` : ''}`;
-    Q.push(['I', pid === 'joueur' ? `${quand}, j'ai noté : « ${n.txt} ». Ça t'arrive souvent ?` : `${quand.replace('ton agent', 'son agent')}, j'ai noté : « ${n.txt} ». C'est habituel chez lui ?`, 'note', n.k, n.ti]);
+    if (pid === 'agent') Q.push(['I', `${quand.replace('Dans le résumé de ton agent', 'Dans votre montage')}, j'ai noté : « ${n.txt} ». Vous me le confirmez ?`, 'note', n.k, n.ti]);
+    else Q.push(['I', pid === 'joueur' ? `${quand}, j'ai noté : « ${n.txt} ». Ça t'arrive souvent ?` : `${quand.replace('ton agent', 'son agent')}, j'ai noté : « ${n.txt} ». C'est habituel chez lui ?`, 'note', n.k, n.ti]);
   }
   const tp = Object.keys(S.tr).filter(t => TRAITQ[t] && statutTrait(t) === 'possible');
   if (tp.length) { const t = pick(tp); Q.push(['D', pid === 'joueur' ? `J'ai cru voir quelque chose : ${TRAITQ[t][0]}. Tu m'expliques ?` : `${TRAITQ[t][1]}. C'est fréquent ?`, 'trait', t]); }
@@ -926,7 +948,7 @@ function sequencesPiste(p, vid) {
 /* ---------- un nom cliquable, partout : ouvre la fiche rapide ---------- */
 const nmL = (J, txt) => `<a class="nmL" data-nm="${J.uid}">${esc(txt || J.nom)}</a>`;
 // état propre au joueur suivi : gardé de côté quand on change de joueur principal
-const ETAT = ['obs', 'prev', 'vuMatch', 'hobs', 'tr', 'moralSu', 'moralSignes', 'exig', 'poste2Su', 'piedVu', 'trust', 'vus', 'journal', 'secrets', 'entretiens', 'potC', 'potM', 'pot', 'faitVideo', 'sens', 'humeur', 'scene', 'prefs', 'evt', 'noms', 'carnet', 'rivInfo'];
+const ETAT = ['agSu', 'agPrix', 'obs', 'prev', 'vuMatch', 'hobs', 'tr', 'moralSu', 'moralSignes', 'exig', 'poste2Su', 'piedVu', 'trust', 'vus', 'journal', 'secrets', 'entretiens', 'potC', 'potM', 'pot', 'faitVideo', 'sens', 'humeur', 'scene', 'prefs', 'evt', 'noms', 'carnet', 'rivInfo'];
 // signaler au club un joueur repéré en match, hors de la demande : une fois par semaine
 const sigDe = u => G.sig.find(x => x.uid === u);
 
@@ -1257,7 +1279,7 @@ function signature(D) {
   if (D.parti[K.uid] || (D.course && D.course.u === K.uid && G.d > D.course.d)) { D.signe = 'rival'; o.cas = 'course'; if (D.course) D.course.su = 1; return o; }
   // on ne signe pas un joueur que personne n'a vu jouer, ni un joueur à qui personne n'a parlé
   if (!D.vus.length) { D.signe = 'rival'; o.cas = 'pasvu'; return o; }
-  if (!D.entretiens.length) { D.signe = 'rival'; o.cas = 'inconnu'; return o; }
+  if (!aParle(D)) { D.signe = 'rival'; o.cas = 'inconnu'; return o; }
   const mise = C >= 70 ? (abs ? 1.1 : 0.9) : C >= 40 ? 0.8 : abs && D.potM === 5 ? 0.8 : 0;
   o.mise = mise;
   if (!mise) { D.signe = 'rival'; o.cas = 'range'; return o; }
@@ -1298,6 +1320,8 @@ function argumentsNego(D) {
   if (D.moralSu && ['doute', 'deprime'].includes(K.moral)) A.push({ id: 'mor', txt: 'Il traverse une passe difficile. Ça se voit sur le terrain.', src: 'Entretien : son moral', f: 2, vrai: true });
   if (Object.values(D.secrets).some(x => /vendre/.test(x.txt))) A.push({ id: 'sec', txt: `${K.club} doit vendre avant l'hiver. Vous le savez comme moi.`, src: 'Confidence de son entraîneur', f: 3, vrai: true });
   A.push({ id: 'riv', txt: 'Personne d\'autre n\'a fait d\'offre sérieuse. Je le sais.', src: D.rivInfo === 'bluff' ? 'Ce que tu sais : l\'agent bluffe' : (D.rivInfo === 'vrai' || (cv && D.course.su)) ? 'Risqué : tu sais qu\'un rival est sur le coup' : 'Au culot : tu n\'en sais rien', f: 3, vrai: !cv, faux: `« Personne ? ${D.rival} m'a envoyé une offre ferme hier. »`, revele: 1 });
+  if (D.agSu) A.push({ id: 'com', txt: 'On peut prévoir une prime pour vous, à la signature.', src: D.agSu.cupide ? 'Ton entretien : il est gourmand' : 'Ton entretien : il dit ne pas courir après l\'argent', f: 3, vrai: agentDe(D.noms.agent).cupide, faux: '« Vous me prenez pour qui ? Je défends mon joueur, pas mon compte en banque. »' });
+  if (D.agPrix) A.push({ id: 'ancre', txt: `Vous m'aviez parlé de ${mv(D.agPrix)}. On s'en tient à ça ?`, src: 'Ce qu\'il t\'a annoncé en entretien', f: D.agPrix < D.sig.nego.prix ? 2 : 1, vrai: true });
   if (D.exig) A.push({ id: 'ex', txt: `On lui garantit ${EXIGS[K.exig][0]}. C'est ce qu'il veut, non ?`, src: 'Ce qu\'il t\'a confié', f: 2, vrai: true });
   if (ATTQ.includes(K.poste) && K.b <= 2) A.push({ id: 'stat', txt: `${cap(plur(K.b, 'but'))} en ${K.m} matchs, pour un joueur offensif…`, src: 'Chiffres publics', f: 1, vrai: true });
   else if (K.m <= 14) A.push({ id: 'stat', txt: `Seulement ${K.m} matchs cette saison. Il n'est pas indispensable chez lui.`, src: 'Chiffres publics', f: 1, vrai: true });
@@ -1396,6 +1420,7 @@ function rapportAuto(D) {
 /* ---------- rendu ---------- */
 /* ---------- interface V4 : icônes, dates, en-têtes, cartes ---------- */
 const IC = {
+  brief: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 13h18"/>',
   calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/>',
   folder: '<path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
   user: '<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
@@ -1708,7 +1733,7 @@ const VUES = {
       if (m) opts.push(tile(`data-a="stade"`, 'ball', 'Aller au stade', `${esc(m.dom)} – ${esc(m.ext)} · tes frais : ${m.cout} €${m.cout > budget ? ' · plus assez de budget de déplacement' : ''}`, null, 'mt') .replace('<button', m.cout > budget ? '<button disabled' : '<button'));
       if (!e.faitVideo) opts.push(tile('data-a="video"', 'play', 'Regarder le résumé', 'Montage choisi par son agent · prend la journée'));
       const reste = Object.keys(PERS).filter(p => !e.entretiens.includes(p)).length;
-      if (reste) opts.push(tile('data-a="entretien"', 'chat', 'Mener un entretien', `Joueur, famille ou entraîneur · ${reste} possible${reste > 1 ? 's' : ''}`));
+      if (reste) opts.push(tile('data-a="entretien"', 'chat', 'Mener un entretien', `Joueur, famille, entraîneur ou agent · ${reste} possible${reste > 1 ? 's' : ''}`));
     }
     const fait = D.faitBase === sem(d);
     opts.push(tile('data-a="base"', 'search', 'Élargir la recherche', fait ? 'Déjà fait cette semaine' : '1 journée · une fois par semaine').replace('<button', fait ? '<button disabled' : '<button'));
@@ -1740,8 +1765,8 @@ const VUES = {
   contacts(o) {
     const D = o.D, J = ALLP[o.u]; focus(D, o.u); S = D;
     $('main').innerHTML = `${H1('Entretiens · ' + esc(J.prenom), 'À qui parler ?', 'Chaque interlocuteur t\'apprend autre chose.')}
-    ${Object.keys(PERS).map(pid => { const fait = S.entretiens.includes(pid); return tile(`data-p="${pid}" ${fait ? 'disabled' : ''}`, { joueur: 'user', parents: 'users', coach: 'whistle' }[pid], esc(titrePers(pid, J)), fait ? 'Déjà rencontré' : esc(remplir(SCENES[pid][S.scene[pid]].lieu)) + (pid === 'parents' ? ' · leur confiance compte pour la signature' : '') + (pid === 'joueur' && PROFILS[J.profil].vu ? ` · ${esc(PROFILS[J.profil].vu.toLowerCase())}` : '')); }).join('')}
-    <p class="mini">L'entretien prend la journée. Fiabilité : joueur 0,6 · famille 0,7 · entraîneur 0,8.</p>`;
+    ${Object.keys(PERS).map(pid => { const fait = S.entretiens.includes(pid); return tile(`data-p="${pid}" ${fait ? 'disabled' : ''}`, { joueur: 'user', parents: 'users', coach: 'whistle', agent: 'brief' }[pid], esc(titrePers(pid, J)), fait ? 'Déjà rencontré' : esc(remplir(SCENES[pid][S.scene[pid]].lieu)) + (pid === 'parents' ? ' · leur confiance compte pour la signature' : pid === 'agent' ? ' · il vend son joueur : sers-t\'en pour la négociation' : '') + (pid === 'joueur' && PROFILS[J.profil].vu ? ` · ${esc(PROFILS[J.profil].vu.toLowerCase())}` : '')); }).join('')}
+    <p class="mini">L'entretien prend la journée. Fiabilité : joueur 0,6 · famille 0,7 · entraîneur 0,8 · agent 0,4.</p>`;
     on('[data-p]', x => { S = D; focus(D, o.u); ecran('entretien', x.p); });
   },
   demandes() {
@@ -1838,7 +1863,7 @@ const VUES = {
     ${SH('Ce que tu sais', `<span class="tag">${vusF}/4 domaines</span>`)}${carteFamilles(o)}
     <div style="height:14px"></div>
     <details class="more"><summary>Traits et caractère</summary><div class="in"><div class="row wrap" style="gap:6px;margin-bottom:10px">${traits}</div>
-      <div class="chars" style="margin-bottom:8px"><div>Pied faible<b>${pfr} / 5</b></div><div>Moral<b>${esc(mor)}</b></div><div>Exigence<b>${S.exig ? EXIGS[K.exig][0] : '?'}</b></div><div>Entretiens<b>${S.entretiens.length} / 3</b></div></div>${caractere(false)}</div></details>
+      <div class="chars" style="margin-bottom:8px"><div>Pied faible<b>${pfr} / 5</b></div><div>Moral<b>${esc(mor)}</b></div><div>Exigence<b>${S.exig ? EXIGS[K.exig][0] : '?'}</b></div><div>Entretiens<b>${S.entretiens.length} / ${Object.keys(PERS).length}</b></div></div>${caractere(false)}</div></details>
     <details class="more"><summary>Carnet d'observation</summary><div class="in">${S.journal.length || S.carnet.length ? [...S.journal.map(j => `<p style="margin:10px 0 4px"><b>${esc(j.e.video ? 'Résumé vidéo' : j.e.dom + ' – ' + j.e.ext)}</b> <span class="muted">${j.sc}</span></p><div class="lines feed">${j.notes.map(n => `<div class="e"><span class="d">${n.min}</span><span class="x">${n.marque ? '<b class="amb">★</b> ' : ''}${esc(n.txt)}</span></div>`).join('')}</div>`), ...S.carnet.map(c => `<p style="margin:10px 0 4px"><b>Entretien : ${esc(c.qui)}</b></p>${c.infos.map(i => `<p class="mini" style="margin:0 0 4px">${esc(i)}</p>`).join('')}`)].join('') : '<p class="mini">Rien encore : un match, un résumé ou un entretien rempliront ce carnet.</p>'}</div></details>
     <details class="more"><summary>Infos publiques</summary><div class="in"><div class="chars"><div>Matchs<b>${K.m}</b></div><div>Buts<b>${K.b}</b></div><div>Passes déc.<b>${K.pd}</b></div><div>Cote<b>${mv(K.val)}</b></div></div></div></details>`;
     brancherFamilles(o);
@@ -2029,6 +2054,7 @@ const VUES = {
       relance = !bloque && (HN[q[2]] || q[2] === 'fragile' || q[2] === 'tneg') && q[0] !== 'R' ? ['R', P.moi ? 'Tu peux m\'en dire un peu plus ?' : 'Vous pouvez m\'en dire un peu plus ?', q[2]] : null;
       if (S.trust[pid] <= 1.5) { reps.push({ q: '…', a: P.moi ? 'Bon, j\'ai un entraînement. On arrête là.' : 'Je crois qu\'on s\'est tout dit.', info: 'Fin de l\'entretien.' }); etat = 'fin'; }
       if (poses >= 3) etat = 'fin';
+      if (etat === 'fin' && pid === 'agent') { const ag = S.noms.agent, cr = credDe(ag); G.cred[ag] = clamp(cr + (S.trust[pid] >= 3.5 ? 0.25 : S.trust[pid] <= 1.5 ? -0.25 : 0), 0, 5); }
       if (etat === 'fin' && S.trust[pid] >= 3.5) { const s = pick(SECRETS[pid])(); secret = { ...s, txt: remplir(s.txt), info: remplir(s.info) }; S.secrets[pid] = secret; if (secret.fx) secret.fx(); note.secret = secret.txt + ' ' + secret.info; }
       draw();
     };
@@ -2050,7 +2076,7 @@ const VUES = {
       ${SH('Ta recommandation')}<p class="mini" style="margin-top:-4px">Titulaire ${T} · remplaçant ${Rr}${ty[2] ? (ty[2] > 0 ? ' · demande « rotation »' : ' · demande « titulaire tout de suite »') : ''}</p>
       <div class="seg c2">${RECO.map(([k, nm]) => `<button data-reco="${k}" class="${S.reco === k ? 'on' : ''}">${nm}</button>`).join('')}</div>
       ${SH('Moments marquants', `<span class="tag">${mks.length}</span>`)}${mks.length ? `<div class="lines">${mks.map(n => `<div class="e"><span class="d">${esc(n.min)}</span><span class="x"><b class="amb">★</b> ${esc(n.txt)}<small>${esc(n.e.video ? 'Résumé vidéo' : n.e.dom + ' – ' + n.e.ext)}</small></span></div>`).join('')}</div><p class="mini">Ils partent avec ton rapport.</p>` : '<p class="mini">Aucun moment marqué. Pendant un match ou une vidéo, touche une action pour la garder.</p>'}
-      ${!S.vus.length || !S.entretiens.length ? `<div class="panel bad" style="margin-top:12px">${!S.vus.length ? `Tu n'as jamais vu ${esc(K.prenom)} jouer : le club ne signera pas.` : `Personne ne lui a parlé : ${esc(K.prenom)} ne signera pas chez vous.`}</div>` : ''}
+      ${!S.vus.length || !aParle(S) ? `<div class="panel bad" style="margin-top:12px">${!S.vus.length ? `Tu n'as jamais vu ${esc(K.prenom)} jouer : le club ne signera pas.` : `Personne ne lui a parlé : ${esc(K.prenom)} ne signera pas chez vous.`}</div>` : ''}
       ${SH('Plan B', '<span class="tag">Facultatif · 1 max</span>')}<p class="mini" style="margin-top:-4px">Si ${esc(K.prenom)} ne signe pas, le club tente ce joueur (déjà vu jouer).</p>
       ${autres.map(u => { const p = ALLP[u], ok = vuJouer(D, u), sel = D.proposees.includes(u), nfp = lire(D, u) ? nfDe(D, u) : null; return `<button class="choice ${sel ? 'on' : ''}" data-pb="${u}" ${ok ? '' : 'disabled'}><span class="radio">${sel ? icon('check', 16) : ''}</span><span class="grow"><span class="nm" style="font-size:16px">${esc(p.nom)}</span><span class="dt" style="display:block">${ok ? (nfp ? `estimé ${nfp[0]}–${nfp[1]}` : esc(D.vu[u])) : 'pas encore vu jouer'}</span></span></button>`; }).join('') || '<p class="mini">Aucune autre piste : pas de plan B.</p>'}`;
       on('[data-m]', x => { S.potM = +x.m; draw(); });
@@ -2322,8 +2348,8 @@ function reseauDonnees() {
       if (n.tell) infos.push({ D, J, titre: `${J.prenom} : ${n.tell.split(' ').slice(0, 7).join(' ')}…`, txt: 'Tu as remarqué ' + n.tell + '.', src: n.qui, fiab, conf: 0 });
       if (n.secret) infos.push({ D, J, titre: `${J.prenom} : ce qu'on t'a confié`, txt: n.secret, src: n.qui, fiab, conf: 1 });
     }
-    for (const pid of e.entretiens) contacts.push({ ini: pid === 'joueur' ? ini(J) : pid === 'parents' ? 'F' : e.noms.coach[0], nom: pid === 'joueur' ? J.nom : pid === 'parents' ? `Famille de ${J.prenom}` : `${e.noms.coach}, entraîneur`, role: pid === 'joueur' ? 'Joueur' : pid === 'parents' ? 'Entourage' : `Club de ${J.prenom}`, rel: REL(e.trust[pid]), fiab: PERS[pid].fiab });
-    if (e.faitVideo) contacts.push({ ini: e.noms.agent[0], nom: e.noms.agent, role: `Agent de ${J.prenom}`, rel: 'intéressée', fiab: 0.5 });
+    for (const pid of e.entretiens) if (pid === 'agent') contacts.push({ ini: e.noms.agent[0], nom: e.noms.agent, role: `Agent de ${J.prenom}`, rel: REL(e.trust.agent), fiab: PERS.agent.fiab }); else contacts.push({ ini: pid === 'joueur' ? ini(J) : pid === 'parents' ? 'F' : e.noms.coach[0], nom: pid === 'joueur' ? J.nom : pid === 'parents' ? `Famille de ${J.prenom}` : `${e.noms.coach}, entraîneur`, role: pid === 'joueur' ? 'Joueur' : pid === 'parents' ? 'Entourage' : `Club de ${J.prenom}`, rel: REL(e.trust[pid]), fiab: PERS[pid].fiab });
+    if (e.faitVideo && !e.entretiens.includes('agent')) contacts.push({ ini: e.noms.agent[0], nom: e.noms.agent, role: `Agent de ${J.prenom}`, rel: 'intéressée', fiab: 0.5 });
   }
   return { infos: infos.reverse(), contacts };
 }
@@ -2437,16 +2463,57 @@ function reponse(pid, q) {
   const sd = (25 * (1 - P.fiab) + 4) * QT[ty][2];
   const lui = P.moi ? 0 : 1;
   const D = S, C = D.course && D.course.u === K.uid ? D.course : null;
+  const AG = pid === 'agent' ? agentDe(S.noms.agent) : null, ouvert = AG && AG.franc && tr >= 3;
+  if (topic === 'agint') {
+    if (tr < 2) return { a: 'Le meilleur pour mon joueur. Évidemment.', info: 'Rien appris.' };
+    S.agSu = { cupide: AG.cupide };
+    return AG.cupide ? { a: 'Le meilleur contrat possible. Pour lui… et pour tout le monde autour de la table.', info: 'Il parle d\'argent d\'abord : il poussera le prix. Une prime pour lui pourrait l\'adoucir.' }
+      : { a: 'Qu\'il joue. Un joueur qui joue prend de la valeur. Moi, je suis patient.', info: 'Il pense à sa carrière : un bon projet compte plus pour lui que l\'argent.' };
+  }
+  if (topic === 'autres') {
+    if (C && !C.fini) { C.su = 1; S.rivInfo = 'vrai'; return { a: `Oui. ${C.club} a fait une offre ferme. Je ne vous mens pas : il faut aller vite.`, info: `Course : ${C.club} le veut aussi. Ton rapport doit arriver avant.` }; }
+    if (ouvert || (franc && rnd() < 0.5)) { S.rivInfo = 'bluff'; return { a: 'Pour être honnête ? Des coups de fil. Rien de ferme pour l\'instant.', info: 'Pas d\'autre offre ferme : il l\'a reconnu.' }; }
+    return { a: 'Trois clubs. Dont un anglais. Je ne peux pas vous en dire plus.', info: 'Il parle d\'autres offres. Vrai ou bluff ? Recoupe avec le joueur ou sa famille.' };
+  }
+  if (topic === 'prix') {
+    const ancre = K.val * (AG.cupide ? 1.22 : 1.1) * (ouvert ? 0.95 : 1);
+    S.agPrix = ancre;
+    return { a: `Autour de ${mv(ancre)}. On peut discuter, mais pas beaucoup.`, info: `Il a annoncé ${mv(ancre)} : tu pourras le lui rappeler en négociation.` };
+  }
+  if (topic === 'commission') {
+    S.agSu = { cupide: AG.cupide };
+    return AG.cupide ? { a: 'Dix pour cent. Et une prime à la signature, comme tout le monde.', info: 'Agent gourmand : une prime pour lui peut faire baisser le prix.' }
+      : { a: 'Ma commission ne regarde que mon joueur et moi.', info: 'Il ne court pas après l\'argent : ne lui propose pas d\'enveloppe.' };
+  }
+  if (topic === 'agcache') {
+    const neg = K.traits.filter(t => NEGT.includes(t));
+    if (ouvert) {
+      if (neg.length) { const t = pick(neg); noterTrait(t, 0.9); return { a: `Je préfère que vous l'appreniez par moi : ${ARGT[t].charAt(0).toLowerCase() + ARGT[t].slice(1)}`, info: `Trait confirmé : ${t}. Cet agent joue franc jeu.` }; }
+      return { a: 'Rien. Et je n\'ai pas l\'habitude de mentir aux gens avec qui je travaille.', info: 'Rien à signaler, d\'après un agent plutôt franc.' };
+    }
+    return { a: 'Rien du tout. C\'est un garçon en or, irréprochable.', info: 'Il jure que tout va bien. C\'est son métier de le dire.' };
+  }
+  if (topic === 'pitch') {
+    const ks = Object.keys(POIDS[K.poste]).sort((a, b) => K.v[b] - K.v[a]), k = ks[0];
+    S.obs[k].push(K.v[k] + 8 + gauss() * 4);
+    let a = `${AN[k]}. Le meilleur de son championnat, demandez à n'importe qui.`, info = `${AN[k]} : il le vante. Sans doute vrai, sûrement gonflé.`;
+    if (!AG.franc && rnd() < 0.6) { const k2 = ks[ks.length - 1]; S.obs[k2].push(K.v[k2] + 16 + gauss() * 4); a += ` Et ${AN[k2].toLowerCase()} : il a énormément progressé cette année.`; info += ` Il ajoute ${AN[k2].toLowerCase()} : à vérifier en match.`; }
+    return { a, info };
+  }
+  if (topic === 'agexig') {
+    if (ouvert) { S.exig = true; return { a: `Entre nous, il me l'a dit : « ${EXIGS[K.exig][1]} »`, info: `Exigence connue : ${EXIGS[K.exig][0]}.` }; }
+    return { a: 'Un gros salaire. Il mérite d\'être payé à sa valeur.', info: 'L\'agent parle salaire. Est-ce vraiment ce que veut le joueur ?' };
+  }
   if (topic === 'note') {
     // une action précise : la réponse en dit plus qu'un match entier sur ce point
-    const k = q[3], neg = q[4] === 0, v = K.v[k] + (pid === 'joueur' && !franc ? 5 : 0), t = tierOf(v + gauss() * 3);
+    const k = q[3], neg = q[4] === 0, v = K.v[k] + (pid === 'joueur' && !franc ? 5 : 0) + (AG && !ouvert ? 6 : 0), t = tierOf(v + gauss() * 3);
     S.obs[k].push(v + gauss() * 5); S.obs[k].push(v + gauss() * 5);
     const A = P.moi ? (neg ? ['Oui… c\'est mon point faible, je le sais. Je bosse dessus.', 'Ça arrive. Pas tous les matchs.', 'Un mauvais jour. D\'habitude, ça passe.', 'Ça ? Jamais. Revenez samedi, vous verrez.'] : ['Un coup de chance, honnêtement.', 'Ça m\'arrive de temps en temps.', 'Je le travaille tous les jours.', 'C\'est mon jeu. Je fais ça chaque semaine.'])
       : (neg ? ['Oui. C\'est sa vraie limite, on le sait tous.', 'Ça lui arrive. Il doit progresser là-dessus.', 'Un jour sans. Ce n\'est pas lui, d\'habitude.', 'Ce match-là ? Une exception. C\'est un de ses points forts.'] : ['Un éclair. Ne vous emballez pas.', 'Il en est capable, pas tous les week-ends.', 'Il fait ça souvent, oui.', 'Toutes les semaines. C\'est ce qui le rend spécial.']);
     return { a: A[t], info: `${AN[k]} : ta question précise vaut plus qu'un match` };
   }
   if (topic === 'trait') {
-    const t = q[3], vrai = K.traits.includes(t), avoue = vrai && (pid === 'coach' ? rnd() < 0.8 : franc || rnd() < 0.35);
+    const t = q[3], vrai = K.traits.includes(t), avoue = vrai && (pid === 'coach' ? rnd() < 0.8 : AG ? ouvert : franc || rnd() < 0.35);
     if (avoue) { noterTrait(t, 0.9); return { a: P.moi ? 'Bon… oui. Vous avez l\'œil, vous.' : 'Vous avez bien vu. C\'est lui, ça.', info: `Trait confirmé : ${t}.` }; }
     if (!vrai && pid === 'coach' && rnd() < 0.8) { delete S.tr[t]; return { a: 'Lui ? Non. Ce jour-là, c\'était un hasard.', info: `Fausse piste : pas de « ${t} », d'après son entraîneur.` }; }
     return { a: P.moi ? 'Un fait de jeu, rien de plus.' : 'Je n\'ai pas remarqué.', info: vrai ? 'Il dément. À toi de voir.' : 'Il dément. À toi de voir.' };
@@ -2503,7 +2570,7 @@ function reponse(pid, q) {
     return { a: T[m], info: 'Une piste à recouper : il y a peut-être plus que ce qu\'on voit.' };
   }
   if (HN[topic]) {
-    let v = K.h[topic];
+    let v = K.h[topic] + (AG && !ouvert ? 8 : 0);
     if (pid === 'joueur' && !franc && v < 50) v += 10;
     if (pid === 'coach' && rnd() < 0.3) v += gauss() * 12;
     const ind = v + gauss() * sd;

@@ -16,6 +16,13 @@ Jeu de gestion où l'on incarne un scout de football. Les règles de référence
   en une ligne en haut (« Montage de son agent · biais possible »). En-tête et phrase d'aide raccourcis.
 - **Dessins** : chaque type d'action a son tracé, du bon côté du terrain (on attaque vers la droite) : adversaires en rouge,
   partenaires en blanc, course du joueur en vert clair, ballon en pointillés ; le joueur suit sa course.
+- **Parler à l'agent** : l'agent est un 4e interlocuteur dans « Mener un entretien » (fiabilité 0,4). On peut sonder ce
+  qu'il attend du transfert, les autres clubs sur le coup, son prix, sa commission, ce qu'il cache, ce qu'il vante et ce que
+  veut vraiment le joueur. Chaque agent a sa nature pour toute la partie (gourmand ou non, franc ou non) : un agent peu
+  franc enfume (il gonfle les qualités qu'il vante, ce qui fausse l'estimation, et nie les défauts). Ce qu'on apprend
+  sert à la négociation, qui reste une étape à part : argument « prime pour vous » (juste seulement s'il est gourmand),
+  rappel du prix qu'il a annoncé, confidences, et crédibilité de départ (+0,25 si l'entretien s'est bien passé). Parler
+  à l'agent ne suffit pas pour signer : il faut avoir parlé au joueur, à sa famille ou à son entraîneur.
 - **Vitesse** : la vitesse normale vaut 2,2 fois l'ancienne (un peu moins que l'ancien « Accélérer », 2,5) ;
   « Accélérer » passe à 3.
 
