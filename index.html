@@ -3823,14 +3823,16 @@ const NIV_PRIX = {
   hab: { nom: 'Notre budget', lo: 0.15, k: 0.35, b: 0, txt: 'Le prix d\'un transfert habituel pour ce club.' },
   paquet: { nom: 'On met le paquet', lo: 0.35, k: 0.7, b: 3, txt: 'Le gros transfert de la saison.' }
 };
-const prixRech = k => Math.max(0.05, G.env * NIV_PRIX[k].k);
+// « on met le paquet » n'a pas de plafond fixe : la seule limite est ce qu'il reste du budget transferts
+const prixRech = k => k === 'paquet' ? Math.max(prixMin(k) * 1.2, G.budget) : Math.max(0.05, G.env * NIV_PRIX[k].k);
 const prixMin = k => G.env * NIV_PRIX[k].lo;
-const fourchTxt = (lo, hi) => {
+const fourchTxt = (lo, hi, k) => {
   const nb = t => t.replace(/ /g, ' '), a = mv(lo), b = mv(hi), ua = a.split(' ').pop(), ub = b.split(' ').pop();
-  if (lo <= 0.01) return `jusqu'à ${nb(b)}`;
+  if (k === 'paquet') return `plus de ${nb(a)}`;
+  if (lo <= 0.01) return `moins de ${nb(b)}`;
   return ua === ub ? `${nb(a.replace(' ' + ua, ''))}–${nb(b)}` : `${nb(a)}–${nb(b)}`;
 };
-const fourch = r => fourchTxt(r.min || 0, r.max);
+const fourch = r => fourchTxt(r.min || 0, r.max, r.np);
 function nouvelleRecherche(po) {
   if (G.recherches.filter(r => r.actif).length >= 5) return;
   const o = { poste: po || 'AD', profil: 'titulaire', prio: 'normale', m: 'hab' };
@@ -3840,8 +3842,8 @@ function nouvelleRecherche(po) {
       <p class="mini">À ce poste chez toi : ${G.squad.filter(J => J.poste === o.poste).sort((a, b) => vu(b) - vu(a)).slice(0, 3).map(J => `${esc(nomc(J))} ${pal(vu(J))}`).join(' · ') || 'personne'}</p>
       <p><b>Poste</b></p><div class="seg c3" style="grid-template-columns:repeat(3,1fr)">${Object.keys(COMPO).map(p => `<button class="${o.poste === p ? 'on' : ''}" data-po="${p}">${p}<small>${NOMPOSTE[p]}</small></button>`).join('')}</div>
       <p style="margin-top:12px"><b>Type</b></p><div class="seg">${Object.entries(PROFILS).map(([k, t]) => `<button class="${o.profil === k ? 'on' : ''}" data-pf="${k}">${t}</button>`).join('')}</div>
-      <p style="margin-top:12px"><b>Fourchette de prix</b></p><div class="seg c3">${Object.entries(NIV_PRIX).map(([k, x]) => `<button class="${o.m === k ? 'on' : ''}" data-mx="${k}">${x.nom}<small>${fourchTxt(prixMin(k), prixRech(k))}</small></button>`).join('')}</div>
-      <p class="mini" style="margin:6px 0 0">${esc(NIV_PRIX[o.m].txt)} Ton enveloppe de la saison : ${mv(G.env)}.${prixMin(o.m) > G.budget ? ` <span class="amb">C'est plus que ce qu'il te reste (${mv(Math.max(0, G.budget))}) : il faudra vendre avant de signer.</span>` : prixRech(o.m) > G.budget ? ` <span class="amb">Le haut de la fourchette dépasse ce qu'il te reste (${mv(Math.max(0, G.budget))}).</span>` : ''}</p>
+      <p style="margin-top:12px"><b>Fourchette de prix</b></p><div class="seg c3">${Object.entries(NIV_PRIX).map(([k, x]) => `<button class="${o.m === k ? 'on' : ''}" data-mx="${k}">${x.nom}<small>${fourchTxt(prixMin(k), prixRech(k), k)}</small></button>`).join('')}</div>
+      <p class="mini" style="margin:6px 0 0">${esc(NIV_PRIX[o.m].txt)} Ton enveloppe de la saison : ${mv(G.env)}.${o.m === 'paquet' ? ` La seule limite : ce qu'il te reste en transferts, ${mv(Math.max(0, G.budget))}.` : ''}${prixMin(o.m) > G.budget ? ` <span class="amb">C'est plus que ce qu'il te reste (${mv(Math.max(0, G.budget))}) : il faudra vendre avant de signer.</span>` : o.m !== 'paquet' && prixRech(o.m) > G.budget ? ` <span class="amb">Le haut de la fourchette dépasse ce qu'il te reste (${mv(Math.max(0, G.budget))}).</span>` : ''}</p>
       <p style="margin-top:12px"><b>Priorité</b></p><div class="seg c3" style="grid-template-columns:1fr 1fr">${Object.entries(PRIO).map(([k, t]) => `<button class="${o.prio === k ? 'on' : ''}" data-pi="${k}">${t}<small>${k === 'haute' ? 'les scouts y passent deux fois plus de temps' : 'au même rythme que le reste'}</small></button>`).join('')}</div>
       <p class="mini" style="margin-top:10px">La cellule data sortira trois noms tout de suite. Tous tes scouts travailleront sur cette demande, chacun dans sa zone.</p>
       <div class="stick row"><button class="btn sec" id="an">Annuler</button><button class="btn" id="ok">Ouvrir la demande</button></div>`);
@@ -3851,7 +3853,7 @@ function nouvelleRecherche(po) {
     on('[data-pi]', d => { o.prio = d.pi; draw(); });
     $('an').onclick = fermer;
     $('ok').onclick = () => {
-      const r = { id: ++UID, poste: o.poste, profil: o.profil, prio: o.prio, min: prixMin(o.m), max: prixRech(o.m), nivB: NIV_PRIX[o.m].b, actif: true, vus: {}, liste: [], plus: -1 };
+      const r = { id: ++UID, poste: o.poste, profil: o.profil, prio: o.prio, np: o.m, min: prixMin(o.m), max: prixRech(o.m), nivB: NIV_PRIX[o.m].b, actif: true, vus: {}, liste: [], plus: -1 };
       r.liste = genListe(r, 3);
       G.recherches.push(r); fermer(); TAB = 'recrut'; hub(); ficheListe(r.id);
     };
@@ -3864,7 +3866,7 @@ function ficheListe(id) {
   const qui = J => G.scouts.find(x => x.cibles.some(c => c.J === J));
   const draw = () => {
     modal(`<p class="kick" style="margin:0">Cellule data</p><h2 style="margin-top:2px">${esc(demTxt(r))}</h2>
-      <p class="mini">Des noms sortis des stats, ${r.min > 0.01 ? `entre ${mv(r.min)} et ${mv(r.max)}` : `jusqu'à ${mv(r.max)}`}. ${G.staff.data ? 'Ton analyste data affine les profils.' : 'Sans analyste data, le profil annoncé est souvent faux.'} Les étoiles, seuls tes scouts peuvent les donner.</p>
+      <p class="mini">Des noms sortis des stats, ${r.np === 'paquet' ? `à plus de ${mv(r.min)}` : r.min > 0.01 ? `entre ${mv(r.min)} et ${mv(r.max)}` : `à moins de ${mv(r.max)}`}. ${G.staff.data ? 'Ton analyste data affine les profils.' : 'Sans analyste data, le profil annoncé est souvent faux.'} Les étoiles, seuls tes scouts peuvent les donner.</p>
       ${r.liste.map(J => { const vu_ = r.vus[J.id], sc = qui(J); return `<div class="panel"><div class="row between" style="gap:8px"><span class="grow"><b>${lienJ(J)}</b><span class="mini" style="display:block">${J.age} ans · ${esc(J.club)} (${esc(LIGUES[J.lg].nom)})</span><span class="mini" style="display:block">${esc(J.dataStats)} · profil data : ${esc(J.dataProf)}</span><span class="mini" style="display:block">Cote ${mv(J.cote)}${J.demande > r.max ? ' · <span class="amb">au-dessus de ton prix</span>' : ''}</span></span>
         ${vu_ ? '<span class="tag">Rapport rendu</span>' : sc ? `<span class="tag gold">${esc(sc.nom.split(' ')[0])} y va</span>` : ''}</div>
         ${!vu_ && !sc ? `<div class="row wrap" style="gap:6px;margin-top:8px"><span class="mini" style="align-self:center">Envoyer :</span>${G.scouts.map(x => `<button class="chip" data-env="${J.id}:${x.id}">${esc(x.nom.split(' ')[0])}${x.zone === J.lg ? ' ★' : ''}</button>`).join('')}</div>` : ''}</div>`; }).join('')}
