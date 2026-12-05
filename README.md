@@ -6,6 +6,17 @@ Document de conception complet : [docs/conception.md](docs/conception.md).
 Jeu de gestion où l'on incarne un scout de football. Les règles de référence sont dans la fiche
 « Règles chiffrées V1 : Foot Scout » (claude.ai).
 
+## Prototype v17 : des objectifs négociés, avec un état des lieux (décembre 2026)
+
+- **L'état des lieux**, entre la réunion avec le président et les objectifs : l'effectif par ligne en étoiles
+  (titulaires et remplaçants, point faible), l'âge moyen et les fins de contrat ; le pronostic du staff (les 12 équipes
+  classées par force estimée, et une fourchette pour le club) ; les finances (revenus, salaires, ratio sur le plafond
+  de 70 %, marge sous le plafond, valeur de l'effectif).
+- **Des objectifs moins rigides.** Tu choisis d'abord **une priorité** : les résultats, assainir les comptes ou
+  construire. Elle compte double au bilan, fixe l'enveloppe et la marge sur le classement. Le président a la sienne :
+  le contredire est permis, mais il s'en souvient si ça échoue. Le classement devient **une fourchette** (finir
+  au-dessus rapporte un bonus). En recrutement, un objectif est imposé par le président, tu choisis les deux autres.
+
 ## Prototype v16 : le DS plus fin (décembre 2026)
 
 Trois changements dans le rôle de directeur sportif, demandés après le test de la v15 :
