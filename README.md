@@ -6,6 +6,18 @@ Document de conception complet : [docs/conception.md](docs/conception.md).
 Jeu de gestion où l'on incarne un scout de football. Les règles de référence sont dans la fiche
 « Règles chiffrées V1 : Foot Scout » (claude.ai).
 
+## Retours du 5 décembre sur la v17
+
+- L'objectif imposé « garder le même entraîneur » est retiré.
+- **Finances en euros** : deux budgets, comme dans un jeu de gestion. Budget transferts (ce qui reste sur l'enveloppe du
+  président) et budget salaires (salaires et transferts étalés, sur un budget égal à 70 % des revenus, avec ce qu'il
+  reste par an). Plus aucun pourcentage à l'écran.
+- **Fiche joueur** : les étoiles des familles sont recalées sur la note du joueur (leur moyenne vaut sa note) ; ses
+  points forts dépassent, ses points faibles sont en dessous.
+- **Effectif en une seule liste**, triée par poste : pastille de poste en couleur, postes secondaires dessous, étoile
+  verte pour les titulaires, et le onze du coach sur un terrain, replié en haut.
+- **Le plan de l'entraîneur sur un terrain** : 11 pastilles à leur place, chacune avec le profil voulu.
+
 ## Prototype v17 : des objectifs négociés, avec un état des lieux (décembre 2026)
 
 - **L'état des lieux**, entre la réunion avec le président et les objectifs : l'effectif par ligne en étoiles
