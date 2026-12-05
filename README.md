@@ -6,6 +6,26 @@ Document de conception complet : [docs/conception.md](docs/conception.md).
 Jeu de gestion où l'on incarne un scout de football. Les règles de référence sont dans la fiche
 « Règles chiffrées V1 : Foot Scout » (claude.ai).
 
+## Prototype v16 : le DS plus fin (décembre 2026)
+
+Trois changements dans le rôle de directeur sportif, demandés après le test de la v15 :
+
+- **Plus de questionnaire sur la tactique.** L'écran de charte disparaît : le club garde son identité, et c'est
+  **l'entraîneur qui porte le jeu**. Chaque candidat arrive avec un système (4-3-3, 4-2-3-1, 4-4-2, 3-5-2), des principes
+  (pressing haut, possession, bloc et contres, jeu direct) et **un profil voulu à chaque poste** (stoppeur ou relanceur,
+  latéral offensif ou piston, récupérateur ou meneur reculé, neuf de surface ou neuf qui décroche…). L'écran dit combien
+  de ces profils sont déjà dans l'effectif. Changer d'entraîneur change les profils à recruter.
+- **Des objectifs fixés avec le président.** Il propose une place ; tu peux viser plus haut (plus d'enveloppe) ou plus bas
+  (moins d'enveloppe, et il tique). Il ajoute deux ou trois objectifs de recrutement selon le club et son caractère
+  (un titulaire au poste le plus faible, vendre pour tant, faire jouer des jeunes, coûts sous un seuil, un grand nom…).
+  Point de mi-saison en janvier (tenir le cap, demander un effort pour l'hiver, revoir l'objectif) ; le bilan coche
+  chaque objectif et le président juge dessus.
+- **Des fiches joueurs plus riches**, sans tomber dans le manager : profil de joueur, 4 familles en étoiles, qualités et
+  défauts marquants, caractère, place dans le plan de l'entraîneur, moral, stats de la saison, contrat, salaire, valeur.
+  Les rapports des scouts donnent aussi le profil et les qualités vues.
+- Dans l'onglet Recrutement, **la liste de l'entraîneur** : chaque profil voulu, couvert, sans doublure ou manquant ;
+  toucher une ligne lance la recherche sur ce poste.
+
 ## Prototype v15 : deux rôles (décembre 2026)
 
 `index.html` s'ouvre sur un choix : **Scout** (le jeu v14 ci-dessous) ou **Directeur sportif** (nouveau). Concept du rôle
