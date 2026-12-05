@@ -15,7 +15,7 @@ Jeu de gestion où l'on incarne un scout de football. Les règles de référence
 - Les jeunes du centre ont un contrat aspirant. Leur fiche propose un premier contrat pro, qui coûte du salaire.
 - Le verdict du bilan suit les mots du climat : « Satisfait » veut dire prolongé.
 - La partie du DS est sauvegardée à chaque retour au tableau de bord et au bilan. Dans l'artifact, elle va dans la base privée de chaque personne, avec une copie dans le navigateur. L'accueil propose « Reprendre », et l'onglet Club a un lien « Recommencer » qui efface la partie après confirmation.
-- Le rôle scout n'est pas encore sauvegardé.
+- Le rôle scout est sauvegardé de la même façon, à chaque retour au bureau, à Aujourd'hui, aux demandes ou au réseau. Un match en cours de visionnage n'est pas gardé : on reprend au début de la journée. Le bureau a aussi un lien « Recommencer ».
 
 ## Interface du DS reliée (5 décembre)
 

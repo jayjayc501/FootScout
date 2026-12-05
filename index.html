@@ -1512,6 +1512,38 @@ const IMMERSIF = ['accelere', 'revue', 'nego', 'accueil', 'arrivees', 'avantMatc
 const TABDE = { bureau: 'bureau', suivis: 'bureau', archive: 'bureau', emplois: 'bureau', emploi: 'bureau', carriere: 'bureau', effectif: 'bureau', aujourdhui: 'aujourdhui', actions: 'aujourdhui', contacts: 'aujourdhui', demandes: 'demandes', demande: 'demandes', fiche: 'demandes', vivier: 'demandes', rendus: 'demandes', reseau: 'reseau', info: 'reseau' };
 const ONGLETS = [['bureau', 'Bureau', 'brief'], ['aujourdhui', 'Aujourd\'hui', 'calendar'], ['demandes', 'Demandes', 'list'], ['reseau', 'Réseau', 'users']];
 
+
+/* ---------- sauvegarde de la carrière de scout (FS_SAVE est défini avec le rôle DS) ---------- */
+const SAVE_SC = 1, POSE = ['aujourdhui', 'bureau', 'demandes', 'reseau'];
+function specScout() {
+  const m = new Map(), k = {};
+  const ajoute = (nom, src) => { for (const [cle, v] of Object.entries(src)) if (v && typeof v === 'object') { m.set(v, nom + ':' + cle); k[nom + ':' + cle] = v; } };
+  ajoute('NATS', NATS); ajoute('LIGUES', LIGUES); ajoute('CLUBS', CLUBS); ajoute('TYPES', TYPES); ajoute('TRAITS', TRAITS);
+  ajoute('SCENES', SCENES); ajoute('SECRETS', SECRETS); ajoute('PERS', PERS); ajoute('PROFILS', PROFILS); ajoute('EXIGS', EXIGS);
+  return { m, k };
+}
+function sauverScout() {
+  if (!G || !window.FS_SAVE || !POSE.includes(ECR)) return;
+  let txt;
+  try { txt = JSON.stringify({ v: SAVE_SC, uid: UID, seed, ecr: ECR, d: window.FS_SAVE.pack({ G, S, ALLP, DS, CARRIERE }, specScout().m) }); }
+  catch (e) { console.warn('sauvegarde impossible', e); return; }
+  const F = fenetre(G.d);
+  window.FS_SAVE.sauver('scout', { s: txt, club: G.club.nom, lab: `Saison ${G.saison} · ${F ? F.nom : 'en accéléré'}` });
+}
+function reprendreScout(pk) {
+  try {
+    const x = JSON.parse(pk.s); if (!x || x.v !== SAVE_SC) return false;
+    const d = window.FS_SAVE.unpack(x.d, specScout().k);
+    for (const c of Object.keys(ALLP)) delete ALLP[c];
+    for (const c of Object.keys(DS)) delete DS[c];
+    Object.assign(ALLP, d.ALLP); Object.assign(DS, d.DS);
+    CARRIERE.length = 0; CARRIERE.push(...d.CARRIERE);
+    G = d.G; S = d.S; UID = Math.max(UID, x.uid); seed = x.seed || seed; M = null;
+    ecran(POSE.includes(x.ecr) ? x.ecr : 'bureau');
+    return true;
+  } catch (e) { console.warn('reprise impossible', e); return false; }
+}
+
 /* ---------- candidats d'une demande ---------- */
 const lire = (D, u) => D.k && D.k.uid === u ? D : (D.arch && D.arch[u]) || null;
 function avec(D, u, fn) { const e = lire(D, u); if (!e) return null; const S0 = S; S = e === D ? D : { ...e, k: ALLP[u], dem: D.dem, T: D.T, R: D.R }; try { return fn(); } finally { S = S0; } }
@@ -1569,7 +1601,7 @@ function foot(btns) {
   $('foot').innerHTML = btns.map((b, i) => `<button class="btn ${b[2] || ''}" id="fb${i}" ${b[3] ? 'disabled' : ''}>${b[0]}</button>`).join('');
   btns.forEach((b, i) => $('fb' + i).onclick = b[1]);
 }
-function ecran(n, arg, garder) { if (!garder) PILE = []; ECR = n; ARG = arg; $('main').scrollTop = 0; $('ov').innerHTML = ''; foot([]); barre(); VUES[n](arg); }
+function ecran(n, arg, garder) { if (!garder) PILE = []; ECR = n; ARG = arg; $('main').scrollTop = 0; $('ov').innerHTML = ''; foot([]); barre(); VUES[n](arg); if (ECR === n) sauverScout(); }
 const aller = (n, arg) => { PILE.push([ECR, ARG]); ecran(n, arg, true); };
 const retour = () => { const p = PILE.pop(); if (p) ecran(p[0], p[1], true); else ecran('bureau'); };
 const refaire = () => ecran(ECR, ARG, true);
@@ -1685,6 +1717,14 @@ const VUES = {
     ${CLUBS.map((c, i) => { const bl = BLASON[c.id]; return `<button class="tile" data-c="${i}"><span class="crest" style="--c1:${bl[1]};--c2:${bl[2]}">${bl[0]}</span><span class="grow"><span class="lab">${esc(c.nom)}</span><span class="meta">${esc(c.div)}</span><span class="meta">Tes déplacements : <b>${eur(c.budget)} €</b></span><span class="meta">Recrutement du club : jusqu'à <b>${mv(c.maxT)}</b> par joueur</span><span class="meta">Rivaux : ${esc(c.rivaux.join(', '))}</span></span></button>`; }).join('')}
     <button class="ghostlink" data-role-choice="1">Changer de rôle</button>`;
     on('[data-c]', d => commencer(CLUBS[+d.c]));
+    const jeton = {}; VUES.jeton = jeton;
+    if (window.FS_SAVE) window.FS_SAVE.lire('scout').then(pk => {
+      if (!pk || ECR !== 'accueil' || VUES.jeton !== jeton) return;
+      const z = document.createElement('div');
+      z.innerHTML = `<div class="sh"><h2 class="h2">Ta carrière en cours</h2></div><button class="tile hot" id="rep"><span class="grow"><span class="lab">Reprendre avec ${esc(pk.club || 'ton club')}</span><span class="meta">${esc(pk.lab || '')} · sauvegardée ${esc(window.FS_SAVE.quand(pk.at))}</span></span></button><p class="mini">Choisir un club ci-dessous lance une nouvelle carrière, qui remplacera celle-ci.</p>`;
+      const pan = $('main').querySelector('.panel'); if (pan) pan.before(z); else $('main').prepend(z);
+      $('rep').onclick = () => { if (!reprendreScout(pk)) z.innerHTML = '<p class="mini neg">Cette sauvegarde ne se lit plus avec cette version du prototype.</p>'; };
+    });
   },
   arrivees() {
     const L = G.dossiers.filter(D => D.statut === 'nouveau' || (D.statut === 'ouvert' && !D.vuArr)), D = L[0];
@@ -1727,7 +1767,13 @@ const VUES = {
     ${tile('data-go="carriere"', 'trophy', 'Ma carrière', 'Bilans et réputation')}
     ${tile('data-go="effectif"', 'table', 'Effectif du club', 'Titulaire et remplaçant par poste')}
     ${SH('À ne pas manquer')}${alertes.join('') || '<p class="mini">Rien d\'urgent pour le moment.</p>'}
+    <p class="mini" style="margin-top:16px">Ta carrière est sauvegardée à chaque journée : tu la retrouves en revenant. <button class="ghostlink" id="rz" style="display:inline;padding:0">Recommencer</button></p>
     <button class="ghostlink" id="dbg">Outils de test</button>`;
+    $('rz').onclick = async () => {
+      if (!$('rz').dataset.ok) { $('rz').dataset.ok = '1'; $('rz').textContent = 'Sûr ? Toucher encore pour tout effacer'; return; }
+      if (window.FS_SAVE) await window.FS_SAVE.effacer('scout');
+      G = null; S = null; ecran('accueil');
+    };
     on('[data-go]', d => d.go === 'demandes' ? ecran('demandes') : aller(d.go));
     on('[data-aj]', () => ecran('aujourdhui'));
     on('[data-dm]', d => { ecran('demandes'); aller('demande', DS[+d.dm]); });
@@ -3402,7 +3448,7 @@ function accueil() {
   const jeton = {}; accueil.jeton = jeton;
   lireSauvegarde().then(pk => {
     if (!pk || G || accueil.jeton !== jeton || !$('reprise')) return;
-    $('reprise').innerHTML = `<div class="sh"><h2 class="h2">Ta partie en cours</h2></div><button class="tile hot" id="rep"><span class="grow"><span class="lab">Reprendre avec ${esc(pk.club || 'ton club')}</span><span class="meta">${esc(pk.lab || '')} · sauvegardée ${esc(new Date(pk.at).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }))}</span></span></button><p class="mini">Choisir un club ci-dessous lance une nouvelle partie, qui remplacera celle-ci.</p>`;
+    $('reprise').innerHTML = `<div class="sh"><h2 class="h2">Ta partie en cours</h2></div><button class="tile hot" id="rep"><span class="grow"><span class="lab">Reprendre avec ${esc(pk.club || 'ton club')}</span><span class="meta">${esc(pk.lab || '')} · sauvegardée ${esc(FS_SAVE.quand(pk.at))}</span></span></button><p class="mini">Choisir un club ci-dessous lance une nouvelle partie, qui remplacera celle-ci.</p>`;
     $('rep').onclick = () => { if (!reprendre(pk)) { $('reprise').innerHTML = '<p class="mini neg">Cette sauvegarde ne se lit plus avec cette version du prototype.</p>'; } };
   });
 }
@@ -3926,113 +3972,127 @@ function voirPourquoi(pq) {
 const QUEUE = [];
 
 /* ---------- sauvegarde de la partie ---------- */
-// G est un graphe : un même joueur est dans l'effectif, le onze, les rapports, les listes.
+// Une partie est un graphe : un même joueur est dans l'effectif, le onze, les rapports, les listes.
 // On numérote chaque objet à sa première rencontre, puis on écrit une référence.
-const SAVE_V = 1, SAVE_K = 'footscout-ds-partie';
-function packG() {
-  const ids = new Map(); let n = 0;
-  const enc = x => {
-    if (typeof x === 'function') return undefined;
-    if (typeof x === 'number') return isFinite(x) ? x : { $n: String(x) };
-    if (x === null || typeof x !== 'object') return x;
-    if (x === G.club) return { $k: 'club' };
-    if (x === G.D) return { $k: 'D' };
-    if (ids.has(x)) return { $r: ids.get(x) };
-    const id = ++n; ids.set(x, id);
-    if (Array.isArray(x)) return { $a: id, v: x.map(v => { const e = enc(v); return e === undefined ? null : e; }) };
-    const o = { $o: id };
-    for (const k of Object.keys(x)) { const e = enc(x[k]); if (e !== undefined) o[k] = e; }
-    return o;
-  };
-  return JSON.stringify({ v: SAVE_V, uid: UID, clubId: G.club.id, g: enc(G) });
-}
+// Bibliothèque commune aux deux rôles (window.FS_SAVE), un emplacement par rôle.
+const FS_SAVE = (() => {
+  function pack(root, spec) {
+    const ids = new Map(); let n = 0;
+    const enc = x => {
+      if (typeof x === 'function') return undefined;
+      if (typeof x === 'number') return isFinite(x) ? x : { $n: String(x) };
+      if (x === null || typeof x !== 'object') return x;
+      if (spec && spec.has(x)) return { $k: spec.get(x) };
+      if (ids.has(x)) return { $r: ids.get(x) };
+      const id = ++n; ids.set(x, id);
+      if (Array.isArray(x)) return { $a: id, v: x.map(v => { const e = enc(v); return e === undefined ? null : e; }) };
+      const o = { $o: id };
+      for (const k of Object.keys(x)) { const e = enc(x[k]); if (e !== undefined) o[k] = e; }
+      return o;
+    };
+    return enc(root);
+  }
+  function unpack(data, spec) {
+    const objs = [];
+    const dec = x => {
+      if (x === null || typeof x !== 'object') return x;
+      if ('$r' in x) return objs[x.$r];
+      if ('$k' in x) return spec[x.$k];
+      if ('$n' in x) return Number(x.$n);
+      if ('$a' in x) { const a = []; objs[x.$a] = a; for (const v of x.v) a.push(dec(v)); return a; }
+      const o = {}; objs[x.$o] = o;
+      for (const k of Object.keys(x)) if (k !== '$o') o[k] = dec(x[k]);
+      return o;
+    };
+    return dec(data);
+  }
+  // stockage : la base de l'artifact (privée à chaque personne), sinon le navigateur
+  let col0 = null;
+  const col = () => col0 || (col0 = (async () => {
+    try {
+      if (!window.claude || typeof window.claude.use !== 'function') return null;
+      const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+      if (!db || !user) return null;
+      const id = await user.id();
+      return id ? db.collection('data/users/' + id) : null;
+    } catch (e) { return null; }
+  })());
+  async function gz(str) {
+    if (typeof CompressionStream === 'undefined') return { z: 0, s: str };
+    const buf = await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+    const b = new Uint8Array(buf); let bin = '';
+    for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+    return { z: 1, s: btoa(bin) };
+  }
+  async function ungz(z, s) {
+    if (!z) return s;
+    const bin = atob(s), b = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+    return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  }
+  const PART = 180000, V = 1, file = {};
+  async function ecrireDb(nom, pk) {
+    const c = await col(); if (!c) return;
+    const { z, s: data } = await gz(pk.s);
+    const n = Math.max(1, Math.ceil(data.length / PART));
+    for (let i = 0; i < n; i++) await c.doc(nom + '-part-' + i).set({ s: data.slice(i * PART, (i + 1) * PART) });
+    await c.doc(nom + '-partie').set({ v: V, at: pk.at, n, z, club: pk.club, lab: pk.lab });
+  }
+  // pk = { s: texte, club, lab } ; une écriture à la fois, seule la plus récente en attente
+  function sauver(nom, pk) {
+    pk.at = Date.now();
+    try { localStorage.setItem('footscout-' + nom + '-partie', JSON.stringify(pk)); } catch (e) { /* pas de stockage local ici */ }
+    const f = file[nom] || (file[nom] = { en: null, suiv: null });
+    f.suiv = pk;
+    if (f.en) return;
+    f.en = (async () => {
+      while (f.suiv) { const x = f.suiv; f.suiv = null; try { await ecrireDb(nom, x); } catch (e) { console.warn('sauvegarde en ligne impossible', e && e.code); } }
+      f.en = null;
+    })();
+  }
+  async function lire(nom) {
+    let loc = null;
+    try { const t = localStorage.getItem('footscout-' + nom + '-partie'); if (t) loc = JSON.parse(t); } catch (e) { loc = null; }
+    let dist = null;
+    try {
+      const c = await Promise.race([col(), new Promise(r => setTimeout(() => r(null), 10000))]);
+      if (c) {
+        const m = await c.doc(nom + '-partie').get();
+        const md = m.exists ? m.data() : null;
+        if (md && md.v === V && (!loc || md.at > loc.at)) {
+          let data = '';
+          for (let i = 0; i < md.n; i++) { const x = await c.doc(nom + '-part-' + i).get(); data += x.exists ? x.data().s : ''; }
+          dist = { at: md.at, club: md.club, lab: md.lab, s: await ungz(md.z, data) };
+        }
+      }
+    } catch (e) { dist = null; }
+    return dist || loc;
+  }
+  async function effacer(nom) {
+    const f = file[nom]; if (f) f.suiv = null;
+    try { localStorage.removeItem('footscout-' + nom + '-partie'); } catch (e) { /* rien */ }
+    try { if (f && f.en) await f.en; const c = await col(); if (c) await c.doc(nom + '-partie').delete(); } catch (e) { /* rien */ }
+  }
+  const quand = at => new Date(at).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  return { pack, unpack, sauver, lire, effacer, quand };
+})();
+window.FS_SAVE = FS_SAVE;
+const SAVE_V = 1;
+function packG() { return JSON.stringify({ v: SAVE_V, uid: UID, clubId: G.club.id, g: FS_SAVE.pack(G, new Map([[G.club, 'club'], [G.D, 'D']])) }); }
 function unpackG(str) {
   const d = JSON.parse(str);
   if (!d || d.v !== SAVE_V) return null;
   const club = CLUBS.find(c => c.id === d.clubId); if (!club) return null;
-  const objs = [];
-  const dec = x => {
-    if (x === null || typeof x !== 'object') return x;
-    if ('$r' in x) return objs[x.$r];
-    if ('$k' in x) return x.$k === 'club' ? club : CDS[club.id];
-    if ('$n' in x) return Number(x.$n);
-    if ('$a' in x) { const a = []; objs[x.$a] = a; for (const v of x.v) a.push(dec(v)); return a; }
-    const o = {}; objs[x.$o] = o;
-    for (const k of Object.keys(x)) if (k !== '$o') o[k] = dec(x[k]);
-    return o;
-  };
-  return { g: dec(d.g), uid: d.uid };
-}
-// stockage : la base de l'artifact (privée à chaque personne), sinon le navigateur
-let SAVE_COL = null;
-const saveCol = () => SAVE_COL || (SAVE_COL = (async () => {
-  try {
-    if (!window.claude || typeof window.claude.use !== 'function') return null;
-    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
-    if (!db || !user) return null;
-    const id = await user.id();
-    return id ? db.collection('data/users/' + id) : null;
-  } catch (e) { return null; }
-})());
-async function gz(str) {
-  if (typeof CompressionStream === 'undefined') return { z: 0, s: str };
-  const buf = await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
-  const b = new Uint8Array(buf); let bin = '';
-  for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
-  return { z: 1, s: btoa(bin) };
-}
-async function ungz(z, s) {
-  if (!z) return s;
-  const bin = atob(s), b = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
-  return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-}
-const PART = 180000;
-let saveEnCours = null, saveSuivante = null;
-async function ecrireDb(pk) {
-  const col = await saveCol(); if (!col) return;
-  const { z, s: data } = await gz(pk.s);
-  const n = Math.max(1, Math.ceil(data.length / PART));
-  for (let i = 0; i < n; i++) await col.doc('ds-part-' + i).set({ s: data.slice(i * PART, (i + 1) * PART) });
-  await col.doc('ds-partie').set({ v: SAVE_V, at: pk.at, n, z, club: pk.club, lab: pk.lab });
+  return { g: FS_SAVE.unpack(d.g, { club, D: CDS[club.id] }), uid: d.uid };
 }
 function sauver() {
   if (!G || QUEUE.length || G.phase === 'debut') return;
   let s; try { s = packG(); } catch (e) { console.warn('sauvegarde impossible', e); return; }
   const st = STEPS[G.step];
-  const pk = { at: Date.now(), s, club: G.club.nom, lab: G.phase === 'fin' ? 'Bilan de la saison' : `${st.lab} · ${rang()}e` };
-  try { localStorage.setItem(SAVE_K, JSON.stringify(pk)); } catch (e) { /* pas de stockage local ici */ }
-  // une écriture à la fois : on garde seulement la plus récente en attente
-  saveSuivante = pk;
-  if (saveEnCours) return;
-  saveEnCours = (async () => {
-    while (saveSuivante) { const x = saveSuivante; saveSuivante = null; try { await ecrireDb(x); } catch (e) { console.warn('sauvegarde en ligne impossible', e && e.code); } }
-    saveEnCours = null;
-  })();
+  FS_SAVE.sauver('ds', { s, club: G.club.nom, lab: G.phase === 'fin' ? 'Bilan de la saison' : `${st.lab} · ${rang()}e` });
 }
-async function lireSauvegarde() {
-  let loc = null;
-  try { const t = localStorage.getItem(SAVE_K); if (t) loc = JSON.parse(t); } catch (e) { loc = null; }
-  let dist = null;
-  try {
-    const col = await Promise.race([saveCol(), new Promise(r => setTimeout(() => r(null), 10000))]);
-    if (col) {
-      const m = await col.doc('ds-partie').get();
-      const md = m.exists ? m.data() : null;
-      if (md && md.v === SAVE_V && (!loc || md.at > loc.at)) {
-        let data = '';
-        for (let i = 0; i < md.n; i++) { const c = await col.doc('ds-part-' + i).get(); data += c.exists ? c.data().s : ''; }
-        dist = { at: md.at, club: md.club, lab: md.lab, s: await ungz(md.z, data) };
-      }
-    }
-  } catch (e) { dist = null; }
-  return dist || loc;
-}
-async function effacerSauvegarde() {
-  saveSuivante = null;
-  try { localStorage.removeItem(SAVE_K); } catch (e) { /* rien */ }
-  try { if (saveEnCours) await saveEnCours; const col = await saveCol(); if (col) await col.doc('ds-partie').delete(); } catch (e) { /* rien */ }
-}
+const lireSauvegarde = () => FS_SAVE.lire('ds');
+const effacerSauvegarde = () => FS_SAVE.effacer('ds');
 function reprendre(pk) {
   const r = unpackG(pk.s); if (!r) return false;
   G = r.g; UID = Math.max(UID, r.uid); TAB = 'club'; VUE = null; MST = []; CUR = null; QUEUE.length = 0;
