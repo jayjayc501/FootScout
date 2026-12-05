@@ -6,6 +6,26 @@ Document de conception complet : [docs/conception.md](docs/conception.md).
 Jeu de gestion où l'on incarne un scout de football. Les règles de référence sont dans la fiche
 « Règles chiffrées V1 : Foot Scout » (claude.ai).
 
+## Deux rôles, un même club (5 décembre)
+
+Le recrutement suit le même circuit dans les deux rôles, vu d'en haut (DS) ou d'en bas (scout) :
+
+1. **Le DS écrit des demandes**, plusieurs en parallèle (5 au plus) : poste, type (les mêmes que côté scout : un
+   titulaire tout de suite, pour la rotation pas cher, un jeune de 20 ans au plus, sans précision), prix maximum,
+   priorité.
+2. **La cellule data** sort trois noms par demande, tirés des stats (profil annoncé plus fiable avec un analyste data).
+   Le DS peut en redemander trois par semaine.
+3. **Les scouts travaillent sur toutes les demandes ouvertes**, chacun dans sa zone : un rapport par semaine au mercato,
+   par mois en saison, sur un nom de la liste ou sur un joueur de leur réseau (hors liste, selon leur flair). Le DS peut
+   envoyer un scout voir un nom précis.
+4. **Le rapport** a la même échelle des deux côtés (étoiles, « Signer absolument » à « Ne pas signer »).
+
+Côté scout, les demandes viennent du directeur sportif, les trois noms de la cellule data, et le « nom imposé » est un
+nom que le DS veut faire voir.
+
+Page Club du DS : les jauges chiffrées sont remplacées par **le climat** (ta place, puis le président, le vestiaire, les
+supporters, l'entraîneur et le projet, chacun en un mot, avec une flèche quand ça bouge).
+
 ## Retours du 5 décembre sur la v17
 
 - L'objectif imposé « garder le même entraîneur » est retiré.

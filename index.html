@@ -1390,7 +1390,7 @@ function sixMois(D) {
   const n6 = R(K.niveau + (v - K.niveau) * f + gauss() * 1.5), lo = R(K.niveau + (a - K.niveau) * f) - 1, hi = R(K.niveau + (b - K.niveau) * f) + 1;
   L.push([`Sa forme : ${etT(K.niveau)} → ${etT(n6)} ; ta fourchette laissait attendre ${etT(lo, hi)}`, n6 >= lo && n6 <= hi ? 1 : n6 > hi ? 0 : -1]);
   if (D.planB != null) { const p = ALLP[D.planB], q = verite(p) + gauss() * 6, r = q >= D.T ? ['bonne première saison', 2] : q >= D.R ? ['en rodage', 0] : ['peine à s\'imposer', -2]; L.push([`${p.nom}, ton plan B signé chez nous : ${r[0]}`, r[1]]); }
-  if (D.dem.impose) L.push(['Le président a eu ton avis sur le joueur qu\'il t\'avait signalé', 1]);
+  if (D.dem.impose) L.push(['Le directeur sportif a eu ton avis sur le joueur qu\'il t\'avait signalé', 1]);
   return L;
 }
 const NEWS = [[7, 'Après une semaine d\'entraînement'], [42, 'Après six semaines'], [105, 'Après trois mois et demi']];
@@ -1682,21 +1682,21 @@ const VUES = {
   },
   arrivees() {
     const L = G.dossiers.filter(D => D.statut === 'nouveau' || (D.statut === 'ouvert' && !D.vuArr)), D = L[0];
-    const [T, Rr] = G.eff[D.dem.poste], k = `Demande du club${L.length > 1 ? ` · 1 sur ${L.length}` : ''}`;
-    const tete = `${H1(k, posteNom(D), D.dem.impose ? 'Le président impose un nom.' : 'Choisis de 1 à 3 joueurs à suivre.')}${besoin(D)}
+    const [T, Rr] = G.eff[D.dem.poste], k = `Demande du directeur sportif${L.length > 1 ? ` · 1 sur ${L.length}` : ''}`;
+    const tete = `${H1(k, posteNom(D), D.dem.impose ? 'Le directeur sportif veut ton avis sur un nom précis.' : 'La cellule data a sorti trois noms. Choisis de 1 à 3 joueurs à suivre.')}${besoin(D)}
       <div class="grid2"><div class="metric"><span>Titulaire actuel</span><b>${etH(T)}</b></div><div class="metric"><span>Remplaçant</span><b>${etH(Rr)}</b></div></div>
       <div class="metric" style="margin:10px 0 12px"><div class="row between"><span style="margin:0">Budget recrutement du club</span><b style="font-size:20px">${mv(G.club.maxT)}</b></div><span style="margin:4px 0 0">Le plus que le club paiera pour un joueur. L'agent demande souvent plus que la cote : c'est toi qui négocies.</span></div>`;
     if (D.dem.impose) {
       const J = D.cands[0];
-      $('main').innerHTML = `${tete}${SH('Le nom du président')}<div class="choice on" style="cursor:default"><span class="ava">${ini(J)}</span><span class="grow"><span class="nm">${esc(J.nom)}</span><span class="dt" style="display:block">${J.age} ans · ${esc(J.club)}</span><span class="am" style="display:block">${statsDe(J)}</span>${prixTag(J)}</span></div>
-      <p class="note">« On m'a parlé de lui, je veux ton avis. »</p><p class="mini">Tu pourras ajouter d'autres pistes en élargissant la recherche.</p>`;
+      $('main').innerHTML = `${tete}${SH('Le nom demandé par le DS')}<div class="choice on" style="cursor:default"><span class="ava">${ini(J)}</span><span class="grow"><span class="nm">${esc(J.nom)}</span><span class="dt" style="display:block">${J.age} ans · ${esc(J.club)}</span><span class="am" style="display:block">${statsDe(J)}</span>${prixTag(J)}</span></div>
+      <p class="note">« Va le voir. Je veux savoir s'il vaut ce qu'on dit. »</p><p class="mini">Tu pourras ajouter des joueurs de ton réseau en élargissant la recherche : c'est là que ton flair compte.</p>`;
       return foot([['Compris', () => { D.vuArr = 1; suite(); }]]);
     }
     const sel = new Set(D.actifs.length ? D.actifs : []);
     const draw = () => {
-      $('main').innerHTML = `${tete}${SH('Les 3 noms du club', `<span class="tag">${sel.size}/3 suivis</span>`)}
+      $('main').innerHTML = `${tete}${SH('La liste de la cellule data', `<span class="tag">${sel.size}/3 suivis</span>`)}
       ${D.cands.map(J => `<div class="choice ${sel.has(J.uid) ? 'on' : ''}" data-sel="${J.uid}" role="checkbox" aria-checked="${sel.has(J.uid)}" tabindex="0"><span class="radio">${sel.has(J.uid) ? icon('check', 16) : ''}</span><span class="ava s">${ini(J)}</span><span class="grow"><span class="nm">${esc(J.nom)}</span><span class="dt" style="display:block">${J.age} ans · ${esc(J.club)}</span><span class="am" style="display:block">${statsDe(J)}</span>${prixTag(J)}</span></div>`).join('')}
-      <p class="mini">Tous les joueurs suivis partent à égalité. Tu choisiras celui que tu recommandes au moment d'écrire le rapport.</p>`;
+      <p class="mini">Ces noms sortent des stats, pour la demande du directeur sportif. À toi de voir ce que les chiffres ne disent pas. Tous les joueurs suivis partent à égalité : tu choisiras celui que tu recommandes au moment d'écrire le rapport.</p>`;
       on('[data-sel]', d => { const u = +d.sel; if (sel.has(u)) sel.delete(u); else sel.add(u); draw(); });
       foot([[sel.size ? `Valider ${plur(sel.size, 'candidat')}` : 'Choisis au moins un joueur', () => { ouvrirDossier(D, D.cands.map(c => c.uid).filter(u => sel.has(u))); D.vuArr = 1; suite(); }, '', !sel.size]]);
     };
@@ -1824,7 +1824,7 @@ const VUES = {
       <p class="mini">La bande hachurée, c'est ton incertitude : elle se resserre avec les observations.</p>`;
     } else if (A.length === 1) haut = `<div class="panel">${ligneCand(D, A[0], `<button class="chip" data-fiche="${A[0]}">Fiche</button>`)}</div>`;
     else haut = `<div class="panel warn">Aucun candidat actif. Réactive une piste ou élargis la recherche : la partie continue.</div>`;
-    $('main').innerHTML = `${H1('Demande du club', posteNom(D))}${besoin(D)}
+    $('main').innerHTML = `${H1('Demande du directeur sportif', posteNom(D))}${besoin(D)}
     ${haut}
     ${SH('Candidats', `<span class="tag">${A.length}/3 actifs</span>`)}
     ${A.map(u => `<div class="row" style="padding:4px 0;border-bottom:1px solid #3A5151"><span class="grow">${ligneCand(D, u)}</span><button class="chip" data-fiche="${u}">Fiche</button><button class="chip ghost" data-ec="${u}" aria-label="Écarter">${icon('x', 16)}</button></div>`).join('')}
@@ -2908,7 +2908,7 @@ function genScouts() {
     const prec = precs[i], ans = 3 + prec * 3 + Math.floor(rnd() * 5);
     const nm = pick(NATS[nat].nom), pr = pick(PRENOMS_SC[nat] || NATS[nat].pre);
     return { id: i, nom: `${pr} ${nm}`, nat, zone, prec, biais: b, flair: 1 + Math.floor(rnd() * 5), ans, sal: G.D.rev * 0.004,
-      cv: `${ans} ans de métier · connaît ${LIGUES[zone].nom}`, err: [], signes: {}, conf: null, faux: {}, rapports: 0, rech: null };
+      cv: `${ans} ans de métier · connaît ${LIGUES[zone].nom}`, err: [], signes: {}, conf: null, faux: {}, rapports: 0, cibles: [] };
   });
 }
 const precVue = s => {
@@ -3035,15 +3035,17 @@ function pourquoi(nbm) {
 }
 
 /* ---------- recrutement : rapports des scouts ---------- */
-const PROFILS = { titulaire: 'Un titulaire', rotation: 'Un joueur de rotation', jeune: 'Un jeune à faire grandir (21 ans au plus)' };
+const PROFILS = { titulaire: 'Un titulaire tout de suite', remplacant: 'Pour la rotation, pas cher', jeune: 'Un jeune pour l\'avenir, 20 ans au plus', normal: 'Sans précision' };
+const PRIO = { haute: 'Prioritaire', normale: 'Normale' };
+const demTxt = r => `${NOMPOSTE[r.poste]} · ${PROFILS[r.profil].toLowerCase()}`;
 function titulaireA(p) { const js = G.squad.filter(J => J.poste === p && !J.pret).sort((a, b) => vu(b) - vu(a)); return { T: js[0] ? vu(js[0]) : G.T0 - 8, R: js[1] ? vu(js[1]) : G.T0 - 14 }; }
-function genCandidat(rech, s) {
+function genCandidat(rech, s, zoneForcee) {
   const feed = G.club.feed;
   let lg = feed[0][0]; let r = rnd(); for (const [l, p] of feed) { if ((r -= p) <= 0) { lg = l; break; } }
-  if (rnd() < 0.4) lg = s.zone;
+  if (zoneForcee) lg = zoneForcee; else if (s && rnd() < 0.4) lg = s.zone;
   const pr = rech.profil, T0 = G.T0;
-  const age = pr === 'jeune' ? 18 + Math.floor(rnd() * 4) : 21 + Math.floor(rnd() * 11);
-  const niv = pr === 'titulaire' ? T0 + 1 + gauss() * 4.5 : pr === 'rotation' ? T0 - 5 + gauss() * 4 : T0 - 8 + gauss() * 4;
+  const age = pr === 'jeune' ? 17 + Math.floor(rnd() * 4) : pr === 'titulaire' ? 20 + Math.floor(rnd() * 10) : pr === 'remplacant' ? 22 + Math.floor(rnd() * 11) : 18 + Math.floor(rnd() * 14);
+  const niv = pr === 'titulaire' ? T0 + 1 + gauss() * 4.5 : pr === 'remplacant' ? T0 - 5 + gauss() * 4 : pr === 'jeune' ? T0 - 8 + gauss() * 4 : T0 - 2 + gauss() * 5;
   const J = genJ({ lg, poste: rech.poste, age, niv, pot: pr === 'jeune' ? T0 + gauss() * 7 : undefined });
   J.club = pick(LIGUES[lg].clubs.filter(c => c !== G.club.nom));
   J.cote = valeur(J); J.demande = J.cote * (1.1 + rnd() * 0.35); J.salD = G.kSal * salBrut(J) * (1 + rnd() * 0.3);
@@ -3066,9 +3068,26 @@ function estimer(s, J) {
   if (J.age <= 21) phrases.push(potE >= est + 6 ? 'Une marge de progression énorme.' : 'Peut encore progresser.');
   return { sid: s.id, est, potE, reco, fit: f, phrases, T, R: Rr, prof: profVu, ql, car: rnd() < 0.5 + s.prec * 0.08 ? J.car : pick(CARACTERES) };
 }
-function rapportDe(s, J, rech) {
+/* la cellule data : des noms tirés des stats, pour une demande. Elle se trompe parfois de profil. */
+function genListe(r, n) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    let J = null;
+    for (let k = 0; k < 6; k++) { J = genCandidat(r, null); if (J.demande <= r.max * 1.25) break; }
+    J.dataProf = rnd() < (G.staff.data ? 0.85 : 0.6) ? profilJ(J) : pick(Object.keys(ROLES[J.poste]));
+    J.dataStats = statsData(J);
+    out.push(J);
+  }
+  return out;
+}
+function statsData(J) {
+  const m = 18 + Math.floor(rnd() * 14), b = Math.max(0, R(m * (J.v.fin - 35) / 160 * (['BU', 'AD', 'AG', 'MOC'].includes(J.poste) ? 1 : 0.2) + gauss()));
+  return `${m} matchs${b ? ` · ${b} but${b > 1 ? 's' : ''}` : ''}`;
+}
+function rapportDe(s, J, rech, origine) {
   const e = estimer(s, J);
-  const rp = { id: ++UID, J, rech: rech ? rech.id : null, avis: [e], etat: 'neuf', step: G.step };
+  const rp = { id: ++UID, J, rech: rech ? rech.id : null, avis: [e], etat: 'neuf', step: G.step, origine: origine || 'data', sid: s.id };
+  if (rech) rech.vus[J.id] = true;
   G.rapports.unshift(rp); s.rapports++;
   return rp;
 }
@@ -3171,6 +3190,24 @@ const biaisVus = s => Object.entries(s.signes).filter(([k, n]) => n >= 1).map(([
 
 /* ---------- les jauges ---------- */
 /* le budget salaires : 70 % des revenus. Les transferts achetés sont étalés sur la durée du contrat et comptent chaque année. */
+/* le climat : chaque acteur du club dit où il en est, en un mot, et si ça monte ou si ça baisse */
+const CLIMAT = [
+  ['pres', 'Le président', ['Il pense à te remplacer', 'Il doute de toi', 'Il attend plus', 'Satisfait', 'Il te fait confiance']],
+  ['vest', 'Le vestiaire', ['En crise', 'Divisé', 'Quelques tensions', 'Serein', 'Soudé']],
+  ['supp', 'Les supporters', ['En colère', 'Mécontents', 'Partagés', 'Contents', 'Conquis']],
+  ['rel', 'L\'entraîneur', ['La rupture', 'Relation froide', 'Correcte', 'Bonne entente', 'Complicité']],
+  ['proj', 'Le projet', ['À l\'abandon', 'Flou', 'Inachevé', 'En bonne voie', 'Le jeu prend forme']]
+];
+const climVal = k => k === 'proj' ? projet() : G[k];
+const climIdx = v => v < 25 ? 0 : v < 40 ? 1 : v < 55 ? 2 : v < 70 ? 3 : 4;
+const climCol = i => ['var(--coral)', 'var(--coral)', 'var(--amber)', 'var(--green)', 'var(--green)'][i];
+function photoClimat() { G.climPrev = Object.fromEntries(CLIMAT.map(([k]) => [k, climVal(k)])); }
+function climatHtml() {
+  const pos = climIdx(G.pres), place = ['Menacée', 'Fragile', 'Sous surveillance', 'Solide', 'Très solide'][pos];
+  return `<div class="panel"><div class="row between"><b>Ta place</b><b class="cond" style="font-size:22px;color:${climCol(pos)}">${place}</b></div>
+    <div class="lines" style="margin-top:6px">${CLIMAT.map(([k, nom, mots]) => { const v = climVal(k), i = climIdx(v), d = G.climPrev ? v - G.climPrev[k] : 0; return `<div class="e"><span class="x" style="font-size:15px">${nom}</span><span style="font-weight:800;color:${climCol(i)}">${mots[i]}</span><span class="mini" style="width:16px;text-align:right">${d >= 3 ? '<span class="pos">▲</span>' : d <= -3 ? '<span class="neg">▼</span>' : ''}</span></div>`; }).join('')}</div>
+    <p class="mini" style="margin:8px 0 0">Les flèches comparent à la semaine ou au mois d'avant. Le président décide de ton avenir ; les autres pèsent sur lui.</p></div>`;
+}
 function budSal() { const rt = ratio(); const plaf = 0.7 * rt.rev, used = rt.sal + G.amort; return { plaf, used, sal: rt.sal, amort: G.amort, reste: plaf - used }; }
 const barre = (v, max, mk) => `<div class="meter"><i style="left:0;width:${clamp(v / max * 100, 0, 100)}%;background:${v > max ? 'var(--coral)' : v > max * 0.92 ? 'var(--amber)' : 'var(--green)'}"></i>${mk ? `<u style="left:${clamp(mk / max * 100, 0, 100)}%"></u>` : ''}</div>`;
 function budgetsHtml() {
@@ -3470,7 +3507,8 @@ function brancher() {
   on('[data-sc]', d => ficheScout(+d.sc));
   on('[data-of]', d => ficheOffre(+d.of));
   on('[data-newr]', d => nouvelleRecherche(d.newr && d.newr !== '1' ? d.newr : null));
-  on('[data-stoprech]', d => { const r = G.recherches.find(x => x.id === +d.stoprech); r.actif = false; G.scouts[r.sid].rech = null; hub(); });
+  on('[data-stoprech]', d => { const r = G.recherches.find(x => x.id === +d.stoprech); r.actif = false; G.scouts.forEach(x => { x.cibles = x.cibles.filter(c => c.rid !== r.id); }); hub(); });
+  on('[data-ld]', d => ficheListe(+d.ld));
   on('[data-pq]', () => voirPourquoi());
   on('[data-vd]', d => voirVerdict(+d.vd));
 }
@@ -3488,14 +3526,8 @@ function ongletClub() {
     <div class="panel lines"><div class="e"><span class="x">${objTxt()}${G.objPoids > 1 ? ' <span class="tag gold">×2</span>' : ''}<small>Tu es ${ord(rang())}</small></span>${rang() <= G.obj ? '<span class="pos" style="font-weight:800">✓</span>' : '<span class="neg" style="font-weight:800">✗</span>'}</div>${G.objs.map(o => `<div class="e"><span class="x">${esc(o.txt)}${o.w > 1 ? ' <span class="tag gold">×2</span>' : o.toi ? ' <span class="tag">le tien</span>' : ''}<small>${esc(o.sous)}</small></span>${objIcone(etatObj(o))}</div>`).join('')}</div>
     <div class="sh"><h2 class="h2">Les budgets</h2></div>
     ${budgetsHtml()}
-    <div class="sh"><h2 class="h2">Les jauges</h2></div>
-    <div class="stack">
-      ${jauge('Président', G.pres, 'Confiance. Sous 25 : renvoi.')}
-      ${jauge('Vestiaire', G.vest, 'Moral du groupe.')}
-      ${jauge('Supporters', G.supp, 'Humeur du stade.')}
-      ${jauge('Projet', projet(), `Profils en place pour le jeu de l'entraîneur, et fidélité au modèle du club : ${MODELES[G.modele].nom.toLowerCase()}.`)}
-      ${jauge('Entraîneur', G.rel, `Ta relation avec ${C.nom}.`)}
-    </div>
+    <div class="sh"><h2 class="h2">Le climat</h2></div>
+    ${climatHtml()}
     <div class="sh"><h2 class="h2">Le staff</h2></div>
     <div class="panel"><div class="row between"><b>${esc(C.nom)}</b><span class="tag">${C.sys} · ${PRINCIPES[C.pr].nom}</span></div><p class="mini" style="margin:6px 0 8px">${C.caractere} · préfère ${C.pref === 'aucune' ? 'le meilleur' : 'les ' + C.pref}</p>${planHtml(C)}
     <p class="mini" style="margin:6px 0 0">${Object.keys(STAFF).map(k => `${G.staff[k] ? '✓' : '✗'} ${STAFF[k].nom}`).join(' · ')}</p>
@@ -3524,14 +3556,18 @@ function ongletRecrut() {
   const vieux = G.rapports.filter(r => !neufs.includes(r)).slice(0, 8);
   return `
     <p class="kick">Ta cellule</p><h1 class="hd">Recrutement</h1>
-    <p class="sub">Tes scouts ont des notes cachées, comme les joueurs. Tu les découvres en comparant leurs rapports au vrai niveau des recrues, deux mois après leur arrivée.</p>
+    <p class="sub">Tu écris les demandes. La cellule data en tire des noms ; tes scouts vont les voir dans leur zone, et ramènent aussi des joueurs de leur réseau. Tu peux envoyer un scout voir un nom précis.</p>
+    <div class="sh"><h2 class="h2">Tes demandes</h2><span class="mini">${G.recherches.filter(r => r.actif).length}/5 ouvertes</span></div>
+    ${G.recherches.filter(r => r.actif).map(r => { const nr = G.rapports.filter(x => x.rech === r.id).length; return `<div class="panel"><div class="row between" style="align-items:flex-start;gap:10px"><span class="fpb ${LGN(r.poste)}" style="flex:none">${r.poste}</span><span class="grow"><b>${esc(PROFILS[r.profil])}</b><span class="mini" style="display:block">${esc(roleVoulu(r.poste) || NOMPOSTE[r.poste])} · ${mv(r.max)} maximum · ${nr} rapport${nr > 1 ? 's' : ''}</span></span>${r.prio === 'haute' ? '<span class="tag gold">Prioritaire</span>' : ''}</div>
+      <div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" data-ld="${r.id}">Liste data (${r.liste.length})</button><button class="btn sm sec" data-stoprech="${r.id}">Fermer</button></div></div>`; }).join('') || '<p class="mini">Aucune demande ouverte. Tes scouts n\'ont rien à chercher.</p>'}
+    <div class="row" style="margin:6px 0 4px"><button class="btn sec" data-newr="1" ${G.recherches.filter(r => r.actif).length >= 5 ? 'disabled' : ''}>Nouvelle demande</button></div>
     <div class="sh"><h2 class="h2">Tes scouts</h2></div>
-    ${G.scouts.map(s => { const pv = precVue(s), bv = biaisVus(s); const r = s.rech && G.recherches.find(x => x.id === s.rech); return `<button class="tile" data-sc="${s.id}"><span class="ava s">${esc(s.nom.split(' ').map(x => x[0]).join(''))}</span><span class="grow"><span class="lab">${esc(s.nom)}</span><span class="meta">${esc(s.cv)}</span><span class="meta">Précision ${pv.txt}${bv.length ? ' · ' + bv.map(b => `${BIAIS[b.k].nom}${b.conf ? ' ✓' : ' ?'}`).join(' · ') : ' · biais inconnu'}</span><span class="meta amb">${r ? `Cherche : ${NOMPOSTE[r.poste]}, ${r.profil}` : 'Libre'}</span></span><span class="chev">›</span></button>`; }).join('')}
-    <div class="row" style="margin:6px 0 4px"><button class="btn sec" data-newr="1">Lancer une recherche</button></div>
+    <p class="mini" style="margin:-4px 0 8px">Ils ont des notes cachées, comme les joueurs. Tu les découvres en comparant leurs rapports au vrai niveau des recrues, deux mois après leur arrivée.</p>
+    ${G.scouts.map(s => { const pv = precVue(s), bv = biaisVus(s); const c = s.cibles[0]; return `<button class="tile" data-sc="${s.id}"><span class="ava s">${esc(s.nom.split(' ').map(x => x[0]).join(''))}</span><span class="grow"><span class="lab">${esc(s.nom)}</span><span class="meta">Sa zone : ${esc(LIGUES[s.zone].nom)}</span><span class="meta">Précision ${pv.txt}${bv.length ? ' · ' + bv.map(b => `${BIAIS[b.k].nom}${b.conf ? ' ✓' : ' ?'}`).join(' · ') : ' · biais inconnu'}</span><span class="meta amb">${c ? `Va voir ${esc(nomc(c.J))}${s.cibles.length > 1 ? ` (+${s.cibles.length - 1})` : ''}` : G.recherches.some(r => r.actif) ? 'Sur tes demandes ouvertes' : 'Sans demande'}</span></span><span class="chev">›</span></button>`; }).join('')}
     ${listeCoach()}
     ${G.verdicts.length ? `<div class="sh"><h2 class="h2">Verdicts du staff</h2></div>${G.verdicts.map((v, i) => `<button class="tile hot" data-vd="${i}"><span class="ava s">${ini(v.J)}</span><span class="grow"><span class="lab">${esc(nomc(v.J))} : ${pal(v.J.verdict)}</span><span class="meta">${v.lignes.map(l => `${esc(l.s.nom.split(' ')[0])} : ${ecartTxt(l.e)}`).join(' · ') || 'recruté sans rapport'}</span></span><span class="chev">›</span></button>`).join('')}` : ''}
     <div class="sh"><h2 class="h2">Rapports</h2></div>
-    ${neufs.length ? neufs.map(carteRapport).join('') : '<p class="mini">Aucun rapport en attente. Lance une recherche : chaque scout rend un rapport par semaine pendant le mercato, un par mois en saison.</p>'}
+    ${neufs.length ? neufs.map(carteRapport).join('') : '<p class="mini">Aucun rapport en attente. Chaque scout rend un rapport par semaine pendant le mercato, un par mois en saison, sur tes demandes ouvertes.</p>'}
     ${vieux.length ? `<details class="more"><summary>Rapports traités (${G.rapports.length - neufs.length})</summary><div class="in">${vieux.map(carteRapport).join('')}</div></details>` : ''}`;
 }
 function listeCoach() {
@@ -3551,7 +3587,7 @@ function listeCoach() {
 function carteRapport(rp) {
   const J = rp.J, a = rp.avis[0], s = G.scouts[a.sid];
   const et = { neuf: '', offre: '<span class="tag gold">Offre envoyée</span>', avis: '<span class="tag gray">2e avis demandé</span>', signe: '<span class="tag">Signé</span>', refuse: '<span class="tag gray">Écarté</span>', perdu: '<span class="tag red">Perdu</span>' }[rp.etat];
-  return `<button class="tile ${rp.etat === 'neuf' ? 'hot' : ''}" data-rp="${rp.id}"><span class="ava s">${ini(J)}</span><span class="grow"><span class="lab">${esc(nomc(J))} · ${J.age} ans</span><span class="meta">${NOMPOSTE[J.poste]} · ${esc(J.club)} · cote ${mv(J.cote)}</span><span class="meta">${rp.avis.map(x => `${esc(G.scouts[x.sid].nom.split(' ')[0])} : <b>${estTxt(x)}</b>`).join(' · ')} · ${esc(a.reco)}</span>${et ? `<span class="labels" style="margin-top:4px">${et}</span>` : ''}</span><span class="chev">›</span></button>`;
+  return `<button class="tile ${rp.etat === 'neuf' ? 'hot' : ''}" data-rp="${rp.id}"><span class="ava s">${ini(J)}</span><span class="grow"><span class="lab">${esc(nomc(J))} · ${J.age} ans</span><span class="meta">${NOMPOSTE[J.poste]} · ${esc(J.club)} · cote ${mv(J.cote)}</span><span class="meta">${rp.origine === 'reseau' ? `<b class="pos">Hors liste</b> : du réseau de ${esc(G.scouts[rp.sid].nom.split(' ')[0])}` : rp.origine === 'demande' ? 'Le nom que tu as demandé' : 'Liste data'}</span><span class="meta">${rp.avis.map(x => `${esc(G.scouts[x.sid].nom.split(' ')[0])} : <b>${estTxt(x)}</b>`).join(' · ')} · ${esc(a.reco)}</span>${et ? `<span class="labels" style="margin-top:4px">${et}</span>` : ''}</span><span class="chev">›</span></button>`;
 }
 function ongletSaison() {
   const cl = classement(), rs = G.resultats.slice(-6).reverse();
@@ -3611,26 +3647,45 @@ function ficheScout(i) {
   $('ok').onclick = fermer;
 }
 function nouvelleRecherche(po) {
-  const o = { poste: po || 'AD', profil: 'titulaire', sid: (G.scouts.find(s => !s.rech) || G.scouts[0]).id };
+  if (G.recherches.filter(r => r.actif).length >= 5) return;
+  const o = { poste: po || 'AD', profil: 'titulaire', prio: 'normale', m: 0.6 };
   const draw = () => {
-    const { T, R: Rr } = titulaireA(o.poste);
-    modal(`<h2>Nouvelle recherche</h2>
+    modal(`<h2>Nouvelle demande</h2>
       <p class="mini">Profil voulu par ton entraîneur : <b>${esc(roleVoulu(o.poste) || 'aucun, il ne joue pas avec ce poste')}</b></p>
       <p class="mini">À ce poste chez toi : ${G.squad.filter(J => J.poste === o.poste).sort((a, b) => vu(b) - vu(a)).slice(0, 3).map(J => `${esc(nomc(J))} ${pal(vu(J))}`).join(' · ') || 'personne'}</p>
       <p><b>Poste</b></p><div class="seg c3" style="grid-template-columns:repeat(3,1fr)">${Object.keys(COMPO).map(p => `<button class="${o.poste === p ? 'on' : ''}" data-po="${p}">${p}<small>${NOMPOSTE[p]}</small></button>`).join('')}</div>
-      <p style="margin-top:12px"><b>Profil</b></p><div class="seg">${Object.entries(PROFILS).map(([k, t]) => `<button class="${o.profil === k ? 'on' : ''}" data-pf="${k}">${t}</button>`).join('')}</div>
-      <p style="margin-top:12px"><b>Confiée à</b></p><div class="seg">${G.scouts.map(s => `<button class="${o.sid === s.id ? 'on' : ''}" data-si="${s.id}">${esc(s.nom)}<small>${s.rech ? 'déjà sur une recherche : elle sera remplacée' : 'libre'} · ${esc(LIGUES[s.zone].nom)}</small></button>`).join('')}</div>
-      <div class="stick row"><button class="btn sec" id="an">Annuler</button><button class="btn" id="ok">Lancer</button></div>`);
+      <p style="margin-top:12px"><b>Type</b></p><div class="seg">${Object.entries(PROFILS).map(([k, t]) => `<button class="${o.profil === k ? 'on' : ''}" data-pf="${k}">${t}</button>`).join('')}</div>
+      <p style="margin-top:12px"><b>Prix maximum</b></p><div class="seg c3">${[0.3, 0.6, 1].map(m => `<button class="${o.m === m ? 'on' : ''}" data-mx="${m}">${mv(Math.max(0.05, G.budget * m))}<small>${m === 1 ? 'tout le budget' : m === 0.6 ? 'l\'essentiel' : 'une petite part'}</small></button>`).join('')}</div>
+      <p style="margin-top:12px"><b>Priorité</b></p><div class="seg c3" style="grid-template-columns:1fr 1fr">${Object.entries(PRIO).map(([k, t]) => `<button class="${o.prio === k ? 'on' : ''}" data-pi="${k}">${t}<small>${k === 'haute' ? 'les scouts y passent deux fois plus de temps' : 'au même rythme que le reste'}</small></button>`).join('')}</div>
+      <p class="mini" style="margin-top:10px">La cellule data sortira trois noms tout de suite. Tous tes scouts travailleront sur cette demande, chacun dans sa zone.</p>
+      <div class="stick row"><button class="btn sec" id="an">Annuler</button><button class="btn" id="ok">Ouvrir la demande</button></div>`);
     on('[data-po]', d => { o.poste = d.po; draw(); });
     on('[data-pf]', d => { o.profil = d.pf; draw(); });
-    on('[data-si]', d => { o.sid = +d.si; draw(); });
+    on('[data-mx]', d => { o.m = +d.mx; draw(); });
+    on('[data-pi]', d => { o.prio = d.pi; draw(); });
     $('an').onclick = fermer;
     $('ok').onclick = () => {
-      const s = G.scouts[o.sid];
-      if (s.rech) { const r = G.recherches.find(x => x.id === s.rech); if (r) r.actif = false; }
-      const r = { id: ++UID, poste: o.poste, profil: o.profil, sid: o.sid, actif: true };
-      G.recherches.push(r); s.rech = r.id; fermer(); TAB = 'recrut'; hub();
+      const r = { id: ++UID, poste: o.poste, profil: o.profil, prio: o.prio, max: Math.max(0.05, G.budget * o.m), actif: true, vus: {}, liste: [], plus: -1 };
+      r.liste = genListe(r, 3);
+      G.recherches.push(r); fermer(); TAB = 'recrut'; hub(); ficheListe(r.id);
     };
+  };
+  draw();
+}
+function ficheListe(id) {
+  const r = G.recherches.find(x => x.id === id);
+  const qui = J => G.scouts.find(x => x.cibles.some(c => c.J === J));
+  const draw = () => {
+    modal(`<p class="kick" style="margin:0">Cellule data</p><h2 style="margin-top:2px">${esc(demTxt(r))}</h2>
+      <p class="mini">Des noms sortis des stats, à ${mv(r.max)} maximum. ${G.staff.data ? 'Ton analyste data affine les profils.' : 'Sans analyste data, le profil annoncé est souvent faux.'} Les étoiles, seuls tes scouts peuvent les donner.</p>
+      ${r.liste.map(J => { const vu_ = r.vus[J.id], sc = qui(J); return `<div class="panel"><div class="row between" style="gap:8px"><span class="grow"><b>${esc(nomc(J))}</b><span class="mini" style="display:block">${J.age} ans · ${esc(J.club)} (${esc(LIGUES[J.lg].nom)})</span><span class="mini" style="display:block">${esc(J.dataStats)} · profil data : ${esc(J.dataProf)}</span><span class="mini" style="display:block">Cote ${mv(J.cote)}${J.demande > r.max ? ' · <span class="amb">au-dessus de ton prix</span>' : ''}</span></span>
+        ${vu_ ? '<span class="tag">Rapport rendu</span>' : sc ? `<span class="tag gold">${esc(sc.nom.split(' ')[0])} y va</span>` : ''}</div>
+        ${!vu_ && !sc ? `<div class="row wrap" style="gap:6px;margin-top:8px"><span class="mini" style="align-self:center">Envoyer :</span>${G.scouts.map(x => `<button class="chip" data-env="${J.id}:${x.id}">${esc(x.nom.split(' ')[0])}${x.zone === J.lg ? ' ★' : ''}</button>`).join('')}</div>` : ''}</div>`; }).join('')}
+      <p class="mini">★ : le championnat que ce scout connaît. Il y sera plus précis.</p>
+      <div class="stick row"><button class="btn sec" id="pl" ${r.plus === G.step ? 'disabled' : ''}>${r.plus === G.step ? 'Déjà demandé cette semaine' : 'Trois autres noms'}</button><button class="btn" id="ok">Fermer</button></div>`);
+    $('ok').onclick = () => { fermer(); hub(); };
+    $('pl').onclick = () => { r.plus = G.step; r.liste.push(...genListe(r, 3)); draw(); };
+    on('[data-env]', d => { const [jid, sid] = d.env.split(':').map(Number); const J = r.liste.find(x => x.id === jid); G.scouts[sid].cibles.push({ rid: r.id, J }); draw(); });
   };
   draw();
 }
@@ -3668,7 +3723,7 @@ function ficheRapport(id) {
     if ($('rf')) $('rf').onclick = () => { rp.etat = 'refuse'; G.refuses.push(rp); fermer(); hub(); };
     if ($('of')) $('of').onclick = () => { rp.etat = 'offre'; rp.offre = off; G.budget -= 0; fermer(); hub(); };
     if ($('av')) $('av').onclick = () => {
-      const s2 = autres.find(s => !s.rech) || autres[0];
+      const s2 = autres.find(s => !s.cibles.length) || autres[0];
       rp.etat = 'avis'; rp.second = s2.id; fermer(); hub();
     };
   };
@@ -3718,6 +3773,7 @@ function avancer() {
   const st = STEPS[G.step];
   if (st.t === 'bilan') { G.phase = 'fin'; return bilan(); }
   const debutJ = G.resultats.length;
+  photoClimat();
   // 1. nos offres d'achat reçoivent leur réponse
   for (const rp of G.rapports.filter(r => r.etat === 'offre')) {
     const p = proba(rp, rp.offre);
@@ -3734,9 +3790,17 @@ function avancer() {
   if (st.fin) { tickMois(st.mois); majJauges(); }
   // 5. les scouts rendent leurs rapports
   for (const s of G.scouts) {
-    if (!s.rech || G.rapports.some(r => r.second === s.id && r.etat === 'avis')) continue;
-    const r = G.recherches.find(x => x.id === s.rech);
-    if (r && r.actif) rapportDe(s, genCandidat(r, s), r);
+    if (G.rapports.some(r => r.second === s.id && r.etat === 'avis')) continue;
+    s.cibles = s.cibles.filter(c => { const r = G.recherches.find(x => x.id === c.rid); return r && r.actif && !r.vus[c.J.id]; });
+    if (s.cibles.length) { const c = s.cibles.shift(); rapportDe(s, c.J, G.recherches.find(x => x.id === c.rid), 'demande'); continue; }
+    const ouvertes = G.recherches.filter(x => x.actif);
+    if (!ouvertes.length) continue;
+    const r = tirage(ouvertes.map(x => [x, x.prio === 'haute' ? 2 : 1]));
+    if (rnd() < 0.2 + s.flair * 0.06) { const J = genCandidat(r, s, s.zone); J.dataProf = null; rapportDe(s, J, r, 'reseau'); continue; }
+    let libres = r.liste.filter(J => !r.vus[J.id] && !G.scouts.some(x => x.cibles.some(c => c.J === J)));
+    if (!libres.length) { r.liste.push(...genListe(r, 2)); libres = r.liste.filter(J => !r.vus[J.id]); }
+    const J = libres.find(J => J.lg === s.zone) || libres[0];
+    rapportDe(s, J, r, 'data');
   }
   G.force = null;
   const nouveaux = G.journal.filter(n => n.step === G.step);
@@ -4035,7 +4099,7 @@ function bilan() {
   const ecartes = G.refuses.filter(x => x.J).slice(0, 6);
   cadre({ titre: G.club.nom, sous: 'Mai · bilan de la saison', html: `
     <div class="endcard ${verdict[2]}"><div class="ic">${verdict[2] ? '!' : '✓'}</div><h2>${verdict[0]}</h2><p>${verdict[1]}</p></div>
-    <div class="grid2"><div class="metric"><b>${ord(r)}</b><span>Classement final (objectif : ${G.objH < obj ? ord(G.objH) + ' à ' + ord(obj) : ord(obj)})</span></div><div class="metric"><b>${R(pres)}</b><span>Confiance du président</span></div></div>
+    <div class="grid2"><div class="metric"><b>${ord(r)}</b><span>Classement final (objectif : ${G.objH < obj ? ord(G.objH) + ' à ' + ord(obj) : ord(obj)})</span></div><div class="metric"><b style="color:${climCol(climIdx(pres))}">${CLIMAT[0][2][climIdx(pres)]}</b><span>Le président, en fin de saison</span></div></div>
     <div class="sh"><h2 class="h2">Les objectifs</h2></div>
     <p class="mini" style="margin:-4px 0 8px">Priorité du club : <b>${PRIOS[G.prio].nom}</b>.</p>
     <div class="panel lines"><div class="e"><span class="x">${objTxt()}${G.objPoids > 1 ? ' <span class="tag gold">×2</span>' : ''}${r < G.objH ? '<small class="pos">Au-dessus de la fourchette : bonus</small>' : ''}</span>${r <= obj ? '<span class="pos" style="font-weight:800">✓</span>' : '<span class="neg" style="font-weight:800">✗</span>'}</div>${G.objs.map(o => `<div class="e"><span class="x">${esc(o.txt)}${o.w > 1 ? ' <span class="tag gold">×2</span>' : ''}</span>${objIcone(etatObj(o))}</div>`).join('')}</div>
