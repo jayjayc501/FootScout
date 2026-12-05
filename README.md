@@ -6,6 +6,21 @@ Document de conception complet : [docs/conception.md](docs/conception.md).
 Jeu de gestion où l'on incarne un scout de football. Les règles de référence sont dans la fiche
 « Règles chiffrées V1 : Foot Scout » (claude.ai).
 
+## Interface du DS reliée (5 décembre)
+
+- **Une fiche par joueur, accessible partout** : chaque nom (effectif, onze, rapports, liste data, nouvelles, résumés,
+  décisifs, offres) ouvre la fiche. Elle montre ce que le DS sait vraiment (avis du staff pour l'effectif, rapports
+  des scouts pour une cible, stats data sinon) et un bloc « À ce poste chez toi » pour comparer avant d'acheter ou de
+  vendre. Une fiche ouverte depuis une autre se referme avec « Retour ».
+- **Fiche de l'entraîneur** (son nom est un lien partout) : réputation, vraie qualité qui se précise avec les matchs,
+  lecture des résultats par rapport à la force de l'effectif, progression des jeunes, relation, son onze.
+- **Noms des scouts cliquables** ; leur fiche liste leurs derniers rapports.
+- **Recrutement** : chaque demande regroupe ses rapports (à traiter en haut, traités repliés) ; demandes fermées repliées.
+- **Club** : objectifs, budgets, climat, nouvelles ; un lien vers les rapports à traiter ; chaque offre pour un de tes
+  joueurs dit sa place à son poste et qui le remplacerait.
+- **Effectif** : l'entraîneur et le staff en tête, le onze du coach sur le terrain avec les étoiles de chaque titulaire,
+  la même ligne joueur partout.
+
 ## Ce que le DS apprend d'une recrue (5 décembre)
 
 - **Le niveau** : à l'arrivée, seulement l'avis des scouts ; après une semaine, un premier avis du coach (à une étoile
