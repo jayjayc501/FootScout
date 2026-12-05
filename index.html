@@ -3837,7 +3837,6 @@ function bilan() {
   $('re').onclick = accueil;
 }
 
-window.__ds = () => G && G.coach ? { ratio: ratio(), profil: G.profil, pres: G.pres, vest: G.vest, supp: G.supp, rel: G.rel, signes: G.signes.length, journal: G.journal.slice(0, 40).map(j => j.t), fx: facteurs(), T0: G.T0, teams: G.teams.map(t => [t.nom, R(t.f || 0), t.pts]) } : null;
 window.FS_DS = () => { document.body.classList.add('ds'); accueil(); };
 }
 </script>
