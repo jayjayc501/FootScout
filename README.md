@@ -6,6 +6,61 @@ Document de conception complet : [docs/conception.md](docs/conception.md).
 Jeu de gestion où l'on incarne un scout de football. Les règles de référence sont dans la fiche
 « Règles chiffrées V1 : Foot Scout » (claude.ai).
 
+## Prototype v15 : deux rôles (décembre 2026)
+
+`index.html` s'ouvre sur un choix : **Scout** (le jeu v14 ci-dessous) ou **Directeur sportif** (nouveau). Concept du rôle
+de DS : document « Foot Scout · Rôle 2 : directeur sportif (concept) » (claude.ai).
+
+### Les étoiles, partout
+
+Plus aucune note sur 100 à l'écran, dans les deux rôles : les notes existent toujours, cachées. Tout s'affiche en
+**étoiles** (de 0 à 5, par demi-étoile). Trois étoiles = le niveau d'un titulaire du club ; une étoile = 5 points.
+Étoiles **pleines** : sûr ; **pâles** : possible ; grises : non. Une fourchette « 61–72 » devient des étoiles pleines
+jusqu'au bas de la fourchette et pâles jusqu'au haut. Au rapport du scout, l'estimation avance par demi-étoile et la marge
+devient ±1, ±2 ou ±3 étoiles (mêmes barèmes qu'avant : ±5, ±10, ±15). Le hors-match (sérieux, ambition…) suit une
+échelle absolue (100 = 5 étoiles).
+
+### Le directeur sportif : une saison
+
+Le DS ne va jamais lui-même sur le terrain : il décide. Il ne voit jamais les vrais niveaux.
+
+1. **Prise de fonction** : choix du club (les cinq du scout), réunion avec le président (son caractère est caché :
+   patient, impulsif, comptable ou amateur de grands noms, révélé au bilan), objectif de classement, enveloppe.
+2. **La charte du club** : un jeu (pressing haut, possession, bloc bas et contres, jeu direct ; chacun demande des
+   qualités par ligne) et un modèle (formation, achat-revente, gagner tout de suite).
+3. **L'entraîneur** parmi trois : idée de jeu, réputation (sa vraie qualité est cachée), caractère, préférence jeunes ou
+   confirmés, salaire. Puis **le staff** (préparateur physique, médical, analyste vidéo et data, directeur de l'académie),
+   le niveau de **l'académie** et un **chantier** (centre d'entraînement, livré en décembre). Ce qui reste va aux transferts.
+4. **Le bureau**, quatre onglets : **Club** (six jauges : président, vestiaire, supporters, finances = coûts de l'effectif
+   sur revenus avec plafond de 70 % comme l'UEFA, projet, relation avec l'entraîneur ; offres reçues ; nouvelles),
+   **Effectif** (le onze choisi par l'entraîneur, pas par toi ; étoiles du staff ; pastille d'adéquation au jeu),
+   **Recrutement** (scouts, recherches, rapports, verdicts), **Saison** (classement à 12, résultats, « Pourquoi »).
+5. **Les scouts** : trois, avec des notes cachées comme un joueur (précision, biais : surévalue les jeunes, séduit par le
+   physique, trop optimiste, trop prudent, préfère ses compatriotes ; zone forte ; flair). On voit leur CV et une
+   fourchette d'étoiles de précision. Chaque recherche (poste, profil) donne un rapport par semaine de mercato, un par mois
+   en saison : estimation en étoiles, recommandation, phrase sur l'adéquation au jeu, et des **extraits vidéo** choisis par
+   le scout (six séquences sur le terrain 2D ; un scout au biais positif garde surtout les réussites). On peut demander
+   un **deuxième avis** à un autre scout.
+6. **Les transferts** (pendant les mercatos) : offre basse, au prix ou au-dessus, 3 ou 5 ans, promesse de place de
+   titulaire, salaire +20 % ; coûts de l'effectif après signature affichés. Offres reçues pour tes joueurs : refuser,
+   demander plus, vendre (option « garder 20 % à la revente »). Mettre en vente, prêter un jeune.
+7. **Les verdicts du staff** : deux mois après l'arrivée d'une recrue, le staff connaît son vrai niveau ; chaque scout
+   qui l'avait évaluée est jugé (juste, un peu ou nettement surestimé/sous-estimé). Un écart dans le sens de son biais fait
+   apparaître « biais ? », un deuxième le confirme ✓ (un faux soupçon reste possible). Sa précision se resserre.
+8. **Le temps** : mercato d'été semaine par semaine (8 semaines, championnat dès la 6e), puis un point par mois, mercato
+   d'hiver (4 semaines), février à avril, bilan en mai. 22 journées. Chaque mois : résultats, « Pourquoi » (niveau du
+   onze, adéquation au jeu, cohésion, moral, condition), et une ou deux décisions : crise de résultats (soutenir,
+   recadrer, renvoyer l'entraîneur), promesse non tenue, blessure longue, jeune qui brille en réserve, prolongation d'un
+   cadre, entraîneur qui se plaint dans la presse, supporters en colère, revalorisation, série de blessures, conflit
+   entre l'entraîneur et une star ; stage de présaison en juillet ; vedette imposée par un président amateur de noms.
+9. **Le bilan** : verdict du président (prolongation, sous surveillance, renvoi), son caractère révélé, la vraie qualité
+   de l'entraîneur, **l'héritage** (valeur et âge de l'effectif, jeunes de l'académie, installations, finances,
+   pourcentages à la revente), les vraies notes des scouts face à ce que tu avais deviné, tes recrues et ceux que tu as
+   écartés, avec leur vrai niveau.
+
+Simplifications du prototype : une saison, championnat à 12 équipes, gardiens sans qualités propres, pas de médias,
+pas de négociation détaillée (celle du scout sera reprise).
+
 ## Prototype jouable : deux saisons (v14)
 
 ### Retours de test v14 (décembre 2026)
