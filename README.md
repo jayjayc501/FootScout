@@ -6,6 +6,17 @@ Document de conception complet : [docs/conception.md](docs/conception.md).
 Jeu de gestion où l'on incarne un scout de football. Les règles de référence sont dans la fiche
 « Règles chiffrées V1 : Foot Scout » (claude.ai).
 
+## Objectifs du président et sauvegarde (5 décembre)
+
+- Plus d'objectif personnel du DS. Le président fixe deux objectifs tirés de sa priorité, et tous dépendent des décisions du DS, jamais de la composition d'équipe :
+  - Les résultats : recruter un titulaire au poste le plus faible, et un joueur de 4 étoiles ou plus.
+  - Assainir les comptes : vendre pour un montant minimum, et finir sous un plafond de salaires.
+  - Construire : que des recrues de 24 ans ou moins, et deux jeunes du centre qui signent pro.
+- Les jeunes du centre ont un contrat aspirant. Leur fiche propose un premier contrat pro, qui coûte du salaire.
+- Le verdict du bilan suit les mots du climat : « Satisfait » veut dire prolongé.
+- La partie du DS est sauvegardée à chaque retour au tableau de bord et au bilan. Dans l'artifact, elle va dans la base privée de chaque personne, avec une copie dans le navigateur. L'accueil propose « Reprendre », et l'onglet Club a un lien « Recommencer » qui efface la partie après confirmation.
+- Le rôle scout est sauvegardé de la même façon, à chaque retour au bureau, à Aujourd'hui, aux demandes ou au réseau. Un match en cours de visionnage n'est pas gardé : on reprend au début de la journée. Le bureau a aussi un lien « Recommencer ».
+
 ## Interface du DS reliée (5 décembre)
 
 - **Une fiche par joueur, accessible partout** : chaque nom (effectif, onze, rapports, liste data, nouvelles, résumés,
