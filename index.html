@@ -3102,7 +3102,7 @@ function genCandidat(rech, s, zoneForcee) {
   const pr = rech.profil, T0 = G.T0;
   const age = pr === 'jeune' ? 17 + Math.floor(rnd() * 4) : pr === 'titulaire' ? 20 + Math.floor(rnd() * 10) : pr === 'remplacant' ? 22 + Math.floor(rnd() * 11) : 18 + Math.floor(rnd() * 14);
   const niv = pr === 'titulaire' ? T0 + 1 + gauss() * 4.5 : pr === 'remplacant' ? T0 - 5 + gauss() * 4 : pr === 'jeune' ? T0 - 8 + gauss() * 4 : T0 - 2 + gauss() * 5;
-  const J = genJ({ lg, poste: rech.poste, age, niv, pot: pr === 'jeune' ? T0 + gauss() * 7 : undefined });
+  const J = genJ({ lg, poste: rech.poste, age, niv: niv + (rech.nivB || 0), pot: pr === 'jeune' ? T0 + gauss() * 7 : undefined });
   J.club = pick(LIGUES[lg].clubs.filter(c => c !== G.club.nom));
   J.cote = valeur(J); J.demande = J.cote * (1.1 + rnd() * 0.35); J.salD = G.kSal * salBrut(J) * (1 + rnd() * 0.3);
   return J;
@@ -3129,7 +3129,7 @@ function genListe(r, n) {
   const out = [];
   for (let i = 0; i < n; i++) {
     let J = null;
-    for (let k = 0; k < 6; k++) { J = genCandidat(r, null); if (J.demande <= r.max * 1.25) break; }
+    for (let k = 0; k < 10; k++) { J = genCandidat(r, null); if (J.demande <= r.max * 1.25 && J.demande >= (r.min || 0) * 0.8) break; }
     J.dataProf = rnd() < (G.staff.data ? 0.85 : 0.6) ? profilJ(J) : pick(Object.keys(ROLES[J.poste]));
     J.dataStats = statsData(J);
     out.push(J);
@@ -3711,7 +3711,7 @@ function ongletEffectif() {
 const nNeufs = r => G.rapports.filter(x => x.rech === r.id && x.etat === 'neuf').length;
 function carteDemande(r) {
   const rps = G.rapports.filter(x => x.rech === r.id), enCours = rps.filter(x => ['neuf', 'offre', 'avis'].includes(x.etat)), faits = rps.filter(x => !enCours.includes(x));
-  return `<div class="panel ${nNeufs(r) ? 'on' : ''}"><div class="row between" style="align-items:flex-start;gap:10px"><span class="fpb ${LGN(r.poste)}" style="flex:none">${r.poste}</span><span class="grow"><b>${esc(PROFILS[r.profil])}</b><span class="mini" style="display:block">${esc(roleVoulu(r.poste) || NOMPOSTE[r.poste])} · ${mv(r.max)} maximum · ${rps.length} rapport${rps.length > 1 ? 's' : ''}</span></span>${!r.actif ? '<span class="tag gray">Fermée</span>' : r.prio === 'haute' ? '<span class="tag gold">Prioritaire</span>' : ''}</div>
+  return `<div class="panel ${nNeufs(r) ? 'on' : ''}"><div class="row between" style="align-items:flex-start;gap:10px"><span class="fpb ${LGN(r.poste)}" style="flex:none">${r.poste}</span><span class="grow"><b>${esc(PROFILS[r.profil])}</b><span class="mini" style="display:block">${esc(roleVoulu(r.poste) || NOMPOSTE[r.poste])} · ${fourch(r)} · ${rps.length} rapport${rps.length > 1 ? 's' : ''}</span></span>${!r.actif ? '<span class="tag gray">Fermée</span>' : r.prio === 'haute' ? '<span class="tag gold">Prioritaire</span>' : ''}</div>
     ${enCours.map(carteRapport).join('')}
     ${faits.length ? `<details class="more"><summary>Traités (${faits.length})</summary><div class="in">${faits.map(carteRapport).join('')}</div></details>` : ''}
     ${r.actif ? `<div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" data-ld="${r.id}">Liste data (${r.liste.length})</button><button class="btn sm sec" data-stoprech="${r.id}">Fermer</button></div>` : ''}</div>`;
@@ -3819,11 +3819,18 @@ function ficheScout(i) {
 }
 // le prix d'une recherche se lit à l'échelle du club : son enveloppe de la saison, pas ce qu'il reste ce jour-là
 const NIV_PRIX = {
-  pascher: { nom: 'Pas cher', k: 0.15, txt: 'Une bonne affaire, un joueur que d\'autres n\'ont pas vu.' },
-  hab: { nom: 'Notre budget', k: 0.35, txt: 'Le prix d\'un transfert habituel pour ce club.' },
-  paquet: { nom: 'On met le paquet', k: 0.7, txt: 'Le gros transfert de la saison.' }
+  pascher: { nom: 'Pas cher', lo: 0, k: 0.15, b: -2, txt: 'Une bonne affaire, un joueur que d\'autres n\'ont pas vu.' },
+  hab: { nom: 'Notre budget', lo: 0.15, k: 0.35, b: 0, txt: 'Le prix d\'un transfert habituel pour ce club.' },
+  paquet: { nom: 'On met le paquet', lo: 0.35, k: 0.7, b: 3, txt: 'Le gros transfert de la saison.' }
 };
 const prixRech = k => Math.max(0.05, G.env * NIV_PRIX[k].k);
+const prixMin = k => G.env * NIV_PRIX[k].lo;
+const fourchTxt = (lo, hi) => {
+  const nb = t => t.replace(/ /g, ' '), a = mv(lo), b = mv(hi), ua = a.split(' ').pop(), ub = b.split(' ').pop();
+  if (lo <= 0.01) return `jusqu'à ${nb(b)}`;
+  return ua === ub ? `${nb(a.replace(' ' + ua, ''))}–${nb(b)}` : `${nb(a)}–${nb(b)}`;
+};
+const fourch = r => fourchTxt(r.min || 0, r.max);
 function nouvelleRecherche(po) {
   if (G.recherches.filter(r => r.actif).length >= 5) return;
   const o = { poste: po || 'AD', profil: 'titulaire', prio: 'normale', m: 'hab' };
@@ -3833,8 +3840,8 @@ function nouvelleRecherche(po) {
       <p class="mini">À ce poste chez toi : ${G.squad.filter(J => J.poste === o.poste).sort((a, b) => vu(b) - vu(a)).slice(0, 3).map(J => `${esc(nomc(J))} ${pal(vu(J))}`).join(' · ') || 'personne'}</p>
       <p><b>Poste</b></p><div class="seg c3" style="grid-template-columns:repeat(3,1fr)">${Object.keys(COMPO).map(p => `<button class="${o.poste === p ? 'on' : ''}" data-po="${p}">${p}<small>${NOMPOSTE[p]}</small></button>`).join('')}</div>
       <p style="margin-top:12px"><b>Type</b></p><div class="seg">${Object.entries(PROFILS).map(([k, t]) => `<button class="${o.profil === k ? 'on' : ''}" data-pf="${k}">${t}</button>`).join('')}</div>
-      <p style="margin-top:12px"><b>Prix maximum</b></p><div class="seg c3">${Object.entries(NIV_PRIX).map(([k, x]) => `<button class="${o.m === k ? 'on' : ''}" data-mx="${k}">${x.nom}<small>${mv(prixRech(k))}</small></button>`).join('')}</div>
-      <p class="mini" style="margin:6px 0 0">${esc(NIV_PRIX[o.m].txt)} Ton enveloppe de la saison : ${mv(G.env)}.${prixRech(o.m) > G.budget ? ` <span class="amb">C'est plus que ce qu'il te reste (${mv(Math.max(0, G.budget))}) : il faudra vendre avant de signer.</span>` : ''}</p>
+      <p style="margin-top:12px"><b>Fourchette de prix</b></p><div class="seg c3">${Object.entries(NIV_PRIX).map(([k, x]) => `<button class="${o.m === k ? 'on' : ''}" data-mx="${k}">${x.nom}<small>${fourchTxt(prixMin(k), prixRech(k))}</small></button>`).join('')}</div>
+      <p class="mini" style="margin:6px 0 0">${esc(NIV_PRIX[o.m].txt)} Ton enveloppe de la saison : ${mv(G.env)}.${prixMin(o.m) > G.budget ? ` <span class="amb">C'est plus que ce qu'il te reste (${mv(Math.max(0, G.budget))}) : il faudra vendre avant de signer.</span>` : prixRech(o.m) > G.budget ? ` <span class="amb">Le haut de la fourchette dépasse ce qu'il te reste (${mv(Math.max(0, G.budget))}).</span>` : ''}</p>
       <p style="margin-top:12px"><b>Priorité</b></p><div class="seg c3" style="grid-template-columns:1fr 1fr">${Object.entries(PRIO).map(([k, t]) => `<button class="${o.prio === k ? 'on' : ''}" data-pi="${k}">${t}<small>${k === 'haute' ? 'les scouts y passent deux fois plus de temps' : 'au même rythme que le reste'}</small></button>`).join('')}</div>
       <p class="mini" style="margin-top:10px">La cellule data sortira trois noms tout de suite. Tous tes scouts travailleront sur cette demande, chacun dans sa zone.</p>
       <div class="stick row"><button class="btn sec" id="an">Annuler</button><button class="btn" id="ok">Ouvrir la demande</button></div>`);
@@ -3844,7 +3851,7 @@ function nouvelleRecherche(po) {
     on('[data-pi]', d => { o.prio = d.pi; draw(); });
     $('an').onclick = fermer;
     $('ok').onclick = () => {
-      const r = { id: ++UID, poste: o.poste, profil: o.profil, prio: o.prio, max: prixRech(o.m), actif: true, vus: {}, liste: [], plus: -1 };
+      const r = { id: ++UID, poste: o.poste, profil: o.profil, prio: o.prio, min: prixMin(o.m), max: prixRech(o.m), nivB: NIV_PRIX[o.m].b, actif: true, vus: {}, liste: [], plus: -1 };
       r.liste = genListe(r, 3);
       G.recherches.push(r); fermer(); TAB = 'recrut'; hub(); ficheListe(r.id);
     };
@@ -3857,7 +3864,7 @@ function ficheListe(id) {
   const qui = J => G.scouts.find(x => x.cibles.some(c => c.J === J));
   const draw = () => {
     modal(`<p class="kick" style="margin:0">Cellule data</p><h2 style="margin-top:2px">${esc(demTxt(r))}</h2>
-      <p class="mini">Des noms sortis des stats, à ${mv(r.max)} maximum. ${G.staff.data ? 'Ton analyste data affine les profils.' : 'Sans analyste data, le profil annoncé est souvent faux.'} Les étoiles, seuls tes scouts peuvent les donner.</p>
+      <p class="mini">Des noms sortis des stats, ${r.min > 0.01 ? `entre ${mv(r.min)} et ${mv(r.max)}` : `jusqu'à ${mv(r.max)}`}. ${G.staff.data ? 'Ton analyste data affine les profils.' : 'Sans analyste data, le profil annoncé est souvent faux.'} Les étoiles, seuls tes scouts peuvent les donner.</p>
       ${r.liste.map(J => { const vu_ = r.vus[J.id], sc = qui(J); return `<div class="panel"><div class="row between" style="gap:8px"><span class="grow"><b>${lienJ(J)}</b><span class="mini" style="display:block">${J.age} ans · ${esc(J.club)} (${esc(LIGUES[J.lg].nom)})</span><span class="mini" style="display:block">${esc(J.dataStats)} · profil data : ${esc(J.dataProf)}</span><span class="mini" style="display:block">Cote ${mv(J.cote)}${J.demande > r.max ? ' · <span class="amb">au-dessus de ton prix</span>' : ''}</span></span>
         ${vu_ ? '<span class="tag">Rapport rendu</span>' : sc ? `<span class="tag gold">${esc(sc.nom.split(' ')[0])} y va</span>` : ''}</div>
         ${!vu_ && !sc ? `<div class="row wrap" style="gap:6px;margin-top:8px"><span class="mini" style="align-self:center">Envoyer :</span>${G.scouts.map(x => `<button class="chip" data-env="${J.id}:${x.id}">${esc(x.nom.split(' ')[0])}${x.zone === J.lg ? ' ★' : ''}</button>`).join('')}</div>` : ''}</div>`; }).join('')}
