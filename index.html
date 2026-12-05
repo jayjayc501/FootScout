@@ -3379,7 +3379,7 @@ function tagsJ(J) {
   const t = [];
   if (J.capitaine) t.push('<span class="tag gold">Capitaine</span>'); else if (J.cadre) t.push('<span class="tag gold">Cadre</span>');
   if (J.chouchou) t.push('<span class="tag gold">Chouchou du public</span>');
-  if (J.acad) t.push('<span class="tag">Académie</span>');
+  if (J.acad) t.push(J.pro ? '<span class="tag">Académie · pro</span>' : '<span class="tag gray">Académie · contrat aspirant</span>');
   if (J.nouveau) t.push('<span class="tag">Recrue</span>');
   if (J.inj) t.push(`<span class="tag red">Blessé ${J.inj} mois</span>`);
   if (J.promis) t.push(`<span class="tag ${J.rompue ? 'red' : 'gray'}">Titulaire promis</span>`);
@@ -3394,10 +3394,17 @@ function accueil() {
   cadre({ titre: 'Foot Scout · Directeur sportif', sous: 'Prototype · une saison', html: `
     <p class="kick">Rôle 2</p><h1 class="hd">Construis un club</h1>
     <p class="sub">Tu ne joues pas les matchs et tu ne vois jamais les vrais niveaux. Tu choisis l'entraîneur, le staff, les scouts, les recrues et le budget. L'équipe joue avec ce que tu as construit.</p>
+    <div id="reprise"></div>
     <div class="sh"><h2 class="h2">Choisis ton club</h2></div>
     ${CLUBS.map((c, i) => { const bl = BLASON[c.id], D = CDS[c.id]; return `<button class="tile" data-c="${i}"><span class="crest" style="--c1:${bl[1]};--c2:${bl[2]}">${bl[0]}</span><span class="grow"><span class="lab">${esc(c.nom)}</span><span class="meta">${esc(c.div)} · titulaires vers ${c.T0}</span><span class="meta">Revenus ${mv(D.rev)} par an · enveloppe <b>${mv(D.env)}</b></span><span class="meta">Objectif : ${D.obj}e place visée · ${esc(MODELES[D.modele].nom)}</span></span></button>`; }).join('')}
     <button class="ghostlink" data-role-choice="1">Changer de rôle</button>` });
   on('[data-c]', d => { nouvellePartie(CLUBS[+d.c]); president(); });
+  const jeton = {}; accueil.jeton = jeton;
+  lireSauvegarde().then(pk => {
+    if (!pk || G || accueil.jeton !== jeton || !$('reprise')) return;
+    $('reprise').innerHTML = `<div class="sh"><h2 class="h2">Ta partie en cours</h2></div><button class="tile hot" id="rep"><span class="grow"><span class="lab">Reprendre avec ${esc(pk.club || 'ton club')}</span><span class="meta">${esc(pk.lab || '')} · sauvegardée ${esc(new Date(pk.at).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }))}</span></span></button><p class="mini">Choisir un club ci-dessous lance une nouvelle partie, qui remplacera celle-ci.</p>`;
+    $('rep').onclick = () => { if (!reprendre(pk)) { $('reprise').innerHTML = '<p class="mini neg">Cette sauvegarde ne se lit plus avec cette version du prototype.</p>'; } };
+  });
 }
 
 /* ---------- 2. prise de fonction ---------- */
@@ -3462,60 +3469,63 @@ function posteFaible() {
 const PRIOS = {
   resultats: { nom: 'Les résultats', txt: 'Le classement passe avant tout. Enveloppe entière, la place compte double.', env: 1, band: 0, ks: ['titulaire', 'nom'] },
   finances: { nom: 'Assainir les comptes', txt: 'Vendre, alléger la masse salariale. Enveloppe réduite, classement plus souple.', env: 0.75, band: 2, ks: ['ventes', 'masse'] },
-  construire: { nom: 'Construire', txt: 'Jeunes et recrues à faire grandir. Enveloppe un peu réduite, une place de marge.', env: 0.9, band: 1, ks: ['jeunes', 'age'] }
+  construire: { nom: 'Construire', txt: 'Jeunes et recrues à faire grandir. Enveloppe un peu réduite, une place de marge.', env: 0.9, band: 1, ks: ['age', 'jeunes'] }
 };
 const prioPres = () => G.prioP || (G.prioP = ratio().r > 0.64 && G.profil !== 'vitrine' ? 'finances' : G.profil === 'comptable' ? 'finances' : G.profil === 'impulsif' || G.profil === 'vitrine' ? 'resultats' : G.modele === 'formation' ? 'construire' : G.modele === 'revente' ? 'finances' : 'resultats');
 function poolObjectifs() {
   const pf = posteFaible(), venteMin = Math.max(0.2, G.D.env * 0.4);
   return {
-    titulaire: { k: 'titulaire', txt: `Recruter un titulaire ${NOMPOSTE[pf]}`, sous: `Le poste le plus faible de l'effectif. Il doit jouer au moins 6 matchs.`, etat: () => G.signes.some(J => J.poste === pf && J.min >= 6) ? 1 : 0 },
-    ventes: { k: 'ventes', txt: `Vendre pour au moins ${mv(venteMin)}`, sous: 'Des rentrées pour les comptes.', etat: () => G.vendus.reduce((a, x) => a + x.montant, 0) >= venteMin ? 1 : 0 },
-    jeunes: { k: 'jeunes', txt: 'Faire jouer deux jeunes du centre', sous: 'Au moins 4 matchs chacun en équipe première.', etat: () => G.squad.concat(G.vendus.map(x => x.J)).filter(J => J.acad && J.min >= 4).length >= 2 ? 1 : 0 },
-    age: { k: 'age', txt: 'Que des recrues de 24 ans ou moins', sous: 'Des joueurs qui prendront de la valeur.', etat: () => G.signes.some(J => J.age > 24 && !J.joker) ? -1 : G.signes.length ? 1 : 0 },
-    masse: { k: 'masse', txt: `Finir la saison sous ${mv(0.65 * ratio().rev)} de salaires`, sous: `Un peu sous le budget salaires de ${mv(0.7 * ratio().rev)}. Aujourd'hui : ${mv(budSal().used)}.`, etat: () => ratio().r <= 0.65 ? 0 : -0.5, fin: () => ratio().r <= 0.65 },
-    nom: { k: 'nom', txt: 'Recruter un joueur de 4 étoiles ou plus', sous: 'Un nom, pour le public et les sponsors.', etat: () => G.signes.some(J => J.niv >= G.T0 + 5) ? 1 : 0 }
+    titulaire: { k: 'titulaire', pf, txt: `Recruter un titulaire ${NOMPOSTE[pf]}`, sous: `Le poste le plus faible de l'effectif. Ta recrue doit jouer au moins 6 matchs.` },
+    nom: { k: 'nom', txt: 'Recruter un joueur de 4 étoiles ou plus', sous: 'Un nom, pour le public et les sponsors.' },
+    ventes: { k: 'ventes', venteMin, txt: `Vendre pour au moins ${mv(venteMin)}`, sous: 'Des rentrées pour les comptes. Les prêts ne comptent pas.' },
+    masse: { k: 'masse', txt: `Finir la saison sous ${mv(0.65 * ratio().rev)} de salaires`, sous: `Un peu sous le budget salaires de ${mv(0.7 * ratio().rev)}. Aujourd'hui : ${mv(budSal().used)}.` },
+    age: { k: 'age', txt: 'Que des recrues de 24 ans ou moins', sous: 'Des joueurs qui prendront de la valeur. Un joker médical ne compte pas.' },
+    jeunes: { k: 'jeunes', txt: 'Deux jeunes du centre signent pro', sous: 'Leur premier contrat pro, depuis leur fiche. Un salaire en plus, une valeur qui monte.' }
   };
 }
-const etatObj = o => { if (STEPS[G.step] && STEPS[G.step].t === 'bilan' || G.phase === 'fin') { return o.fin ? (o.fin() ? 1 : -1) : o.etat() > 0 ? 1 : -1; } return o.etat(); };
+const jeunesPro = () => G.squad.concat(G.pretes, G.vendus.map(x => x.J)).filter(J => J.acad && J.pro).length;
+const OBJ_FN = {
+  titulaire: { etat: o => G.signes.some(J => J.poste === o.pf && J.min >= 6) ? 1 : 0 },
+  nom: { etat: () => G.signes.some(J => J.niv >= G.T0 + 5) ? 1 : 0 },
+  ventes: { etat: o => G.vendus.reduce((a, x) => a + x.montant, 0) >= o.venteMin ? 1 : 0 },
+  masse: { etat: () => ratio().r <= 0.65 ? 0 : -0.5, fin: () => ratio().r <= 0.65 },
+  age: { etat: () => G.signes.some(J => J.age > 24 && !J.joker) ? -1 : G.signes.length ? 1 : 0 },
+  jeunes: { etat: () => jeunesPro() >= 2 ? 1 : 0 }
+};
+const etatObj = o => { const F = OBJ_FN[o.k]; if (STEPS[G.step] && STEPS[G.step].t === 'bilan' || G.phase === 'fin') { return F.fin ? (F.fin(o) ? 1 : -1) : F.etat(o) > 0 ? 1 : -1; } return F.etat(o); };
 const objIcone = e => e > 0 ? '<span class="pos" style="font-weight:800">✓</span>' : e < 0 ? '<span class="neg" style="font-weight:800">✗</span>' : '<span class="mini">en cours</span>';
 const poidsTag = w => w >= 2 ? '<span class="tag gold">Prioritaire</span>' : '<span class="tag gray">Important</span>';
 function objectifs() {
   const pr = pronostic(), POOL = poolObjectifs();
-  const exige = { patient: 'titulaire', impulsif: 'nom', comptable: 'masse', vitrine: 'nom' }[G.profil];
   const pp = prioPres(), base = G.D.obj, env0 = G.D.env;
-  const kPrio = PRIOS[pp].ks.find(k => k !== exige);
-  const impos = [exige, kPrio];
-  const st = G.objState || (G.objState = { prio: pp, amb: 0, ks: [] });
+  const impos = PRIOS[pp].ks;
+  const st = G.objState || (G.objState = { prio: pp, amb: 0 });
   const draw = () => {
     const P = PRIOS[st.prio];
     const hi = clamp(base + P.band + st.amb, 1, 12), lo = Math.max(1, hi - 2);
     const env = env0 * P.env * (st.amb < 0 ? 1.25 : st.amb > 0 ? 0.8 : 1);
-    const candidats = Object.keys(POOL).filter(k => !impos.includes(k));
     const ecart = hi - pr.hi;
     cadre({ titre: G.club.nom, sous: 'Juin · les objectifs', back: etatDesLieux, html: `
       <p class="kick">Ce que le club attend</p><h1 class="hd">Les objectifs de la saison</h1>
       <div class="besoin"><small>Le président</small><b>« ${pp === 'finances' ? 'Cette saison, il faut d\'abord remettre les comptes d\'aplomb.' : pp === 'construire' ? 'Je veux qu\'on construise quelque chose, pas qu\'on brûle l\'argent.' : 'Ce club doit gagner. Le reste suivra.'} Je vous vois finir vers la ${ord(base)} place. »</b></div>
       <p class="mini">Ton staff vous situe entre ${ord(pr.lo)} et ${ord(pr.hi)}. <button class="ghostlink" id="edl" style="display:inline;padding:0">Revoir l'état des lieux</button></p>
       <div class="sh"><h2 class="h2">1. La priorité du club</h2></div>
-      <div class="panel"><div class="row between"><b>${P.nom}</b><span class="tag gray">Fixée par le président</span></div><p class="mini" style="margin:4px 0 0">${P.txt}${pp === 'finances' && ratio().r > 0.64 ? ` Les salaires sont déjà à ${mv(budSal().used)} pour un budget de ${mv(budSal().plaf)} : il ne veut pas le dépasser.` : ''} Elle compte double au bilan.</p></div>
+      <div class="panel"><div class="row between"><b>${P.nom}</b><span class="tag gray">Fixée par le président</span></div><p class="mini" style="margin:4px 0 0">${P.txt}${pp === 'finances' && ratio().r > 0.64 ? ` Les salaires sont déjà à ${mv(budSal().used)} pour un budget de ${mv(budSal().plaf)} : il ne veut pas le dépasser.` : ''} Les deux objectifs plus bas en découlent.</p></div>
       <div class="sh"><h2 class="h2">2. Le classement</h2></div>
       <p class="mini" style="margin:-4px 0 8px">Sa fourchette. Tu peux la discuter : plus d'ambition contre plus d'argent, ou l'inverse.</p>
       <div class="seg c3">${[[-2, 'Plus haut'], [0, 'Accepter'], [2, 'Plus bas']].map(([d, l]) => `<button class="${st.amb === d ? 'on' : ''}" data-am="${d}">${l}<small>${(h => h <= 1 ? '1er' : `${ord(Math.max(1, h - 2))} à ${ord(h)}`)(clamp(base + P.band + d, 1, 12))}</small></button>`).join('')}</div>
       <div class="panel" style="margin-top:8px"><div class="row between"><b>${lo < hi ? `Entre ${ord(lo)} et ${ord(hi)}` : `${ord(hi)} ou mieux`}</b>${st.prio === 'resultats' ? poidsTag(2) : poidsTag(1)}</div>
         <p class="mini" style="margin:4px 0 0">${ecart >= 1 ? 'Ton staff vous voit plus haut : objectif prudent.' : ecart <= -2 ? 'Plus haut que ce que voit ton staff : il faudra recruter fort.' : 'Dans ce que voit ton staff.'} Finir au-dessus de la fourchette rapporte un bonus, en dessous coûte cher.</p></div>
-      <div class="sh"><h2 class="h2">3. Le recrutement</h2></div>
-      ${impos.map(k => `<div class="panel"><div class="row between"><b>${esc(POOL[k].txt)}</b>${PRIOS[pp].ks.includes(k) ? '<span class="tag gold">×2</span>' : '<span class="tag gray">Imposé</span>'}</div><p class="mini" style="margin:4px 0 0">${esc(POOL[k].sous)}</p></div>`).join('')}
-      <p class="mini" style="margin:8px 0">Le président te laisse proposer un objectif à toi. Choisis celui que tu es sûr de tenir : il comptera aussi.</p>
-      ${candidats.map(k => { const o = POOL[k], on = st.ks.includes(k); return `<button class="choice ${on ? 'on' : ''}" data-ok="${k}"><span class="radio">${on ? '✓' : ''}</span><span class="grow"><span class="nm">${esc(o.txt)}</span><span class="dt">${esc(o.sous)}</span></span></button>`; }).join('')}
+      <div class="sh"><h2 class="h2">3. Ce qu'il attend de toi</h2></div>
+      <p class="mini" style="margin:-4px 0 8px">Deux objectifs tirés de sa priorité. Ils dépendent de tes décisions : recrutement, ventes, contrats.</p>
+      ${impos.map(k => `<div class="panel"><div class="row between"><b>${esc(POOL[k].txt)}</b><span class="tag gray">Fixé par le président</span></div><p class="mini" style="margin:4px 0 0">${esc(POOL[k].sous)}</p></div>`).join('')}
       <div class="grid2" style="margin-top:12px"><div class="metric"><b>${mv(env)}</b><span>Enveloppe de la saison</span></div><div class="metric"><b>${lo < hi ? `${ord(lo)} à ${ord(hi)}` : ord(hi)}</b><span>Classement visé</span></div></div>`,
-      foot: `<button class="btn" id="go" ${st.ks.length !== 1 ? 'disabled' : ''}>${st.ks.length !== 1 ? 'Propose ton objectif' : 'Signer et choisir l\'entraîneur'}</button>` });
+      foot: '<button class="btn" id="go">Signer et choisir l\'entraîneur</button>' });
     $('edl').onclick = etatDesLieux;
     on('[data-am]', d => { st.amb = +d.am; draw(); });
-    on('[data-ok]', d => { st.ks = [d.ok]; draw(); });
     $('go').onclick = () => {
-      if (st.ks.length !== 1) return;
       G.prio = st.prio; G.obj = hi; G.objH = lo; G.objPoids = st.prio === 'resultats' ? 2 : 1;
-      G.objs = [...impos.map(k => ({ ...POOL[k], w: PRIOS[pp].ks.includes(k) ? 2 : 1, impose: true })), ...st.ks.map(k => ({ ...POOL[k], w: 1, toi: true }))];
+      G.objs = impos.map(k => ({ ...POOL[k], w: 2 }));
       G.env = env; G.budget = env;
       G.pres = 55 + (st.amb < 0 ? 3 : st.amb > 0 ? -5 : 0);
       choixCoach();
@@ -3585,6 +3595,7 @@ function budgetEcran() {
 /* ---------- 3. le bureau : quatre onglets ---------- */
 function hub() {
   if (G.phase === 'fin') return bilan();
+  sauver();
   const st = STEPS[G.step];
   const foot = `<button class="btn" id="nx">${st.t === 'sem' ? 'Semaine suivante' : st.t === 'mois' ? 'Jouer le mois' : 'Voir le bilan'}</button>`;
   const html = TAB === 'club' ? ongletClub() : TAB === 'effectif' ? ongletEffectif() : TAB === 'recrut' ? ongletRecrut() : ongletSaison();
@@ -3602,6 +3613,7 @@ function brancher() {
   on('[data-ld]', d => ficheListe(+d.ld));
   on('[data-pq]', () => voirPourquoi());
   on('[data-vd]', d => voirVerdict(+d.vd));
+  on('[data-reset]', () => confirmerRecommencer());
 }
 /* la place d'un joueur à son poste, en une ligne */
 function ctxPoste(J) {
@@ -3621,14 +3633,15 @@ function ongletClub() {
     ${aTraiter ? `<button class="tile hot" data-go="recrut"><span class="grow"><span class="lab">${aTraiter} rapport${aTraiter > 1 ? 's' : ''} à traiter</span><span class="meta">Dans Recrutement, rangés sous leurs demandes</span></span><span class="chev">›</span></button>` : ''}
     ${offres ? `<div class="sh"><h2 class="h2">Offres pour tes joueurs</h2></div><p class="mini" style="margin:-4px 0 8px">Pour chacun : sa place à son poste, et qui le remplacerait.</p>${offres}` : ''}
     <div class="sh"><h2 class="h2">Les objectifs</h2></div>
-    <p class="mini" style="margin:-4px 0 8px">Priorité fixée par le président : <b>${PRIOS[G.prio].nom}</b>. Elle compte double.</p>
-    <div class="panel lines"><div class="e"><span class="x">${objTxt()}${G.objPoids > 1 ? ' <span class="tag gold">×2</span>' : ''}<small>Tu es ${ord(rang())}</small></span>${rang() <= G.obj ? '<span class="pos" style="font-weight:800">✓</span>' : '<span class="neg" style="font-weight:800">✗</span>'}</div>${G.objs.map(o => `<div class="e"><span class="x">${esc(o.txt)}${o.w > 1 ? ' <span class="tag gold">×2</span>' : o.toi ? ' <span class="tag">le tien</span>' : ''}<small>${esc(o.sous)}</small></span>${objIcone(etatObj(o))}</div>`).join('')}</div>
+    <p class="mini" style="margin:-4px 0 8px">Priorité fixée par le président : <b>${PRIOS[G.prio].nom}</b>. Ses deux objectifs en découlent.</p>
+    <div class="panel lines"><div class="e"><span class="x">${objTxt()}${G.objPoids > 1 ? ' <span class="tag gold">×2</span>' : ''}<small>Tu es ${ord(rang())}</small></span>${rang() <= G.obj ? '<span class="pos" style="font-weight:800">✓</span>' : '<span class="neg" style="font-weight:800">✗</span>'}</div>${G.objs.map(o => `<div class="e"><span class="x">${esc(o.txt)}<small>${esc(o.sous)}</small></span>${objIcone(etatObj(o))}</div>`).join('')}</div>
     <div class="sh"><h2 class="h2">Les budgets</h2></div>
     ${budgetsHtml()}
     <div class="sh"><h2 class="h2">Le climat</h2></div>
     ${climatHtml()}
     ${news.length ? `<div class="sh"><h2 class="h2">Dernières nouvelles</h2></div><div class="panel lines">${news.map(n => `<div class="e"><span class="x ${n.c || ''}">${lier(n.t)}</span></div>`).join('')}</div>` : ''}
-    <p class="mini" style="margin-top:12px">${ouvert ? 'Le mercato est ouvert : tu peux acheter, vendre et prêter.' : 'Mercato fermé : les achats reprennent en janvier. Tes scouts continuent de travailler.'}</p>`;
+    <p class="mini" style="margin-top:12px">${ouvert ? 'Le mercato est ouvert : tu peux acheter, vendre et prêter.' : 'Mercato fermé : les achats reprennent en janvier. Tes scouts continuent de travailler.'}</p>
+    <p class="mini" style="margin-top:16px">Ta partie est sauvegardée à chaque étape : tu la retrouves en revenant. <button class="ghostlink" data-reset="1" style="display:inline;padding:0">Recommencer</button></p>`;
 }
 const ORDRE = ['G', 'DD', 'DC', 'DG', 'MC', 'MOC', 'AD', 'AG', 'BU'];
 function ongletEffectif() {
@@ -3729,8 +3742,10 @@ function ficheJ(id) {
     <div class="stick"><div class="row wrap">
       ${ouvert ? `<button class="btn sm sec" id="vt">${J.enVente ? 'Retirer de la vente' : 'Mettre en vente'}</button>` : ''}
       ${ouvert && J.age <= 22 && !titu ? '<button class="btn sm sec" id="pr">Prêter pour qu\'il joue</button>' : ''}
+      ${J.acad && !J.pro ? `<button class="btn sm sec" id="spro">Contrat pro · ${mv(J.sal * 0.8)}/an de plus</button>` : ''}
       <button class="btn sm" id="ok">Fermer</button></div>${ouvert ? '' : '<p class="mini">Ventes et prêts : pendant les mercatos.</p>'}</div>`);
   $('ok').onclick = fermer;
+  if ($('spro')) $('spro').onclick = () => { J.pro = true; J.sal *= 1.8; J.contrat = Math.max(J.contrat, 3); G.supp = clamp(G.supp + 2, 0, 100); log(`${nomc(J)} signe son premier contrat pro.`, 'pos'); fermer(); hub(); };
   if ($('vt')) $('vt').onclick = () => { J.enVente = !J.enVente; if (J.enVente && J.cadre) G.vest = clamp(G.vest - 3, 0, 100); fermer(); hub(); };
   if ($('pr')) $('pr').onclick = () => {
     J.pret = true; J.pretClub = pick(LIGUES[G.D.lg].clubs.filter(c => c !== G.club.nom && !G.teams.some(t => t.nom === c && !t.us)).concat(['un club partenaire']));
@@ -3909,6 +3924,127 @@ function voirPourquoi(pq) {
 
 /* ---------- le temps qui avance ---------- */
 const QUEUE = [];
+
+/* ---------- sauvegarde de la partie ---------- */
+// G est un graphe : un même joueur est dans l'effectif, le onze, les rapports, les listes.
+// On numérote chaque objet à sa première rencontre, puis on écrit une référence.
+const SAVE_V = 1, SAVE_K = 'footscout-ds-partie';
+function packG() {
+  const ids = new Map(); let n = 0;
+  const enc = x => {
+    if (typeof x === 'function') return undefined;
+    if (typeof x === 'number') return isFinite(x) ? x : { $n: String(x) };
+    if (x === null || typeof x !== 'object') return x;
+    if (x === G.club) return { $k: 'club' };
+    if (x === G.D) return { $k: 'D' };
+    if (ids.has(x)) return { $r: ids.get(x) };
+    const id = ++n; ids.set(x, id);
+    if (Array.isArray(x)) return { $a: id, v: x.map(v => { const e = enc(v); return e === undefined ? null : e; }) };
+    const o = { $o: id };
+    for (const k of Object.keys(x)) { const e = enc(x[k]); if (e !== undefined) o[k] = e; }
+    return o;
+  };
+  return JSON.stringify({ v: SAVE_V, uid: UID, clubId: G.club.id, g: enc(G) });
+}
+function unpackG(str) {
+  const d = JSON.parse(str);
+  if (!d || d.v !== SAVE_V) return null;
+  const club = CLUBS.find(c => c.id === d.clubId); if (!club) return null;
+  const objs = [];
+  const dec = x => {
+    if (x === null || typeof x !== 'object') return x;
+    if ('$r' in x) return objs[x.$r];
+    if ('$k' in x) return x.$k === 'club' ? club : CDS[club.id];
+    if ('$n' in x) return Number(x.$n);
+    if ('$a' in x) { const a = []; objs[x.$a] = a; for (const v of x.v) a.push(dec(v)); return a; }
+    const o = {}; objs[x.$o] = o;
+    for (const k of Object.keys(x)) if (k !== '$o') o[k] = dec(x[k]);
+    return o;
+  };
+  return { g: dec(d.g), uid: d.uid };
+}
+// stockage : la base de l'artifact (privée à chaque personne), sinon le navigateur
+let SAVE_COL = null;
+const saveCol = () => SAVE_COL || (SAVE_COL = (async () => {
+  try {
+    if (!window.claude || typeof window.claude.use !== 'function') return null;
+    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    if (!db || !user) return null;
+    const id = await user.id();
+    return id ? db.collection('data/users/' + id) : null;
+  } catch (e) { return null; }
+})());
+async function gz(str) {
+  if (typeof CompressionStream === 'undefined') return { z: 0, s: str };
+  const buf = await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+  const b = new Uint8Array(buf); let bin = '';
+  for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+  return { z: 1, s: btoa(bin) };
+}
+async function ungz(z, s) {
+  if (!z) return s;
+  const bin = atob(s), b = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+  return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+}
+const PART = 180000;
+let saveEnCours = null, saveSuivante = null;
+async function ecrireDb(pk) {
+  const col = await saveCol(); if (!col) return;
+  const { z, s: data } = await gz(pk.s);
+  const n = Math.max(1, Math.ceil(data.length / PART));
+  for (let i = 0; i < n; i++) await col.doc('ds-part-' + i).set({ s: data.slice(i * PART, (i + 1) * PART) });
+  await col.doc('ds-partie').set({ v: SAVE_V, at: pk.at, n, z, club: pk.club, lab: pk.lab });
+}
+function sauver() {
+  if (!G || QUEUE.length || G.phase === 'debut') return;
+  let s; try { s = packG(); } catch (e) { console.warn('sauvegarde impossible', e); return; }
+  const st = STEPS[G.step];
+  const pk = { at: Date.now(), s, club: G.club.nom, lab: G.phase === 'fin' ? 'Bilan de la saison' : `${st.lab} · ${rang()}e` };
+  try { localStorage.setItem(SAVE_K, JSON.stringify(pk)); } catch (e) { /* pas de stockage local ici */ }
+  // une écriture à la fois : on garde seulement la plus récente en attente
+  saveSuivante = pk;
+  if (saveEnCours) return;
+  saveEnCours = (async () => {
+    while (saveSuivante) { const x = saveSuivante; saveSuivante = null; try { await ecrireDb(x); } catch (e) { console.warn('sauvegarde en ligne impossible', e && e.code); } }
+    saveEnCours = null;
+  })();
+}
+async function lireSauvegarde() {
+  let loc = null;
+  try { const t = localStorage.getItem(SAVE_K); if (t) loc = JSON.parse(t); } catch (e) { loc = null; }
+  let dist = null;
+  try {
+    const col = await Promise.race([saveCol(), new Promise(r => setTimeout(() => r(null), 10000))]);
+    if (col) {
+      const m = await col.doc('ds-partie').get();
+      const md = m.exists ? m.data() : null;
+      if (md && md.v === SAVE_V && (!loc || md.at > loc.at)) {
+        let data = '';
+        for (let i = 0; i < md.n; i++) { const c = await col.doc('ds-part-' + i).get(); data += c.exists ? c.data().s : ''; }
+        dist = { at: md.at, club: md.club, lab: md.lab, s: await ungz(md.z, data) };
+      }
+    }
+  } catch (e) { dist = null; }
+  return dist || loc;
+}
+async function effacerSauvegarde() {
+  saveSuivante = null;
+  try { localStorage.removeItem(SAVE_K); } catch (e) { /* rien */ }
+  try { if (saveEnCours) await saveEnCours; const col = await saveCol(); if (col) await col.doc('ds-partie').delete(); } catch (e) { /* rien */ }
+}
+function reprendre(pk) {
+  const r = unpackG(pk.s); if (!r) return false;
+  G = r.g; UID = Math.max(UID, r.uid); TAB = 'club'; VUE = null; MST = []; CUR = null; QUEUE.length = 0;
+  hub(); return true;
+}
+function confirmerRecommencer() {
+  CUR = null;
+  modal(`<h2>Recommencer ?</h2><p>Ta partie avec ${esc(G.club.nom)} sera effacée. Tu repars du choix du club.</p>
+    <div class="stick"><div class="row wrap"><button class="btn sm sec" id="rz">Oui, recommencer</button><button class="btn sm" id="ok">Annuler</button></div></div>`);
+  $('ok').onclick = fermer;
+  $('rz').onclick = async () => { fermer(); await effacerSauvegarde(); accueil(); };
+}
 function suite() {
   if (QUEUE.length) { const f = QUEUE.shift(); f(); return; }
   if (STEPS[G.step].t === 'bilan') { G.phase = 'fin'; bilan(); return; }
@@ -4119,8 +4255,8 @@ function evJeune() {
   J.club = G.club.nom; J.acad = true; J.contrat = 3; J.biaisStaff = gauss() * 1.5; J.sal = G.kSal * salBrut(J); J.val0 = valeur(J);
   ev('Un jeune brille en réserve', ['Le directeur de l\'académie', `${J.prenom} ${J.nom}, 17 ans. ${star ? 'Je n\'ai jamais vu ça ici.' : 'Il a quelque chose.'}`],
     `${esc(nomc(J))}, ${NOMPOSTE[J.poste]}, enchaîne les bons matchs avec la réserve. Plusieurs clubs ont envoyé des recruteurs.`, [
-      { l: 'Lui faire signer son premier contrat pro et le monter', s: 'Les supporters adorent. Il jouera peu, mais il apprendra.', f: () => { G.squad.push(J); P('supp', 5); return `${esc(nomc(J))} rejoint le groupe pro.`; } },
-      { l: 'Signer et le prêter pour qu\'il joue', s: 'Il progressera plus vite ailleurs.', f: () => { J.pret = true; J.pretClub = 'un club partenaire'; G.pretes.push(J); return 'Il part en prêt jusqu\'à la fin de saison.'; } },
+      { l: 'Lui faire signer son premier contrat pro et le monter', s: 'Les supporters adorent. Il jouera peu, mais il apprendra.', f: () => { J.pro = true; G.squad.push(J); P('supp', 5); return `${esc(nomc(J))} rejoint le groupe pro.`; } },
+      { l: 'Signer et le prêter pour qu\'il joue', s: 'Il progressera plus vite ailleurs.', f: () => { J.pro = true; J.pret = true; J.pretClub = 'un club partenaire'; G.pretes.push(J); return 'Il part en prêt jusqu\'à la fin de saison.'; } },
       { l: 'Attendre la fin de saison', s: 'Pas de contrat pour l\'instant. Un autre club peut passer devant.', f: () => { if (rnd() < 0.5) { P('supp', -4); return `Mauvaise nouvelle : ${esc(nomc(J))} signe à ${esc(pick(LIGUES.L1.clubs))}. Les supporters ne comprennent pas.`; } return 'Il reste en réserve, pour l\'instant.'; } }
     ]);
 }
@@ -4227,13 +4363,14 @@ function voirMontage(rp, sid) {
 function bilan() {
   G.phase = 'fin';
   const r = rang(), obj = G.obj, rt = ratio().r;
+  setTimeout(sauver, 0);
   if (!G.objJuge) { G.objJuge = true; const w = G.objPoids || 1; bougerPres(r <= obj ? (4 + (r < G.objH ? 4 : 0)) * w : -(2 + (r - obj) * 3) * w); G.objs.forEach(o => bougerPres((etatObj(o) > 0 ? 5 : -5) * (o.w || 1))); if (G.effortHiver && r > obj) bougerPres(-5); }
   const effectif = G.squad.filter(J => !J.part).concat(G.pretes);
   const valFin = effectif.reduce((s, J) => s + valeur(J), 0);
   const ageM = avg(effectif.filter(J => !J.acad).map(J => J.age));
   const jeunes = effectif.filter(J => J.acad).length;
   const pres = G.pres, P0 = PRES[G.profil];
-  const verdict = pres >= 60 ? ['Le président te prolonge', 'Ton budget est relevé pour la saison prochaine.', ''] : pres >= 30 ? ['Encore une saison, sous surveillance', 'Le président te laisse une chance. Pas deux.', 'bad'] : ['Le président te renvoie', 'Il veut quelqu\'un d\'autre pour mener le projet.', 'bad'];
+  const verdict = pres >= 55 ? ['Le président te prolonge', 'Ton budget est relevé pour la saison prochaine.', ''] : pres >= 25 ? ['Encore une saison, sous surveillance', 'Le président te laisse une chance. Pas deux.', 'bad'] : ['Le président te renvoie', 'Il veut quelqu\'un d\'autre pour mener le projet.', 'bad'];
   const herit = [
     ['Valeur de l\'effectif', `${mv(G.valStart)} → ${mv(valFin)}`, valFin >= G.valStart],
     ['Âge moyen', `${virg(ageM.toFixed(1))} ans`, ageM < 28],
@@ -4248,7 +4385,7 @@ function bilan() {
     <div class="grid2"><div class="metric"><b>${ord(r)}</b><span>Classement final (objectif : ${G.objH < obj ? ord(G.objH) + ' à ' + ord(obj) : ord(obj)})</span></div><div class="metric"><b style="color:${climCol(climIdx(pres))}">${CLIMAT[0][2][climIdx(pres)]}</b><span>Le président, en fin de saison</span></div></div>
     <div class="sh"><h2 class="h2">Les objectifs</h2></div>
     <p class="mini" style="margin:-4px 0 8px">Priorité du club : <b>${PRIOS[G.prio].nom}</b>.</p>
-    <div class="panel lines"><div class="e"><span class="x">${objTxt()}${G.objPoids > 1 ? ' <span class="tag gold">×2</span>' : ''}${r < G.objH ? '<small class="pos">Au-dessus de la fourchette : bonus</small>' : ''}</span>${r <= obj ? '<span class="pos" style="font-weight:800">✓</span>' : '<span class="neg" style="font-weight:800">✗</span>'}</div>${G.objs.map(o => `<div class="e"><span class="x">${esc(o.txt)}${o.w > 1 ? ' <span class="tag gold">×2</span>' : ''}</span>${objIcone(etatObj(o))}</div>`).join('')}</div>
+    <div class="panel lines"><div class="e"><span class="x">${objTxt()}${G.objPoids > 1 ? ' <span class="tag gold">×2</span>' : ''}${r < G.objH ? '<small class="pos">Au-dessus de la fourchette : bonus</small>' : ''}</span>${r <= obj ? '<span class="pos" style="font-weight:800">✓</span>' : '<span class="neg" style="font-weight:800">✗</span>'}</div>${G.objs.map(o => `<div class="e"><span class="x">${esc(o.txt)}</span>${objIcone(etatObj(o))}</div>`).join('')}</div>
     <div class="panel" style="margin-top:10px"><b>Ton président était : ${P0.nom}</b><p class="mini" style="margin:4px 0 0">${P0.rev}</p></div>
     <div class="panel"><b>${esc(G.coach.nom)}</b> : qualité réelle ${starsH(G.coach.q, G.coach.q)} <span class="mini">(réputation ${starsH(G.coach.rep, G.coach.rep)})</span>${G.renvois ? `<p class="mini" style="margin:4px 0 0">${G.renvois} entraîneur${G.renvois > 1 ? 's' : ''} renvoyé${G.renvois > 1 ? 's' : ''} cette saison.</p>` : ''}</div>
     <div class="sh"><h2 class="h2">L'héritage</h2></div>
