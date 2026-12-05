@@ -3817,26 +3817,34 @@ function ficheScout(i) {
     <div class="stick"><button class="btn" id="ok">Fermer</button></div>`);
   $('ok').onclick = fermer;
 }
+// le prix d'une recherche se lit à l'échelle du club : son enveloppe de la saison, pas ce qu'il reste ce jour-là
+const NIV_PRIX = {
+  pascher: { nom: 'Pas cher', k: 0.15, txt: 'Une bonne affaire, un joueur que d\'autres n\'ont pas vu.' },
+  hab: { nom: 'Notre budget', k: 0.35, txt: 'Le prix d\'un transfert habituel pour ce club.' },
+  paquet: { nom: 'On met le paquet', k: 0.7, txt: 'Le gros transfert de la saison.' }
+};
+const prixRech = k => Math.max(0.05, G.env * NIV_PRIX[k].k);
 function nouvelleRecherche(po) {
   if (G.recherches.filter(r => r.actif).length >= 5) return;
-  const o = { poste: po || 'AD', profil: 'titulaire', prio: 'normale', m: 0.6 };
+  const o = { poste: po || 'AD', profil: 'titulaire', prio: 'normale', m: 'hab' };
   const draw = () => {
     modal(`<h2>Nouvelle demande</h2>
       <p class="mini">Profil voulu par ton entraîneur : <b>${esc(roleVoulu(o.poste) || 'aucun, il ne joue pas avec ce poste')}</b></p>
       <p class="mini">À ce poste chez toi : ${G.squad.filter(J => J.poste === o.poste).sort((a, b) => vu(b) - vu(a)).slice(0, 3).map(J => `${esc(nomc(J))} ${pal(vu(J))}`).join(' · ') || 'personne'}</p>
       <p><b>Poste</b></p><div class="seg c3" style="grid-template-columns:repeat(3,1fr)">${Object.keys(COMPO).map(p => `<button class="${o.poste === p ? 'on' : ''}" data-po="${p}">${p}<small>${NOMPOSTE[p]}</small></button>`).join('')}</div>
       <p style="margin-top:12px"><b>Type</b></p><div class="seg">${Object.entries(PROFILS).map(([k, t]) => `<button class="${o.profil === k ? 'on' : ''}" data-pf="${k}">${t}</button>`).join('')}</div>
-      <p style="margin-top:12px"><b>Prix maximum</b></p><div class="seg c3">${[0.3, 0.6, 1].map(m => `<button class="${o.m === m ? 'on' : ''}" data-mx="${m}">${mv(Math.max(0.05, G.budget * m))}<small>${m === 1 ? 'tout le budget' : m === 0.6 ? 'l\'essentiel' : 'une petite part'}</small></button>`).join('')}</div>
+      <p style="margin-top:12px"><b>Prix maximum</b></p><div class="seg c3">${Object.entries(NIV_PRIX).map(([k, x]) => `<button class="${o.m === k ? 'on' : ''}" data-mx="${k}">${x.nom}<small>${mv(prixRech(k))}</small></button>`).join('')}</div>
+      <p class="mini" style="margin:6px 0 0">${esc(NIV_PRIX[o.m].txt)} Ton enveloppe de la saison : ${mv(G.env)}.${prixRech(o.m) > G.budget ? ` <span class="amb">C'est plus que ce qu'il te reste (${mv(Math.max(0, G.budget))}) : il faudra vendre avant de signer.</span>` : ''}</p>
       <p style="margin-top:12px"><b>Priorité</b></p><div class="seg c3" style="grid-template-columns:1fr 1fr">${Object.entries(PRIO).map(([k, t]) => `<button class="${o.prio === k ? 'on' : ''}" data-pi="${k}">${t}<small>${k === 'haute' ? 'les scouts y passent deux fois plus de temps' : 'au même rythme que le reste'}</small></button>`).join('')}</div>
       <p class="mini" style="margin-top:10px">La cellule data sortira trois noms tout de suite. Tous tes scouts travailleront sur cette demande, chacun dans sa zone.</p>
       <div class="stick row"><button class="btn sec" id="an">Annuler</button><button class="btn" id="ok">Ouvrir la demande</button></div>`);
     on('[data-po]', d => { o.poste = d.po; draw(); });
     on('[data-pf]', d => { o.profil = d.pf; draw(); });
-    on('[data-mx]', d => { o.m = +d.mx; draw(); });
+    on('[data-mx]', d => { o.m = d.mx; draw(); });
     on('[data-pi]', d => { o.prio = d.pi; draw(); });
     $('an').onclick = fermer;
     $('ok').onclick = () => {
-      const r = { id: ++UID, poste: o.poste, profil: o.profil, prio: o.prio, max: Math.max(0.05, G.budget * o.m), actif: true, vus: {}, liste: [], plus: -1 };
+      const r = { id: ++UID, poste: o.poste, profil: o.profil, prio: o.prio, max: prixRech(o.m), actif: true, vus: {}, liste: [], plus: -1 };
       r.liste = genListe(r, 3);
       G.recherches.push(r); fermer(); TAB = 'recrut'; hub(); ficheListe(r.id);
     };
