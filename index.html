@@ -4115,6 +4115,32 @@ if (!window.__fsErr) {
   window.addEventListener('error', e => montre(e.message || 'inconnue'));
   window.addEventListener('unhandledrejection', e => montre(String(e.reason && e.reason.message || e.reason)));
 }
+// garde-fou : un bouton du bas qui ne fait rien deux fois de suite → on le dit, avec de quoi comprendre, et on propose de débloquer
+if (!window.__fsBloc) {
+  window.__fsBloc = 1;
+  let rate = 0;
+  const decrit = el => el ? `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : ''}` : 'rien';
+  document.addEventListener('click', e => {
+    if (!document.body.classList.contains('ds') || !G) return;
+    const f = document.getElementById('foot'); if (!f || !f.innerHTML) return;
+    const r = f.getBoundingClientRect();
+    if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) return;
+    const b = e.target.closest && e.target.closest('button');
+    const etat = () => document.getElementById('main').innerHTML + '|' + f.innerHTML + '|' + document.getElementById('ov').innerHTML;
+    const avant = etat();
+    const info = `cible ${decrit(e.target)} · dans le bas : ${f.contains(e.target) ? 'oui' : 'non'} · action : ${b && b.onclick ? 'oui' : 'non'} · écran « ${(document.querySelector('#main .hd') || {}).textContent || '?'} » · étape ${G.step} · file ${QUEUE.length}`;
+    setTimeout(() => {
+      if (etat() !== avant) { rate = 0; return; }
+      if (++rate < 2) return;
+      rate = 0;
+      let d = document.getElementById('fsbloc');
+      if (!d) { d = document.createElement('div'); d.id = 'fsbloc'; d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:999;background:#5a4a12;color:#fff;padding:10px 12px;border-radius:10px;font:600 13px/1.4 Inter,system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.4)'; document.body.appendChild(d); }
+      d.innerHTML = '<div id="fsbloct"></div><button id="fsblocb" style="margin-top:8px;padding:6px 12px;border-radius:8px;border:0;font:700 13px Inter,sans-serif;cursor:pointer">Débloquer</button>';
+      document.getElementById('fsbloct').textContent = `Le bouton ne répond pas. Fais une capture de ce message et envoie-la. (${info})`;
+      document.getElementById('fsblocb').onclick = () => { d.remove(); QUEUE.length = 0; fermer(); hub(); };
+    }, 400);
+  }, true);
+}
 const SAVE_V = 1;
 function packG() { return JSON.stringify({ v: SAVE_V, uid: UID, clubId: G.club.id, g: FS_SAVE.pack(G, new Map([[G.club, 'club'], [G.D, 'D']])) }); }
 function unpackG(str) {
@@ -4144,7 +4170,8 @@ function confirmerRecommencer() {
   $('rz').onclick = async () => { fermer(); await effacerSauvegarde(); accueil(); };
 }
 function suite() {
-  if (QUEUE.length) { const f = QUEUE.shift(); f(); return; }
+  // un écran de la file qui ne s'affiche pas ne doit pas figer « Continuer » : on passe au suivant
+  while (QUEUE.length) { const f = QUEUE.shift(), avant = $('main').innerHTML + $('foot').innerHTML; f(); if ($('main').innerHTML + $('foot').innerHTML !== avant || $('ov').innerHTML) return; }
   if (STEPS[G.step].t === 'bilan') { G.phase = 'fin'; bilan(); return; }
   hub();
 }
