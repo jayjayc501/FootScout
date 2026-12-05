@@ -6,6 +6,59 @@ Document de conception complet : [docs/conception.md](docs/conception.md).
 Jeu de gestion où l'on incarne un scout de football. Les règles de référence sont dans la fiche
 « Règles chiffrées V1 : Foot Scout » (claude.ai).
 
+## Ce que le DS apprend d'une recrue (5 décembre)
+
+- **Le niveau** : à l'arrivée, seulement l'avis des scouts ; après une semaine, un premier avis du coach (à une étoile
+  près) ; après un mois, le niveau net. Les scouts sont jugés à ce moment-là.
+- **L'intégration** ne se fige jamais : isolé, en adaptation, trouve sa place, s'est imposé. Elle bouge chaque semaine
+  ou chaque mois selon le temps de jeu, le profil voulu par le coach, l'ambiance du vestiaire, le caractère, le pays,
+  et les ententes ou accrochages avec les coéquipiers. Un joueur mal intégré joue sous son niveau.
+- **Les jeunes** progressent en jouant ; la fiche dit s'ils progressent vite, progressent ou stagnent, et leur
+  potentiel (étoiles pâles) se précise avec le temps passé au club.
+
+## Deux rôles, un même club (5 décembre)
+
+Le recrutement suit le même circuit dans les deux rôles, vu d'en haut (DS) ou d'en bas (scout) :
+
+1. **Le DS écrit des demandes**, plusieurs en parallèle (5 au plus) : poste, type (les mêmes que côté scout : un
+   titulaire tout de suite, pour la rotation pas cher, un jeune de 20 ans au plus, sans précision), prix maximum,
+   priorité.
+2. **La cellule data** sort trois noms par demande, tirés des stats (profil annoncé plus fiable avec un analyste data).
+   Le DS peut en redemander trois par semaine.
+3. **Les scouts travaillent sur toutes les demandes ouvertes**, chacun dans sa zone : un rapport par semaine au mercato,
+   par mois en saison, sur un nom de la liste ou sur un joueur de leur réseau (hors liste, selon leur flair). Le DS peut
+   envoyer un scout voir un nom précis.
+4. **Le rapport** a la même échelle des deux côtés (étoiles, « Signer absolument » à « Ne pas signer »).
+
+Côté scout, les demandes viennent du directeur sportif, les trois noms de la cellule data, et le « nom imposé » est un
+nom que le DS veut faire voir.
+
+Page Club du DS : les jauges chiffrées sont remplacées par **le climat** (ta place, puis le président, le vestiaire, les
+supporters, l'entraîneur et le projet, chacun en un mot, avec une flèche quand ça bouge).
+
+## Retours du 5 décembre sur la v17
+
+- L'objectif imposé « garder le même entraîneur » est retiré.
+- **Finances en euros** : deux budgets, comme dans un jeu de gestion. Budget transferts (ce qui reste sur l'enveloppe du
+  président) et budget salaires (salaires et transferts étalés, sur un budget égal à 70 % des revenus, avec ce qu'il
+  reste par an). Plus aucun pourcentage à l'écran.
+- **Fiche joueur** : les étoiles des familles sont recalées sur la note du joueur (leur moyenne vaut sa note) ; ses
+  points forts dépassent, ses points faibles sont en dessous.
+- **Effectif en une seule liste**, triée par poste : pastille de poste en couleur, postes secondaires dessous, étoile
+  verte pour les titulaires, et le onze du coach sur un terrain, replié en haut.
+- **Le plan de l'entraîneur sur un terrain** : 11 pastilles à leur place, chacune avec le profil voulu.
+
+## Prototype v17 : des objectifs négociés, avec un état des lieux (décembre 2026)
+
+- **L'état des lieux**, entre la réunion avec le président et les objectifs : l'effectif par ligne en étoiles
+  (titulaires et remplaçants, point faible), l'âge moyen et les fins de contrat ; le pronostic du staff (les 12 équipes
+  classées par force estimée, et une fourchette pour le club) ; les finances (revenus, salaires, ratio sur le plafond
+  de 70 %, marge sous le plafond, valeur de l'effectif).
+- **Le président fixe la priorité du club** (les résultats, assainir les comptes ou construire), selon son caractère, le
+  modèle du club et l'état des comptes. Elle compte double au bilan et fixe l'enveloppe et la marge sur le classement.
+  Le classement est **une fourchette**, que tu peux discuter (plus d'ambition contre plus d'argent, ou l'inverse) ;
+  finir au-dessus rapporte un bonus. En recrutement, deux objectifs sont imposés et **tu en proposes un**.
+
 ## Prototype v16 : le DS plus fin (décembre 2026)
 
 Trois changements dans le rôle de directeur sportif, demandés après le test de la v15 :
