@@ -4082,6 +4082,22 @@ const FS_SAVE = (() => {
   return { pack, unpack, sauver, lire, effacer, quand };
 })();
 window.FS_SAVE = FS_SAVE;
+// si le prototype plante, on le dit à l'écran au lieu de rester bloqué sans rien voir
+if (!window.__fsErr) {
+  window.__fsErr = 1;
+  const montre = m => {
+    let d = document.getElementById('fserr');
+    if (!d) {
+      d = document.createElement('div'); d.id = 'fserr';
+      d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:999;background:#6b2323;color:#fff;padding:10px 12px;border-radius:10px;font:600 13px/1.4 Inter,system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.4)';
+      d.onclick = () => d.remove();
+      document.body.appendChild(d);
+    }
+    d.textContent = `Le prototype a rencontré une erreur : ${m}. Fais une capture et envoie-la. Ta partie est sauvegardée à la dernière étape : recharge la page et choisis « Reprendre », ou ↺ pour recommencer. (Toucher pour fermer)`;
+  };
+  window.addEventListener('error', e => montre(e.message || 'inconnue'));
+  window.addEventListener('unhandledrejection', e => montre(String(e.reason && e.reason.message || e.reason)));
+}
 const SAVE_V = 1;
 function packG() { return JSON.stringify({ v: SAVE_V, uid: UID, clubId: G.club.id, g: FS_SAVE.pack(G, new Map([[G.club, 'club'], [G.D, 'D']])) }); }
 function unpackG(str) {
