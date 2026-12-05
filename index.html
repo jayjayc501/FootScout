@@ -3306,7 +3306,7 @@ const PRIOS = {
   finances: { nom: 'Assainir les comptes', txt: 'Vendre, alléger la masse salariale. Enveloppe réduite, classement plus souple.', env: 0.75, band: 2, ks: ['ventes', 'masse'] },
   construire: { nom: 'Construire', txt: 'Jeunes et recrues à faire grandir. Enveloppe un peu réduite, une place de marge.', env: 0.9, band: 1, ks: ['jeunes', 'age'] }
 };
-const prioPres = () => G.profil === 'comptable' ? 'finances' : G.profil === 'impulsif' || G.profil === 'vitrine' ? 'resultats' : G.modele === 'formation' ? 'construire' : G.modele === 'revente' ? 'finances' : 'resultats';
+const prioPres = () => G.prioP || (G.prioP = ratio().r > 0.64 && G.profil !== 'vitrine' ? 'finances' : G.profil === 'comptable' ? 'finances' : G.profil === 'impulsif' || G.profil === 'vitrine' ? 'resultats' : G.modele === 'formation' ? 'construire' : G.modele === 'revente' ? 'finances' : 'resultats');
 function poolObjectifs() {
   const pf = posteFaible(), venteMin = Math.max(0.2, G.D.env * 0.4);
   return {
@@ -3326,42 +3326,41 @@ function objectifs() {
   const pr = pronostic(), POOL = poolObjectifs();
   const exige = { patient: 'stabilite', impulsif: 'nom', comptable: 'masse', vitrine: 'nom' }[G.profil];
   const pp = prioPres(), base = G.D.obj, env0 = G.D.env;
-  const defKs = pr0 => [...PRIOS[pr0].ks, 'titulaire', 'jeunes', 'ventes'].filter((k, i, t) => k !== exige && t.indexOf(k) === i).slice(0, 2);
-  const st = G.objState || (G.objState = { prio: pp, amb: 0, ks: defKs(pp) });
+  const kPrio = PRIOS[pp].ks.find(k => k !== exige);
+  const impos = [exige, kPrio];
+  const st = G.objState || (G.objState = { prio: pp, amb: 0, ks: [] });
   const draw = () => {
     const P = PRIOS[st.prio];
     const hi = clamp(base + P.band + st.amb, 1, 12), lo = Math.max(1, hi - 2);
     const env = env0 * P.env * (st.amb < 0 ? 1.25 : st.amb > 0 ? 0.8 : 1);
-    const candidats = Object.keys(POOL).filter(k => k !== exige);
+    const candidats = Object.keys(POOL).filter(k => !impos.includes(k));
     const ecart = hi - pr.hi;
     cadre({ titre: G.club.nom, sous: 'Juin · les objectifs', back: etatDesLieux, html: `
       <p class="kick">Ce que le club attend</p><h1 class="hd">Les objectifs de la saison</h1>
       <div class="besoin"><small>Le président</small><b>« ${pp === 'finances' ? 'Cette saison, il faut d\'abord remettre les comptes d\'aplomb.' : pp === 'construire' ? 'Je veux qu\'on construise quelque chose, pas qu\'on brûle l\'argent.' : 'Ce club doit gagner. Le reste suivra.'} Je vous vois finir vers la ${ord(base)} place. »</b></div>
       <p class="mini">Ton staff vous situe entre ${ord(pr.lo)} et ${ord(pr.hi)}. <button class="ghostlink" id="edl" style="display:inline;padding:0">Revoir l'état des lieux</button></p>
-      <div class="sh"><h2 class="h2">1. La priorité</h2></div>
-      <p class="mini" style="margin:-4px 0 8px">On ne peut pas tout viser. La priorité compte double au bilan, et elle fixe la marge sur le reste.</p>
-      <div class="seg">${Object.entries(PRIOS).map(([k, x]) => `<button class="${st.prio === k ? 'on' : ''}" data-pr="${k}">${x.nom}${k === pp ? ' · son choix' : ''}<small>${x.txt}</small></button>`).join('')}</div>
-      ${st.prio !== pp ? '<p class="mini amb" style="margin-top:6px">Ce n\'est pas sa priorité. Il accepte, mais il s\'en souviendra si ça tourne mal.</p>' : ''}
+      <div class="sh"><h2 class="h2">1. La priorité du club</h2></div>
+      <div class="panel"><div class="row between"><b>${P.nom}</b><span class="tag gray">Fixée par le président</span></div><p class="mini" style="margin:4px 0 0">${P.txt}${pp === 'finances' && ratio().r > 0.64 ? ` Les coûts de l'effectif sont à ${R(ratio().r * 100)} % des revenus : il ne veut pas s'approcher du plafond.` : ''} Elle compte double au bilan.</p></div>
       <div class="sh"><h2 class="h2">2. Le classement</h2></div>
-      <div class="seg c3">${[[-2, 'Plus haut'], [0, 'Comme ça'], [2, 'Plus bas']].map(([d, l]) => `<button class="${st.amb === d ? 'on' : ''}" data-am="${d}">${l}<small>${ord(Math.max(1, clamp(base + P.band + d, 1, 12) - 2))} à ${ord(clamp(base + P.band + d, 1, 12))}</small></button>`).join('')}</div>
+      <p class="mini" style="margin:-4px 0 8px">Sa fourchette. Tu peux la discuter : plus d'ambition contre plus d'argent, ou l'inverse.</p>
+      <div class="seg c3">${[[-2, 'Plus haut'], [0, 'Accepter'], [2, 'Plus bas']].map(([d, l]) => `<button class="${st.amb === d ? 'on' : ''}" data-am="${d}">${l}<small>${(h => h <= 1 ? '1er' : `${ord(Math.max(1, h - 2))} à ${ord(h)}`)(clamp(base + P.band + d, 1, 12))}</small></button>`).join('')}</div>
       <div class="panel" style="margin-top:8px"><div class="row between"><b>${lo < hi ? `Entre ${ord(lo)} et ${ord(hi)}` : `${ord(hi)} ou mieux`}</b>${st.prio === 'resultats' ? poidsTag(2) : poidsTag(1)}</div>
         <p class="mini" style="margin:4px 0 0">${ecart >= 1 ? 'Ton staff vous voit plus haut : objectif prudent.' : ecart <= -2 ? 'Plus haut que ce que voit ton staff : il faudra recruter fort.' : 'Dans ce que voit ton staff.'} Finir au-dessus de la fourchette rapporte un bonus, en dessous coûte cher.</p></div>
       <div class="sh"><h2 class="h2">3. Le recrutement</h2></div>
-      <div class="panel"><div class="row between"><b>${esc(POOL[exige].txt)}</b><span class="tag gray">Imposé</span></div><p class="mini" style="margin:4px 0 0">${esc(POOL[exige].sous)} Le président y tient.</p></div>
-      <p class="mini" style="margin:8px 0">Choisis-en deux autres. Ceux de ta priorité comptent double.</p>
-      ${candidats.map(k => { const o = POOL[k], on = st.ks.includes(k); return `<button class="choice ${on ? 'on' : ''}" data-ok="${k}"><span class="radio">${on ? '✓' : ''}</span><span class="grow"><span class="nm">${esc(o.txt)}</span><span class="dt">${esc(o.sous)}</span></span>${PRIOS[st.prio].ks.includes(k) ? '<span class="tag gold">×2</span>' : ''}</button>`; }).join('')}
-      <div class="grid2" style="margin-top:12px"><div class="metric"><b>${mv(env)}</b><span>Enveloppe de la saison</span></div><div class="metric"><b>${st.prio === pp ? 'D\'accord' : 'Réservé'}</b><span>Le président, sur ta priorité</span></div></div>`,
-      foot: `<button class="btn" id="go" ${st.ks.length !== 2 ? 'disabled' : ''}>${st.ks.length !== 2 ? 'Choisis deux objectifs' : 'Choisir l\'entraîneur'}</button>` });
+      ${impos.map(k => `<div class="panel"><div class="row between"><b>${esc(POOL[k].txt)}</b>${PRIOS[pp].ks.includes(k) ? '<span class="tag gold">×2</span>' : '<span class="tag gray">Imposé</span>'}</div><p class="mini" style="margin:4px 0 0">${esc(POOL[k].sous)}</p></div>`).join('')}
+      <p class="mini" style="margin:8px 0">Le président te laisse proposer un objectif à toi. Choisis celui que tu es sûr de tenir : il comptera aussi.</p>
+      ${candidats.map(k => { const o = POOL[k], on = st.ks.includes(k); return `<button class="choice ${on ? 'on' : ''}" data-ok="${k}"><span class="radio">${on ? '✓' : ''}</span><span class="grow"><span class="nm">${esc(o.txt)}</span><span class="dt">${esc(o.sous)}</span></span></button>`; }).join('')}
+      <div class="grid2" style="margin-top:12px"><div class="metric"><b>${mv(env)}</b><span>Enveloppe de la saison</span></div><div class="metric"><b>${lo < hi ? `${ord(lo)} à ${ord(hi)}` : ord(hi)}</b><span>Classement visé</span></div></div>`,
+      foot: `<button class="btn" id="go" ${st.ks.length !== 1 ? 'disabled' : ''}>${st.ks.length !== 1 ? 'Propose ton objectif' : 'Signer et choisir l\'entraîneur'}</button>` });
     $('edl').onclick = etatDesLieux;
-    on('[data-pr]', d => { st.prio = d.pr; st.ks = defKs(d.pr); draw(); });
     on('[data-am]', d => { st.amb = +d.am; draw(); });
-    on('[data-ok]', d => { const i = st.ks.indexOf(d.ok); if (i >= 0) st.ks.splice(i, 1); else if (st.ks.length < 2) st.ks.push(d.ok); else { st.ks.shift(); st.ks.push(d.ok); } draw(); });
+    on('[data-ok]', d => { st.ks = [d.ok]; draw(); });
     $('go').onclick = () => {
-      if (st.ks.length !== 2) return;
+      if (st.ks.length !== 1) return;
       G.prio = st.prio; G.obj = hi; G.objH = lo; G.objPoids = st.prio === 'resultats' ? 2 : 1;
-      G.objs = [{ ...POOL[exige], w: 1, impose: true }, ...st.ks.map(k => ({ ...POOL[k], w: PRIOS[st.prio].ks.includes(k) ? 2 : 1 }))];
+      G.objs = [...impos.map(k => ({ ...POOL[k], w: PRIOS[pp].ks.includes(k) ? 2 : 1, impose: true })), ...st.ks.map(k => ({ ...POOL[k], w: 1, toi: true }))];
       G.env = env; G.budget = env;
-      G.pres = 55 + (st.prio === pp ? 3 : -4) + (st.amb < 0 ? 3 : st.amb > 0 ? -5 : 0);
+      G.pres = 55 + (st.amb < 0 ? 3 : st.amb > 0 ? -5 : 0);
       choixCoach();
     };
   };
@@ -3456,8 +3455,8 @@ function ongletClub() {
     ${G.dernierMot ? `<div class="besoin"><small>${esc(G.dernierMot.qui)}</small><b>« ${esc(G.dernierMot.t)} »</b></div>` : ''}
     ${offres ? `<div class="sh"><h2 class="h2">Offres pour tes joueurs</h2></div>${offres}` : ''}
     <div class="sh"><h2 class="h2">Les objectifs</h2></div>
-    <p class="mini" style="margin:-4px 0 8px">Priorité : <b>${PRIOS[G.prio].nom}</b>. Elle compte double.</p>
-    <div class="panel lines"><div class="e"><span class="x">${objTxt()}${G.objPoids > 1 ? ' <span class="tag gold">×2</span>' : ''}<small>Tu es ${ord(rang())}</small></span>${rang() <= G.obj ? '<span class="pos" style="font-weight:800">✓</span>' : '<span class="neg" style="font-weight:800">✗</span>'}</div>${G.objs.map(o => `<div class="e"><span class="x">${esc(o.txt)}${o.w > 1 ? ' <span class="tag gold">×2</span>' : o.impose ? ' <span class="tag gray">imposé</span>' : ''}<small>${esc(o.sous)}</small></span>${objIcone(etatObj(o))}</div>`).join('')}</div>
+    <p class="mini" style="margin:-4px 0 8px">Priorité fixée par le président : <b>${PRIOS[G.prio].nom}</b>. Elle compte double.</p>
+    <div class="panel lines"><div class="e"><span class="x">${objTxt()}${G.objPoids > 1 ? ' <span class="tag gold">×2</span>' : ''}<small>Tu es ${ord(rang())}</small></span>${rang() <= G.obj ? '<span class="pos" style="font-weight:800">✓</span>' : '<span class="neg" style="font-weight:800">✗</span>'}</div>${G.objs.map(o => `<div class="e"><span class="x">${esc(o.txt)}${o.w > 1 ? ' <span class="tag gold">×2</span>' : o.toi ? ' <span class="tag">le tien</span>' : ''}<small>${esc(o.sous)}</small></span>${objIcone(etatObj(o))}</div>`).join('')}</div>
     <div class="sh"><h2 class="h2">Les jauges</h2></div>
     <div class="stack">
       ${jauge('Président', G.pres, 'Confiance. Sous 25 : renvoi.')}
@@ -3982,11 +3981,10 @@ function voirMontage(rp, sid) {
 }
 
 /* ---------- le bilan de fin de saison ---------- */
-const pres0 = (r, obj) => r > obj || G.objs.filter(o => o.w > 1).some(o => etatObj(o) < 0); // un choix contre l'avis du président qui a échoué
 function bilan() {
   G.phase = 'fin';
   const r = rang(), obj = G.obj, rt = ratio().r;
-  if (!G.objJuge) { G.objJuge = true; const w = G.objPoids || 1; bougerPres(r <= obj ? (4 + (r < G.objH ? 4 : 0)) * w : -(2 + (r - obj) * 3) * w); G.objs.forEach(o => bougerPres((etatObj(o) > 0 ? 5 : -5) * (o.w || 1))); if (G.effortHiver && r > obj) bougerPres(-5); if (G.prio !== prioPres() && pres0(r, obj)) bougerPres(-6); }
+  if (!G.objJuge) { G.objJuge = true; const w = G.objPoids || 1; bougerPres(r <= obj ? (4 + (r < G.objH ? 4 : 0)) * w : -(2 + (r - obj) * 3) * w); G.objs.forEach(o => bougerPres((etatObj(o) > 0 ? 5 : -5) * (o.w || 1))); if (G.effortHiver && r > obj) bougerPres(-5); }
   const effectif = G.squad.filter(J => !J.part).concat(G.pretes);
   const valFin = effectif.reduce((s, J) => s + valeur(J), 0);
   const ageM = avg(effectif.filter(J => !J.acad).map(J => J.age));
@@ -4006,7 +4004,7 @@ function bilan() {
     <div class="endcard ${verdict[2]}"><div class="ic">${verdict[2] ? '!' : '✓'}</div><h2>${verdict[0]}</h2><p>${verdict[1]}</p></div>
     <div class="grid2"><div class="metric"><b>${ord(r)}</b><span>Classement final (objectif : ${G.objH < obj ? ord(G.objH) + ' à ' + ord(obj) : ord(obj)})</span></div><div class="metric"><b>${R(pres)}</b><span>Confiance du président</span></div></div>
     <div class="sh"><h2 class="h2">Les objectifs</h2></div>
-    <p class="mini" style="margin:-4px 0 8px">Ta priorité : <b>${PRIOS[G.prio].nom}</b>${G.prio !== prioPres() ? ', contre l\'avis du président' : ''}.</p>
+    <p class="mini" style="margin:-4px 0 8px">Priorité du club : <b>${PRIOS[G.prio].nom}</b>.</p>
     <div class="panel lines"><div class="e"><span class="x">${objTxt()}${G.objPoids > 1 ? ' <span class="tag gold">×2</span>' : ''}${r < G.objH ? '<small class="pos">Au-dessus de la fourchette : bonus</small>' : ''}</span>${r <= obj ? '<span class="pos" style="font-weight:800">✓</span>' : '<span class="neg" style="font-weight:800">✗</span>'}</div>${G.objs.map(o => `<div class="e"><span class="x">${esc(o.txt)}${o.w > 1 ? ' <span class="tag gold">×2</span>' : ''}</span>${objIcone(etatObj(o))}</div>`).join('')}</div>
     <div class="panel" style="margin-top:10px"><b>Ton président était : ${P0.nom}</b><p class="mini" style="margin:4px 0 0">${P0.rev}</p></div>
     <div class="panel"><b>${esc(G.coach.nom)}</b> : qualité réelle ${starsH(G.coach.q, G.coach.q)} <span class="mini">(réputation ${starsH(G.coach.rep, G.coach.rep)})</span>${G.renvois ? `<p class="mini" style="margin:4px 0 0">${G.renvois} entraîneur${G.renvois > 1 ? 's' : ''} renvoyé${G.renvois > 1 ? 's' : ''} cette saison.</p>` : ''}</div>

@@ -12,10 +12,10 @@ Jeu de gestion où l'on incarne un scout de football. Les règles de référence
   (titulaires et remplaçants, point faible), l'âge moyen et les fins de contrat ; le pronostic du staff (les 12 équipes
   classées par force estimée, et une fourchette pour le club) ; les finances (revenus, salaires, ratio sur le plafond
   de 70 %, marge sous le plafond, valeur de l'effectif).
-- **Des objectifs moins rigides.** Tu choisis d'abord **une priorité** : les résultats, assainir les comptes ou
-  construire. Elle compte double au bilan, fixe l'enveloppe et la marge sur le classement. Le président a la sienne :
-  le contredire est permis, mais il s'en souvient si ça échoue. Le classement devient **une fourchette** (finir
-  au-dessus rapporte un bonus). En recrutement, un objectif est imposé par le président, tu choisis les deux autres.
+- **Le président fixe la priorité du club** (les résultats, assainir les comptes ou construire), selon son caractère, le
+  modèle du club et l'état des comptes. Elle compte double au bilan et fixe l'enveloppe et la marge sur le classement.
+  Le classement est **une fourchette**, que tu peux discuter (plus d'ambition contre plus d'argent, ou l'inverse) ;
+  finir au-dessus rapporte un bonus. En recrutement, deux objectifs sont imposés et **tu en proposes un**.
 
 ## Prototype v16 : le DS plus fin (décembre 2026)
 
