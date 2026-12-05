@@ -295,6 +295,12 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .fpcol{display:flex;flex-direction:column;align-items:center;gap:3px;width:48px;flex:none}
 .fpcol .fpb{min-width:44px;height:30px;font-size:14px}
 .fp2{font-size:10.5px;color:var(--muted);font-weight:700;letter-spacing:.03em}
+
+/* DS : liens, pile de fiches */
+.lk{background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;font-weight:inherit;text-decoration:underline;text-decoration-style:dotted;text-decoration-color:#84EDAF99;text-underline-offset:3px;cursor:pointer;text-align:left}
+.mback{background:none;border:0;color:var(--green);font:700 14px Inter,sans-serif;padding:0 0 8px;cursor:pointer}
+button.fpp{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
+.fpp .stars{font-size:10px;letter-spacing:0}
 </style>
 </head>
 <body>
@@ -2951,7 +2957,7 @@ function planHtml(C, onze) {
   const usés = new Set();
   const slot = p => { const i = C.plan.findIndex((x, k) => x.p === p && !pris.has(k)); if (i < 0) return null; pris.add(i); const sl = C.plan[i]; const o = onze ? onze.find(y => y.p === sl.p && y.role === sl.role && !usés.has(y)) : null; if (o) usés.add(o); return { ...sl, o }; };
   const rows = FORM[C.sys].map(r => r.map(slot));
-  return `<div class="fpitch">${rows.map(r => `<div class="fprow">${r.map(x => x ? `<div class="fpp"><span class="fpb ${LGN(x.p)}">${x.p}</span><span class="fpr">${x.o ? esc(x.o.J.nom.split(' ').pop()) : x.p === 'G' ? 'Gardien' : esc(x.role)}</span></div>` : '').join('')}</div>`).join('')}</div>`;
+  return `<div class="fpitch">${rows.map(r => `<div class="fprow">${r.map(x => x ? (x.o ? `<button class="fpp" data-j="${x.o.J.id}"><span class="fpb ${LGN(x.p)}">${x.p}</span><span class="fpr">${esc(x.o.J.nom.split(' ').pop())}</span>${niveauH(x.o.J)}</button>` : `<div class="fpp"><span class="fpb ${LGN(x.p)}">${x.p}</span><span class="fpr">${x.p === 'G' ? 'Gardien' : esc(x.role)}</span></div>`) : '').join('')}</div>`).join('')}</div>`;
 }
 const enPlace = C => C.plan.filter(x => x.p !== 'G').filter(x => G.squad.some(J => !J.pret && J.poste === x.p && fitRole(J, x.p, x.role) >= -2 && J.niv >= G.T0 - 6)).length;
 
@@ -3303,6 +3309,7 @@ function cadre(o) {
     : `${bl ? `<span class="crest" style="--c1:${bl[1]};--c2:${bl[2]}">${bl[0]}</span>` : '<span class="crest">DS</span>'}<div class="tmain"><b>${esc(o.titre || 'Directeur sportif')}</b>${o.sous ? `<span>${esc(o.sous)}</span>` : ''}</div>${G && G.phase === 'jeu' ? `<div class="money" title="Budget transferts">${mv(Math.max(0, G.budget))}</div>` : ''}`;
   if (o.back) $('bk').onclick = o.back;
   $('main').innerHTML = o.html; $('main').scrollTop = 0;
+  if (G) lierDans('#main');
   $('foot').innerHTML = o.foot || '';
   const nav = $('nav');
   if (o.nav) {
@@ -3311,8 +3318,60 @@ function cadre(o) {
     on('[data-tab]', d => { TAB = d.tab; hub(); });
   } else nav.hidden = true;
 }
-function modal(html) { $('ov').innerHTML = `<div class="ov" id="ovb"><div class="modal">${html}</div></div>`; $('ovb').onclick = e => { if (e.target.id === 'ovb') fermer(); }; }
-function fermer() { $('ov').innerHTML = ''; }
+/* une fiche peut en ouvrir une autre : « Retour » revient à la précédente, « Fermer » ferme tout */
+let MST = [], CUR = null;
+function lierDans(sel) {
+  document.querySelectorAll(`${sel} [data-j]`).forEach(b => b.onclick = ev => { ev.stopPropagation(); if (sel === '#ov') { if (CUR) MST.push(CUR); } else MST = []; ouvrirJ(+b.dataset.j); });
+  document.querySelectorAll(`${sel} [data-sc]`).forEach(b => b.onclick = ev => { ev.stopPropagation(); if (sel === '#ov') { if (CUR) MST.push(CUR); } else MST = []; ficheScout(+b.dataset.sc); });
+  document.querySelectorAll(`${sel} [data-coach]`).forEach(b => b.onclick = ev => { ev.stopPropagation(); if (sel === '#ov') { if (CUR) MST.push(CUR); } else MST = []; ficheCoach(); });
+}
+function modal(html) {
+  $('ov').innerHTML = `<div class="ov" id="ovb"><div class="modal">${MST.length ? '<button class="mback" id="mbk">‹ Retour</button>' : ''}${html}</div></div>`;
+  $('ovb').onclick = e => { if (e.target.id === 'ovb') fermer(); };
+  if ($('mbk')) $('mbk').onclick = () => { const f = MST.pop(); f(); };
+  lierDans('#ov');
+}
+function fermer() { $('ov').innerHTML = ''; MST = []; CUR = null; }
+const lienJ = J => `<button class="lk" data-j="${J.id}">${esc(nomc(J))}</button>`;
+const lienC = () => `<button class="lk" data-coach="1">${esc(G.coach.nom)}</button>`;
+const lienS = sc => `<button class="lk" data-sc="${sc.id}">${esc(sc.nom)}</button>`;
+/* tous les joueurs que le DS a croisés */
+function connus() { return G.squad.concat(G.pretes, G.vendus.map(v => v.J), G.rapports.map(r => r.J), G.recherches.flatMap(r => r.liste)); }
+const trouverJ = id => connus().find(J => J.id === id);
+function ouvrirJ(id) {
+  if (G.squad.some(J => J.id === id)) return ficheJ(id);
+  const rp = G.rapports.find(r => r.J.id === id); if (rp) return ficheRapport(rp.id);
+  if (trouverJ(id)) return ficheCible(id);
+}
+/* dans un texte (nouvelles, résumés), les noms de joueurs, de l'entraîneur et des scouts deviennent des liens */
+function lier(t) {
+  let h = esc(t);
+  const vus = new Set();
+  for (const J of connus()) { const n = esc(nomc(J)); if (vus.has(n) || !h.includes(n)) continue; vus.add(n); h = h.replace(n, lienJ(J)); }
+  if (G.coach && h.includes(esc(G.coach.nom))) h = h.replace(esc(G.coach.nom), lienC());
+  return h;
+}
+/* la même ligne joueur partout : poste, nom, âge, profil, statut, étoiles */
+function ligneP(J, o = {}) {
+  const sl = G.onze.find(x => x.J === J), p2 = (POSTE2[J.poste] || []).slice(0, 2);
+  return `<button class="lp eff" data-j="${J.id}">
+    <span class="fpcol"><span class="fpb ${LGN(J.poste)}">${J.poste}</span>${p2.length && !o.court ? `<span class="fp2">${p2.join(' ')}</span>` : ''}</span>
+    <span class="grow"><span class="nm">${sl ? '<b class="pos">★</b> ' : ''}${esc(nomc(J))}</span>
+      <span class="dt">${J.age} ans${J.poste !== 'G' ? ' · ' + esc(profilJ(J)) : ''}${sl ? ` · titulaire${sl.p !== J.poste ? ' en ' + sl.p : ''}` : ''}${J.inj ? ' · <span class="neg">blessé</span>' : ''}${!o.court && J.min ? ` · ${J.min} m.${J.buts ? ` ${J.buts} b.` : ''}` : ''}</span>
+      ${J.integ != null && !o.court ? `<span class="dt">Intégration : <b class="${integIdx(J.integ) >= 2 ? 'pos' : integIdx(J.integ) === 0 ? 'neg' : 'amb'}">${integTxt(J)}</b></span>` : ''}
+      ${o.court ? '' : `<span class="labels" style="margin-top:4px">${tagsJ(J)}</span>`}</span>${niveauH(J)}</button>`;
+}
+/* « À ce poste chez toi » : pour comparer avant d'acheter ou de vendre */
+function blocPoste(poste, J, estime) {
+  const js = G.squad.filter(x => x.poste === poste && !x.pret && x !== J).sort((a, b) => vu(b) - vu(a));
+  const role = roleVoulu(poste);
+  let rang = '';
+  if (estime != null) { const k = js.filter(x => vu(x) > estime).length + 1; rang = `D'après ses rapports, il serait ton <b>n°${k}</b> à ce poste.`; }
+  else if (G.squad.includes(J)) { const k = js.filter(x => vu(x) > vu(J)).length + 1; const apres = js[0]; rang = `Ton <b>n°${k}</b> à ce poste.${apres ? ` Sans lui, ${k === 1 ? 'le titulaire serait' : 'il reste'} ${lienJ(apres)} ${pal(vu(apres))}.` : ' Sans lui, personne à ce poste.'}`; }
+  return `<div class="sh" style="margin-top:12px"><h2 class="h2" style="font-size:20px">À ce poste chez toi</h2><span class="mini">${role ? `${esc(G.coach.nom.split(' ').pop())} veut : ${esc(role)}` : ''}</span></div>
+    ${rang ? `<p class="mini" style="margin:-4px 0 8px">${rang}</p>` : ''}
+    ${js.length ? js.slice(0, 4).map(x => ligneP(x, { court: true })).join('') : '<p class="mini">Personne.</p>'}`;
+}
 const jauge = (nom, v, sous, inv) => `<div class="gauge"><div class="row between"><b>${nom}</b><span class="cond" style="font-size:22px;color:${(inv ? 100 - v : v) < 35 ? 'var(--coral)' : (inv ? 100 - v : v) > 64 ? 'var(--green)' : 'var(--amber)'}">${R(v)}</span></div><div class="meter"><i style="left:0;width:${clamp(v, 0, 100)}%;background:${(inv ? 100 - v : v) < 35 ? 'var(--coral)' : (inv ? 100 - v : v) > 64 ? 'var(--green)' : 'var(--amber)'}"></i></div>${sous ? `<div class="mini">${sous}</div>` : ''}</div>`;
 const etoiles = n => starsH(n, n);
 const ligneJ = (J, extra) => `<button class="lp" data-j="${J.id}"><span class="ava s">${ini(J)}</span><span class="grow"><span class="nm">${esc(nomc(J))}</span><span class="dt">${J.age} ans · ${NOMPOSTE[J.poste]}${extra ? ' · ' + extra : ''}</span><span class="labels" style="margin-top:4px">${tagsJ(J)}</span></span>${pal(vu(J))}</button>`;
@@ -3534,7 +3593,7 @@ function hub() {
   brancher();
 }
 function brancher() {
-  on('[data-j]', d => ficheJ(+d.j));
+  on('[data-go]', d => { TAB = d.go; hub(); });
   on('[data-rp]', d => ficheRapport(+d.rp));
   on('[data-sc]', d => ficheScout(+d.sc));
   on('[data-of]', d => ficheOffre(+d.of));
@@ -3544,15 +3603,23 @@ function brancher() {
   on('[data-pq]', () => voirPourquoi());
   on('[data-vd]', d => voirVerdict(+d.vd));
 }
+/* la place d'un joueur à son poste, en une ligne */
+function ctxPoste(J) {
+  const js = G.squad.filter(x => x.poste === J.poste && !x.pret).sort((a, b) => vu(b) - vu(a));
+  const k = js.indexOf(J) + 1, apres = js.filter(x => x !== J)[0], titu = G.onze.some(o => o.J === J);
+  return `${titu ? 'Titulaire' : 'Remplaçant'} · n°${k} sur ${js.length} au poste${apres ? ` · sans lui : ${esc(nomc(apres))} ${pal(vu(apres))}` : ' · personne derrière'}`;
+}
 function ongletClub() {
   const rt = ratio(), C = G.coach, st = STEPS[G.step];
   const ouvert = st.t === 'sem';
-  const offres = G.offres.map(o => `<button class="tile mt" data-of="${o.id}"><span class="ava s">${ini(o.J)}</span><span class="grow"><span class="lab">${esc(o.club)} veut ${esc(nomc(o.J))}</span><span class="meta">Offre : <b>${mv(o.montant)}</b> · cote ${mv(valeur(o.J))}</span></span><span class="chev">›</span></button>`).join('');
+  const offres = G.offres.map(o => `<button class="tile mt" data-of="${o.id}"><span class="fpcol"><span class="fpb ${LGN(o.J.poste)}">${o.J.poste}</span></span><span class="grow"><span class="lab">${esc(nomc(o.J))} ${pal(vu(o.J))}</span><span class="meta">${ctxPoste(o.J)}</span><span class="meta">${esc(o.club)} offre <b>${mv(o.montant)}</b> · cote ${mv(valeur(o.J))}</span></span><span class="chev">›</span></button>`).join('');
+  const aTraiter = G.rapports.filter(r => r.etat === 'neuf').length;
   const news = G.journal.filter(n => n.step >= G.step - 1).slice(0, 6);
   return `
     <p class="kick">${esc(st.lab)}</p><h1 class="hd">Le club</h1>
     ${G.dernierMot ? `<div class="besoin"><small>${esc(G.dernierMot.qui)}</small><b>« ${esc(G.dernierMot.t)} »</b></div>` : ''}
-    ${offres ? `<div class="sh"><h2 class="h2">Offres pour tes joueurs</h2></div>${offres}` : ''}
+    ${aTraiter ? `<button class="tile hot" data-go="recrut"><span class="grow"><span class="lab">${aTraiter} rapport${aTraiter > 1 ? 's' : ''} à traiter</span><span class="meta">Dans Recrutement, rangés sous leurs demandes</span></span><span class="chev">›</span></button>` : ''}
+    ${offres ? `<div class="sh"><h2 class="h2">Offres pour tes joueurs</h2></div><p class="mini" style="margin:-4px 0 8px">Pour chacun : sa place à son poste, et qui le remplacerait.</p>${offres}` : ''}
     <div class="sh"><h2 class="h2">Les objectifs</h2></div>
     <p class="mini" style="margin:-4px 0 8px">Priorité fixée par le président : <b>${PRIOS[G.prio].nom}</b>. Elle compte double.</p>
     <div class="panel lines"><div class="e"><span class="x">${objTxt()}${G.objPoids > 1 ? ' <span class="tag gold">×2</span>' : ''}<small>Tu es ${ord(rang())}</small></span>${rang() <= G.obj ? '<span class="pos" style="font-weight:800">✓</span>' : '<span class="neg" style="font-weight:800">✗</span>'}</div>${G.objs.map(o => `<div class="e"><span class="x">${esc(o.txt)}${o.w > 1 ? ' <span class="tag gold">×2</span>' : o.toi ? ' <span class="tag">le tien</span>' : ''}<small>${esc(o.sous)}</small></span>${objIcone(etatObj(o))}</div>`).join('')}</div>
@@ -3560,11 +3627,7 @@ function ongletClub() {
     ${budgetsHtml()}
     <div class="sh"><h2 class="h2">Le climat</h2></div>
     ${climatHtml()}
-    <div class="sh"><h2 class="h2">Le staff</h2></div>
-    <div class="panel"><div class="row between"><b>${esc(C.nom)}</b><span class="tag">${C.sys} · ${PRINCIPES[C.pr].nom}</span></div><p class="mini" style="margin:6px 0 8px">${C.caractere} · préfère ${C.pref === 'aucune' ? 'le meilleur' : 'les ' + C.pref}</p>${planHtml(C)}
-    <p class="mini" style="margin:6px 0 0">${Object.keys(STAFF).map(k => `${G.staff[k] ? '✓' : '✗'} ${STAFF[k].nom}`).join(' · ')}</p>
-    <p class="mini" style="margin:6px 0 0">Académie : ${['minimum', 'renforcée', 'priorité'][G.acad]} · ${G.chantier ? (G.chantierFait ? 'centre d\'entraînement livré' : 'centre d\'entraînement en travaux') : 'pas de chantier'}</p></div>
-    ${news.length ? `<div class="sh"><h2 class="h2">Dernières nouvelles</h2></div><div class="panel lines">${news.map(n => `<div class="e"><span class="x ${n.c || ''}">${esc(n.t)}</span></div>`).join('')}</div>` : ''}
+    ${news.length ? `<div class="sh"><h2 class="h2">Dernières nouvelles</h2></div><div class="panel lines">${news.map(n => `<div class="e"><span class="x ${n.c || ''}">${lier(n.t)}</span></div>`).join('')}</div>` : ''}
     <p class="mini" style="margin-top:12px">${ouvert ? 'Le mercato est ouvert : tu peux acheter, vendre et prêter.' : 'Mercato fermé : les achats reprennent en janvier. Tes scouts continuent de travailler.'}</p>`;
 }
 const ORDRE = ['G', 'DD', 'DC', 'DG', 'MC', 'MOC', 'AD', 'AG', 'BU'];
@@ -3573,35 +3636,35 @@ function ongletEffectif() {
   const ou = new Map(onze.map(o => [o.J.id, o]));
   const liste = G.squad.filter(J => !J.pret).sort((a, b) => ORDRE.indexOf(a.poste) - ORDRE.indexOf(b.poste) || ou.has(b.id) - ou.has(a.id) || vu(b) - vu(a));
   return `
-    <p class="kick">Composé par ${esc(G.coach.nom)}</p><h1 class="hd">L'effectif</h1>
+    <p class="kick">Composé par ${lienC()}</p><h1 class="hd">L'effectif</h1>
     <p class="sub">${liste.length} joueurs. L'entraîneur fait l'équipe, pas toi : <b class="pos">★</b> marque ses titulaires. Les étoiles sont l'avis de ton staff, à l'échelle de ton club.</p>
-    <details class="more" style="margin-bottom:10px"><summary>Son onze : ${G.coach.sys} · ${PRINCIPES[G.coach.pr].nom}</summary><div class="in">${planHtml(G.coach, onze)}<p class="mini" style="margin-top:8px">Adéquation au jeu ${pct(fx.A - 1)} · cohésion ${pct(fx.C - 1)} · moral ${pct(fx.M - 1)}</p></div></details>
-    ${liste.map(J => { const o = ou.get(J.id), p2 = (POSTE2[J.poste] || []).slice(0, 2); return `<button class="lp eff" data-j="${J.id}">
-      <span class="fpcol"><span class="fpb ${LGN(J.poste)}">${J.poste}</span>${p2.length ? `<span class="fp2">${p2.join(' ')}</span>` : ''}</span>
-      <span class="grow"><span class="nm">${o ? '<b class="pos">★</b> ' : ''}${esc(nomc(J))}</span>
-        <span class="dt">${J.age} ans${J.poste !== 'G' ? ' · ' + esc(profilJ(J)) : ''}${o ? ` · titulaire${o.p !== J.poste ? ' en ' + o.p : ''}` : ''}${J.min ? ` · ${J.min} m.${J.buts ? ` ${J.buts} b.` : ''}` : ''}</span>
-        ${J.integ != null ? `<span class="dt">Intégration : <b class="${integIdx(J.integ) >= 2 ? 'pos' : integIdx(J.integ) === 0 ? 'neg' : 'amb'}">${integTxt(J)}</b></span>` : ''}
-        <span class="labels" style="margin-top:4px">${tagsJ(J)}</span></span>${niveauH(J)}</button>`; }).join('')}
-    ${G.pretes.length ? `<div class="sh"><h2 class="h2">Prêtés</h2></div>${G.pretes.map(J => `<div class="panel"><b>${esc(nomc(J))}</b> <span class="mini">${J.age} ans · ${J.poste} · prêté à ${esc(J.pretClub)}</span></div>`).join('')}` : ''}`;
+    <div class="panel"><div class="row between"><span><span class="mini">Entraîneur</span><b style="display:block">${lienC()}</b></span><span class="tag">${G.coach.sys} · ${PRINCIPES[G.coach.pr].nom}</span></div>
+      <p class="mini" style="margin:6px 0 0">Ta relation : <b>${CLIMAT[3][2][climIdx(G.rel)].toLowerCase()}</b> · staff : ${Object.keys(STAFF).filter(k => G.staff[k]).map(k => STAFF[k].nom.toLowerCase()).join(', ') || 'aucun'} · académie ${['minimum', 'renforcée', 'priorité'][G.acad]}${G.chantier ? (G.chantierFait ? ' · centre d\'entraînement livré' : ' · centre en travaux') : ''}</p></div>
+    <details class="more" style="margin-bottom:10px" open><summary>Son onze : ${G.coach.sys} · ${PRINCIPES[G.coach.pr].nom}</summary><div class="in">${planHtml(G.coach, onze)}<p class="mini" style="margin-top:8px">Adéquation au jeu ${pct(fx.A - 1)} · cohésion ${pct(fx.C - 1)} · moral ${pct(fx.M - 1)}</p></div></details>
+    ${liste.map(J => ligneP(J)).join('')}
+    ${G.pretes.length ? `<div class="sh"><h2 class="h2">Prêtés</h2></div>${G.pretes.map(J => `<div class="panel"><b>${lienJ(J)}</b> <span class="mini">${J.age} ans · ${J.poste} · prêté à ${esc(J.pretClub)}</span></div>`).join('')}` : ''}`;
+}
+const nNeufs = r => G.rapports.filter(x => x.rech === r.id && x.etat === 'neuf').length;
+function carteDemande(r) {
+  const rps = G.rapports.filter(x => x.rech === r.id), enCours = rps.filter(x => ['neuf', 'offre', 'avis'].includes(x.etat)), faits = rps.filter(x => !enCours.includes(x));
+  return `<div class="panel ${nNeufs(r) ? 'on' : ''}"><div class="row between" style="align-items:flex-start;gap:10px"><span class="fpb ${LGN(r.poste)}" style="flex:none">${r.poste}</span><span class="grow"><b>${esc(PROFILS[r.profil])}</b><span class="mini" style="display:block">${esc(roleVoulu(r.poste) || NOMPOSTE[r.poste])} · ${mv(r.max)} maximum · ${rps.length} rapport${rps.length > 1 ? 's' : ''}</span></span>${!r.actif ? '<span class="tag gray">Fermée</span>' : r.prio === 'haute' ? '<span class="tag gold">Prioritaire</span>' : ''}</div>
+    ${enCours.map(carteRapport).join('')}
+    ${faits.length ? `<details class="more"><summary>Traités (${faits.length})</summary><div class="in">${faits.map(carteRapport).join('')}</div></details>` : ''}
+    ${r.actif ? `<div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" data-ld="${r.id}">Liste data (${r.liste.length})</button><button class="btn sm sec" data-stoprech="${r.id}">Fermer</button></div>` : ''}</div>`;
 }
 function ongletRecrut() {
-  const neufs = G.rapports.filter(r => r.etat === 'neuf' || r.etat === 'offre' || r.etat === 'avis');
-  const vieux = G.rapports.filter(r => !neufs.includes(r)).slice(0, 8);
   return `
     <p class="kick">Ta cellule</p><h1 class="hd">Recrutement</h1>
-    <p class="sub">Tu écris les demandes. La cellule data en tire des noms ; tes scouts vont les voir dans leur zone, et ramènent aussi des joueurs de leur réseau. Tu peux envoyer un scout voir un nom précis.</p>
+    <p class="sub">Tu écris les demandes. La cellule data en tire des noms ; tes scouts vont les voir dans leur zone, et ramènent aussi des joueurs de leur réseau. Les rapports arrivent sous leur demande.</p>
     <div class="sh"><h2 class="h2">Tes demandes</h2><span class="mini">${G.recherches.filter(r => r.actif).length}/5 ouvertes</span></div>
-    ${G.recherches.filter(r => r.actif).map(r => { const nr = G.rapports.filter(x => x.rech === r.id).length; return `<div class="panel"><div class="row between" style="align-items:flex-start;gap:10px"><span class="fpb ${LGN(r.poste)}" style="flex:none">${r.poste}</span><span class="grow"><b>${esc(PROFILS[r.profil])}</b><span class="mini" style="display:block">${esc(roleVoulu(r.poste) || NOMPOSTE[r.poste])} · ${mv(r.max)} maximum · ${nr} rapport${nr > 1 ? 's' : ''}</span></span>${r.prio === 'haute' ? '<span class="tag gold">Prioritaire</span>' : ''}</div>
-      <div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" data-ld="${r.id}">Liste data (${r.liste.length})</button><button class="btn sm sec" data-stoprech="${r.id}">Fermer</button></div></div>`; }).join('') || '<p class="mini">Aucune demande ouverte. Tes scouts n\'ont rien à chercher.</p>'}
+    ${G.recherches.filter(r => r.actif).sort((a, b) => nNeufs(b) - nNeufs(a)).map(carteDemande).join('') || '<p class="mini">Aucune demande ouverte. Tes scouts n\'ont rien à chercher.</p>'}
     <div class="row" style="margin:6px 0 4px"><button class="btn sec" data-newr="1" ${G.recherches.filter(r => r.actif).length >= 5 ? 'disabled' : ''}>Nouvelle demande</button></div>
     <div class="sh"><h2 class="h2">Tes scouts</h2></div>
     <p class="mini" style="margin:-4px 0 8px">Ils ont des notes cachées, comme les joueurs. Tu les découvres en comparant leurs rapports au vrai niveau des recrues, un mois après leur arrivée.</p>
     ${G.scouts.map(s => { const pv = precVue(s), bv = biaisVus(s); const c = s.cibles[0]; return `<button class="tile" data-sc="${s.id}"><span class="ava s">${esc(s.nom.split(' ').map(x => x[0]).join(''))}</span><span class="grow"><span class="lab">${esc(s.nom)}</span><span class="meta">Sa zone : ${esc(LIGUES[s.zone].nom)}</span><span class="meta">Précision ${pv.txt}${bv.length ? ' · ' + bv.map(b => `${BIAIS[b.k].nom}${b.conf ? ' ✓' : ' ?'}`).join(' · ') : ' · biais inconnu'}</span><span class="meta amb">${c ? `Va voir ${esc(nomc(c.J))}${s.cibles.length > 1 ? ` (+${s.cibles.length - 1})` : ''}` : G.recherches.some(r => r.actif) ? 'Sur tes demandes ouvertes' : 'Sans demande'}</span></span><span class="chev">›</span></button>`; }).join('')}
     ${listeCoach()}
     ${G.verdicts.length ? `<div class="sh"><h2 class="h2">Verdicts du staff</h2></div>${G.verdicts.map((v, i) => `<button class="tile hot" data-vd="${i}"><span class="ava s">${ini(v.J)}</span><span class="grow"><span class="lab">${esc(nomc(v.J))} : ${pal(v.J.verdict)}</span><span class="meta">${v.lignes.map(l => `${esc(l.s.nom.split(' ')[0])} : ${ecartTxt(l.e)}`).join(' · ') || 'recruté sans rapport'}</span></span><span class="chev">›</span></button>`).join('')}` : ''}
-    <div class="sh"><h2 class="h2">Rapports</h2></div>
-    ${neufs.length ? neufs.map(carteRapport).join('') : '<p class="mini">Aucun rapport en attente. Chaque scout rend un rapport par semaine pendant le mercato, un par mois en saison, sur tes demandes ouvertes.</p>'}
-    ${vieux.length ? `<details class="more"><summary>Rapports traités (${G.rapports.length - neufs.length})</summary><div class="in">${vieux.map(carteRapport).join('')}</div></details>` : ''}`;
+    ${G.recherches.some(r => !r.actif) ? `<details class="more"><summary>Demandes fermées (${G.recherches.filter(r => !r.actif).length})</summary><div class="in">${G.recherches.filter(r => !r.actif).map(carteDemande).join('')}</div></details>` : ''}`;
 }
 function listeCoach() {
   const sl = G.coach.plan.filter(x => x.p !== 'G'), vus = new Set();
@@ -3620,7 +3683,7 @@ function listeCoach() {
 function carteRapport(rp) {
   const J = rp.J, a = rp.avis[0], s = G.scouts[a.sid];
   const et = { neuf: '', offre: '<span class="tag gold">Offre envoyée</span>', avis: '<span class="tag gray">2e avis demandé</span>', signe: '<span class="tag">Signé</span>', refuse: '<span class="tag gray">Écarté</span>', perdu: '<span class="tag red">Perdu</span>' }[rp.etat];
-  return `<button class="tile ${rp.etat === 'neuf' ? 'hot' : ''}" data-rp="${rp.id}"><span class="ava s">${ini(J)}</span><span class="grow"><span class="lab">${esc(nomc(J))} · ${J.age} ans</span><span class="meta">${NOMPOSTE[J.poste]} · ${esc(J.club)} · cote ${mv(J.cote)}</span><span class="meta">${rp.origine === 'reseau' ? `<b class="pos">Hors liste</b> : du réseau de ${esc(G.scouts[rp.sid].nom.split(' ')[0])}` : rp.origine === 'demande' ? 'Le nom que tu as demandé' : 'Liste data'}</span><span class="meta">${rp.avis.map(x => `${esc(G.scouts[x.sid].nom.split(' ')[0])} : <b>${estTxt(x)}</b>`).join(' · ')} · ${esc(a.reco)}</span>${et ? `<span class="labels" style="margin-top:4px">${et}</span>` : ''}</span><span class="chev">›</span></button>`;
+  return `<button class="tile ${rp.etat === 'neuf' ? 'hot' : ''}" data-rp="${rp.id}" style="margin-top:8px"><span class="fpcol"><span class="fpb ${LGN(J.poste)}">${J.poste}</span></span><span class="grow"><span class="lab">${esc(nomc(J))} · ${J.age} ans</span><span class="meta">${esc(J.club)} · cote ${mv(J.cote)}</span><span class="meta">${rp.origine === 'reseau' ? `<b class="pos">Hors liste</b> : du réseau de ${esc(G.scouts[rp.sid].nom.split(' ')[0])}` : rp.origine === 'demande' ? 'Le nom que tu as demandé' : 'Liste data'}</span><span class="meta">${rp.avis.map(x => `${esc(G.scouts[x.sid].nom.split(' ')[0])} : <b>${estTxt(x)}</b>`).join(' · ')} · ${esc(a.reco)}</span>${et ? `<span class="labels" style="margin-top:4px">${et}</span>` : ''}</span><span class="chev">›</span></button>`;
 }
 function ongletSaison() {
   const cl = classement(), rs = G.resultats.slice(-6).reverse();
@@ -3630,12 +3693,14 @@ function ongletSaison() {
     <div class="panel scroll"><table><tr><th>#</th><th>Club</th><th class="n">J</th><th class="n">Diff</th><th class="n">Pts</th></tr>
     ${cl.map((t, i) => `<tr style="${t.us ? 'color:var(--green);font-weight:800' : ''}${i + 1 === G.obj ? ';border-bottom:2px dashed var(--amber)' : ''}"><td>${i + 1}</td><td>${esc(t.nom)}</td><td class="n">${t.j}</td><td class="n">${t.bp - t.bc > 0 ? '+' : ''}${t.bp - t.bc}</td><td class="n">${t.pts}</td></tr>`).join('')}</table>
     <p class="mini" style="margin-top:6px">Pointillés : la place visée par le président.</p></div>
+    ${G.squad.some(J => J.buts || J.pd) ? `<div class="sh"><h2 class="h2">Tes décisifs</h2></div><div class="panel lines">${G.squad.filter(J => J.buts || J.pd).sort((a, b) => (b.buts * 2 + b.pd) - (a.buts * 2 + a.pd)).slice(0, 4).map(J => `<div class="e"><span class="fpb ${LGN(J.poste)}" style="min-width:36px">${J.poste}</span><span class="x">${lienJ(J)}</span><span class="mini">${J.buts} but${J.buts > 1 ? 's' : ''} · ${J.pd} passe${J.pd > 1 ? 's' : ''}</span></div>`).join('')}</div>` : ''}
     ${rs.length ? `<div class="sh"><h2 class="h2">Derniers matchs</h2></div><div class="panel lines">${rs.map(r => `<div class="e"><span class="d">J${r.j}</span><span class="x">${r.dom ? 'contre' : 'chez'} ${esc(r.adv)}</span><span class="dl ${r.bp > r.bc ? 'p' : r.bp === r.bc ? 'z' : 'm'}">${r.bp}–${r.bc}</span></div>`).join('')}</div>` : '<p class="mini">Le championnat commence mi-août (semaine 6 du mercato).</p>'}`;
 }
 
 /* ---------- fiches ---------- */
 function ficheJ(id) {
   const J = G.squad.find(x => x.id === id); if (!J) return;
+  CUR = () => ficheJ(id);
   const ouvert = STEPS[G.step].t === 'sem';
   const sl = G.onze.find(o => o.J === J), titu = !!sl;
   const role = sl ? sl.role : roleVoulu(J.poste), f = role ? fitRole(J, sl ? sl.p : J.poste, role) : -99;
@@ -3653,13 +3718,14 @@ function ficheJ(id) {
       ${niveauConnu(J).txt ? '' : `<div class="lines" style="margin-top:6px">${fam.map(([nm, v]) => `<div class="e" style="min-height:36px;padding:6px 0"><span class="x" style="font-size:15px">${nm}</span>${pal(v)}</div>`).join('')}</div>`}
       <p style="margin:8px 0 0">${ql.forts.map(q => `<span class="tag">+ ${q}</span>`).join(' ')} ${ql.faibles.map(q => `<span class="tag red">− ${q}</span>`).join(' ')} <span class="tag gray">${esc(J.car)}</span></p></div>
     <div class="grid2">
-      <div class="metric"><b style="font-size:20px">${plans}</b><span>Pour ${esc(G.coach.nom.split(' ').pop())}${role ? ` · ${fitTxt(f)}` : ''}</span></div>
+      <div class="metric"><b style="font-size:20px">${plans}</b><span>Pour ${lienC()}${role ? ` · ${fitTxt(f)}` : ''}</span></div>
       <div class="metric"><b style="font-size:20px">${forme}</b><span>Moral${J.integ != null ? ` · intégration : ${integTxt(J).toLowerCase()}` : ''}</span></div>
       <div class="metric"><b style="font-size:20px">${J.min} · ${J.buts} · ${J.pd}</b><span>Matchs · buts · passes déc.</span></div>
       <div class="metric"><b style="font-size:20px">${mv(valeur(J))}</b><span>Valeur · ${mv(J.sal)}/an · ${J.contrat} an${J.contrat > 1 ? 's' : ''}</span></div>
     </div>
     ${traj ? `<p class="mini" style="margin-top:8px">Cette saison : <b class="${traj === 'Stagne' ? 'amb' : 'pos'}">${traj}</b>. Le potentiel en étoiles pâles se précise à mesure que ton staff le voit travailler.</p>` : ''}
-    ${J.avis ? `<p class="mini" style="margin-top:8px">Recruté sur les rapports de ${J.avis.map(a => esc(G.scouts[a.sid].nom)).join(' et ') || 'personne'}.</p>` : ''}
+    ${J.avis ? `<p class="mini" style="margin-top:8px">Recruté sur les rapports de ${J.avis.map(a => lienS(G.scouts[a.sid])).join(' et ') || 'personne'}.</p>` : ''}
+    ${blocPoste(J.poste, J)}
     <div class="stick"><div class="row wrap">
       ${ouvert ? `<button class="btn sm sec" id="vt">${J.enVente ? 'Retirer de la vente' : 'Mettre en vente'}</button>` : ''}
       ${ouvert && J.age <= 22 && !titu ? '<button class="btn sm sec" id="pr">Prêter pour qu\'il joue</button>' : ''}
@@ -3672,6 +3738,7 @@ function ficheJ(id) {
   };
 }
 function ficheScout(i) {
+  CUR = () => ficheScout(i);
   const s = G.scouts[i], pv = precVue(s), bv = biaisVus(s);
   const rps = G.rapports.filter(r => r.avis.some(a => a.sid === i));
   modal(`<h2>${esc(s.nom)}</h2><p class="mini">${esc(s.cv)} · ${esc(NATS[s.nat].pays.replace(/^(la |le |l'|les )/, ''))}</p>
@@ -3679,7 +3746,8 @@ function ficheScout(i) {
     <p><b>Ses biais</b></p>
     ${bv.length ? bv.map(b => `<p class="${b.conf ? 'pos' : ''}">${BIAIS[b.k].nom} ${b.conf ? '✓ confirmé' : '? soupçonné'}</p>`).join('') : '<p class="mini">Rien de visible pour l\'instant. Chaque recrue vérifiée par le staff te dira s\'il se trompe, et dans quel sens.</p>'}
     ${s.err.length ? `<p style="margin-top:10px"><b>Ses écarts</b></p><div class="lines">${s.err.map(e => `<div class="e"><span class="x">${esc(e.J)}</span><span class="dl ${ecartC(e.e)}">${ecartTxt(e.e)}</span></div>`).join('')}</div>` : ''}
-    <p class="mini" style="margin-top:10px">${rps.length} rapport${rps.length > 1 ? 's' : ''} rendu${rps.length > 1 ? 's' : ''} cette saison.</p>
+    <p class="mini" style="margin-top:10px">Sa zone : ${esc(LIGUES[s.zone].nom)}. ${rps.length} rapport${rps.length > 1 ? 's' : ''} rendu${rps.length > 1 ? 's' : ''} cette saison${rps.length ? ' :' : '.'}</p>
+    ${rps.slice(0, 6).map(r => `<div class="e" style="padding:4px 0"><span class="fpb ${LGN(r.J.poste)}" style="min-width:34px;height:22px;font-size:11px">${r.J.poste}</span> ${lienJ(r.J)} <span class="mini">${estTxt(r.avis.find(a => a.sid === i))}</span></div>`).join('')}
     <div class="stick"><button class="btn" id="ok">Fermer</button></div>`);
   $('ok').onclick = fermer;
 }
@@ -3710,12 +3778,13 @@ function nouvelleRecherche(po) {
   draw();
 }
 function ficheListe(id) {
+  CUR = () => ficheListe(id);
   const r = G.recherches.find(x => x.id === id);
   const qui = J => G.scouts.find(x => x.cibles.some(c => c.J === J));
   const draw = () => {
     modal(`<p class="kick" style="margin:0">Cellule data</p><h2 style="margin-top:2px">${esc(demTxt(r))}</h2>
       <p class="mini">Des noms sortis des stats, à ${mv(r.max)} maximum. ${G.staff.data ? 'Ton analyste data affine les profils.' : 'Sans analyste data, le profil annoncé est souvent faux.'} Les étoiles, seuls tes scouts peuvent les donner.</p>
-      ${r.liste.map(J => { const vu_ = r.vus[J.id], sc = qui(J); return `<div class="panel"><div class="row between" style="gap:8px"><span class="grow"><b>${esc(nomc(J))}</b><span class="mini" style="display:block">${J.age} ans · ${esc(J.club)} (${esc(LIGUES[J.lg].nom)})</span><span class="mini" style="display:block">${esc(J.dataStats)} · profil data : ${esc(J.dataProf)}</span><span class="mini" style="display:block">Cote ${mv(J.cote)}${J.demande > r.max ? ' · <span class="amb">au-dessus de ton prix</span>' : ''}</span></span>
+      ${r.liste.map(J => { const vu_ = r.vus[J.id], sc = qui(J); return `<div class="panel"><div class="row between" style="gap:8px"><span class="grow"><b>${lienJ(J)}</b><span class="mini" style="display:block">${J.age} ans · ${esc(J.club)} (${esc(LIGUES[J.lg].nom)})</span><span class="mini" style="display:block">${esc(J.dataStats)} · profil data : ${esc(J.dataProf)}</span><span class="mini" style="display:block">Cote ${mv(J.cote)}${J.demande > r.max ? ' · <span class="amb">au-dessus de ton prix</span>' : ''}</span></span>
         ${vu_ ? '<span class="tag">Rapport rendu</span>' : sc ? `<span class="tag gold">${esc(sc.nom.split(' ')[0])} y va</span>` : ''}</div>
         ${!vu_ && !sc ? `<div class="row wrap" style="gap:6px;margin-top:8px"><span class="mini" style="align-self:center">Envoyer :</span>${G.scouts.map(x => `<button class="chip" data-env="${J.id}:${x.id}">${esc(x.nom.split(' ')[0])}${x.zone === J.lg ? ' ★' : ''}</button>`).join('')}</div>` : ''}</div>`; }).join('')}
       <p class="mini">★ : le championnat que ce scout connaît. Il y sera plus précis.</p>
@@ -3727,6 +3796,7 @@ function ficheListe(id) {
   draw();
 }
 function ficheRapport(id) {
+  CUR = () => ficheRapport(id);
   const rp = G.rapports.find(r => r.id === id), J = rp.J, ouvert = STEPS[G.step].t === 'sem';
   const o = rp.offreDraft || { m: 1, ans: 4, promesse: false, sal: false };
   const draw = () => {
@@ -3734,7 +3804,7 @@ function ficheRapport(id) {
     const p = proba(rp, off);
     const autres = G.scouts.filter(s => !rp.avis.some(a => a.sid === s.id));
     modal(`<h2>${esc(nomc(J))}</h2><p class="mini">${J.age} ans · ${NOMPOSTE[J.poste]} · ${esc(J.club)} (${esc(LIGUES[J.lg].nom)}) · cote ${mv(J.cote)}</p>
-      ${rp.avis.map(a => { const s = G.scouts[a.sid]; return `<div class="panel" style="margin-top:10px"><div class="row between"><b>Rapport de ${esc(s.nom)}</b><span class="tag gold">${esc(a.reco)}</span></div>
+      ${rp.avis.map(a => { const s = G.scouts[a.sid]; return `<div class="panel" style="margin-top:10px"><div class="row between"><b>Rapport de ${lienS(s)}</b><span class="tag gold">${esc(a.reco)}</span></div>
         <div style="margin-top:8px"><span class="big" style="font-size:32px">${estTxt(a)}</span><div class="mini">niveau selon lui (pleines : sûr, pâles : possible)${a.potE ? ` · à son sommet : <b>${palR(a.potE - marge(a.sid), a.potE + marge(a.sid))}</b>` : ''}</div>
         </div>
         <button class="link" data-mt="${a.sid}">▶ Voir les extraits vidéo qu'il t'envoie</button>
@@ -3742,6 +3812,7 @@ function ficheRapport(id) {
         ${a.ql ? `<p style="margin:6px 0 0">${a.ql.forts.map(q => `<span class="tag">+ ${q}</span>`).join(' ')} ${a.ql.faibles.map(q => `<span class="tag red">− ${q}</span>`).join(' ')}</p>` : ''}
         <p class="hand" style="margin:8px 0 0">${a.phrases.map(esc).join(' ')}</p></div>`; }).join('')}
       ${rp.avis.length > 1 ? `<p class="mini">${Math.abs(rp.avis[0].est - rp.avis[1].est) > 5 ? 'Tes deux scouts ne sont pas d\'accord.' : 'Tes deux scouts disent à peu près la même chose.'}</p>` : ''}
+      ${blocPoste(J.poste, J, avg(rp.avis.map(a => a.est)))}
       ${rp.etat === 'neuf' ? (ouvert ? `
         <p style="margin-top:10px"><b>Ton offre</b> · l'agent demande ${mv(J.demande)}, salaire ${mv(J.salD)} par an</p>
         <div class="seg c3">${[[0.85, 'Basse'], [1, 'Le prix'], [1.15, 'Au-dessus']].map(([m, l]) => `<button class="${o.m === m ? 'on' : ''}" data-m="${m}">${l}<small>${mv(J.demande * m)}</small></button>`).join('')}</div>
@@ -3767,14 +3838,50 @@ function ficheRapport(id) {
   rp.offreDraft = o;
   draw();
 }
+function ficheCible(id) {
+  CUR = () => ficheCible(id);
+  const J = trouverJ(id), r = G.recherches.find(x => x.liste.includes(J)), v = G.vendus.find(x => x.J === J);
+  if (v) { modal(`<h2>${esc(nomc(J))}</h2><p class="mini">${J.age} ans · ${NOMPOSTE[J.poste]} · vendu pour ${mv(v.montant)}${J.club ? ' à ' + esc(J.club) : ''}.</p><div class="stick"><button class="btn" id="ok">Fermer</button></div>`); $('ok').onclick = fermer; return; }
+  const sc = G.scouts.find(x => x.cibles.some(c => c.J === J));
+  modal(`<p class="kick" style="margin:0">${r ? 'Liste de la cellule data' : 'Joueur suivi'}</p><h2 style="margin-top:2px">${esc(nomc(J))}</h2>
+    <p class="mini">${J.age} ans · ${NOMPOSTE[J.poste]} · ${esc(J.club)} (${esc(LIGUES[J.lg].nom)}) · cote ${mv(J.cote)}</p>
+    <div class="panel"><b>Ce que disent les stats</b><p class="mini" style="margin:4px 0 0">${esc(J.dataStats || '')}${J.dataProf ? ` · profil data : ${esc(J.dataProf)}` : ''}</p>
+      <p class="mini" style="margin:6px 0 0">Aucun rapport de scout pour l'instant : pas d'étoiles. ${sc ? `${lienS(sc)} doit aller le voir.` : ''}</p></div>
+    ${r && r.actif && !sc && !r.vus[J.id] ? `<div class="row wrap" style="gap:6px;margin-top:4px"><span class="mini" style="align-self:center">Envoyer :</span>${G.scouts.map(x => `<button class="chip" data-env="${x.id}">${esc(x.nom.split(' ')[0])}${x.zone === J.lg ? ' ★' : ''}</button>`).join('')}</div>` : ''}
+    ${blocPoste(J.poste, J)}
+    <div class="stick"><button class="btn" id="ok">Fermer</button></div>`);
+  $('ok').onclick = fermer;
+  on('#ov [data-env]', d => { G.scouts[+d.env].cibles.push({ rid: r.id, J }); ficheCible(id); });
+}
+/* l'entraîneur : ce qu'il veut, et ce qu'on commence à voir de sa vraie qualité */
+function ficheCoach() {
+  CUR = ficheCoach;
+  const C = G.coach, onze = G.onze.length ? G.onze : composer(), n = G.resultats.length;
+  const k = Math.min(1, n / 14), c = C.rep + (C.q - C.rep) * k, w = Math.max(0.5, 1.5 - n * 0.07);
+  const pr = G.prono ? G.prono.r : null, r = rang();
+  const lecture = n < 3 ? 'Trop tôt pour juger : il faut quelques matchs.' : pr ? (r <= pr - 2 ? 'Son équipe joue au-dessus de ce que vaut l\'effectif.' : r >= pr + 2 ? 'Son équipe joue en dessous de ce que vaut l\'effectif.' : 'Son équipe joue à peu près ce que vaut l\'effectif.') : '';
+  const jeunes = G.squad.filter(J => J.age <= 23 && J.niv0 != null), prog = jeunes.length ? avg(jeunes.map(J => J.niv - J.niv0)) : 0;
+  modal(`<p class="kick" style="margin:0">Entraîneur</p><h2 style="margin-top:2px">${esc(C.nom)}, ${C.age} ans</h2>
+    <p class="mini">${C.caractere} · préfère ${C.pref === 'aucune' ? 'le meilleur, quel que soit l\'âge' : 'les ' + C.pref} · ${mv(C.sal)} par an</p>
+    <div class="grid2" style="margin:10px 0"><div class="metric"><b>${starsH(C.rep, C.rep)}</b><span>Réputation</span></div><div class="metric"><b>${starsH(clamp(c - w, 0, 5), clamp(c + w, 0, 5))}</b><span>Sa vraie qualité, d'après ce que tu vois</span></div></div>
+    <p class="mini">${lecture}${n >= 3 && jeunes.length ? ` Les jeunes ${prog >= 1 ? 'progressent bien avec lui' : prog >= 0.3 ? 'progressent un peu' : 'ne progressent pas'}.` : ''} Ta relation avec lui : <b>${CLIMAT[3][2][climIdx(G.rel)].toLowerCase()}</b>.</p>
+    <div class="sh"><h2 class="h2" style="font-size:20px">${C.sys} · ${PRINCIPES[C.pr].nom}</h2></div>
+    <p class="mini" style="margin:-4px 0 8px">${PRINCIPES[C.pr].desc}</p>
+    ${planHtml(C, onze)}
+    <p class="hand" style="margin-top:10px">« ${esc(C.mot)} »</p>
+    <div class="stick"><button class="btn" id="ok">Fermer</button></div>`);
+  $('ok').onclick = fermer;
+}
 function ficheOffre(id) {
+  CUR = () => ficheOffre(id);
   const of = G.offres.find(o => o.id === id), J = of.J;
   const titu = G.onze.some(o => o.J === J);
-  modal(`<h2>${esc(of.club)} veut ${esc(nomc(J))}</h2>
+  modal(`<h2>${esc(of.club)} veut ${lienJ(J)}</h2>
     <p class="mini">${J.age} ans · ${NOMPOSTE[J.poste]} · niveau ${pal(vu(J))} · cote ${mv(valeur(J))} · ${J.contrat} an${J.contrat > 1 ? 's' : ''} de contrat</p>
     <div class="metric" style="margin:10px 0"><b>${mv(of.montant)}</b><span>Offre ${of.relance ? 'relevée' : 'reçue'}</span></div>
     <div class="labels">${tagsJ(J)}</div>
     <p class="mini" style="margin-top:8px">${[titu ? 'Titulaire : l\'entraîneur ne sera pas content.' : '', J.cadre ? 'Un cadre : le vestiaire le sentira.' : '', J.chouchou ? 'Le chouchou du public : les supporters vont gronder.' : '', G.profil === 'comptable' ? '' : ''].filter(Boolean).join(' ') || 'Pas un titulaire indispensable.'}</p>
+    ${blocPoste(J.poste, J)}
     <div class="seg c2" style="margin-top:8px"><button id="it" class="${of.it ? 'on' : ''}">Garder 20 % à la revente<small>offre −10 %, mais un pourcentage plus tard</small></button></div>
     <div class="stick"><div class="row wrap"><button class="btn sm sec" id="rf">Refuser</button>${of.relance ? '' : '<button class="btn sm sec" id="rl">Demander plus</button>'}<button class="btn sm warn" id="ac">Vendre</button></div></div>`);
   $('it').onclick = () => { of.it = !of.it; ficheOffre(id); };
@@ -3783,9 +3890,10 @@ function ficheOffre(id) {
   $('ac').onclick = () => { G.offres = G.offres.filter(o => o !== of); const m = of.montant * (of.it ? 0.9 : 1); vendre(J, m, of.it); log(`${nomc(J)} vendu à ${of.club} pour ${mv(m)}${G.profil === 'comptable' ? ' (le président garde la moitié pour les comptes)' : ''}.`, 'pos'); fermer(); hub(); };
 }
 function voirVerdict(i) {
+  CUR = () => voirVerdict(i);
   const v = G.verdicts[i], J = v.J;
-  modal(`<h2>${esc(nomc(J))} : ${pal(J.verdict)}</h2><p class="mini">Après un mois d'entraînement, ton staff connaît son niveau. Son intégration, elle, continue de bouger. Voici ce que valaient les rapports.</p>
-    <div class="lines">${v.lignes.map(l => `<div class="e"><span class="x">${esc(l.s.nom)} avait dit <b>${pal(l.e + J.verdict)}</b></span><span class="dl ${ecartC(l.e)}">${ecartTxt(l.e)}</span></div>`).join('')}</div>
+  modal(`<h2>${lienJ(J)} : ${pal(J.verdict)}</h2><p class="mini">Après un mois d'entraînement, ton staff connaît son niveau. Son intégration, elle, continue de bouger. Voici ce que valaient les rapports.</p>
+    <div class="lines">${v.lignes.map(l => `<div class="e"><span class="x">${lienS(l.s)} avait dit <b>${pal(l.e + J.verdict)}</b></span><span class="dl ${ecartC(l.e)}">${ecartTxt(l.e)}</span></div>`).join('')}</div>
     <p class="mini" style="margin-top:8px">Un écart dans le même sens, sur le même genre de joueur, fait apparaître un biais soupçonné (« ? ») ; au deuxième signe, il est confirmé (✓).</p>
     <div class="stick"><button class="btn" id="ok">Fermer</button></div>`);
   $('ok').onclick = fermer;
@@ -3873,7 +3981,7 @@ function resumeSemaine(st, news, pq) {
   cadre({ titre: G.club.nom, sous: st.lab, html: `
     <p class="kick">${esc(st.lab)}</p><h1 class="hd">La semaine</h1>
     ${rs.map(r => `<div class="panel"><div class="row between"><b>${r.dom ? 'Contre' : 'Chez'} ${esc(r.adv)}</b><span class="dl ${r.bp > r.bc ? 'p' : r.bp === r.bc ? 'z' : 'm'}">${r.bp}–${r.bc}</span></div></div>`).join('')}
-    ${news.length ? `<div class="panel lines">${news.map(n => `<div class="e"><span class="x ${n.c || ''}">${esc(n.t)}</span></div>`).join('')}</div>` : '<p class="mini">Semaine calme.</p>'}
+    ${news.length ? `<div class="panel lines">${news.map(n => `<div class="e"><span class="x ${n.c || ''}">${lier(n.t)}</span></div>`).join('')}</div>` : '<p class="mini">Semaine calme.</p>'}
     ${G.rapports.filter(r => r.etat === 'neuf' && r.step === G.step - 1).length ? `<p class="pos"><b>${G.rapports.filter(r => r.etat === 'neuf' && r.step === G.step - 1).length} nouveau(x) rapport(s)</b> dans l'onglet Recrutement.</p>` : ''}
     ${G.offres.length ? `<p class="amb"><b>${G.offres.length} offre(s)</b> pour tes joueurs, dans l'onglet Club.</p>` : ''}`,
     foot: '<button class="btn" id="ok">Continuer</button>' });
@@ -3883,12 +3991,12 @@ function resumeMois(st, pq, news) {
   const r = rang();
   cadre({ titre: G.club.nom, sous: st.lab, html: `
     <p class="kick">${esc(st.lab)}</p><h1 class="hd">Le mois en bref</h1>
-    <div class="grid2"><div class="metric"><b>${r}e</b><span>Classement (objectif : ${G.obj}e)</span></div><div class="metric"><b>${pq ? pq.pts : 0} pts</b><span>sur ${pq ? pq.rs.length * 3 : 0} ce mois-ci</span></div></div>
+    <div class="grid2"><div class="metric"><b>${ord(r)}</b><span>Classement (objectif : ${objTxt().toLowerCase().replace('finir ', '')})</span></div><div class="metric"><b>${pq ? pq.pts : 0} pts</b><span>sur ${pq ? pq.rs.length * 3 : 0} ce mois-ci</span></div></div>
     ${pq ? `<div class="panel lines" style="margin-top:10px">${pq.rs.map(x => `<div class="e"><span class="d">J${x.j}</span><span class="x">${x.dom ? 'contre' : 'chez'} ${esc(x.adv)}</span><span class="dl ${x.bp > x.bc ? 'p' : x.bp === x.bc ? 'z' : 'm'}">${x.bp}–${x.bc}</span></div>`).join('')}</div>
     <div class="sh"><h2 class="h2">Pourquoi</h2></div>
     <div class="panel lines">${pq.lignes.map(l => `<div class="e"><span class="x"><b>${l.k}</b><small>${esc(l.txt)}</small></span><span class="dl ${l.d > 0.004 ? 'p' : l.d < -0.004 ? 'm' : 'z'}">${l.v}</span></div>`).join('')}</div>` : ''}
-    ${news.length ? `<div class="sh"><h2 class="h2">Au club</h2></div><div class="panel lines">${news.map(n => `<div class="e"><span class="x ${n.c || ''}">${esc(n.t)}</span></div>`).join('')}</div>` : ''}
-    ${G.verdicts.filter(v => v.step === G.step - 1).map(v => `<div class="panel on"><b>Verdict du staff : ${esc(nomc(v.J))}</b><p class="mini" style="margin:4px 0 0">Niveau réel : ${pal(v.J.verdict)}. ${v.lignes.map(l => `${esc(l.s.nom)} : ${ecartTxt(l.e)}`).join(' · ')}. Va voir la fiche de tes scouts.</p></div>`).join('')}`,
+    ${news.length ? `<div class="sh"><h2 class="h2">Au club</h2></div><div class="panel lines">${news.map(n => `<div class="e"><span class="x ${n.c || ''}">${lier(n.t)}</span></div>`).join('')}</div>` : ''}
+    ${G.verdicts.filter(v => v.step === G.step - 1).map(v => `<div class="panel on"><b>Verdict du staff : ${lienJ(v.J)}</b><p class="mini" style="margin:4px 0 0">Niveau réel : ${pal(v.J.verdict)}. ${v.lignes.map(l => `${esc(l.s.nom)} : ${ecartTxt(l.e)}`).join(' · ')}. Va voir la fiche de tes scouts.</p></div>`).join('')}`,
     foot: '<button class="btn" id="ok">Continuer</button>' });
   $('ok').onclick = suite;
 }
