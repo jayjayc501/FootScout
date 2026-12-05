@@ -6,6 +6,16 @@ Document de conception complet : [docs/conception.md](docs/conception.md).
 Jeu de gestion où l'on incarne un scout de football. Les règles de référence sont dans la fiche
 « Règles chiffrées V1 : Foot Scout » (claude.ai).
 
+## Ce que le DS apprend d'une recrue (5 décembre)
+
+- **Le niveau** : à l'arrivée, seulement l'avis des scouts ; après une semaine, un premier avis du coach (à une étoile
+  près) ; après un mois, le niveau net. Les scouts sont jugés à ce moment-là.
+- **L'intégration** ne se fige jamais : isolé, en adaptation, trouve sa place, s'est imposé. Elle bouge chaque semaine
+  ou chaque mois selon le temps de jeu, le profil voulu par le coach, l'ambiance du vestiaire, le caractère, le pays,
+  et les ententes ou accrochages avec les coéquipiers. Un joueur mal intégré joue sous son niveau.
+- **Les jeunes** progressent en jouant ; la fiche dit s'ils progressent vite, progressent ou stagnent, et leur
+  potentiel (étoiles pâles) se précise avec le temps passé au club.
+
 ## Deux rôles, un même club (5 décembre)
 
 Le recrutement suit le même circuit dans les deux rôles, vu d'en haut (DS) ou d'en bas (scout) :

@@ -2868,7 +2868,7 @@ function nouvellePartie(club) {
     const J = genJ({ lg: D.lg, nat: L.pays, poste: p, age, niv: T0 - 14 + gauss() * 3, pot: T0 - 2 + gauss() * 5 + (i === 0 ? 5 : 0) });
     J.club = club.nom; J.contrat = 3; J.acad = true; G.squad.push(J);
   }
-  G.squad.forEach(J => { J.biaisStaff = gauss() * 1.5; });
+  G.squad.forEach(J => { J.biaisStaff = gauss() * 1.5; J.niv0 = J.niv; });
   const raw = G.squad.reduce((s, J) => s + salBrut(J), 0);
   G.kSal = 0.58 * D.rev / raw;
   G.squad.forEach(J => { J.sal = G.kSal * salBrut(J); J.val0 = valeur(J); });
@@ -2979,7 +2979,7 @@ function composer() {
 }
 function facteurs() {
   const onze = G.onze.length ? G.onze : composer(), C = G.coach;
-  const niv = avg(onze.map(o => o.J.niv - o.pen));
+  const niv = avg(onze.map(o => o.J.niv - o.pen - (o.J.integ != null ? Math.max(0, 65 - o.J.integ) / 13 : 0)));
   const fits = onze.filter(o => o.p !== 'G').map(o => fitRole(o.J, o.p, o.role));
   const A = clamp(1 + 0.007 * avg(fits), 0.9, 1.07);
   const M = 1 + (G.vest - 55) / 900;
@@ -3101,7 +3101,8 @@ function proba(rp, off) {
 }
 function signer(J, montant, ans, promesse, salBonus) {
   J.club = G.club.nom; J.contrat = ans; J.sal = J.salD * (salBonus ? 1.2 : 1); J.nouveau = true; J.integre = false; J.biaisStaff = gauss() * 1.5;
-  J.prix = montant; J.val0 = valeur(J); J.arrive = G.step; J.moral = 70; J.min = 0;
+  J.prix = montant; J.val0 = valeur(J); J.arrive = G.step; J.moral = 70; J.min = 0; J.niv0 = J.niv; J.premAvis = gauss() * 3;
+  J.integ = clamp(32 + (J.nat === LIGUES[G.D.lg].pays ? 14 : 0) + (J.lg === G.D.lg ? 6 : 0) + ({ Leader: 6, Joyeux: 8, Professionnel: 5, Caractériel: -8, Discret: -3 }[J.car] || 0) + gauss() * 6, 5, 80);
   if (promesse) J.promis = true;
   G.squad.push(J); G.budget -= montant; G.amort += montant / ans; G.achats++;
   G.signes.push(J);
@@ -3162,7 +3163,7 @@ function tickMois(mois) {
   // verdicts : le staff voit les recrues tous les jours
   for (const J of G.signes) {
     if (J.verdict) continue;
-    if (moisDepuis(J.arrive) < 2) continue;
+    if (semDepuis(J) < 4) continue;
     J.verdict = R(J.niv + gauss());
     const lignes = [];
     for (const a of J.avis || []) {
@@ -3177,6 +3178,37 @@ function tickMois(mois) {
   G.fatigue = 0;
 }
 const moisDepuis = st => STEPS[G.step].mois - STEPS[st].mois;
+const WK = STEPS.reduce((a, x, i) => { a.push(i ? a[i - 1] + (STEPS[i - 1].t === 'mois' ? 4 : 1) : 0); return a; }, []);
+const semDepuis = J => J.arrive == null ? 99 : WK[Math.min(G.step, WK.length - 1)] - WK[J.arrive];
+/* ce que le DS sait du niveau d'un joueur : tout de suite pour l'effectif, peu à peu pour une recrue */
+function niveauConnu(J) {
+  const w = semDepuis(J);
+  if (!J.nouveau || w >= 4) return { lo: vu(J), hi: vu(J), txt: '' };
+  if (w < 1) { const e = J.avis && J.avis.length ? avg(J.avis.map(a => a.est)) : vu(J); return { lo: e - 5, hi: e + 5, txt: 'D\'après tes scouts. Le coach donnera son avis après une semaine.' }; }
+  const c = vu(J) + (J.premAvis || 0);
+  return { lo: c - 5, hi: c + 5, txt: 'Premier avis du coach. Le niveau sera net après un mois.' };
+}
+const niveauH = J => { const n = niveauConnu(J); return n.lo === n.hi ? pal(n.lo) : palR(n.lo, n.hi); };
+/* l'intégration : elle bouge tout le temps, et pèse sur le rendement */
+const INTEG = ['Isolé', 'En adaptation', 'Trouve sa place', 'S\'est imposé'];
+const integIdx = v => v < 25 ? 0 : v < 45 ? 1 : v < 70 ? 2 : 3;
+const integTxt = J => J.integ == null ? '' : `${INTEG[integIdx(J.integ)]}${J.integPrev != null && J.integ - J.integPrev >= 4 ? ' ▲' : J.integPrev != null && J.integ - J.integPrev <= -4 ? ' ▼' : ''}`;
+function bougerInteg(k) {
+  const L = LIGUES[G.D.lg];
+  for (const J of G.squad) {
+    if (J.integ == null || J.pret) continue;
+    J.integPrev = J.integ;
+    const titu = G.onze.some(o => o.J === J), f = fitJ(J);
+    const car = { Leader: 1, Professionnel: 1.2, Travailleur: 1, Joyeux: 1.5, Ambitieux: 0, Discret: -0.3, Caractériel: -1.5, Irrégulier: -0.6 }[J.car] || 0;
+    let d = (titu ? 2.5 : J.min ? 0.5 : -1.5) + (f >= -2 ? 1.2 : f < -5 ? -1.5 : 0) + (G.vest - 55) / 18 + car + (J.nat === L.pays ? 0.8 : 0) + gauss() * 2.2;
+    if (J.integ >= 75) d -= 0.8; // même installé, rien n'est acquis
+    const avant = integIdx(J.integ);
+    J.integ = clamp(J.integ + d * k, 0, 100);
+    if (k >= 3 && rnd() < 0.12) { const autre = pick(G.squad.filter(x => x !== J && !x.pret)); if (autre) { const bon = rnd() < 0.5 + (J.integ - 50) / 150; J.integ = clamp(J.integ + (bon ? 8 : -10), 0, 100); log(bon ? `${nomc(J)} s'entend très bien avec ${nomc(autre)}.` : `Accrochage à l'entraînement entre ${nomc(J)} et ${nomc(autre)}.`, bon ? 'pos' : 'neg'); } }
+    const apres = integIdx(J.integ);
+    if (apres !== avant) log(`${nomc(J)} : ${INTEG[apres].toLowerCase()}.`, apres > avant ? 'pos' : 'neg');
+  }
+}
 function noterBiais(s, J, e) {
   for (const [k, B] of Object.entries(BIAIS)) {
     if (B.test(J, e, s)) {
@@ -3548,7 +3580,8 @@ function ongletEffectif() {
       <span class="fpcol"><span class="fpb ${LGN(J.poste)}">${J.poste}</span>${p2.length ? `<span class="fp2">${p2.join(' ')}</span>` : ''}</span>
       <span class="grow"><span class="nm">${o ? '<b class="pos">★</b> ' : ''}${esc(nomc(J))}</span>
         <span class="dt">${J.age} ans${J.poste !== 'G' ? ' · ' + esc(profilJ(J)) : ''}${o ? ` · titulaire${o.p !== J.poste ? ' en ' + o.p : ''}` : ''}${J.min ? ` · ${J.min} m.${J.buts ? ` ${J.buts} b.` : ''}` : ''}</span>
-        <span class="labels" style="margin-top:4px">${tagsJ(J)}</span></span>${pal(vu(J))}</button>`; }).join('')}
+        ${J.integ != null ? `<span class="dt">Intégration : <b class="${integIdx(J.integ) >= 2 ? 'pos' : integIdx(J.integ) === 0 ? 'neg' : 'amb'}">${integTxt(J)}</b></span>` : ''}
+        <span class="labels" style="margin-top:4px">${tagsJ(J)}</span></span>${niveauH(J)}</button>`; }).join('')}
     ${G.pretes.length ? `<div class="sh"><h2 class="h2">Prêtés</h2></div>${G.pretes.map(J => `<div class="panel"><b>${esc(nomc(J))}</b> <span class="mini">${J.age} ans · ${J.poste} · prêté à ${esc(J.pretClub)}</span></div>`).join('')}` : ''}`;
 }
 function ongletRecrut() {
@@ -3562,7 +3595,7 @@ function ongletRecrut() {
       <div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" data-ld="${r.id}">Liste data (${r.liste.length})</button><button class="btn sm sec" data-stoprech="${r.id}">Fermer</button></div></div>`; }).join('') || '<p class="mini">Aucune demande ouverte. Tes scouts n\'ont rien à chercher.</p>'}
     <div class="row" style="margin:6px 0 4px"><button class="btn sec" data-newr="1" ${G.recherches.filter(r => r.actif).length >= 5 ? 'disabled' : ''}>Nouvelle demande</button></div>
     <div class="sh"><h2 class="h2">Tes scouts</h2></div>
-    <p class="mini" style="margin:-4px 0 8px">Ils ont des notes cachées, comme les joueurs. Tu les découvres en comparant leurs rapports au vrai niveau des recrues, deux mois après leur arrivée.</p>
+    <p class="mini" style="margin:-4px 0 8px">Ils ont des notes cachées, comme les joueurs. Tu les découvres en comparant leurs rapports au vrai niveau des recrues, un mois après leur arrivée.</p>
     ${G.scouts.map(s => { const pv = precVue(s), bv = biaisVus(s); const c = s.cibles[0]; return `<button class="tile" data-sc="${s.id}"><span class="ava s">${esc(s.nom.split(' ').map(x => x[0]).join(''))}</span><span class="grow"><span class="lab">${esc(s.nom)}</span><span class="meta">Sa zone : ${esc(LIGUES[s.zone].nom)}</span><span class="meta">Précision ${pv.txt}${bv.length ? ' · ' + bv.map(b => `${BIAIS[b.k].nom}${b.conf ? ' ✓' : ' ?'}`).join(' · ') : ' · biais inconnu'}</span><span class="meta amb">${c ? `Va voir ${esc(nomc(c.J))}${s.cibles.length > 1 ? ` (+${s.cibles.length - 1})` : ''}` : G.recherches.some(r => r.actif) ? 'Sur tes demandes ouvertes' : 'Sans demande'}</span></span><span class="chev">›</span></button>`; }).join('')}
     ${listeCoach()}
     ${G.verdicts.length ? `<div class="sh"><h2 class="h2">Verdicts du staff</h2></div>${G.verdicts.map((v, i) => `<button class="tile hot" data-vd="${i}"><span class="ava s">${ini(v.J)}</span><span class="grow"><span class="lab">${esc(nomc(v.J))} : ${pal(v.J.verdict)}</span><span class="meta">${v.lignes.map(l => `${esc(l.s.nom.split(' ')[0])} : ${ecartTxt(l.e)}`).join(' · ') || 'recruté sans rapport'}</span></span><span class="chev">›</span></button>`).join('')}` : ''}
@@ -3609,19 +3642,23 @@ function ficheJ(id) {
   const ql = qualites(J);
   const tous = avg(ATT.map(a => J.v[a[0]])), fam = FAM.map(([k, nm]) => [nm, vu(J) + avg(ATT.filter(a => a[2] === k).map(a => J.v[a[0]])) - tous]);
   const plans = titu ? `Titulaire${role ? ` comme ${role.toLowerCase()}` : ''}` : f > -90 && J.niv >= G.T0 - 7 ? 'Dans la rotation' : 'Pas dans ses plans';
-  const potS = J.age <= 23 ? J.pot + J.biaisStaff * 2 : null;
+  const moisClub = J.arrive == null ? 6 : semDepuis(J) / 4;
+  const potS = J.age <= 23 ? J.pot + J.biaisStaff * Math.max(0.6, 2.5 - moisClub * 0.3) : null;
+  const traj = J.age <= 23 && J.niv0 != null && G.step > 2 ? (J.niv - J.niv0 >= 2 ? 'Progresse vite' : J.niv - J.niv0 >= 0.7 ? 'Progresse' : 'Stagne') : null;
   const forme = J.inj ? 'Blessé' : J.moral >= 70 ? 'En confiance' : J.moral >= 50 ? 'Bien' : J.moral >= 35 ? 'Dans le doute' : 'Au plus mal';
   modal(`<div class="row" style="gap:12px"><span class="ava l">${ini(J)}</span><span class="grow"><h2 style="margin:0">${esc(nomc(J))}</h2><span class="mini">${J.age} ans · ${esc(NATS[J.nat].pays.replace(/^(la |le |l'|les )/, ''))} · ${NOMPOSTE[J.poste]}</span></span></div>
     <div class="labels" style="margin:10px 0">${tagsJ(J)}</div>
-    <div class="panel" style="margin-bottom:8px"><div class="row between"><span><span class="mini">Profil</span><b style="display:block;font-size:18px">${esc(profilJ(J))}</b></span><span style="text-align:right"><span class="mini">Niveau${potS ? ' · potentiel' : ''}</span><span style="display:block">${potS ? palR(vu(J), Math.max(vu(J), potS)) : pal(vu(J))}</span></span></div>
-      <div class="lines" style="margin-top:6px">${fam.map(([nm, v]) => `<div class="e" style="min-height:36px;padding:6px 0"><span class="x" style="font-size:15px">${nm}</span>${pal(v)}</div>`).join('')}</div>
+    <div class="panel" style="margin-bottom:8px"><div class="row between"><span><span class="mini">Profil</span><b style="display:block;font-size:18px">${esc(profilJ(J))}</b></span><span style="text-align:right"><span class="mini">Niveau${potS ? ' · potentiel' : ''}</span><span style="display:block">${potS && !niveauConnu(J).txt ? palR(vu(J), Math.max(vu(J), potS)) : niveauH(J)}</span></span></div>
+      ${niveauConnu(J).txt ? `<p class="mini amb" style="margin:6px 0 0">${niveauConnu(J).txt}</p>` : ''}
+      ${niveauConnu(J).txt ? '' : `<div class="lines" style="margin-top:6px">${fam.map(([nm, v]) => `<div class="e" style="min-height:36px;padding:6px 0"><span class="x" style="font-size:15px">${nm}</span>${pal(v)}</div>`).join('')}</div>`}
       <p style="margin:8px 0 0">${ql.forts.map(q => `<span class="tag">+ ${q}</span>`).join(' ')} ${ql.faibles.map(q => `<span class="tag red">− ${q}</span>`).join(' ')} <span class="tag gray">${esc(J.car)}</span></p></div>
     <div class="grid2">
       <div class="metric"><b style="font-size:20px">${plans}</b><span>Pour ${esc(G.coach.nom.split(' ').pop())}${role ? ` · ${fitTxt(f)}` : ''}</span></div>
-      <div class="metric"><b style="font-size:20px">${forme}</b><span>Moral</span></div>
+      <div class="metric"><b style="font-size:20px">${forme}</b><span>Moral${J.integ != null ? ` · intégration : ${integTxt(J).toLowerCase()}` : ''}</span></div>
       <div class="metric"><b style="font-size:20px">${J.min} · ${J.buts} · ${J.pd}</b><span>Matchs · buts · passes déc.</span></div>
       <div class="metric"><b style="font-size:20px">${mv(valeur(J))}</b><span>Valeur · ${mv(J.sal)}/an · ${J.contrat} an${J.contrat > 1 ? 's' : ''}</span></div>
     </div>
+    ${traj ? `<p class="mini" style="margin-top:8px">Cette saison : <b class="${traj === 'Stagne' ? 'amb' : 'pos'}">${traj}</b>. Le potentiel en étoiles pâles se précise à mesure que ton staff le voit travailler.</p>` : ''}
     ${J.avis ? `<p class="mini" style="margin-top:8px">Recruté sur les rapports de ${J.avis.map(a => esc(G.scouts[a.sid].nom)).join(' et ') || 'personne'}.</p>` : ''}
     <div class="stick"><div class="row wrap">
       ${ouvert ? `<button class="btn sm sec" id="vt">${J.enVente ? 'Retirer de la vente' : 'Mettre en vente'}</button>` : ''}
@@ -3747,7 +3784,7 @@ function ficheOffre(id) {
 }
 function voirVerdict(i) {
   const v = G.verdicts[i], J = v.J;
-  modal(`<h2>${esc(nomc(J))} : ${pal(J.verdict)}</h2><p class="mini">Après deux mois d'entraînement, ton staff le connaît. Voici ce que valaient les rapports.</p>
+  modal(`<h2>${esc(nomc(J))} : ${pal(J.verdict)}</h2><p class="mini">Après un mois d'entraînement, ton staff connaît son niveau. Son intégration, elle, continue de bouger. Voici ce que valaient les rapports.</p>
     <div class="lines">${v.lignes.map(l => `<div class="e"><span class="x">${esc(l.s.nom)} avait dit <b>${pal(l.e + J.verdict)}</b></span><span class="dl ${ecartC(l.e)}">${ecartTxt(l.e)}</span></div>`).join('')}</div>
     <p class="mini" style="margin-top:8px">Un écart dans le même sens, sur le même genre de joueur, fait apparaître un biais soupçonné (« ? ») ; au deuxième signe, il est confirmé (✓).</p>
     <div class="stick"><button class="btn" id="ok">Fermer</button></div>`);
@@ -3786,6 +3823,7 @@ function avancer() {
   // 3. les matchs
   composer();
   for (let i = 0; i < st.j; i++) { jouerJournee(); if (G.journee % 2 === 0) composer(); }
+  bougerInteg(st.t === 'mois' ? 3 : 1);
   // 4. le mois qui se termine
   if (st.fin) { tickMois(st.mois); majJauges(); }
   // 5. les scouts rendent leurs rapports
@@ -3821,7 +3859,7 @@ function avancer() {
 }
 function majJauges() {
   const r = rang(), obj = G.obj;
-  bougerPres((obj - r) * 0.8 + (projet() - 50) / 40 + (G.vest < 35 ? -2 : 0) + (G.supp < 30 ? -3 : 0));
+  bougerPres(clamp((obj - r) * 0.6, -4, 3) + (projet() - 50) / 40 + (G.vest < 35 ? -2 : 0) + (G.supp < 30 ? -3 : 0));
   const rt = ratio().r;
   if (rt > 0.7) { bougerPres(-2); log(`Salaires au-dessus du budget de ${mv(budSal().plaf)} par an.`, 'neg'); }
   if (G.profil === 'comptable' && rt > 0.65) bougerPres(-2);
