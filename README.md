@@ -6,6 +6,22 @@ Document de conception complet : [docs/conception.md](docs/conception.md).
 Jeu de gestion où l'on incarne un scout de football. Les règles de référence sont dans la fiche
 « Règles chiffrées V1 : Foot Scout » (claude.ai).
 
+## Clarté et visages (6 décembre, soir)
+
+- **Téléphone (APK)** : l'en-tête (écusson, nom du club, budget) ne passe plus sous l'heure et les icônes du téléphone.
+- **Deux budgets bien séparés** : le budget transferts (une somme pour la saison : achats, académie, chantier ; les ventes le rechargent)
+  et le budget salaires (chaque année : joueurs, entraîneur, staff ; plafond 70 % des revenus). Pour chacun : engagé et restant.
+  Le staff est maintenant un salaire annuel, il ne mange plus l'argent des transferts.
+- **Le lien objectif ↔ budget** est écrit : budget de base du club, effet de la priorité du président, effet de l'ambition choisie.
+  Chaque choix de classement montre le budget transferts qui va avec.
+- **Avant de valider** : une prolongation, une revalorisation, un contrat pro, un préparateur physique montrent le budget salaires avant → après.
+- **Écrans « À trancher »** : le joueur concerné est affiché (titulaire ou non, matchs joués, salaire, contrat), avec sa fiche et
+  les autres joueurs à son poste. La fiche s'ouvre en lecture seule : on la ferme et on tranche.
+- **« À faire »** en haut de l'onglet Club : les décisions en attente (rapports, offres, fins de contrat, salaires, demandes aux scouts), 4 au plus.
+- **Noms cliquables** dans les écrans à trancher, leurs réponses, le bilan et la fenêtre de demande aux scouts.
+- **Visages** : une banque de portraits réalistes de personnes fictives (dossier `portraits/`), attribués selon la nationalité et l'âge, dans les deux rôles.
+- **Noms** : listes de prénoms et de noms bien plus longues par nationalité, inventées (les combinaisons trop proches de vrais joueurs ont été retirées).
+
 ## Objectifs du président et sauvegarde (5 décembre)
 
 - Plus d'objectif personnel du DS. Le président fixe deux objectifs tirés de sa priorité, et tous dépendent des décisions du DS, jamais de la composition d'équipe :
