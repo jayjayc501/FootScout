@@ -1,0 +1,52 @@
+# Robots testeurs : à chaque pull request, des robots jouent des parties entières des deux rôles
+# (scout et directeur sportif) en cliquant dans la vraie page, horloge accélérée.
+# Ils signalent : erreurs, boutons qui ne répondent plus, parties coincées, états impossibles,
+# textes cassés (NaN, undefined), et comparent les stratégies. Le rapport s'affiche dans le résumé du run.
+# Gratuit (dépôt public) et sans IA : aucun token consommé.
+# Pour une longue séance (des milliers de parties) : Actions › robots › Run workflow, et choisir la durée.
+name: robots
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "Durée de jeu des robots, en minutes (jusqu'à 300)"
+        default: "30"
+
+permissions:
+  contents: read
+
+jobs:
+  robots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Installer le navigateur des robots
+        working-directory: robots
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Faire jouer les robots
+        working-directory: robots
+        run: node robot.mjs --minutes "${{ inputs.minutes || '5' }}" --paralleles 4 --graine "${{ github.run_number }}"
+
+      - name: Rapport dans le résumé du run
+        if: always()
+        run: cat robots/rapport.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rapport-robots
+          path: |
+            robots/rapport.md
+            robots/resultats.json
+          retention-days: 14

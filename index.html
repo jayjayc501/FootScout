@@ -4129,7 +4129,7 @@ function ficheRapport(id) {
     const ag = agDe(rp), montant = ag.prix * o.m, off = { montant, ans: o.ans, promesse: o.promesse, sal: o.sal, pay: o.pay || 1, bonus: !!o.bonus }, cash = montant / (o.pay || 1);
     const p = proba(rp, off);
     const autres = G.scouts.filter(s => !rp.avis.some(a => a.sid === s.id));
-    modal(`<h2>${esc(nomc(J))}</h2><p class="mini">${J.age} ans · ${NOMPOSTE[J.poste]} · ${esc(J.club)} (${esc(LIGUES[J.lg].nom)}) · cote ${mv(J.cote)}</p>
+    modal(`<h2>${esc(nomc(J))}</h2><p class="mini">${J.age} ans · ${NOMPOSTE[J.poste]} · ${esc(J.club)} (${esc(LIGUES[J.lg].nom)}) · cote ${mv(J.cote != null ? J.cote : valeur(J))}</p>
       ${rp.avis.map(a => { const s = G.scouts[a.sid]; return `<div class="panel" style="margin-top:10px"><div class="row between"><b>Rapport de ${lienS(s)}</b><span class="tag gold">${esc(a.reco)}</span></div>
         <div style="margin-top:8px"><span class="big" style="font-size:32px">${estTxt(a)}</span><div class="mini">niveau selon lui (pleines : sûr, pâles : possible)${a.potE ? ` · à son sommet : <b>${palR(a.potE - marge(a.sid), a.potE + marge(a.sid))}</b>` : ''}</div>
         </div>
@@ -4175,7 +4175,7 @@ function ficheCible(id) {
   if (v) { modal(`<h2>${esc(nomc(J))}</h2><p class="mini">${J.age} ans · ${NOMPOSTE[J.poste]} · vendu pour ${mv(v.montant)}${J.club ? ' à ' + esc(J.club) : ''}.</p><div class="stick"><button class="btn" id="ok">Fermer</button></div>`); $('ok').onclick = fermer; return; }
   const sc = G.scouts.find(x => x.cibles.some(c => c.J === J));
   modal(`<p class="kick" style="margin:0">${r ? 'Liste de la cellule data' : 'Joueur suivi'}</p><h2 style="margin-top:2px">${esc(nomc(J))}</h2>
-    <p class="mini">${J.age} ans · ${NOMPOSTE[J.poste]} · ${esc(J.club)} (${esc(LIGUES[J.lg].nom)}) · cote ${mv(J.cote)}</p>
+    <p class="mini">${J.age} ans · ${NOMPOSTE[J.poste]} · ${esc(J.club)} (${esc(LIGUES[J.lg].nom)}) · cote ${mv(J.cote != null ? J.cote : valeur(J))}</p>
     <div class="panel"><b>Ce que disent les stats</b><p class="mini" style="margin:4px 0 0">${esc(J.dataStats || '')}${J.dataProf ? ` · profil data : ${esc(J.dataProf)}` : ''}</p>
       <p class="mini" style="margin:6px 0 0">Aucun rapport de scout pour l'instant : pas d'étoiles. ${sc ? `${lienS(sc)} doit aller le voir.` : ''}</p></div>
     ${r && r.actif && !sc && !r.vus[J.id] ? `<div class="row wrap" style="gap:6px;margin-top:4px"><span class="mini" style="align-self:center">Envoyer :</span>${G.scouts.map(x => `<button class="chip" data-env="${x.id}">${esc(x.nom.split(' ')[0])}${x.zone === J.lg ? ' ★' : ''}</button>`).join('')}</div>` : ''}
@@ -4494,8 +4494,8 @@ function resumeSemaine(st, news, pq) {
     ${news.length ? `<div class="panel lines">${news.map(n => `<div class="e"><span class="x ${n.c || ''}">${lier(n.t)}</span></div>`).join('')}</div>` : '<p class="mini">Semaine calme.</p>'}
     ${G.rapports.filter(r => r.etat === 'neuf' && r.step === G.step - 1).length ? `<p class="pos"><b>${G.rapports.filter(r => r.etat === 'neuf' && r.step === G.step - 1).length} nouveau(x) rapport(s)</b> dans l'onglet Rapports.</p>` : ''}
     ${G.offres.length ? `<p class="amb"><b>${G.offres.length} offre(s)</b> pour tes joueurs, dans l'onglet Club.</p>` : ''}`,
-    foot: '<button class="btn" id="ok">Continuer</button>' });
-  $('ok').onclick = suite;
+    foot: '<button class="btn" id="cont">Continuer</button>' });
+  $('cont').onclick = suite;
 }
 function resumeMois(st, pq, news) {
   const r = rang();
@@ -4507,8 +4507,8 @@ function resumeMois(st, pq, news) {
     <div class="panel lines">${pq.lignes.map(l => `<div class="e"><span class="x"><b>${l.k}</b><small>${esc(l.txt)}</small></span><span class="dl ${l.d > 0.004 ? 'p' : l.d < -0.004 ? 'm' : 'z'}">${l.v}</span></div>`).join('')}</div>` : ''}
     ${news.length ? `<div class="sh"><h2 class="h2">Au club</h2></div><div class="panel lines">${news.map(n => `<div class="e"><span class="x ${n.c || ''}">${lier(n.t)}</span></div>`).join('')}</div>` : ''}
     ${G.verdicts.filter(v => v.step === G.step - 1).map(v => `<div class="panel on"><b>Verdict du staff : ${lienJ(v.J)}</b><p class="mini" style="margin:4px 0 0">Niveau réel : ${pal(v.J.verdict)}. ${v.lignes.map(l => `${esc(l.s.nom)} : ${ecartTxt(l.e)}`).join(' · ')}. Va voir la fiche de tes scouts.</p></div>`).join('')}`,
-    foot: '<button class="btn" id="ok">Continuer</button>' });
-  $('ok').onclick = suite;
+    foot: '<button class="btn" id="cont">Continuer</button>' });
+  $('cont').onclick = suite;
 }
 
 /* ---------- événements : les décisions qui pèsent ---------- */
@@ -4522,8 +4522,8 @@ function ecranEvent(E) {
   on('[data-ch]', d => {
     const res = E.choix[+d.ch].f() || '';
     composer();
-    cadre({ titre: G.club.nom, sous: E.titre, html: `<p class="kick">${esc(E.titre)}</p><h1 class="hd">${esc(E.choix[+d.ch].l)}</h1><p>${res}</p>`, foot: '<button class="btn" id="ok">Continuer</button>' });
-    $('ok').onclick = suite;
+    cadre({ titre: G.club.nom, sous: E.titre, html: `<p class="kick">${esc(E.titre)}</p><h1 class="hd">${esc(E.choix[+d.ch].l)}</h1><p>${res}</p>`, foot: '<button class="btn" id="cont">Continuer</button>' });
+    $('cont').onclick = suite;
   });
 }
 const P = (k, d) => { if (k === 'pres') bougerPres(d); else G[k] = clamp(G[k] + d, 0, 100); };
