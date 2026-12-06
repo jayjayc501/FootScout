@@ -3845,7 +3845,8 @@ function budgetEcran() {
 let DERNIERE_ERREUR = '';
 function hub() {
   // pendant un écran « À trancher », une fiche qui se referme laisse l'écran en place
-  if (EN_EVENT) { fermer(); return; }
+  if (EN_EVENT && document.body.dataset.ecran === 'event') { fermer(); return; }
+  EN_EVENT = false;
   // revenir sur le même onglet (après une vente, un prêt, une fiche) garde la position dans la page
   const y = $('main').scrollTop, meme = document.body.dataset.ecran === 'hub-' + TAB;
   try { const r = hub0(); if (G.phase !== 'fin') { document.body.dataset.ecran = 'hub-' + TAB; if (meme && y) $('main').scrollTop = y; } return r; } catch (e) {
@@ -4598,10 +4599,10 @@ function resumeMois(st, pq, news) {
 /* js : les joueurs concernés. Leur fiche et leur place dans l'effectif s'affichent pour décider en connaissance de cause. */
 function ev(titre, qui, texte, choix, js) { QUEUE.push(() => ecranEvent({ titre, qui, texte, choix, js })); }
 let EN_EVENT = false; // une fiche ouverte depuis un écran « À trancher » se consulte sans rien y changer
-/* les noms dans un texte déjà en HTML deviennent des liens vers la fiche */
+/* les noms dans un texte déjà en HTML deviennent des liens vers la fiche (joueurs de l'effectif : fiche en lecture seule) */
 function lierH(h) {
   const vus = new Set();
-  for (const J of connus()) { const n = esc(nomc(J)); if (vus.has(n) || !h.includes(n)) continue; vus.add(n); h = h.replace(n, lienJ(J)); }
+  for (const J of G.squad) { const n = esc(nomc(J)); if (vus.has(n) || !h.includes(n)) continue; vus.add(n); h = h.replace(n, lienJ(J)); }
   if (G.coach && h.includes(esc(G.coach.nom))) h = h.replace(esc(G.coach.nom), lienC());
   return h;
 }
@@ -4621,6 +4622,7 @@ function ecranEvent(E) {
     <p>${lierH(E.texte)}</p>
     ${E.choix.map((c, i) => `<button class="choice" data-ch="${i}"><span class="grow"><span class="nm">${esc(c.l)}</span>${c.s ? `<span class="dt">${esc(c.s)}</span>` : ''}</span><span class="chev">›</span></button>`).join('')}
     ${js.map(ctxEvent).join('')}` });
+  document.body.dataset.ecran = 'event';
   on('[data-ch]', d => {
     fermer();
     const res = E.choix[+d.ch].f() || '';
