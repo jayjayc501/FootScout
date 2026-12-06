@@ -6,6 +6,15 @@ Document de conception complet : [docs/conception.md](docs/conception.md).
 Jeu de gestion où l'on incarne un scout de football. Les règles de référence sont dans la fiche
 « Règles chiffrées V1 : Foot Scout » (claude.ai).
 
+## N'importe quel club, 3 divisions par pays (6 décembre, soir)
+
+- **Choix du club** (scout et DS) : pays, division, puis n'importe quel vrai club, avec son budget tiré de ses revenus ; ou « Club au hasard ».
+- **29 championnats** : 3 divisions par pays pour la France, l'Angleterre, l'Espagne, l'Allemagne, l'Italie, le Portugal, les Pays-Bas et la Belgique, groupes compris (voir `docs/monde.md`).
+- **Scout** : plus de budget de déplacements ; une zone de recrutement selon le club (elle s'élargit quand il monte). Ton club joue sa vraie division : classement au bureau, montée ou descente au bilan.
+- **DS** : « Demander un autre avis », « Mois suivant · N matchs » ; le chef du recrutement répartit tous les noms d'une recherche (« X ira le voir, rapport dans N semaines ») ; un scout voit jusqu'à 3 noms du même championnat sur un déplacement.
+- **Mercato fermé** : on peut négocier et trouver un accord, la signature devient officielle à l'ouverture ; liste « À revoir au mercato ».
+- **Rapports** : un accordéon par joueur, avec la note moyenne et le nombre d'avis ; les joueurs clairement trop faibles sont écartés en une ligne.
+
 ## Un monde du foot qui vit (6 décembre, nuit)
 
 - **Les vrais championnats 2026-27** (fichier `monde.js`) : Ligue 1, Ligue 2 et Ligue 3 (18 clubs chacune), Premier League et Liga (20),
