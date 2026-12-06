@@ -315,3 +315,24 @@ affiche toutes les actions d'un coup.
 - Chaque rapport porte « Ce qu'il a vu » : des + et des − par qualité (« Très rapide », « Dribble limité »), avec un « ? » quand il ne l'a vu qu'une fois ou que ça variait, plus le trait du joueur (Magicien, Renard des surfaces, Fragile…), son pied faible, son ambition et son caractère, ou « ? » s'il ne sait pas.
 - Chaque joueur a maintenant un style (un des profils de son poste, poussé) : les défenseurs centraux ne sont plus tous des stoppeurs. Le trait compte : un joueur fragile se blesse deux fois plus, un ambitieux progresse un peu plus vite et supporte mal le banc.
 - La cellule data donne des stats par poste (duels gagnés, dribbles réussis, vitesse de pointe, passes clés…) pour choisir qui faire observer. Elles gonflent dans un championnat plus faible.
+
+## Le lot du 6 décembre : le DS plus complet, le scout qui sonde l'agent
+
+- **Séquences des scouts** : même vitesse et mêmes boutons que dans le rôle de scout (Accélérer / Ralentir, Tout). « Retour au rapport » apparaît à la fin.
+- **Reprise** : l'écran du choix du rôle montre tes parties en cours, DS et scout, avec un bouton pour reprendre.
+- **Recherches** : tes recherches en cours d'abord, puis les besoins de l'entraîneur, toujours dans l'ordre de son plan de jeu. Une ligne déjà en recherche le dit et ouvre la liste.
+- **Rapports** : ordre fixe, par date de lancement de la demande. Sous chaque demande, la courte liste du chef du recrutement.
+- **Demande** : tu choisis le style recherché (relanceur, défenseur aérien, rapide…). La cellule data le trouve trois fois sur quatre. Le gardien a ses buts encaissés dans les stats.
+- **Rapport du scout** : un horizon (renfort immédiat, pari pour la revente, complément) et l'agent sondé. Celui-ci annonce un prix souhaité, parfois gonflé, et parle de clubs concurrents, parfois en bluffant. Le scout dit s'il le croit.
+- **Ton offre** : c'est toi qui négocies, à partir du prix annoncé. Tu peux payer en trois fois et ajouter un bonus, payé si le joueur dispute 10 matchs.
+- **Fins de contrat** (onglet Club) : chaque joueur à un an de la fin, avec l'avis de l'entraîneur (indispensable, remplaçable ou à vendre). Tu prolonges, avec un salaire plus élevé et un refus possible des meilleurs, tu vends ou tu laisses partir.
+- **Événements** :
+  - l'entraîneur demande de vendre un joueur ;
+  - un joueur décroche : tu le convoques pour savoir pourquoi (mauvais poste, temps de jeu, envie de partir), puis tu décides ;
+  - un discours au vestiaire (crise, sprint final, belle série) ;
+  - un tournoi U17 deux fois par saison, où ton scout le plus fin repère trois gamins pour le centre.
+- **Moral** : chaque joueur a son moral. Il baisse sur le banc ou à contre-emploi. Sous 35, il coûte au niveau de l'équipe.
+- **Réseau** : les contacts de ta carrière de scout te suivent en DS, avec deux contacts de départ. Le réseau grandit avec les agents des joueurs signés et les clubs acheteurs. Il envoie des tuyaux sur tes demandes ouvertes, plus ou moins fiables.
+- **Rôle de scout** : tu ne négocies plus le prix. Tu sondes l'agent, et le directeur sportif négocie avec ce que tu lui as remonté.
+
+Les prochaines étapes techniques (APK, Cloudflare) sont dans [docs/prochaines-etapes.md](docs/prochaines-etapes.md).
