@@ -308,3 +308,10 @@ affiche toutes les actions d'un coup.
 - Expérience du scout fixée à 2 (bruit 9) ; pas encore de progression.
 - La vérité est calculée directement (pas de saisons simulées) ; le rival est tiré parmi trois ou quatre clubs.
 - Un trait se montre 1 fois sur 2 quand la situation se présente (1 fois sur 3 dans la fiche).
+
+## Les séquences et les remontées des scouts dans le rôle DS (6 décembre)
+
+- Les séquences qu'un scout envoie au DS passent par le même moteur que le rôle de scout : même terrain, mêmes tracés, mêmes phrases (« laisse son latéral sur place dans la profondeur »), mêmes annotations (« vitesse ++ »). C'est le best-of de ce qu'il a vu : il choisit ce qu'il montre, et un scout qui croit en un joueur garde surtout ses réussites.
+- Chaque rapport porte « Ce qu'il a vu » : des + et des − par qualité (« Très rapide », « Dribble limité »), avec un « ? » quand il ne l'a vu qu'une fois ou que ça variait, plus le trait du joueur (Magicien, Renard des surfaces, Fragile…), son pied faible, son ambition et son caractère, ou « ? » s'il ne sait pas.
+- Chaque joueur a maintenant un style (un des profils de son poste, poussé) : les défenseurs centraux ne sont plus tous des stoppeurs. Le trait compte : un joueur fragile se blesse deux fois plus, un ambitieux progresse un peu plus vite et supporte mal le banc.
+- La cellule data donne des stats par poste (duels gagnés, dribbles réussis, vitesse de pointe, passes clés…) pour choisir qui faire observer. Elles gonflent dans un championnat plus faible.
