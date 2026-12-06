@@ -2,7 +2,10 @@
 
 Rien de tout ça n'est à faire tout de suite. On le lance une fois la mécanique du jeu stabilisée.
 
-## 1. Une application Android (APK)
+## 1. Une application Android (APK) : en place depuis le 6 décembre
+
+Voir [robots-et-apk.md](robots-et-apk.md) pour la lancer et l'installer.
+
 
 - L'APK est fabriqué par GitHub Actions, pas par Expo (Expo limite le nombre de builds par mois).
 - On reprend la méthode déjà utilisée dans l'autre projet GitHub de Jérome.

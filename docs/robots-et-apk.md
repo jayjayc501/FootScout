@@ -1,0 +1,33 @@
+# Robots testeurs et APK Android
+
+## Les robots testeurs (`robots/`)
+
+Des petits programmes, sans intelligence artificielle, qui jouent des parties entières de Foot Scout dans la vraie page,
+avec une horloge accélérée. Une partie de directeur sportif prend quelques secondes.
+
+- **Quand** : automatiquement à chaque pull request (5 minutes de jeu, environ 50 parties).
+  Pour une longue séance : Actions › **robots** › Run workflow, choisir la durée (jusqu'à 300 minutes, des milliers de parties).
+- **Stratégies** : `hasard` (n'importe quel bouton), `avance` (surtout « Continuer »), `moins-cher` (choisit la ligne la moins chère),
+  `mieux-note` (choisit le joueur avec le plus d'étoiles).
+- **Ce qu'ils signalent** : erreur JavaScript, bouton du bas qui ne répond plus (« Continuer » figé), partie coincée
+  (500 actions sans avancer), écran sans aucun bouton, état impossible (budget négatif, jauge hors de 0 à 100, NaN dans la sauvegarde,
+  joueur en double, moins de 11 joueurs), texte cassé à l'écran (« NaN », « undefined »).
+- **À regarder, sans faire échouer le test** : un budget qui passe sous zéro (aujourd'hui possible avec les indemnités d'un entraîneur
+  renvoyé) et une stratégie qui gagne 90 % du temps ou plus.
+- **Le rapport** : dans le résumé du run GitHub (et en pièce jointe `rapport-robots`). Chaque problème donne la commande pour rejouer
+  exactement la même partie, action par action : `node robots/robot.mjs --rejouer ds:avance:3`.
+- **En local** : `cd robots && npm install && npx playwright install chromium && node robot.mjs --minutes 2`.
+
+Une même graine rejoue toujours la même partie : le hasard du jeu, l'horloge et les choix du robot sont tous fixés par elle.
+
+## L'APK Android
+
+Le site tel quel, emballé avec Capacitor et fabriqué par GitHub Actions (pas Expo). Seulement à la demande.
+
+1. Sur GitHub, onglet **Actions**, à gauche **apk**, puis **Run workflow** (branche `main`), et encore **Run workflow**.
+2. Attendre environ 10 minutes que la ligne passe au vert.
+3. Sur le téléphone Android, ouvrir : https://github.com/jayjayc501/FootScout/releases/latest/download/FootScout.apk
+4. Ouvrir le fichier téléchargé. La première fois, Android demande d'autoriser l'installation depuis Chrome : accepter, puis **Installer**.
+
+Chaque nouvel APK s'installe par-dessus le précédent (même signature, clé d'essai `apk/debug.keystore`), et la partie en cours reste.
+Pour publier un jour sur le Play Store, il faudra une vraie clé privée, gardée dans les secrets du dépôt.

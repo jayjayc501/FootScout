@@ -1,0 +1,8 @@
+{
+  "name": "footscout-robots",
+  "private": true,
+  "type": "module",
+  "description": "Robots testeurs de Foot Scout : ils jouent des parties entières et signalent les problèmes.",
+  "scripts": { "robots": "node robot.mjs" },
+  "dependencies": { "playwright": "1.63.0" }
+}
