@@ -432,6 +432,54 @@ window.FS_PORTRAITS = /*PORTRAITS*/{"eu":{"y":["eu-m-2.webp","eu-m-9.webp","eu-s
 })();
 </script>
 <script>
+/* ---------- commun scout + DS : un seul code pour ce que les deux rôles affichent pareil ----------
+   (règle du projet : tout ce qui est commun aux deux rôles reste identique ; on l'améliore ici, une fois) */
+(() => {
+  const R = Math.round, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), avg = a => a.reduce((s, x) => s + x, 0) / a.length;
+  const virg = x => String(x).replace('.', ',');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const mv = x => x < 1 ? `${R(x * 100) * 10} k€` : x < 10 ? `${virg(x.toFixed(1))} M€` : `${R(x)} M€`;
+  // les profils de jeu par poste (ce que l'entraîneur demande, ce que la data annonce)
+  const ROLES = {
+    G: { 'Gardien': ['sf', 'pui', 'tet'] },
+    DC: { 'Stoppeur': ['mar', 'tac', 'pui'], 'Relanceur': ['pas', 'sf', 'vis'], 'Défenseur rapide': ['vit', 'tac', 'sf'], 'Défenseur aérien': ['tet', 'pui', 'mar'] },
+    DD: { 'Latéral offensif': ['vit', 'end', 'pas'], 'Latéral défensif': ['mar', 'tac', 'pui'], 'Piston': ['end', 'vit', 'dri'] },
+    MC: { 'Récupérateur': ['tac', 'end', 'pui'], 'Meneur reculé': ['pas', 'vis', 'sf'], 'Box-to-box': ['end', 'pas', 'tac'] },
+    MOC: { 'Meneur de jeu': ['vis', 'pas', 'dri'], 'Neuf et demi': ['fin', 'app', 'dri'] },
+    AD: { 'Ailier dribbleur': ['dri', 'vit', 'app'], 'Ailier de couloir': ['end', 'vit', 'pas'], 'Ailier buteur': ['fin', 'app', 'vit'] },
+    BU: { 'Neuf de surface': ['fin', 'tet', 'app'], 'Neuf qui décroche': ['pas', 'dri', 'vis'], 'Pivot': ['pui', 'tet', 'fin'], 'Attaquant de profondeur': ['vit', 'app', 'fin'] }
+  };
+  ROLES.DG = ROLES.DD; ROLES.AG = ROLES.AD;
+  const profil = J => { const rs = ROLES[J.poste]; let b = null, bs = -1e9; for (const r in rs) { const f = avg(rs[r].map(k => J.v[k])); if (f > bs) { bs = f; b = r; } } return b; };
+  // le profil annoncé par la data : juste avec la probabilité pJuste, sinon un autre profil du poste
+  const profilData = (J, pJuste, rnd) => { if (rnd() < pJuste) return profil(J); const k = Object.keys(ROLES[J.poste]); return k[Math.floor(rnd() * k.length)]; };
+  // les stats de la saison, selon le poste : elles gonflent dans un championnat faible (niv = niveau de son championnat)
+  function stats(J, niv, rnd, gauss, o = {}) {
+    const rel = k => J.v[k] - niv + 70 + gauss() * 4, P = J.poste, off = ['BU', 'AD', 'AG', 'MOC'].includes(P);
+    const m = 18 + Math.floor(rnd() * 14), b = Math.max(0, R(m * (J.v.fin - 35) / 160 * (off ? 1 : 0.2) + gauss()));
+    const pd = Math.max(0, R(m * (J.v.pas + J.v.vis - 80) / 600 * (off || P === 'MC' || P === 'DD' || P === 'DG' ? 1 : 0.3) + gauss())) + (o.pd || 0);
+    const pc = x => `${clamp(R(x), 15, 97)} %`, pm = x => `${virg(Math.max(0.1, x).toFixed(1))}/match`;
+    const t = [`${m} matchs`]; if (P !== 'G') { if (b) t.push(`${b} but${b > 1 ? 's' : ''}`); if (pd) t.push(`${pd} passe${pd > 1 ? 's' : ''} déc.`); }
+    if (P === 'G') t.push(`${Math.max(0, R(m * (1.35 - (rel('sf') - 70) / 45) + gauss() * 2))} buts encaissés`, `arrêts ${pc(68 + (rel('sf') - 70) * 0.6)}`, `sorties aériennes ${pc(55 + (rel('tet') - 70))}`);
+    else if (P === 'DC') t.push(`duels gagnés ${pc(58 + (avg([rel('mar'), rel('tac'), rel('pui')]) - 70) * 0.8)}`, `duels aériens ${pc(58 + (rel('tet') - 70))}`, `passes réussies ${pc(82 + (rel('pas') - 70) * 0.4)}`);
+    else if (P === 'DD' || P === 'DG') t.push(`duels gagnés ${pc(55 + (avg([rel('mar'), rel('tac')]) - 70) * 0.8)}`, `centres réussis ${pc(26 + (rel('pas') - 70) * 0.6)}`, `pointe ${R(32 + (rel('vit') - 70) / 6)} km/h`);
+    else if (P === 'MC') t.push(`passes réussies ${pc(84 + (rel('pas') - 70) * 0.4)}`, `récupérations ${pm(5 + (rel('tac') - 70) / 7)}`, `${R(10.5 + (rel('end') - 70) / 12)} km courus`);
+    else if (P === 'MOC') t.push(`passes clés ${pm(1.6 + (rel('vis') - 70) / 12)}`, `dribbles réussis ${pm(1.8 + (rel('dri') - 70) / 10)}`);
+    else if (P === 'AD' || P === 'AG') t.push(`dribbles réussis ${pm(2 + (rel('dri') - 70) / 9)}`, `pointe ${R(33 + (rel('vit') - 70) / 6)} km/h`, `centres réussis ${pc(28 + (rel('pas') - 70) * 0.6)}`);
+    else if (P === 'BU') t.push(`tirs cadrés ${pc(45 + (rel('fin') - 70) * 0.8)}`, `duels aériens ${pc(45 + (rel('tet') - 70))}`, `pointe ${R(32 + (rel('vit') - 70) / 6)} km/h`);
+    return { m, b, pd, txt: t.join(' · ') };
+  }
+  // le prix, en couleur : vert (ok), ambre (amb, à la limite), rouge (neg, trop cher)
+  const prix = (x, cls, lab = 'Prix estimé') => `<span class="prix ${cls}">${lab} ≈ ${mv(x)}</span>`;
+  // les lignes « stats » d'un joueur, identiques dans les listes du scout et du DS
+  const txtStats = J => J.dataStats || (J.m != null ? `${J.m} matchs` : '');
+  const lignesStats = (J, o = {}) => `<span class="mini" style="display:block">${esc(txtStats(J))}${J.ctx ? ' · son équipe est dernière' : ''}</span>${J.dataProf ? `<span class="mini" style="display:block">Profil data : <b>${esc(J.dataProf)}</b>${o.faible ? ' · <span class="amb">championnat plus faible</span>' : ''}</span>` : ''}`;
+  // le bloc « Ce que disent les stats » des fiches joueur, identique pour le scout et le DS
+  const panelStats = (J, plus = '') => `<div class="panel"><b>Ce que disent les stats</b><p class="mini" style="margin:4px 0 0">${esc(txtStats(J))}${J.ctx ? ' · son équipe est dernière' : ''}${J.dataProf ? ` · profil data : ${esc(J.dataProf)}` : ''}</p>${plus}</div>`;
+  window.FS_COM = { ROLES, profil, profilData, stats, prix, lignesStats, panelStats };
+})();
+</script>
+<script>
 {
 /* ---------- hasard ---------- */
 let seed = Date.now() % 2147483647;
@@ -594,8 +642,9 @@ function genJoueur(o) {
   J.profil = profilDe(J);
   J.dist = L.pays === G.club.pays ? (rnd() < 0.45 ? 'region' : 'pays') : 'europe';
   J.val = valeur(J);
-  const m = 8 + Math.floor(rnd() * 14), b = Math.floor(rnd() * (ATTQ.includes(poste) ? 7 : 2)), pd = Math.floor(rnd() * 5) + (J.pep && J.pep.masque === 'corps' ? 3 : 0);
-  Object.assign(J, { m, b, pd });
+  // les stats et le profil data : le même code que le DS (FS_COM)
+  const st = FS_COM.stats(J, L.niv, rnd, gauss, { pd: J.pep && J.pep.masque === 'corps' ? 3 : 0 }), { m, b, pd } = st;
+  Object.assign(J, { m, b, pd, dataStats: st.txt, dataProf: FS_COM.profilData(J, 0.6, rnd) });
   J.stat = `${LIGUES[o.lg].nom} · ${m} matchs, ${b} but${b > 1 ? 's' : ''}, ${pd} passe${pd > 1 ? 's' : ''} déc. · cote ≈ ${mv(J.val)}`;
   ALLP[J.uid] = J;
   return J;
@@ -1486,7 +1535,7 @@ function argumentsNego(D) {
   if (D.agPrix) A.push({ id: 'ancre', txt: `Vous m'aviez parlé de ${mv(D.agPrix)}. On s'en tient à ça ?`, src: 'Ce qu\'il t\'a annoncé en entretien', f: D.agPrix < D.sig.nego.prix ? 2 : 1, vrai: true });
   if (D.exig) A.push({ id: 'ex', txt: `On lui garantit ${EXIGS[K.exig][0]}. C'est ce qu'il veut, non ?`, src: 'Ce qu\'il t\'a confié', f: 2, vrai: true });
   if (ATTQ.includes(K.poste) && K.b <= 2) A.push({ id: 'stat', txt: `${cap(plur(K.b, 'but'))} en ${K.m} matchs, pour un joueur offensif…`, src: 'Chiffres publics', f: 1, vrai: true });
-  else if (K.m <= 14) A.push({ id: 'stat', txt: `Seulement ${K.m} matchs cette saison. Il n'est pas indispensable chez lui.`, src: 'Chiffres publics', f: 1, vrai: true });
+  else if (K.m <= 21) A.push({ id: 'stat', txt: `Seulement ${K.m} matchs cette saison. Il n'est pas indispensable chez lui.`, src: 'Chiffres publics', f: 1, vrai: true });
   if (momentsDe(D).some(n => n.eclair || n.ti === 3)) A.push({ id: 'trop', txt: 'On sait ce qu\'il vaut vraiment. On l\'a vu faire des choses rares.', src: 'Tes moments marquants', f: -1, vrai: true });
   return A;
 }
@@ -1792,10 +1841,13 @@ function debug() {
 
 /* ---------- morceaux communs ---------- */
 const besoin = D => `<div class="besoin"><small>Le club cherche</small><b>${esc(D.titre)}</b><div class="row between"><span class="mini" style="color:#E9D3B0">Rapport attendu</span>${tagJ(D.ech)}</div></div>`;
-const transfert = J => `<span class="row wrap" style="gap:6px;margin-top:6px"><span class="tag gray">Transfert estimé ≈ ${mv(J.val)}</span>${prixTag(J).replace(' style="margin-top:6px"', '')}</span>`;
-const statsDe = J => `${J.m} matchs · ${plur(J.b, 'but')} · ${plur(J.pd, 'passe')} déc. · cote ${mv(J.val)}${J.ctx ? ' · son équipe est dernière' : ''}`;
 // prix de transfert face au budget de recrutement du club (après négociation, souvent autour de la cote)
-const prixTag = J => { const m = G.club.maxT, v = J.val; const [c, t] = v * 1.1 <= m ? ['', 'dans le budget du club'] : v * 0.8 <= m ? ['gold', 'à la limite du budget du club'] : ['red', 'trop cher pour le club']; return `<span class="tag ${c}" style="margin-top:6px">${t}</span>`; };
+const prixTag = J => { const m = G.club.maxT, v = J.val; const [c, t] = v * 1.1 <= m ? ['ok', 'dans le budget du club'] : v * 0.8 <= m ? ['amb', 'à la limite du budget du club'] : ['neg', 'trop cher pour le club']; return `<span class="row wrap" style="gap:8px;margin-top:6px">${FS_COM.prix(v, c)}<span class="mini">${t}</span></span>`; };
+const transfert = prixTag;
+// les stats d'un candidat : même texte et mêmes lignes que les listes du DS (FS_COM)
+const statsDe = J => `${J.dataStats || J.m + ' matchs'}${J.ctx ? ' · son équipe est dernière' : ''}`;
+const nivMoi = () => { const L = G.lgC && FM().LIGUES[G.lgC]; return L ? L.niv : G.club.T0 - 4; };
+const lignesStats = J => FS_COM.lignesStats(J, { faible: LIGUES[J.lg].niv < nivMoi() - 3 });
 // le rapport porte sur un seul joueur : on le choisit ici, à égalité avec les autres jusque-là
 function allerRapport(D) {
   if (!D.actifs.length) return;
@@ -1882,14 +1934,14 @@ const VUES = {
       <div class="metric" style="margin:10px 0 12px"><div class="row between"><span style="margin:0">Budget recrutement du club</span><b style="font-size:20px">${mv(G.club.maxT)}</b></div><span style="margin:4px 0 0">Le plus que le club paiera pour un joueur. L'agent demande souvent plus que la cote : c'est le directeur sportif qui négocie, avec ce que tu lui apprends de l'agent.</span></div>`;
     if (D.dem.impose) {
       const J = D.cands[0];
-      $('main').innerHTML = `${tete}${SH('Le nom demandé par le DS')}<div class="choice on" style="cursor:default"><span class="ava">${ini(J)}${FS_IMG(J)}</span><span class="grow"><span class="nm">${esc(J.nom)}</span><span class="dt" style="display:block">${J.age} ans · ${esc(J.club)}</span><span class="am" style="display:block">${statsDe(J)}</span>${prixTag(J)}</span></div>
+      $('main').innerHTML = `${tete}${SH('Le nom demandé par le DS')}<div class="choice on" style="cursor:default"><span class="ava">${ini(J)}${FS_IMG(J)}</span><span class="grow"><span class="nm">${esc(J.nom)}</span><span class="dt" style="display:block">${J.age} ans · ${esc(J.club)} (${esc(LIGUES[J.lg].nom)})</span>${lignesStats(J)}${prixTag(J)}</span></div>
       <p class="note">« Va le voir. Je veux savoir s'il vaut ce qu'on dit. »</p><p class="mini">Tu pourras ajouter des joueurs de ton réseau en élargissant la recherche : c'est là que ton flair compte.</p>`;
       return foot([['Compris', () => { D.vuArr = 1; suite(); }]]);
     }
     const sel = new Set(D.actifs.length ? D.actifs : []);
     const draw = () => {
       $('main').innerHTML = `${tete}${SH('La liste de la cellule data', `<span class="tag">${sel.size}/3 suivis</span>`)}
-      ${D.cands.map(J => `<div class="choice ${sel.has(J.uid) ? 'on' : ''}" data-sel="${J.uid}" role="checkbox" aria-checked="${sel.has(J.uid)}" tabindex="0"><span class="radio">${sel.has(J.uid) ? icon('check', 16) : ''}</span><span class="ava s">${ini(J)}${FS_IMG(J)}</span><span class="grow"><span class="nm">${esc(J.nom)}</span><span class="dt" style="display:block">${J.age} ans · ${esc(J.club)}</span><span class="am" style="display:block">${statsDe(J)}</span>${prixTag(J)}</span></div>`).join('')}
+      ${D.cands.map(J => `<div class="choice ${sel.has(J.uid) ? 'on' : ''}" data-sel="${J.uid}" role="checkbox" aria-checked="${sel.has(J.uid)}" tabindex="0"><span class="radio">${sel.has(J.uid) ? icon('check', 16) : ''}</span><span class="ava s">${ini(J)}${FS_IMG(J)}</span><span class="grow"><span class="nm">${esc(J.nom)}</span><span class="dt" style="display:block">${J.age} ans · ${esc(J.club)} (${esc(LIGUES[J.lg].nom)})</span>${lignesStats(J)}${prixTag(J)}</span></div>`).join('')}
       <p class="mini">Ces noms sortent des stats, pour la demande du directeur sportif. À toi de voir ce que les chiffres ne disent pas. Tous les joueurs suivis partent à égalité : tu choisiras celui que tu recommandes au moment d'écrire le rapport.</p>`;
       on('[data-sel]', d => { const u = +d.sel; if (sel.has(u)) sel.delete(u); else sel.add(u); draw(); });
       foot([[sel.size ? `Valider ${plur(sel.size, 'candidat')}` : 'Choisis au moins un joueur', () => { ouvrirDossier(D, D.cands.map(c => c.uid).filter(u => sel.has(u))); D.vuArr = 1; suite(); }, '', !sel.size]]);
@@ -2093,7 +2145,7 @@ const VUES = {
     <details class="more"><summary>Traits et caractère</summary><div class="in"><div class="row wrap" style="gap:6px;margin-bottom:10px">${traits}</div>
       <div class="chars" style="margin-bottom:8px"><div>Pied faible<b>${pfr} / 5</b></div><div>Moral<b>${esc(mor)}</b></div><div>Exigence<b>${S.exig ? EXIGS[K.exig][0] : '?'}</b></div><div>Entretiens<b>${S.entretiens.length} / ${Object.keys(PERS).length}</b></div></div>${caractere(false)}</div></details>
     <details class="more"><summary>Carnet d'observation</summary><div class="in">${S.journal.length || S.carnet.length ? [...S.journal.map(j => `<p style="margin:10px 0 4px"><b>${esc(j.e.video ? 'Résumé vidéo' : j.e.dom + ' – ' + j.e.ext)}</b> <span class="muted">${j.sc}</span></p><div class="lines feed">${j.notes.map(n => `<div class="e"><span class="d">${n.min}</span><span class="x">${n.marque ? '<b class="amb">★</b> ' : ''}${esc(n.txt)}</span></div>`).join('')}</div>`), ...S.carnet.map(c => `<p style="margin:10px 0 4px"><b>Entretien : ${esc(c.qui)}</b></p>${c.infos.map(i => `<p class="mini" style="margin:0 0 4px">${esc(i)}</p>`).join('')}`)].join('') : '<p class="mini">Rien encore : un match, un résumé ou un entretien rempliront ce carnet.</p>'}</div></details>
-    <details class="more"><summary>Infos publiques</summary><div class="in"><div class="chars"><div>Matchs<b>${K.m}</b></div><div>Buts<b>${K.b}</b></div><div>Passes déc.<b>${K.pd}</b></div><div>Cote<b>${mv(K.val)}</b></div></div></div></details>`;
+    <details class="more"><summary>Infos publiques</summary><div class="in"><div class="chars"><div>Matchs<b>${K.m}</b></div><div>Buts<b>${K.b}</b></div><div>Passes déc.<b>${K.pd}</b></div><div>Cote<b>${mv(K.val)}</b></div></div>${FS_COM.panelStats(K)}</div></details>`;
     brancherFamilles(o);
     on('[data-re]', () => { activer(D, u); refaire(); });
     on('[data-ec]', () => confirmer(`Écarter ${esc(K.prenom)} ?`, 'Il garde tout ce que tu as observé et reste dans tes pistes. Ça ne prend pas de journée.', 'Écarter', () => { ecarter(D, u); refaire(); }));
@@ -2485,7 +2537,7 @@ const VUES = {
     <div class="panel on"><div class="row" style="align-items:flex-start"><span class="ava l">${ini(J)}${FS_IMG(J)}</span><span class="grow"><span class="nm">${J.age} ans · ${J.poste}</span><span class="dt" style="display:block">${esc(J.club)} · ${LIGUES[J.lg].nom}</span><span class="tag gold" style="margin-top:6px">${esc(x.st)}</span></span></div>
       <div style="border-top:1px solid #3A5151;margin:12px 0 8px"></div><div class="row between"><span class="mini">Ton estimation passée</span><span class="big" style="font-size:34px">${x.est ? x.est.join('–') : '?'}</span></div>
       <p class="mini" style="margin:6px 0 0">${revele ? `Vérité connue : ${etH(D.verdict.v)} (${tranche(J.age).mot.toLowerCase()}).` : 'Le niveau réel reste caché tant que le verdict n\'est pas tombé.'}</p></div>
-    ${SH('Saison actuelle')}<div class="grid2"><div class="metric"><b>${J.m}</b><span>Matchs</span></div><div class="metric"><b>${J.b}</b><span>Buts</span></div><div class="metric"><b>${J.pd}</b><span>Passes décisives</span></div><div class="metric"><b>${mv(J.val)}</b><span>Cote actuelle</span></div></div>
+    ${SH('Saison actuelle')}<div class="grid2"><div class="metric"><b>${J.m}</b><span>Matchs</span></div><div class="metric"><b>${J.b}</b><span>Buts</span></div><div class="metric"><b>${J.pd}</b><span>Passes décisives</span></div><div class="metric"><b>${mv(J.val)}</b><span>Cote actuelle</span></div></div>${FS_COM.panelStats(J)}
     ${SH('Parcours')}<div class="timeline"><div><b>${2025 + G.saison}-${String(26 + G.saison)} · ${esc(J.club)}</b><small>${LIGUES[J.lg].nom} · ${J.m} matchs · ${plur(J.b, 'but')}</small></div></div>
     <p class="mini" style="margin-top:10px">Ce qu'il devient : dans la revue de début de saison suivante.</p>
     ${SH('Ton suivi')}<div class="lines"><div class="e"><span class="x">Demande : ${posteNom(D).toLowerCase()}<small>${D.statut === 'rendu' ? 'rapport rendu' : D.statut === 'ouvert' ? 'en cours' : 'sans rapport'}</small></span></div>
@@ -3025,16 +3077,7 @@ const COMPO = { G: 2, DD: 2, DC: 3, DG: 2, MC: 3, MOC: 2, AD: 2, AG: 2, BU: 2 };
 const LIGNE = p => p === 'G' ? null : ['DD', 'DC', 'DG'].includes(p) ? 'def' : ['MC', 'MOC'].includes(p) ? 'mil' : 'att';
 
 /* ---------- le jeu : l'entraîneur apporte un système, des principes et un profil voulu à chaque poste ---------- */
-const ROLES = {
-  G: { 'Gardien': ['sf', 'pui', 'tet'] },
-  DC: { 'Stoppeur': ['mar', 'tac', 'pui'], 'Relanceur': ['pas', 'sf', 'vis'], 'Défenseur rapide': ['vit', 'tac', 'sf'], 'Défenseur aérien': ['tet', 'pui', 'mar'] },
-  DD: { 'Latéral offensif': ['vit', 'end', 'pas'], 'Latéral défensif': ['mar', 'tac', 'pui'], 'Piston': ['end', 'vit', 'dri'] },
-  MC: { 'Récupérateur': ['tac', 'end', 'pui'], 'Meneur reculé': ['pas', 'vis', 'sf'], 'Box-to-box': ['end', 'pas', 'tac'] },
-  MOC: { 'Meneur de jeu': ['vis', 'pas', 'dri'], 'Neuf et demi': ['fin', 'app', 'dri'] },
-  AD: { 'Ailier dribbleur': ['dri', 'vit', 'app'], 'Ailier de couloir': ['end', 'vit', 'pas'], 'Ailier buteur': ['fin', 'app', 'vit'] },
-  BU: { 'Neuf de surface': ['fin', 'tet', 'app'], 'Neuf qui décroche': ['pas', 'dri', 'vis'], 'Pivot': ['pui', 'tet', 'fin'], 'Attaquant de profondeur': ['vit', 'app', 'fin'] }
-};
-ROLES.DG = ROLES.DD; ROLES.AG = ROLES.AD;
+const ROLES = FS_COM.ROLES; // commun scout + DS
 const SYSTEMES = {
   '4-3-3': ['G', 'DD', 'DC', 'DC', 'DG', 'MC', 'MC', 'MC', 'AD', 'AG', 'BU'],
   '4-2-3-1': ['G', 'DD', 'DC', 'DC', 'DG', 'MC', 'MC', 'MOC', 'AD', 'AG', 'BU'],
@@ -3053,7 +3096,7 @@ const MODELES = {
   vedettes: { nom: 'Gagner tout de suite', desc: 'Des joueurs confirmés pour des résultats immédiats.' }
 };
 const fitRole = (J, poste, role) => { const a = ROLES[poste] && ROLES[poste][role]; if (!a) return 0; return avg(a.map(k => J.v[k])) - J.niv; };
-const profilJ = J => { const rs = ROLES[J.poste]; let b = null, bs = -1e9; for (const r in rs) { const f = avg(rs[r].map(k => J.v[k])); if (f > bs) { bs = f; b = r; } } return b; };
+const profilJ = FS_COM.profil;
 const roleVoulu = poste => { const sl = G.coach && G.coach.plan.find(x => x.p === poste); return sl ? sl.role : null; };
 const fitJ = J => { const r = roleVoulu(J.poste); return r ? fitRole(J, J.poste, r) : -99; };
 const fitCls = f => f >= 1 ? 'p' : f >= -5 ? 'z' : 'm';
@@ -3464,26 +3507,14 @@ function genListe(r, n) {
   for (let i = 0; i < n; i++) {
     let J = null;
     for (let k = 0; k < 10; k++) { J = genCandidat(r, null); if (J.demande <= r.max * 1.25 && J.demande >= (r.min || 0) * 0.8) break; }
-    J.dataProf = rnd() < (G.staff.data ? 0.85 : 0.6) ? profilJ(J) : pick(Object.keys(ROLES[J.poste]));
+    J.dataProf = FS_COM.profilData(J, G.staff.data ? 0.85 : 0.6, rnd);
     J.dataStats = statsData(J);
     out.push(J);
   }
   return out;
 }
-function statsData(J) {
-  // stats de son championnat : elles gonflent dans un championnat plus faible que le tien
-  const L = LIGUES[J.lg], rel = k => J.v[k] - L.niv + 70 + gauss() * 4, P = J.poste;
-  const m = 18 + Math.floor(rnd() * 14), b = Math.max(0, R(m * (J.v.fin - 35) / 160 * (['BU', 'AD', 'AG', 'MOC'].includes(P) ? 1 : 0.2) + gauss()));
-  const pc = x => `${clamp(R(x), 15, 97)} %`, pm = x => `${virg(Math.max(0.1, x).toFixed(1))}/match`, o = [`${m} matchs${b ? ` · ${b} but${b > 1 ? 's' : ''}` : ''}`];
-  if (P === 'G') o.push(`${Math.max(0, R(m * (1.35 - (rel('sf') - 70) / 45) + gauss() * 2))} buts encaissés`, `arrêts ${pc(68 + (rel('sf') - 70) * 0.6)}`, `sorties aériennes ${pc(55 + (rel('tet') - 70))}`);
-  else if (P === 'DC') o.push(`duels gagnés ${pc(58 + (avg([rel('mar'), rel('tac'), rel('pui')]) - 70) * 0.8)}`, `duels aériens ${pc(58 + (rel('tet') - 70))}`, `passes réussies ${pc(82 + (rel('pas') - 70) * 0.4)}`);
-  else if (P === 'DD' || P === 'DG') o.push(`duels gagnés ${pc(55 + (avg([rel('mar'), rel('tac')]) - 70) * 0.8)}`, `centres réussis ${pc(26 + (rel('pas') - 70) * 0.6)}`, `pointe ${R(32 + (rel('vit') - 70) / 6)} km/h`);
-  else if (P === 'MC') o.push(`passes réussies ${pc(84 + (rel('pas') - 70) * 0.4)}`, `récupérations ${pm(5 + (rel('tac') - 70) / 7)}`, `${R(10.5 + (rel('end') - 70) / 12)} km courus`);
-  else if (P === 'MOC') o.push(`passes clés ${pm(1.6 + (rel('vis') - 70) / 12)}`, `dribbles réussis ${pm(1.8 + (rel('dri') - 70) / 10)}`);
-  else if (P === 'AD' || P === 'AG') o.push(`dribbles réussis ${pm(2 + (rel('dri') - 70) / 9)}`, `pointe ${R(33 + (rel('vit') - 70) / 6)} km/h`, `centres réussis ${pc(28 + (rel('pas') - 70) * 0.6)}`);
-  else if (P === 'BU') o.push(`tirs cadrés ${pc(45 + (rel('fin') - 70) * 0.8)}`, `duels aériens ${pc(45 + (rel('tet') - 70))}`, `pointe ${R(32 + (rel('vit') - 70) / 6)} km/h`);
-  return o.join(' · ');
-}
+// les stats de son championnat : même code que le scout (FS_COM.stats)
+const statsData = J => FS_COM.stats(J, LIGUES[J.lg].niv, rnd, gauss).txt;
 function rapportDe(s, J, rech, origine) {
   const e = estimer(s, J);
   const rp = { id: ++UID, J, rech: rech ? rech.id : null, avis: [e], etat: 'neuf', step: G.step, origine: origine || 'data', sid: s.id };
@@ -3503,7 +3534,7 @@ const engageOffres = sauf => G.rapports.filter(r => (r.etat === 'offre' || r.eta
 const dispoT = sauf => G.budget - engageOffres(sauf);
 // un prix, en rouge d'emblée s'il dépasse ce qu'il reste en transferts, en ambre s'il le frôle
 const prixCls = (x, sauf) => { const d = dispoT(sauf); return x > d ? 'neg' : x > d * 0.85 ? 'amb' : 'ok'; };
-const prixBadge = (x, lab = 'Prix estimé', sauf) => `<span class="prix ${prixCls(x, sauf)}">${lab} ≈ ${mv(x)}</span>`;
+const prixBadge = (x, lab = 'Prix estimé', sauf) => FS_COM.prix(x, prixCls(x, sauf), lab);
 const prixMot = (x, sauf) => { const c = prixCls(x, sauf); return c === 'neg' ? `au-dessus de ce qu'il te reste (${mv(Math.max(0, dispoT(sauf)))})` : c === 'amb' ? 'presque tout ce qu\'il te reste' : 'dans ton budget'; };
 function coutApres(J, montant, o) { const rt = ratio(); return (rt.sal + J.salD * (o.sal ? 1.2 : 1) + G.amort + montant / o.ans) / rt.rev; }
 function proba(rp, off) {
@@ -4434,7 +4465,7 @@ function tuyau() {
   if (!ouv.length || !(G.reseau || []).length || rnd() > 0.3) return;
   const c = pick(G.reseau), r = pick(ouv), J = genCandidat(r, null);
   const honnete = rnd() < c.fiab, bon = J.niv >= G.T0 - 1;
-  J.dataStats = statsData(J); J.dataProf = rnd() < 0.6 ? profilJ(J) : pick(Object.keys(ROLES[J.poste]));
+  J.dataStats = statsData(J); J.dataProf = FS_COM.profilData(J, 0.6, rnd);
   J.tuyau = { de: c.nom, role: c.role, fiab: c.fiab, txt: honnete ? (bon ? 'Il est prêt pour ton niveau. Fonce avant les autres.' : 'Bon garçon, mais encore un peu juste pour vous.') : pick(['Une pépite. Personne ne l\'a vu, profites-en.', 'Il est prêt pour ton niveau. Fonce avant les autres.']) };
   r.liste.push(J);
   log(`Tuyau de ${c.nom} : ${nomc(J)}, ${NOMPOSTE[J.poste]} à ${J.club}. Il est dans la liste de ta demande.`);
@@ -4452,7 +4483,7 @@ function ficheListe(id) {
   const draw = () => {
     modal(`<p class="kick" style="margin:0">Cellule data</p><h2 style="margin-top:2px">${esc(demTxt(r))}</h2>
       <p class="mini">Des noms sortis des stats, ${r.np === 'paquet' ? `à plus de ${mv(r.min)}` : r.min > 0.01 ? `entre ${mv(r.min)} et ${mv(r.max)}` : `à moins de ${mv(r.max)}`}. ${G.staff.data ? 'Ton analyste data affine les profils.' : 'Sans analyste data, le profil annoncé est souvent faux.'} Les étoiles, seuls tes scouts peuvent les donner. Les stats aident à choisir qui faire voir, mais elles gonflent dans un championnat plus faible que le tien (${esc(LIGUES[G.D.lg].nom)}).</p>
-      ${r.liste.map(J => { const vu_ = r.vus[J.id], sc = qui(J); return `<div class="panel"><div class="row" style="gap:10px;align-items:flex-start">${avaJ(J, 'm')}<span class="grow"><b>${lienJ(J)}</b><span class="mini" style="display:block">${J.age} ans · ${esc(J.club)} (${esc(LIGUES[J.lg].nom)})</span><span class="mini" style="display:block">${esc(J.dataStats)}</span><span class="mini" style="display:block">Profil data : <b>${esc(J.dataProf)}</b>${LIGUES[J.lg].niv < LIGUES[G.D.lg].niv - 3 ? ' · <span class="amb">championnat plus faible</span>' : ''}</span><span style="display:block;margin-top:6px">${prixBadge(J.demande)}${J.demande > r.max && prixCls(J.demande) !== 'neg' ? ' <span class="mini amb">au-dessus de la fourchette demandée</span>' : ''}</span></span>
+      ${r.liste.map(J => { const vu_ = r.vus[J.id], sc = qui(J); return `<div class="panel"><div class="row" style="gap:10px;align-items:flex-start">${avaJ(J, 'm')}<span class="grow"><b>${lienJ(J)}</b><span class="mini" style="display:block">${J.age} ans · ${esc(J.club)} (${esc(LIGUES[J.lg].nom)})</span>${FS_COM.lignesStats(J, { faible: LIGUES[J.lg].niv < LIGUES[G.D.lg].niv - 3 })}<span style="display:block;margin-top:6px">${prixBadge(J.demande)}${J.demande > r.max && prixCls(J.demande) !== 'neg' ? ' <span class="mini amb">au-dessus de la fourchette demandée</span>' : ''}</span></span>
         ${vu_ ? '<span class="tag">Rapport rendu</span>' : ''}</div>
         ${!vu_ && sc ? `<p class="mini" style="margin:8px 0 0"><b class="amb">${esc(sc.nom.split(' ')[0])} ira le voir</b> · ${quandRapport(rangVisite(sc, J))}${sc.zone === J.lg ? ' · il connaît ce championnat' : ''}</p>
           <div class="row wrap" style="gap:6px;margin-top:6px"><span class="mini" style="align-self:center">Plutôt :</span>${G.scouts.filter(x => x !== sc).map(x => `<button class="chip" data-chg="${J.id}:${x.id}">${esc(x.nom.split(' ')[0])}${x.zone === J.lg ? ' ★' : ''}</button>`).join('')}</div>` : ''}
@@ -4531,8 +4562,7 @@ function ficheCible(id) {
   modal(`<p class="kick" style="margin:0">${r ? 'Liste de la cellule data' : 'Joueur suivi'}</p><div class="row" style="gap:12px;margin-top:2px">${avaJ(J, 'l')}<h2 style="margin:0">${esc(nomc(J))}</h2></div>
     <p class="mini">${J.age} ans · ${NOMPOSTE[J.poste]} · ${esc(J.club)} (${esc(LIGUES[J.lg].nom)}) · cote ${mv(J.cote != null ? J.cote : valeur(J))}</p>
     ${J.demande ? `<div class="row wrap" style="gap:8px;margin:2px 0 8px">${prixBadge(J.demande)}<span class="mini">${prixMot(J.demande)}</span></div>` : ''}
-    <div class="panel"><b>Ce que disent les stats</b><p class="mini" style="margin:4px 0 0">${esc(J.dataStats || '')}${J.dataProf ? ` · profil data : ${esc(J.dataProf)}` : ''}</p>
-      <p class="mini" style="margin:6px 0 0">Aucun rapport de scout pour l'instant : pas d'étoiles. ${sc ? `${lienS(sc)} doit aller le voir.` : ''}</p></div>
+    ${FS_COM.panelStats(J, `<p class="mini" style="margin:6px 0 0">Aucun rapport de scout pour l'instant : pas d'étoiles. ${sc ? `${lienS(sc)} doit aller le voir.` : ''}</p>`)}
     ${r && r.actif && !sc && !r.vus[J.id] ? `<div class="row wrap" style="gap:6px;margin-top:4px"><span class="mini" style="align-self:center">Envoyer :</span>${G.scouts.map(x => `<button class="chip" data-env="${x.id}">${esc(x.nom.split(' ')[0])}${x.zone === J.lg ? ' ★' : ''}</button>`).join('')}</div>` : ''}
     ${blocPoste(J.poste, J)}
     <div class="stick"><button class="btn" id="ok">Fermer</button></div>`);
