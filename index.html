@@ -476,7 +476,11 @@ window.FS_PORTRAITS = /*PORTRAITS*/{"eu":{"y":["eu-m-2.webp","eu-m-9.webp","eu-s
   const lignesStats = (J, o = {}) => `<span class="mini" style="display:block">${esc(txtStats(J))}${J.ctx ? ' · son équipe est dernière' : ''}</span>${J.dataProf ? `<span class="mini" style="display:block">Profil data : <b>${esc(J.dataProf)}</b>${o.faible ? ' · <span class="amb">championnat plus faible</span>' : ''}</span>` : ''}`;
   // le bloc « Ce que disent les stats » des fiches joueur, identique pour le scout et le DS
   const panelStats = (J, plus = '') => `<div class="panel"><b>Ce que disent les stats</b><p class="mini" style="margin:4px 0 0">${esc(txtStats(J))}${J.ctx ? ' · son équipe est dernière' : ''}${J.dataProf ? ` · profil data : ${esc(J.dataProf)}` : ''}</p>${plus}</div>`;
-  window.FS_COM = { ROLES, profil, profilData, stats, prix, lignesStats, panelStats };
+  // le rôle visé par une recherche (même liste, même étiquette pour le scout et le DS)
+  const ROLE_VISE = { titulaire: ['Titulaire tout de suite', 'gold'], star: ['Star : le gros transfert', 'red'], remplacant: ['Remplaçant, pour la rotation', 'gray'], jeune: ['Jeune à développer', ''], normal: ['Renfort, sans précision', 'gray'] };
+  const roleTxt = t => (ROLE_VISE[t] || ROLE_VISE.normal)[0];
+  const roleTag = t => `<span class="tag ${(ROLE_VISE[t] || ROLE_VISE.normal)[1]}" style="white-space:nowrap">${roleTxt(t)}</span>`;
+  window.FS_COM = { ROLES, profil, profilData, stats, prix, lignesStats, panelStats, ROLE_VISE, roleTxt, roleTag };
 })();
 </script>
 <script>
@@ -1688,10 +1692,12 @@ const on = (sel, fn) => document.querySelectorAll(sel).forEach(b => b.onclick = 
 const pctN = v => clamp((v - 40) / 60 * 100, 0, 100);
 const plur = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 const posteNom = D => cap(NOMPOSTE[D.dem.poste]);
+// le rôle visé, rappelé sur chaque cartouche de la demande (même code que le DS)
+const roleD = D => FS_COM.roleTag(D.dem.type), posteRole = D => `${posteNom(D)} · ${FS_COM.roleTxt(D.dem.type).toLowerCase()}`;
 let ECR = 'accueil', ARG = null, M = null, PILE = [];
 const CARRIERE = [];
 const IMMERSIF = ['accelere', 'revue', 'nego', 'accueil', 'arrivees', 'avantMatch', 'match', 'visite', 'entretien', 'rapport', 'decision', 'nouvelles', 'six', 'finSaison', 'verite', 'bilan', 'pistes'];
-const TABDE = { bureau: 'bureau', suivis: 'bureau', archive: 'bureau', emplois: 'bureau', emploi: 'bureau', carriere: 'bureau', effectif: 'bureau', aujourdhui: 'aujourdhui', actions: 'aujourdhui', contacts: 'aujourdhui', demandes: 'demandes', demande: 'demandes', fiche: 'demandes', vivier: 'demandes', rendus: 'demandes', reseau: 'reseau', info: 'reseau' };
+const TABDE = { bureau: 'bureau', suivis: 'bureau', archive: 'bureau', emplois: 'bureau', emploi: 'bureau', carriere: 'bureau', effectif: 'bureau', aujourdhui: 'aujourdhui', actions: 'aujourdhui', contacts: 'aujourdhui', demandes: 'demandes', demande: 'demandes', fiche: 'demandes', vivier: 'demandes', rendus: 'demandes', reseau: 'reseau', info: 'reseau', contactJ: 'reseau', contactG: 'reseau', appel: 'reseau' };
 const ONGLETS = [['bureau', 'Bureau', 'brief'], ['aujourdhui', 'Aujourd\'hui', 'calendar'], ['demandes', 'Demandes', 'list'], ['reseau', 'Réseau', 'users']];
 
 
@@ -1840,7 +1846,7 @@ function debug() {
 }
 
 /* ---------- morceaux communs ---------- */
-const besoin = D => `<div class="besoin"><small>Le club cherche</small><b>${esc(D.titre)}</b><div class="row between"><span class="mini" style="color:#E9D3B0">Rapport attendu</span>${tagJ(D.ech)}</div></div>`;
+const besoin = D => `<div class="besoin"><small>Le club cherche</small><b>${esc(D.titre)}</b><div style="margin:4px 0 6px">${roleD(D)}</div><div class="row between"><span class="mini" style="color:#E9D3B0">Rapport attendu</span>${tagJ(D.ech)}</div></div>`;
 // prix de transfert face au budget de recrutement du club (après négociation, souvent autour de la cote)
 const prixTag = J => { const m = G.club.maxT, v = J.val; const [c, t] = v * 1.1 <= m ? ['ok', 'dans le budget du club'] : v * 0.8 <= m ? ['amb', 'à la limite du budget du club'] : ['neg', 'trop cher pour le club']; return `<span class="row wrap" style="gap:8px;margin-top:6px">${FS_COM.prix(v, c)}<span class="mini">${t}</span></span>`; };
 const transfert = prixTag;
@@ -1953,7 +1959,7 @@ const VUES = {
     const suivis = suivisListe().length;
     const alertes = [];
     for (const D of ouv) {
-      for (const u of D.actifs) if (matchDe(ALLP[u], G.d)) alertes.push(tile(`data-aj="1"`, 'ball', `${esc(ALLP[u].prenom)} joue aujourd'hui`, `${posteNom(D)} · à voir au stade`, null, 'mt'));
+      for (const u of D.actifs) if (matchDe(ALLP[u], G.d)) alertes.push(tile(`data-aj="1"`, 'ball', `${esc(ALLP[u].prenom)} joue aujourd'hui`, `${posteRole(D)} · à voir au stade`, null, 'mt'));
       if (G.d >= D.ech) alertes.push(tile(`data-dm="${D.id}"`, 'report', `Rapport en retard : ${posteNom(D).toLowerCase()}`, '−3 de confiance déjà comptés à l\'envoi', null, 'gold'));
     }
     for (const D of G.dossiers.filter(D => D.news && D.news.length && !D.six)) alertes.push(tile(`data-fi="${D.id}:${D.k.uid}"`, 'whistle', `Nouvelles de ${esc(D.k.prenom)}`, esc(D.news[D.news.length - 1].L[0][0]).slice(0, 80)));
@@ -1992,7 +1998,7 @@ const VUES = {
     ${flash.map(x => `<div class="panel bad"><b>${esc(x[0])}</b><p class="mini" style="margin:4px 0 0">${esc(x[1])}</p></div>`).join('')}
     ${matchs.map(({ D, u, m }) => `<div class="panel on"><div class="row between"><b style="font-size:17px">Match aujourd'hui</b><span class="tag">${esc(m.lieu || '')}</span></div><p style="margin:6px 0 2px" class="muted">${esc(m.dom)} – ${esc(m.ext)}</p><div class="row between"><span>${esc(ALLP[u].nom)}</span><button class="link" data-stade="${D.id}:${u}">Voir le match ›</button></div></div>`).join('')}
     ${ouv.length ? SH('Tes priorités', `<span class="tag">${plur(ouv.length, 'demande')}</span>`) : ''}
-    ${ouv.map(D => `<div class="req"><div class="row between"><span class="t">${posteNom(D)}</span>${tagJ(D.ech)}</div><div class="row between" style="margin-top:8px;gap:8px"><span class="s grow">${D.actifs.length ? `${plur(D.actifs.length, 'candidat')}${D.star != null ? ` · ★ ${esc(ALLP[D.star].prenom)}` : ''}` : 'Aucun candidat actif'}</span><button class="chip" data-cmp="${D.id}">${D.actifs.length === 1 ? 'Fiche' : 'Comparer'}</button><button class="chip" data-agir="${D.id}">Agir</button></div></div>`).join('')}
+    ${ouv.map(D => `<div class="req"><div class="row between"><span class="t">${posteNom(D)}</span>${tagJ(D.ech)}</div><div style="margin-top:4px">${roleD(D)}</div><div class="row between" style="margin-top:8px;gap:8px"><span class="s grow">${D.actifs.length ? `${plur(D.actifs.length, 'candidat')}${D.star != null ? ` · ★ ${esc(ALLP[D.star].prenom)}` : ''}` : 'Aucun candidat actif'}</span><button class="chip" data-cmp="${D.id}">${D.actifs.length === 1 ? 'Fiche' : 'Comparer'}</button><button class="chip" data-agir="${D.id}">Agir</button></div></div>`).join('')}
     ${SH('Autre possibilité')}${ouv.length ? tile('data-repos="1"', 'bed', 'Repos', 'Avance d\'une journée sans observer') : tile('data-wait="1"', 'clock', prochaineDem ? 'Attendre la prochaine demande' : 'Finir le mercato', prochaineDem ? `Semaine ${prochaineDem.s}` : 'Plus de demande pendant ce mercato : la suite en accéléré')}
     ${avenir.length ? `${SH('Les jours qui viennent')}<div class="lines">${avenir.join('')}</div>` : ''}
     <button class="ghostlink" id="dbg">Outils de test</button>`;
@@ -2025,7 +2031,7 @@ const VUES = {
       if (!vrai && !D.vuVid[v]) pistes.push(tile(`data-vis="${v}:video"`, 'play', `Séquences de ${esc(p.nom)}`, 'Piste · vidéo envoyée par son club'));
     }
     const pm = J ? prochainMatchDe(J) : null;
-    $('main').innerHTML = `${H1('Une seule action aujourd\'hui', 'Que veux-tu faire ?', `${posteNom(D)} · rapport ${jm(D.ech).toLowerCase()}`)}
+    $('main').innerHTML = `${H1('Une seule action aujourd\'hui', 'Que veux-tu faire ?', `${posteRole(D)} · rapport ${jm(D.ech).toLowerCase()}`)}
     ${D.actifs.length > 1 ? `<div class="row wrap" style="gap:8px;margin-bottom:12px">${D.actifs.map(x => `<button class="chip ${x === u ? 'on' : 'ghost'}" data-u="${x}">${D.star === x ? '★ ' : ''}${esc(ALLP[x].prenom)}</button>`).join('')}</div>` : ''}
     ${J ? `<button class="pcard" data-fiche="${u}"><span class="row between" style="margin-bottom:10px"><span class="pk">Fiche du joueur</span><span class="pk">Ouvrir ›</span></span><span class="row" style="align-items:flex-start"><span class="ava">${ini(J)}${FS_IMG(J)}</span><span class="grow"><span class="nm">${esc(J.nom)}</span><span class="dt" style="display:block">${J.age} ans · ${J.poste} · ${esc(J.club)}</span></span><span class="niv"><small>niveau</small>${nfDe(D, u) ? etH(nfDe(D, u)[0], nfDe(D, u)[1]) : '?'}</span></span>${transfert(J)}${courseTag(D, u)}<span class="dt" style="display:block;margin-top:6px">${pm == null ? 'Pas de match avant deux semaines' : pm === d ? 'Joue aujourd\'hui' : 'Prochain match ' + jourLong(pm)}</span></button>${SH('Tes actions')}` : `<div class="panel warn">Aucun candidat actif. Réactive une piste ou élargis la recherche.</div>${tile('data-viv="1"', 'users', 'Pistes et écartés', 'Gratuit, sans perdre de journée')}`}
     ${opts.join('')}${pistes.length ? SH('Pistes à revoir') + pistes.join('') : ''}
@@ -2052,7 +2058,7 @@ const VUES = {
   demandes() {
     const ouv = ouverts(), rendus = G.dossiers.filter(D => D.statut === 'rendu'), prochaine = G.demandes.find(dem => !DS[dem.id]);
     $('main').innerHTML = `${H1('Le directeur sportif', 'Demandes du club', ouv.length ? `${plur(ouv.length, 'besoin')} en cours. Tu choisis qui observer.` : 'Aucune demande en cours.')}
-    ${ouv.map(D => { const [T, Rr] = G.eff[D.dem.poste]; return `<div class="req" data-dm="${D.id}" role="button" tabindex="0"><div class="row between"><span class="t">${posteNom(D)}</span>${tagJ(D.ech)}</div><p style="margin:6px 0 8px;font-size:18px;font-weight:800;color:#FFF6E6">${esc(D.titre)}</p>
+    ${ouv.map(D => { const [T, Rr] = G.eff[D.dem.poste]; return `<div class="req" data-dm="${D.id}" role="button" tabindex="0"><div class="row between"><span class="t">${posteNom(D)}</span>${tagJ(D.ech)}</div><div style="margin-top:4px">${roleD(D)}</div><p style="margin:6px 0 8px;font-size:18px;font-weight:800;color:#FFF6E6">${esc(D.titre)}</p>
       <div class="row between" style="gap:8px"><span class="pile">${D.actifs.map(u => `<span class="ava s">${ini(ALLP[u])}${FS_IMG(ALLP[u])}</span>`).join('')}</span><span class="s grow">${D.actifs.length ? plur(D.actifs.length, 'candidat') + ' suivi' + (D.actifs.length > 1 ? 's' : '') : 'Aucun candidat actif'}</span><button class="chip" data-cmp="${D.id}">${D.actifs.length === 1 ? 'Fiche' : D.actifs.length ? 'Comparer' : 'Choisir'}</button></div>
       <p class="mini" style="margin:8px 0 0">Titulaire ${etH(T)} · Remplaçant ${etH(Rr)}</p></div>`; }).join('')}
     ${prochaine ? `<p class="mini">Prochaine demande : semaine ${prochaine.s}.</p>` : ''}
@@ -2091,7 +2097,7 @@ const VUES = {
     const draw = () => {
       const tous = Object.keys(D.prosp).map(Number).filter(u => !D.actifs.includes(u));
       const ec = tous.filter(u => D.ecartes.includes(u)), pi = tous.filter(u => !D.ecartes.includes(u));
-      $('main').innerHTML = `${H1(posteNom(D), 'Pistes et écartés', 'Ajouter ou réactiver un candidat ne prend pas de journée.')}
+      $('main').innerHTML = `${H1(posteRole(D), 'Pistes et écartés', 'Ajouter ou réactiver un candidat ne prend pas de journée.')}
       ${SH('Candidats écartés', `<span class="tag gray">${ec.length}</span>`)}${ec.map(u => cartePiste(D, u)).join('') || '<p class="mini">Aucun candidat écarté.</p>'}
       ${SH('Pistes', `<span class="tag gray">${pi.length}</span>`)}${pi.map(u => cartePiste(D, u)).join('') || '<p class="mini">Aucune piste pour l\'instant.</p>'}
       <p class="mini">« À revoir » : la piste apparaît dans tes actions, pour aller la voir jouer ou regarder ses séquences.</p>`;
@@ -2135,7 +2141,7 @@ const VUES = {
     const statTag = st === 'principal' ? '<span class="tag gold">★ Principal</span>' : st === 'ecarte' ? '<span class="tag red">Écarté</span>' : st === 'actif' ? '<span class="tag">Candidat</span>' : '';
     $('main').innerHTML = `${H1(o.apres && lastJ ? (lastJ.e.video ? 'Après le résumé' : 'Après le match') : 'Fiche d\'observation', esc(K.nom))}
     ${o.apres && lastJ ? `<p class="sub">${esc(lastJ.e.video ? 'Résumé vidéo' : lastJ.e.dom + ' – ' + lastJ.e.ext)} (${lastJ.sc}) · ${plur(S.vuMatch.length, 'attribut')} observé${S.vuMatch.length > 1 ? 's' : ''}</p>` : ''}
-    <div class="panel on"><div class="row" style="align-items:flex-start"><span class="ava l">${ini(K)}${FS_IMG(K)}</span><span class="grow"><span class="nm" style="font-size:19px">${K.age} ans · ${K.poste}${S.poste2Su && K.poste2 ? ` / ${K.poste2}` : ''}</span><span class="dt" style="display:block;font-size:15px">${esc(K.club)} · ${LIGUES[K.lg].nom}</span><span class="row wrap" style="gap:6px;margin-top:6px">${statTag}<span class="tag gray">${posteNom(D)}</span>${courseTag(D, u)}</span>${transfert(K)}</span></div>
+    <div class="panel on"><div class="row" style="align-items:flex-start"><span class="ava l">${ini(K)}${FS_IMG(K)}</span><span class="grow"><span class="nm" style="font-size:19px">${K.age} ans · ${K.poste}${S.poste2Su && K.poste2 ? ` / ${K.poste2}` : ''}</span><span class="dt" style="display:block;font-size:15px">${esc(K.club)} · ${LIGUES[K.lg].nom}</span><span class="row wrap" style="gap:6px;margin-top:6px">${statTag}<span class="tag gray">${posteNom(D)}</span>${roleD(D)}${courseTag(D, u)}</span>${transfert(K)}</span></div>
       <div style="border-top:1px solid #3A5151;margin:12px 0 8px"></div>
       <div class="row between" style="align-items:flex-end"><span><span class="mini">${D.statut === 'rendu' && D.k.uid === u ? 'Ton estimation au rapport' : 'Niveau estimé'}</span><span class="big" style="display:block">${D.statut === 'rendu' && D.k.uid === u ? etH(D.pot[0], D.pot[1]) : etH(nf[0], nf[1])}</span></span><span class="tag ${etat[1]}">${etat[0]}</span></div>
       <div class="meter"><i style="left:${pctN(nf[0])}%;width:${Math.max(2, pctN(nf[1]) - pctN(nf[0]))}%;opacity:${S.vus.length ? 1 : .45}"></i><u style="left:${pctN(T)}%"></u></div><div class="scale"><span></span><span>trait ambre : ton titulaire</span><span></span></div></div>
@@ -2347,7 +2353,7 @@ const VUES = {
     const mks = momentsDe(S);
     const draw = () => {
       const x = clamp(S.potC - S.potM, 40, 99), y = clamp(S.potC + S.potM, 40, 99); S.pot = [x, y];
-      $('main').innerHTML = `${H1('Rapport · ' + posteNom(D).toLowerCase(), 'Ton verdict', 'Le rapport porte sur la demande du club.')}
+      $('main').innerHTML = `${H1('Rapport · ' + posteRole(D).toLowerCase(), 'Ton verdict', 'Le rapport porte sur la demande du club.')}
       <div class="panel"><div class="row between"><b style="font-size:18px">${esc(K.nom)} <span class="amb">★</span></b>${tagJ(D.ech)}</div><p class="mini" style="margin:4px 0 0">${K.age} ans · niveau observé ${etH(nf[0], nf[1])}${G.d > D.ech ? ` · <span class="neg">en retard : −3 de confiance</span>` : ''}</p></div>
       ${SH(tr.q.replace('Quel niveau ', 'Niveau ').replace(' ?', ''))}<p class="mini" style="margin-top:-4px">Réponse ${tr.quand}.</p>
       <div class="panel"><div class="stepper"><button data-pc="-1" aria-label="Moins">−</button><span class="v"><b>${etH(x, y)}</b><span>ton estimation</span></span><button data-pc="1" aria-label="Plus">+</button></div>
@@ -2570,23 +2576,62 @@ const VUES = {
     $('main').innerHTML = `${H1('Bureau', 'Effectif du club', 'Les repères des rapports : titulaire et remplaçant.')}
     <div class="scroll"><table><tr><th>Poste</th><th class="n">Titulaire</th><th class="n">Remplaçant</th></tr>${POSTES.map(p => `<tr><td>${cap(NOMPOSTE[p])}</td><td class="n">${G.eff[p][0]}</td><td class="n">${G.eff[p][1]}</td></tr>`).join('')}</table></div>`;
   },
-  /* ---------- Réseau ---------- */
+  /* ---------- Réseau : un carnet de contacts ----------
+     une fiche par joueur déjà rencontré (avec ce que tu as décidé), et les gens qui peuvent te proposer des noms */
   reseau() {
-    const { infos, contacts } = reseauDonnees();
-    $('main').innerHTML = `${H1('Contacts et informations', 'Mon réseau', 'Ce qu\'on te dit n\'est pas une preuve.')}
-    ${SH('Informations reçues', `<span class="tag gold">${infos.length}</span>`)}
-    ${infos.map((x, i) => tile(`data-inf="${i}"`, x.conf ? 'chat' : 'eye', esc(x.titre), `${esc(x.src)} · ${x.conf ? 'confidence' : 'non confirmé'}`, null, x.conf ? '' : 'gold')).join('') || '<p class="mini">Rien pour l\'instant. Les entretiens t\'apportent indices et confidences.</p>'}
-    ${SH('Mes contacts')}
-    ${contacts.map(c => `<div class="row" style="padding:10px 0;border-bottom:1px solid #3A5151"><span class="ava s">${esc(c.ini)}</span><span class="grow"><span class="nm" style="font-size:16px">${esc(c.nom)}</span><span class="dt" style="display:block">${esc(c.role)} · relation ${c.rel}</span></span><span class="tag gray">fiab. ${virg(c.fiab)}</span></div>`).join('') || '<p class="mini">Aucun contact. Mène un entretien pour en créer un.</p>'}
-    <div class="panel warn" style="margin-top:14px">Démonstration : les contacts qui t'appellent d'eux-mêmes et les rumeurs du mercato sont une mécanique à concevoir. Rien ici ne révèle le vrai niveau d'un joueur.</div>`;
-    on('[data-inf]', d => aller('info', infos[+d.inf]));
+    const { joueurs, gens } = carnet(), appel = G.appelSem === sem(G.d), D0 = ouverts()[0];
+    const ligneJ = (x, i) => `<button class="lp" data-cj="${i}"><span class="ava s">${ini(x.J)}${FS_IMG(x.J)}</span><span class="grow"><span class="nm" style="font-size:16px">${esc(x.J.nom)}</span><span class="dt" style="display:block">${x.J.age} ans · ${x.J.poste} · ${esc(x.J.club)}</span><span class="am" style="display:block">${esc(x.st)}${x.n ? ` · ${plur(x.n, 'échange')}` : ''}</span></span><span class="lv">${x.est ? x.est.join('–') : '?'}</span></button>`;
+    $('main').innerHTML = `${H1('Mon carnet', 'Mon réseau', 'Les joueurs que tu as rencontrés, et ceux qui peuvent t\'en proposer.')}
+    ${SH('Joueurs rencontrés', `<span class="tag">${joueurs.length}</span>`)}
+    ${joueurs.map(ligneJ).join('') || '<p class="mini">Personne encore. Va voir jouer un candidat ou mène un entretien : il entre dans ton carnet.</p>'}
+    ${SH('Mes contacts', `<span class="tag gray">${gens.length}</span>`)}
+    <p class="mini" style="margin-top:0">${!D0 ? 'Aucune demande en cours : personne à qui demander un nom pour l\'instant.' : appel ? 'Tu as déjà passé ton coup de fil de la semaine.' : `Un coup de fil par semaine, gratuit : demande un nom pour ta recherche « ${esc(posteNom(D0).toLowerCase())} ».`}</p>
+    ${gens.map((c, i) => tile(`data-cg="${i}"`, c.type === 'agent' ? 'chat' : 'users', esc(c.nom), `${esc(c.role)}${c.rel ? ' · relation ' + c.rel : ''}${c.props.length ? ` · ${plur(c.props.length, 'nom')} proposé${c.props.length > 1 ? 's' : ''}` : ''}`)).join('')}`;
+    on('[data-cj]', d => aller('contactJ', joueurs[+d.cj]));
+    on('[data-cg]', d => aller('contactG', gens[+d.cg].id));
+  },
+  // la fiche d'un joueur rencontré : ce que tu as décidé, où il joue, les gens autour de lui, ce qu'on t'a dit
+  contactJ(x) {
+    const J = x.J, e = lire(x.D, J.uid), autour = e ? e.entretiens.filter(p => p !== 'joueur').map(pid => pid === 'agent' ? `${e.noms.agent}, son agent` : pid === 'parents' ? 'Sa famille' : `${e.noms.coach}, son entraîneur`) : [];
+    const infos = carnet().infos.filter(y => y.J === J);
+    $('main').innerHTML = `${H1('Mon réseau', esc(J.nom))}
+    <div class="panel on"><div class="row" style="align-items:flex-start"><span class="ava l">${ini(J)}${FS_IMG(J)}</span><span class="grow"><span class="nm">${J.age} ans · ${J.poste}</span><span class="dt" style="display:block">${esc(J.club)} · ${LIGUES[J.lg].nom}</span><span class="tag gold" style="margin-top:6px">${esc(x.st)}</span></span><span class="lv">${x.est ? x.est.join('–') : '?'}</span></div></div>
+    ${SH('Ce que tu as décidé')}<div class="lines"><div class="e"><span class="x">${esc(decisionDe(x))}<small>Demande : ${esc(posteRole(x.D).toLowerCase())}</small></span></div></div>
+    ${SH('Vos échanges')}<div class="lines">${e ? `<div class="e"><span class="x">${plur(e.vus.length, 'match')} vu${e.vus.length > 1 ? 's' : ''}${e.entretiens.includes('joueur') ? ' · tu lui as parlé' : ''}</span></div>` : ''}${autour.map(t => `<div class="e"><span class="x">Rencontré : ${esc(t)}</span></div>`).join('')}${x.D.vu[J.uid] ? `<div class="e"><span class="x">${esc(x.D.vu[J.uid])}</span></div>` : ''}${J.par ? `<div class="e"><span class="x">Nom proposé par ${esc(J.par)}</span></div>` : ''}</div>
+    ${infos.length ? SH('Ce qu\'on t\'a dit') + infos.map(y => `<div class="panel"><div class="row between"><b>${esc(y.src)}</b><span class="tag ${y.conf ? '' : 'gold'}">${y.conf ? 'confidence' : 'non confirmé'}</span></div><p class="mini" style="margin:6px 0 0">« ${esc(y.txt)} »</p></div>`).join('') + '<p class="note">« Un contact n\'est pas une preuve. »</p>' : ''}`;
+    foot([['Ouvrir sa fiche', () => aller(lire(x.D, J.uid) ? 'fiche' : 'archive', { D: x.D, u: J.uid }), 'sec']]);
+  },
+  // la fiche d'un contact qui n'est pas un joueur : qui il est, ce qu'il t'a proposé, et le coup de fil de la semaine
+  contactG(id) {
+    const c = carnet().gens.find(y => y.id === id); if (!c) return aller('reseau');
+    const D0 = ouverts()[0], appel = G.appelSem === sem(G.d);
+    $('main').innerHTML = `${H1('Mon réseau', esc(c.nom), esc(c.role))}
+    <div class="panel"><div class="row between"><b>${esc(c.qui)}</b><span class="tag ${c.fiab >= 0.8 ? '' : 'gold'}">Fiabilité ${c.fiab >= 0.8 ? 'bonne' : c.fiab >= 0.65 ? 'moyenne' : 'incertaine'}</span></div>${c.rel ? `<p class="mini" style="margin:6px 0 0">Relation ${c.rel}.</p>` : ''}</div>
+    ${c.lies.length ? SH('Joueurs liés') + c.lies.map(J => tile(`data-lj="${J.uid}"`, 'user', esc(J.nom), `${J.age} ans · ${J.poste} · ${esc(J.club)}`)).join('') : ''}
+    ${SH('Noms qu\'il t\'a proposés')}${c.props.map(u => ALLP[u]).filter(Boolean).map(J => tile(`data-lj="${J.uid}"`, 'user', esc(J.nom), `${J.age} ans · ${J.poste} · ${esc(J.club)}`)).join('') || '<p class="mini">Aucun pour l\'instant.</p>'}`;
+    on('[data-lj]', d => { const x = carnet().joueurs.find(y => y.J.uid === +d.lj) || suivisListe().find(y => y.J.uid === +d.lj); if (x) aller(lire(x.D, x.J.uid) ? 'fiche' : 'archive', { D: x.D, u: x.J.uid }); });
+    if (D0 && !appel) foot([[`Lui demander un nom (${posteNom(D0).toLowerCase()})`, () => aller('appel', { id, D: D0 })]]);
+  },
+  // le coup de fil : le contact propose un nom ; meilleur contact, meilleur nom (mais un agent pousse d'abord son joueur)
+  appel(o) {
+    const c = carnet().gens.find(y => y.id === o.id), D = o.D;
+    if (!c || G.appelSem === sem(G.d)) return aller('reseau');
+    G.appelSem = sem(G.d);
+    const [T] = G.eff[D.dem.poste], p = genPiste(D, { cible: T - 3 + (c.fiab - 0.65) * 16 + gauss() * (c.type === 'agent' ? 10 : 7) });
+    p.vuTxt = `proposé par ${c.nom}`; p.par = `${c.nom} (${c.role.toLowerCase()})`;
+    if (c.type === 'agent') p.val *= 1.2; // l'agent annonce son joueur plus cher
+    (G.props[c.id] = G.props[c.id] || []).push(p.uid);
+    const draw = () => {
+      $('main').innerHTML = `${H1('Un coup de fil', esc(c.nom))}
+      <div class="bubble them">« ${esc(pick(c.type === 'agent' ? ['J\'ai exactement ce qu\'il te faut. Un garçon sérieux, et pas cher pour ce qu\'il vaut.', 'Je m\'occupe d\'un joueur qui veut bouger. Va le voir, tu me diras.'] : c.type === 'ds' ? ['Regarde celui-là. On l\'avait suivi avant toi, on n\'a pas eu le temps.', 'Un nom qui revient souvent chez nous. À vérifier.'] : ['Un nom comme ça, entre nous. Je l\'ai vu deux fois, il m\'a plu.', 'Va jeter un œil sur lui. Je ne garantis rien.']))} »</div>
+      ${cartePiste(D, p.uid)}<p class="note">« Un contact n'est pas une preuve. » Fiabilité de ${esc(c.nom.split(' ')[0])} : ${c.fiab >= 0.8 ? 'bonne' : c.fiab >= 0.65 ? 'moyenne' : 'incertaine'}.</p>`;
+      brancherPistes(draw);
+    };
+    draw();
+    foot([['Retour au réseau', () => aller('reseau'), 'sec']]);
   },
   info(x) {
-    $('main').innerHTML = `${H1('Info de ton réseau', x.conf ? 'Une confidence' : 'Un indice à vérifier')}
-    <div class="panel"><div class="row between"><b>${esc(x.src)}</b><span class="tag ${x.fiab >= 0.8 ? '' : 'gold'}">Fiabilité ${x.fiab >= 0.8 ? 'bonne' : x.fiab >= 0.7 ? 'moyenne' : 'incertaine'}</span></div><p style="margin:10px 0 0">« ${esc(x.txt)} »</p></div>
-    ${SH('Ce que tu sais')}${tile('data-j="1"', 'user', esc(x.J.nom), `${x.J.age} ans · ${x.J.poste} · ${esc(x.J.club)}`)}
-    <p class="note">« Un contact n'est pas une preuve. »</p>`;
-    on('[data-j]', () => aller('fiche', { D: x.D, u: x.J.uid }));
+    aller('contactJ', carnet().joueurs.find(y => y.J === x.J) || suivisListe().find(y => y.J === x.J));
   }
 };
 function ficheLegere(D, u) {
@@ -2628,10 +2673,39 @@ function reseauDonnees() {
       if (n.tell) infos.push({ D, J, titre: `${J.prenom} : ${n.tell.split(' ').slice(0, 7).join(' ')}…`, txt: 'Tu as remarqué ' + n.tell + '.', src: n.qui, fiab, conf: 0 });
       if (n.secret) infos.push({ D, J, titre: `${J.prenom} : ce qu'on t'a confié`, txt: n.secret, src: n.qui, fiab, conf: 1 });
     }
-    for (const pid of e.entretiens) if (pid === 'agent') contacts.push({ ini: e.noms.agent[0], nom: e.noms.agent, role: `Agent de ${J.prenom}`, rel: REL(e.trust.agent), fiab: PERS.agent.fiab }); else contacts.push({ ini: pid === 'joueur' ? ini(J) : pid === 'parents' ? 'F' : e.noms.coach[0], nom: pid === 'joueur' ? J.nom : pid === 'parents' ? `Famille de ${J.prenom}` : `${e.noms.coach}, entraîneur`, role: pid === 'joueur' ? 'Joueur' : pid === 'parents' ? 'Entourage' : `Club de ${J.prenom}`, rel: REL(e.trust[pid]), fiab: PERS[pid].fiab });
-    if (e.faitVideo && !e.entretiens.includes('agent')) contacts.push({ ini: e.noms.agent[0], nom: e.noms.agent, role: `Agent de ${J.prenom}`, rel: 'intéressée', fiab: 0.5 });
+    for (const pid of e.entretiens) if (pid === 'agent') contacts.push({ J, ini: e.noms.agent[0], nom: e.noms.agent, role: `Agent de ${J.prenom}`, rel: REL(e.trust.agent), fiab: PERS.agent.fiab }); else contacts.push({ J, ini: pid === 'joueur' ? ini(J) : pid === 'parents' ? 'F' : e.noms.coach[0], nom: pid === 'joueur' ? J.nom : pid === 'parents' ? `Famille de ${J.prenom}` : `${e.noms.coach}, entraîneur`, role: pid === 'joueur' ? 'Joueur' : pid === 'parents' ? 'Entourage' : `Club de ${J.prenom}`, rel: REL(e.trust[pid]), fiab: PERS[pid].fiab });
+    if (e.faitVideo && !e.entretiens.includes('agent')) contacts.push({ J, ini: e.noms.agent[0], nom: e.noms.agent, role: `Agent de ${J.prenom}`, rel: 'intéressée', fiab: 0.5 });
   }
   return { infos: infos.reverse(), contacts };
+}
+
+// le carnet : un joueur = une fiche (même s'il revient dans deux demandes) ; les autres = les gens qui proposent des noms
+const decisionDe = x => ({ 'Recruté': `Recruté au ${G.club.court}`, 'Rapport rendu': 'Tu as rendu ton rapport sur lui', 'Principal': 'Ton candidat principal', 'Suivi': 'Toujours suivi', 'Écarté': 'Tu l\'as écarté', 'Signalé': 'Signalé au club', 'Observé': 'Observé, pas encore tranché', 'Proposé': 'Proposé par la cellule data', 'Repéré': 'Repéré en match', 'Piste': 'Une piste' })[x.st] || x.st;
+function proches() {
+  if (G.proches) return G.proches;
+  const N = NATS[G.club.pays] || NATS.fr, nm = () => `${pick(N.pre)} ${pick(N.nom)}`;
+  return (G.proches = [
+    { id: 'ds', nom: nm(), role: `Directeur sportif du ${G.club.court}`, qui: 'Ton patron. Il a suivi des joueurs avant toi.', fiab: 0.85, type: 'ds' },
+    { id: 'col', nom: nm(), role: 'Collègue scout, dans un autre club', qui: 'Vous vous croisez dans les tribunes. Il échange des noms, pas tous.', fiab: 0.7, type: 'col' },
+    { id: 'ami', nom: nm(), role: 'Ami, ancien joueur', qui: 'Il connaît du monde dans les petits clubs. Enthousiaste, pas toujours juste.', fiab: 0.55, type: 'ami' }
+  ]);
+}
+function carnet() {
+  G.props = G.props || {};
+  const vu = new Map();
+  for (const x of suivisListe()) {
+    const e = lire(x.D, x.J.uid), n = e ? e.vus.length + e.entretiens.length : 0;
+    if (!n && !['Recruté', 'Rapport rendu', 'Écarté'].includes(x.st)) continue;
+    const y = vu.get(x.J.uid); if (!y || n > y.n) vu.set(x.J.uid, { ...x, n });
+  }
+  const { infos, contacts } = reseauDonnees(), gens = proches().map(c => ({ ...c, lies: [], props: G.props[c.id] || [] }));
+  for (const c of contacts) if (/^Agent|entraîneur/.test(c.role + c.nom) && c.role !== 'Joueur') {
+    const id = 'p:' + c.nom, J = c.J;
+    let g = gens.find(y => y.id === id);
+    if (!g) gens.push(g = { id, nom: c.nom.replace(', entraîneur', ''), role: /^Agent/.test(c.role) ? 'Agent de joueurs' : 'Entraîneur', qui: /^Agent/.test(c.role) ? 'Il vit des transferts : ses joueurs sont toujours les meilleurs.' : 'Il voit ses joueurs tous les jours.', fiab: c.fiab, rel: c.rel, type: /^Agent/.test(c.role) ? 'agent' : 'coach', lies: [], props: G.props[id] || [] });
+    if (J && !g.lies.includes(J)) g.lies.push(J);
+  }
+  return { joueurs: [...vu.values()].sort((a, b) => b.n - a.n), gens, infos };
 }
 
 /* ---------- plusieurs saisons : ce que deviennent les joueurs ---------- */
@@ -3447,7 +3521,10 @@ function pourquoi(nbm) {
 /* ---------- recrutement : rapports des scouts ---------- */
 const PROFILS = { titulaire: 'Un titulaire tout de suite', remplacant: 'Pour la rotation, pas cher', jeune: 'Un jeune pour l\'avenir, 20 ans au plus', normal: 'Sans précision' };
 const PRIO = { haute: 'Prioritaire', normale: 'Normale' };
-const demTxt = r => `${NOMPOSTE[r.poste]}${r.style ? ` (${r.style.toLowerCase()})` : ''} · ${PROFILS[r.profil].toLowerCase()}`;
+const rechType = r => r.np === 'paquet' && (r.profil === 'titulaire' || r.profil === 'normal') ? 'star' : r.profil;
+const demTxt = r => `${NOMPOSTE[r.poste]}${r.style ? ` (${r.style.toLowerCase()})` : ''} · ${FS_COM.roleTxt(rechType(r)).toLowerCase()}`;
+// la cartouche d'une recherche : le poste en clair et le rôle visé (même étiquette que le scout)
+const rechTete = r => `<b>${esc(NOMPOSTE[r.poste].replace(/^./, c => c.toUpperCase()))}</b> ${FS_COM.roleTag(rechType(r))}`;
 function titulaireA(p) { const js = G.squad.filter(J => J.poste === p && !J.pret).sort((a, b) => vu(b) - vu(a)); return { T: js[0] ? vu(js[0]) : G.T0 - 8, R: js[1] ? vu(js[1]) : G.T0 - 14 }; }
 function genCandidat(rech, s, zoneForcee) {
   const feed = G.club.feed;
@@ -4229,7 +4306,7 @@ function ongletEffectif() {
 const nNeufs = r => G.rapports.filter(x => x.rech === r.id && x.etat === 'neuf').length;
 function carteDemande(r) {
   const rps = G.rapports.filter(x => x.rech === r.id), enCours = rps.filter(x => ['neuf', 'offre', 'avis', 'accord'].includes(x.etat)), courts = rps.filter(x => x.court && x.etat === 'refuse'), faits = rps.filter(x => !enCours.includes(x) && !courts.includes(x));
-  return `<div class="panel ${nNeufs(r) ? 'on' : ''}"><div class="row between" style="align-items:flex-start;gap:10px"><span class="fpb ${LGN(r.poste)}" style="flex:none">${r.poste}</span><span class="grow"><b>${esc(PROFILS[r.profil])}</b><span class="mini" style="display:block">${esc(r.style || roleVoulu(r.poste) || NOMPOSTE[r.poste])} · ${fourch(r)} · ${rps.length} rapport${rps.length > 1 ? 's' : ''}</span></span>${!r.actif ? '<span class="tag gray">Fermée</span>' : r.prio === 'haute' ? '<span class="tag gold">Prioritaire</span>' : ''}</div>
+  return `<div class="panel ${nNeufs(r) ? 'on' : ''}"><div class="row between" style="align-items:flex-start;gap:10px"><span class="fpb ${LGN(r.poste)}" style="flex:none">${r.poste}</span><span class="grow">${rechTete(r)}<span class="mini" style="display:block">${esc(r.style || roleVoulu(r.poste) || NOMPOSTE[r.poste])} · ${fourch(r)} · ${rps.length} rapport${rps.length > 1 ? 's' : ''}</span></span>${!r.actif ? '<span class="tag gray">Fermée</span>' : r.prio === 'haute' ? '<span class="tag gold">Prioritaire</span>' : ''}</div>
     ${courteListe(r)}
     ${enCours.map(carteRapport).join('')}
     ${faits.length ? `<details class="more" style="margin-top:8px"><summary>Traités (${faits.length})</summary><div class="in">${faits.map(carteRapport).join('')}</div></details>` : ''}
@@ -4257,7 +4334,7 @@ function ongletRecrut() {
     <p class="kick">Ta cellule</p><h1 class="hd">Recherches</h1>
     <p class="sub">Tu écris les demandes. La cellule data en tire des noms ; tes scouts vont les voir dans leur zone. Les rapports arrivent dans l'onglet Rapports.</p>
     <div class="sh"><h2 class="h2">Tes recherches en cours</h2><span class="mini">${ouv.length}/5 ouvertes</span></div>
-    ${ouv.length ? `<div class="panel"><div class="lines">${ouv.map(r => `<div class="e"><span class="fpb ${LGN(r.poste)}" style="flex:none;min-width:38px">${r.poste}</span><span class="x">${esc(PROFILS[r.profil])}<small>${r.style ? esc(r.style) + ' · ' : ''}${fourch(r)} · ${G.rapports.filter(x => x.rech === r.id).length} rapport(s)${r.prio === 'haute' ? ' · prioritaire' : ''}</small></span><button class="btn sm sec" data-ld="${r.id}">Liste</button><button class="btn sm sec" data-stoprech="${r.id}">Fermer</button></div>`).join('')}</div></div>` : '<p class="mini">Aucune demande ouverte. Tes scouts n\'ont rien à chercher.</p>'}
+    ${ouv.length ? `<div class="panel"><div class="lines">${ouv.map(r => `<div class="e"><span class="fpb ${LGN(r.poste)}" style="flex:none;min-width:38px">${r.poste}</span><span class="x">${rechTete(r)}<small>${r.style ? esc(r.style) + ' · ' : ''}${fourch(r)} · ${G.rapports.filter(x => x.rech === r.id).length} rapport(s)${r.prio === 'haute' ? ' · prioritaire' : ''}</small></span><button class="btn sm sec" data-ld="${r.id}">Liste</button><button class="btn sm sec" data-stoprech="${r.id}">Fermer</button></div>`).join('')}</div></div>` : '<p class="mini">Aucune demande ouverte. Tes scouts n\'ont rien à chercher.</p>'}
     <div class="row" style="margin:6px 0 4px"><button class="btn sec" data-newr="1" ${ouv.length >= 5 ? 'disabled' : ''}>Nouvelle demande</button></div>
     ${listeCoach()}
     ${blocReseau()}
@@ -4283,7 +4360,7 @@ function carteRapport(rp) {
   const J = rp.J, a = rp.avis[0], s = G.scouts[a.sid];
   const et = { neuf: rp.garde ? '<span class="tag gold">À revoir au mercato</span>' : '', accord: `<span class="tag">Accord : signe ${prochainMercato()}</span>`, offre: '<span class="tag gold">Offre envoyée</span>', avis: '<span class="tag gray">Autre avis demandé</span>', signe: '<span class="tag">Signé</span>', refuse: '<span class="tag gray">Écarté</span>', perdu: '<span class="tag red">Perdu</span>' }[rp.etat];
   const moy = avg(rp.avis.map(x => x.est)), n = rp.avis.length;
-  return `<details class="acc ${rp.etat === 'neuf' ? 'hot' : ''}"><summary>${avaJ(J, 's')}<span class="grow"><span class="lab"><span class="fpb ${LGN(J.poste)} mini-p">${J.poste}</span> ${esc(nomc(J))}</span><span class="meta" style="margin-top:2px">${J.age} ans · ${esc(J.club)}</span>${et ? `<span class="labels" style="margin-top:3px">${et}</span>` : ''}</span><span class="moy">${pal(moy)}<br>${n > 1 ? `moyenne de ${n} avis` : '1 avis'}</span></summary><div class="in"><span class="meta">${rp.etat === 'signe' ? `Signé pour <b>${mv(rp.offre.montant)}</b>` : ['neuf', 'avis', 'offre'].includes(rp.etat) ? prixBadge(agDe(rp).prix, 'Prix', rp.etat === 'offre' ? rp : undefined) : `Cote ${mv(J.cote)}`}</span><span class="meta">${rp.origine === 'reseau' ? `<b class="pos">Hors liste</b> : du réseau de ${esc(G.scouts[rp.sid].nom.split(' ')[0])}` : rp.origine === 'demande' ? 'Le nom que tu as demandé' : 'Liste data'}</span><span class="meta">${rp.avis.map(x => `${esc(G.scouts[x.sid].nom.split(' ')[0])} : <b>${estTxt(x)}</b>`).join(' · ')} · ${esc(a.reco)}</span><span class="labels" style="margin-top:4px">${(obsDe(a, J), remontees(a)).filter(r => r.ti !== 1).slice(0, 2).concat(remontees(a).filter(r => r.ti === 0).slice(0, 1)).filter((r, i, t) => t.indexOf(r) === i).map(tagR).join(' ')}${a.ob.tr ? ' ' + tagTrait(a.ob.tr, false) : ''}</span><button class="btn sm" data-rp="${rp.id}" style="margin-top:8px;align-self:flex-start">Ouvrir le rapport</button></div></details>`;
+  return `<details class="acc ${rp.etat === 'neuf' ? 'hot' : ''}"><summary>${avaJ(J, 's')}<span class="grow"><span class="lab"><span class="fpb ${LGN(J.poste)} mini-p">${J.poste}</span> ${esc(nomc(J))}</span><span class="meta" style="margin-top:2px">${J.age} ans · ${esc(J.club)}</span>${et ? `<span class="labels" style="margin-top:3px">${et}</span>` : ''}</span><span class="moy">${pal(moy)}<br>${n > 1 ? `moyenne de ${n} avis` : '1 avis'}</span></summary><div class="in"><span class="meta">${rp.etat === 'signe' ? `Signé pour <b>${mv(rp.offre.montant)}</b>` : ['neuf', 'avis', 'offre'].includes(rp.etat) ? prixBadge(agDe(rp).prix, 'Prix', rp.etat === 'offre' ? rp : undefined) : `Cote ${mv(J.cote)}`}</span><span class="meta">${(rc => rc ? `Demande : ${esc(demTxt(rc))} · ` : '')(G.recherches.find(x => x.id === rp.rech))}${rp.origine === 'reseau' ? `<b class="pos">Hors liste</b> : du réseau de ${esc(G.scouts[rp.sid].nom.split(' ')[0])}` : rp.origine === 'demande' ? 'Le nom que tu as demandé' : 'Liste data'}</span><span class="meta">${rp.avis.map(x => `${esc(G.scouts[x.sid].nom.split(' ')[0])} : <b>${estTxt(x)}</b>`).join(' · ')} · ${esc(a.reco)}</span><span class="labels" style="margin-top:4px">${(obsDe(a, J), remontees(a)).filter(r => r.ti !== 1).slice(0, 2).concat(remontees(a).filter(r => r.ti === 0).slice(0, 1)).filter((r, i, t) => t.indexOf(r) === i).map(tagR).join(' ')}${a.ob.tr ? ' ' + tagTrait(a.ob.tr, false) : ''}</span><button class="btn sm" data-rp="${rp.id}" style="margin-top:8px;align-self:flex-start">Ouvrir le rapport</button></div></details>`;
 }
 function mercatoHtml() {
   // anciennes parties : pas d'historique enregistré, on le reconstruit avec ce qu'on sait
