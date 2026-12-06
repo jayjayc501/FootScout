@@ -20,6 +20,12 @@ avec une horloge accélérée. Une partie de directeur sportif prend quelques se
 
 Une même graine rejoue toujours la même partie : le hasard du jeu, l'horloge et les choix du robot sont tous fixés par elle.
 
+## Le robot « 10 saisons » (`robots/monde.mjs`)
+
+Sans navigateur, en quelques secondes : il fait vivre le monde (`monde.js`) pendant 10 saisons, avec 20 graines, et vérifie
+que les montées, descentes, budgets, niveaux et âges restent crédibles. Il tourne avant les autres robots à chaque PR ;
+son rapport s'affiche en tête du résumé. Détails : [monde.md](monde.md).
+
 ## L'APK Android
 
 Le site tel quel, emballé avec Capacitor et fabriqué par GitHub Actions (pas Expo). Seulement à la demande.

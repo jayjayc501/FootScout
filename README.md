@@ -6,7 +6,27 @@ Document de conception complet : [docs/conception.md](docs/conception.md).
 Jeu de gestion où l'on incarne un scout de football. Les règles de référence sont dans la fiche
 « Règles chiffrées V1 : Foot Scout » (claude.ai).
 
+## Un monde du foot qui vit (6 décembre, nuit)
+
+- **Les vrais championnats 2026-27** (fichier `monde.js`) : Ligue 1, Ligue 2 et Ligue 3 (18 clubs chacune), Premier League et Liga (20),
+  Bundesliga, Eredivisie, Pro League, Liga Portugal et Liga 2 (18). Les vrais clubs de cette saison, et pour chacun des revenus
+  réalistes (ordres de grandeur estimés, en M€ par an). Sous les divisions qu'on ne joue pas (Championship, 2. Bundesliga…),
+  un « réservoir » de vrais clubs prêts à monter. Détails et sources : [docs/monde.md](docs/monde.md).
+- **Le directeur sportif joue la vraie division de son club** : 18 ou 20 clubs, 34 ou 38 journées, réparties sur la saison.
+  Les autres championnats jouent en même temps (onglet Saison › « Les autres championnats »).
+- **Fin de saison pour tout le monde** : montées, descentes, barrages, argent qui suit les résultats (un promu gagne plus,
+  un relégué garde une partie de ses revenus), joueurs qui progressent, vieillissent, arrêtent, jeunes qui sortent du centre,
+  marché des transferts entre clubs. Le bilan du DS montre où va son club, les champions, les gros transferts de l'été.
+- **Robot « 10 saisons »** (`robots/monde.mjs`, à chaque PR) : 20 mondes de 10 saisons ; il vérifie le nombre de clubs,
+  les niveaux et les budgets qui ne dérivent pas, les grands clubs qui restent en haut, les promus qui redescendent
+  (ni jamais, ni toujours), l'argent qui explique le classement sans tout décider.
+
 ## Clarté et visages (6 décembre, soir)
+
+- **Signature** : une offre envoyée met son montant de côté ; on peut signer plusieurs joueurs tant que le budget suit.
+  Quand c'est trop cher, la fiche le dit et propose l'offre qui passerait. Les prix s'affichent en vert, ambre ou rouge d'emblée.
+- **Historique des transferts** de la saison (onglet Saison), **visages** plus grands et partout, **bandeau** aux couleurs du club,
+  **icône** de l'app (`icone/`).
 
 - **Téléphone (APK)** : l'en-tête (écusson, nom du club, budget) ne passe plus sous l'heure et les icônes du téléphone.
 - **Deux budgets bien séparés** : le budget transferts (une somme pour la saison : achats, académie, chantier ; les ventes le rechargent)
