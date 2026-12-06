@@ -45,6 +45,8 @@ button:disabled{opacity:.45;cursor:default}
 .phone.nonav .foot{padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
 .nav{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#131F21;border-top:1px solid #34494A;padding-bottom:env(safe-area-inset-bottom,0px)}
 .nav[hidden]{display:none}
+body.ds .nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+body.ds .nav button{font-size:11.5px}
 .nav button{border:0;background:none;color:#A8BCB7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;font-size:12.5px;font-weight:700;position:relative}
 .nav button.on{color:#92F2BC}
 .nav button.on:after{content:'';position:absolute;bottom:5px;left:30%;right:30%;height:2px;border-radius:2px;background:var(--green)}
@@ -3366,7 +3368,7 @@ function cadre(o) {
   const nav = $('nav');
   if (o.nav) {
     nav.hidden = false;
-    nav.innerHTML = [['club', 'Club', '◉'], ['effectif', 'Effectif', '▦'], ['recrut', 'Recrutement', '✎'], ['saison', 'Saison', '☰']].map(([k, l, i]) => `<button data-tab="${k}" class="${TAB === k ? 'on' : ''}"><span style="font-size:18px">${i}</span>${l}${k === 'recrut' && G.rapports.some(r => r.etat === 'neuf') ? ' •' : ''}</button>`).join('');
+    nav.innerHTML = [['club', 'Club', '◉'], ['effectif', 'Effectif', '▦'], ['rapports', 'Rapports', '✉'], ['recrut', 'Recherches', '✎'], ['saison', 'Saison', '☰']].map(([k, l, i]) => `<button data-tab="${k}" class="${TAB === k ? 'on' : ''}"><span style="font-size:18px">${i}</span>${l}${k === 'rapports' && G.rapports.some(r => r.etat === 'neuf') ? ' •' : ''}</button>`).join('');
     on('[data-tab]', d => { TAB = d.tab; hub(); });
   } else nav.hidden = true;
 }
@@ -3669,7 +3671,7 @@ function hub0() {
   sauver();
   const st = STEPS[G.step];
   const foot = `<button class="btn" id="nx">${st.t === 'sem' ? 'Semaine suivante' : st.t === 'mois' ? 'Jouer le mois' : 'Voir le bilan'}</button>`;
-  const html = TAB === 'club' ? ongletClub() : TAB === 'effectif' ? ongletEffectif() : TAB === 'recrut' ? ongletRecrut() : ongletSaison();
+  const html = TAB === 'club' ? ongletClub() : TAB === 'effectif' ? ongletEffectif() : TAB === 'recrut' ? ongletRecrut() : TAB === 'rapports' ? ongletRapports() : ongletSaison();
   cadre({ titre: G.club.nom, sous: `${st.lab} · ${rang()}e`, html, foot, nav: true });
   $('nx').onclick = avancer;
   brancher();
@@ -3701,7 +3703,7 @@ function ongletClub() {
   return `
     <p class="kick">${esc(st.lab)}</p><h1 class="hd">Le club</h1>
     ${G.dernierMot ? `<div class="besoin"><small>${esc(G.dernierMot.qui)}</small><b>« ${esc(G.dernierMot.t)} »</b></div>` : ''}
-    ${aTraiter ? `<button class="tile hot" data-go="recrut"><span class="grow"><span class="lab">${aTraiter} rapport${aTraiter > 1 ? 's' : ''} à traiter</span><span class="meta">Dans Recrutement, rangés sous leurs demandes</span></span><span class="chev">›</span></button>` : ''}
+    ${aTraiter ? `<button class="tile hot" data-go="rapports"><span class="grow"><span class="lab">${aTraiter} rapport${aTraiter > 1 ? 's' : ''} à traiter</span><span class="meta">Dans Rapports, rangés sous leurs demandes</span></span><span class="chev">›</span></button>` : ''}
     ${offres ? `<div class="sh"><h2 class="h2">Offres pour tes joueurs</h2></div><p class="mini" style="margin:-4px 0 8px">Pour chacun : sa place à son poste, et qui le remplacerait.</p>${offres}` : ''}
     <div class="sh"><h2 class="h2">Les objectifs</h2></div>
     <p class="mini" style="margin:-4px 0 8px">Priorité fixée par le président : <b>${PRIOS[G.prio].nom}</b>. Ses deux objectifs en découlent.</p>
@@ -3736,19 +3738,27 @@ function carteDemande(r) {
     ${faits.length ? `<details class="more"><summary>Traités (${faits.length})</summary><div class="in">${faits.map(carteRapport).join('')}</div></details>` : ''}
     ${r.actif ? `<div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" data-ld="${r.id}">Liste data (${r.liste.length})</button><button class="btn sm sec" data-stoprech="${r.id}">Fermer</button></div>` : ''}</div>`;
 }
-function ongletRecrut() {
+function ongletRapports() {
+  const ouv = G.recherches.filter(r => r.actif);
   return `
-    <p class="kick">Ta cellule</p><h1 class="hd">Recrutement</h1>
-    <p class="sub">Tu écris les demandes. La cellule data en tire des noms ; tes scouts vont les voir dans leur zone, et ramènent aussi des joueurs de leur réseau. Les rapports arrivent sous leur demande.</p>
-    <div class="sh"><h2 class="h2">Tes demandes</h2><span class="mini">${G.recherches.filter(r => r.actif).length}/5 ouvertes</span></div>
-    ${G.recherches.filter(r => r.actif).sort((a, b) => nNeufs(b) - nNeufs(a)).map(carteDemande).join('') || '<p class="mini">Aucune demande ouverte. Tes scouts n\'ont rien à chercher.</p>'}
-    <div class="row" style="margin:6px 0 4px"><button class="btn sec" data-newr="1" ${G.recherches.filter(r => r.actif).length >= 5 ? 'disabled' : ''}>Nouvelle demande</button></div>
-    <div class="sh"><h2 class="h2">Tes scouts</h2></div>
-    <p class="mini" style="margin:-4px 0 8px">Ils ont des notes cachées, comme les joueurs. Tu les découvres en comparant leurs rapports au vrai niveau des recrues, un mois après leur arrivée.</p>
-    ${G.scouts.map(s => { const pv = precVue(s), bv = biaisVus(s); const c = s.cibles[0]; return `<button class="tile" data-sc="${s.id}"><span class="ava s">${esc(s.nom.split(' ').map(x => x[0]).join(''))}</span><span class="grow"><span class="lab">${esc(s.nom)}</span><span class="meta">Sa zone : ${esc(LIGUES[s.zone].nom)}</span><span class="meta">Précision ${pv.txt}${bv.length ? ' · ' + bv.map(b => `${BIAIS[b.k].nom}${b.conf ? ' ✓' : ' ?'}`).join(' · ') : ' · biais inconnu'}</span><span class="meta amb">${c ? `Va voir ${esc(nomc(c.J))}${s.cibles.length > 1 ? ` (+${s.cibles.length - 1})` : ''}` : G.recherches.some(r => r.actif) ? 'Sur tes demandes ouvertes' : 'Sans demande'}</span></span><span class="chev">›</span></button>`; }).join('')}
-    ${listeCoach()}
+    <p class="kick">Ce que ta cellule ramène</p><h1 class="hd">Rapports</h1>
+    <p class="sub">Les rapports arrivent sous la demande qui les a lancés. Ceux de leur réseau aussi.</p>
+    ${ouv.sort((a, b) => nNeufs(b) - nNeufs(a)).map(carteDemande).join('') || '<p class="mini">Aucune demande ouverte. Lance une recherche dans l\'onglet Recherches.</p>'}
     ${G.verdicts.length ? `<div class="sh"><h2 class="h2">Verdicts du staff</h2></div>${G.verdicts.map((v, i) => `<button class="tile hot" data-vd="${i}"><span class="ava s">${ini(v.J)}</span><span class="grow"><span class="lab">${esc(nomc(v.J))} : ${pal(v.J.verdict)}</span><span class="meta">${v.lignes.map(l => `${esc(l.s.nom.split(' ')[0])} : ${ecartTxt(l.e)}`).join(' · ') || 'recruté sans rapport'}</span></span><span class="chev">›</span></button>`).join('')}` : ''}
     ${G.recherches.some(r => !r.actif) ? `<details class="more"><summary>Demandes fermées (${G.recherches.filter(r => !r.actif).length})</summary><div class="in">${G.recherches.filter(r => !r.actif).map(carteDemande).join('')}</div></details>` : ''}`;
+}
+function ongletRecrut() {
+  const ouv = G.recherches.filter(r => r.actif);
+  return `
+    <p class="kick">Ta cellule</p><h1 class="hd">Recherches</h1>
+    <p class="sub">Tu écris les demandes. La cellule data en tire des noms ; tes scouts vont les voir dans leur zone. Les rapports arrivent dans l'onglet Rapports.</p>
+    <div class="sh"><h2 class="h2">Tes demandes</h2><span class="mini">${ouv.length}/5 ouvertes</span></div>
+    ${ouv.length ? `<div class="panel"><div class="lines">${ouv.map(r => `<div class="e"><span class="fpb ${LGN(r.poste)}" style="flex:none;min-width:38px">${r.poste}</span><span class="x">${esc(PROFILS[r.profil])}<small>${fourch(r)} · ${G.rapports.filter(x => x.rech === r.id).length} rapport(s)${r.prio === 'haute' ? ' · prioritaire' : ''}</small></span><button class="btn sm sec" data-ld="${r.id}">Liste</button><button class="btn sm sec" data-stoprech="${r.id}">Fermer</button></div>`).join('')}</div></div>` : '<p class="mini">Aucune demande ouverte. Tes scouts n\'ont rien à chercher.</p>'}
+    <div class="row" style="margin:6px 0 4px"><button class="btn sec" data-newr="1" ${ouv.length >= 5 ? 'disabled' : ''}>Nouvelle demande</button></div>
+    ${listeCoach()}
+    <div class="sh"><h2 class="h2">Tes scouts</h2></div>
+    <p class="mini" style="margin:-4px 0 8px">Ils ont des notes cachées, comme les joueurs. Tu les découvres en comparant leurs rapports au vrai niveau des recrues, un mois après leur arrivée.</p>
+    ${G.scouts.map(s => { const pv = precVue(s), bv = biaisVus(s); const c = s.cibles[0]; return `<button class="tile" data-sc="${s.id}"><span class="ava s">${esc(s.nom.split(' ').map(x => x[0]).join(''))}</span><span class="grow"><span class="lab">${esc(s.nom)}</span><span class="meta">Sa zone : ${esc(LIGUES[s.zone].nom)}</span><span class="meta">Précision ${pv.txt}${bv.length ? ' · ' + bv.map(b => `${BIAIS[b.k].nom}${b.conf ? ' ✓' : ' ?'}`).join(' · ') : ' · biais inconnu'}</span><span class="meta amb">${c ? `Va voir ${esc(nomc(c.J))}${s.cibles.length > 1 ? ` (+${s.cibles.length - 1})` : ''}` : G.recherches.some(r => r.actif) ? 'Sur tes demandes ouvertes' : 'Sans demande'}</span></span><span class="chev">›</span></button>`; }).join('')}`;
 }
 function listeCoach() {
   const sl = G.coach.plan.filter(x => x.p !== 'G'), vus = new Set();
@@ -4263,7 +4273,7 @@ function resumeSemaine(st, news, pq) {
     <p class="kick">${esc(st.lab)}</p><h1 class="hd">La semaine</h1>
     ${rs.map(r => `<div class="panel"><div class="row between"><b>${r.dom ? 'Contre' : 'Chez'} ${esc(r.adv)}</b><span class="dl ${r.bp > r.bc ? 'p' : r.bp === r.bc ? 'z' : 'm'}">${r.bp}–${r.bc}</span></div></div>`).join('')}
     ${news.length ? `<div class="panel lines">${news.map(n => `<div class="e"><span class="x ${n.c || ''}">${lier(n.t)}</span></div>`).join('')}</div>` : '<p class="mini">Semaine calme.</p>'}
-    ${G.rapports.filter(r => r.etat === 'neuf' && r.step === G.step - 1).length ? `<p class="pos"><b>${G.rapports.filter(r => r.etat === 'neuf' && r.step === G.step - 1).length} nouveau(x) rapport(s)</b> dans l'onglet Recrutement.</p>` : ''}
+    ${G.rapports.filter(r => r.etat === 'neuf' && r.step === G.step - 1).length ? `<p class="pos"><b>${G.rapports.filter(r => r.etat === 'neuf' && r.step === G.step - 1).length} nouveau(x) rapport(s)</b> dans l'onglet Rapports.</p>` : ''}
     ${G.offres.length ? `<p class="amb"><b>${G.offres.length} offre(s)</b> pour tes joueurs, dans l'onglet Club.</p>` : ''}`,
     foot: '<button class="btn" id="ok">Continuer</button>' });
   $('ok').onclick = suite;
