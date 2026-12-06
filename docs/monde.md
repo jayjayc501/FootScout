@@ -4,18 +4,27 @@ Un seul fichier, sans dépendance, chargé par la page (`window.FS_MONDE`) et pa
 
 ## Les championnats de la saison 2026-27
 
-| Code | Championnat | Clubs | Niveau de référence | Monte vers / descend vers |
-|---|---|---|---|---|
-| L1 | Ligue 1 | 18 | 75 | — / Ligue 2 (2 + barrage) |
-| L2 | Ligue 2 | 18 | 64 | Ligue 1 / Ligue 3 (2 + barrage) |
-| N | Ligue 3 | 18 | 58 | Ligue 2 / réservoir National 2 (3) |
-| PL | Premier League | 20 | 82 | — / réservoir Championship (3) |
-| LL | Liga | 20 | 80 | — / réservoir Segunda (3) |
-| BL | Bundesliga | 18 | 79 | — / réservoir 2. Bundesliga (2 + barrage) |
-| NL | Eredivisie | 18 | 73 | — / réservoir Eerste Divisie (1 + barrage) |
-| BE | Pro League | 18 | 70 | — / réservoir Challenger Pro League (2) |
-| LP | Liga Portugal | 18 | 71 | — / Liga 2 (2 + barrage) |
-| LP2 | Liga 2 | 18 | 62 | Liga Portugal / réservoir Liga 3 (2) ; les équipes B ne montent pas |
+29 divisions : trois par pays (France, Angleterre, Espagne, Allemagne, Italie, Portugal, Pays-Bas, Belgique).
+Quand la troisième division se joue en groupes (Primera Federación, Serie C, Liga 3, Nationale 1), chaque groupe est une division :
+les premiers de chaque groupe montent d'abord, puis les deuxièmes ; un club qui descend va dans le groupe le moins rempli
+(de préférence celui d'où il vient). Les équipes B (réserves, U23, « Jong ») ne montent pas. Un groupe au nombre impair de clubs
+a un club au repos à chaque journée.
+
+| Pays | 1re division | 2e division | 3e division |
+|---|---|---|---|
+| France | Ligue 1 (18) | Ligue 2 (18) | Ligue 3 (18) |
+| Angleterre | Premier League (20) | Championship (24) | League One (24) |
+| Espagne | Liga (20) | Segunda División (22) | Primera Federación, 2 groupes de 20 |
+| Allemagne | Bundesliga (18) | 2. Bundesliga (18) | 3. Liga (20) |
+| Italie | Serie A (20) | Serie B (20) | Serie C, 3 gironi de 20 |
+| Portugal | Liga Portugal (18) | Liga 2 (18) | Liga 3, 2 séries de 10 |
+| Pays-Bas | Eredivisie (18) | Eerste Divisie (20) | Tweede Divisie (18) |
+| Belgique | Pro League (18) | Challenger Pro League (15) | Nationale 1 : Flandre (16) et Wallonie-Bruxelles (12) |
+
+Sous chaque troisième division, un « réservoir » de clubs amateurs réels fait monter les remplaçants.
+Les moins sûres : Liga 3 (deux clubs de la série A supposés), la 3. Liga (reconstituée à partir des montées et descentes),
+la Nationale 1 Wallonie-Bruxelles, et le nombre de descentes entre Eerste et Tweede Divisie (1, à vérifier).
+Les revenus des divisions semi-professionnelles sont tirés entre deux bornes, du plus gros au plus modeste.
 
 Les listes de clubs viennent des compositions annoncées pour 2026-27 (presse sportive et sites des ligues, décembre 2026).
 La liste de Liga 2 (Portugal) est la moins sûre : quelques clubs peuvent différer de la réalité.

@@ -27,42 +27,137 @@
       ['Quevilly Rouen Métropole', 6], ['US Concarneau', 5], ['Bourg-en-Bresse 01', 4.5], ['FC Fleury 91', 4], ['Le Puy Foot 43', 4], ['FC Villefranche Beaujolais', 4],
       ['Paris 13 Atletico', 4], ['AS Cannes', 4], ['SC Aubagne Air-Bel', 3.5], ['La Roche-sur-Yon VF', 3], ['US Thionville Lusitanos', 3]],
       reservoir: ['CS Sedan Ardennes', 'Nîmes Olympique', 'LB Châteauroux', 'SO Cholet', 'Stade Briochin', 'SAS Épinal', 'FC Sète 34', 'FC Martigues'] },
-    PL: { nom: 'Premier League', pays: 'en', niv: 82, desc: 3, nats: ['en', 'en', 'fr', 'es', 'br', 'pt', 'gh', 'nl'], clubs: [
+    // Angleterre
+    PL: { nom: 'Premier League', pays: 'en', niv: 82, bas: 'E2', desc: 3, nats: ['en', 'en', 'fr', 'es', 'br', 'pt', 'gh', 'nl'], clubs: [
       ['Manchester City', 830], ['Liverpool FC', 700], ['Arsenal', 700], ['Manchester United', 660], ['Tottenham Hotspur', 600], ['Chelsea', 560],
       ['Newcastle United', 380], ['Aston Villa', 330], ['Brighton', 270], ['Crystal Palace', 230], ['Everton', 220], ['Fulham', 210], ['Brentford', 200],
-      ['Nottingham Forest', 200], ['Bournemouth', 190], ['Leeds United', 180], ['Sunderland', 160], ['Ipswich Town', 140], ['Coventry City', 130], ['Hull City', 120]],
-      reservoir: ['West Ham United', 'Burnley', 'Wolverhampton', 'Leicester City', 'Southampton', 'Sheffield United', 'Middlesbrough', 'Norwich City', 'West Bromwich Albion'] },
-    LL: { nom: 'Liga', pays: 'es', niv: 80, desc: 3, nats: ['es', 'es', 'br', 'fr', 'ma', 'pt'], clubs: [
+      ['Nottingham Forest', 200], ['Bournemouth', 190], ['Leeds United', 180], ['Sunderland', 160], ['Ipswich Town', 140], ['Coventry City', 130], ['Hull City', 120]] },
+    E2: { nom: 'Championship', pays: 'en', niv: 70, haut: 'PL', bas: 'E3', desc: 3, nats: ['en', 'en', 'en', 'fr', 'gh', 'nl'], clubs: [
+      ['West Ham United', 140], ['Wolverhampton', 120], ['Burnley', 110], ['Southampton', 90], ['Sheffield United', 60], ['Norwich City', 50], ['West Bromwich Albion', 50],
+      ['Middlesbrough', 45], ['Watford', 45], ['Birmingham City', 45], ['Stoke City', 40], ['Swansea City', 35], ['Wrexham', 35], ['Derby County', 35],
+      ['Bristol City', 32], ['Blackburn Rovers', 30], ['Millwall', 30], ['Queens Park Rangers', 30], ['Preston North End', 28], ['Portsmouth', 28],
+      ['Cardiff City', 28], ['Charlton Athletic', 25], ['Bolton Wanderers', 20], ['Lincoln City', 15]] },
+    E3: { nom: 'League One', pays: 'en', niv: 62, haut: 'E2', desc: 4, nats: ['en', 'en', 'en', 'gh'], clubs: [
+      ['Leicester City', 60], ['Luton Town', 30], ['Sheffield Wednesday', 25], ['Oxford United', 15], ['Huddersfield Town', 15], ['Plymouth Argyle', 14],
+      ['Wigan Athletic', 12], ['Reading', 12], ['Blackpool', 12], ['Bradford City', 12], ['Barnsley', 10], ['Stockport County', 10], ['Peterborough United', 9],
+      ['Wycombe Wanderers', 9], ['MK Dons', 9], ['Doncaster Rovers', 8], ['Mansfield Town', 8], ['Leyton Orient', 8], ['Notts County', 8], ['Stevenage', 7],
+      ['Burton Albion', 7], ['AFC Wimbledon', 7], ['Cambridge United', 7], ['Bromley', 6]],
+      reservoir: ['Port Vale', 'Exeter City', 'Rotherham United', 'Northampton Town', 'Swindon Town', 'Gillingham', 'Grimsby Town', 'Chesterfield', 'Walsall', 'Salford City'] },
+    // Espagne
+    LL: { nom: 'Liga', pays: 'es', niv: 80, bas: 'LL2', desc: 3, nats: ['es', 'es', 'br', 'fr', 'ma', 'pt'], clubs: [
       ['Real Madrid', 1050], ['FC Barcelone', 900], ['Atlético de Madrid', 450], ['Athletic Club', 150], ['Real Sociedad', 150], ['Villarreal', 150], ['Sevilla FC', 150],
       ['Real Betis', 140], ['Valencia CF', 110], ['Celta de Vigo', 90], ['RCD Espanyol', 80], ['CA Osasuna', 75], ['Getafe CF', 75], ['Rayo Vallecano', 75],
-      ['Deportivo Alavés', 70], ['Elche CF', 60], ['Levante UD', 60], ['Deportivo La Corogne', 55], ['Málaga CF', 55], ['Racing Santander', 50]],
-      reservoir: ['Girona FC', 'RCD Majorque', 'Real Oviedo', 'UD Las Palmas', 'Real Valladolid', 'CD Leganés', 'UD Almería', 'Sporting Gijón', 'Real Saragosse'] },
-    BL: { nom: 'Bundesliga', pays: 'de', niv: 79, desc: 2, barrage: true, nats: ['de', 'de', 'fr', 'nl', 'ci', 'be'], clubs: [
+      ['Deportivo Alavés', 70], ['Elche CF', 60], ['Levante UD', 60], ['Deportivo La Corogne', 55], ['Málaga CF', 55], ['Racing Santander', 50]] },
+    LL2: { nom: 'Segunda División', pays: 'es', niv: 69, haut: 'LL', bas: ['PF1', 'PF2'], desc: 4, nats: ['es', 'es', 'es', 'ar', 'ma', 'fr'], clubs: [
+      ['RCD Majorque', 75], ['Girona FC', 70], ['Real Oviedo', 50], ['UD Las Palmas', 40], ['Real Valladolid', 40], ['Cádiz CF', 35], ['Granada CF', 35],
+      ['UD Almería', 35], ['CD Leganés', 35], ['Sporting Gijón', 28], ['SD Eibar', 22], ['CD Castellón', 18], ['Córdoba CF', 18], ['CD Tenerife', 18],
+      ['Albacete Balompié', 15], ['Burgos CF', 15], ['FC Andorra', 15], ['AD Ceuta', 12], ['CD Eldense', 10], ['CE Sabadell', 9],
+      ['Celta Fortuna', 5, 'B'], ['Real Sociedad B', 5, 'B']] },
+    PF1: { nom: 'Primera Federación · groupe 1', pays: 'es', niv: 61, haut: 'LL2', desc: 5, nats: ['es', 'es', 'es', 'ar', 'ma'], clubs: [
+      ['CD Mirandés', 0], ['Cultural Leonesa', 0], ['SD Ponferradina', 0], ['CD Lugo', 0], ['Racing Ferrol', 0], ['Unionistas de Salamanca', 0],
+      ['Zamora CF', 0], ['UD Logroñés', 0], ['Pontevedra CF', 0], ['Real Avilés', 0], ['Barakaldo CF', 0], ['Real Unión', 0], ['AD Mérida', 0], ['CD Extremadura', 0],
+      ['CP Cacereño', 0], ['UD Ourense', 0], ['Arenas Club', 0], ['CD Coria', 0], ['Athletic Club B', 0, 'B'], ['Deportivo Fabril', 0, 'B']],
+      reservoir: ['SD Compostela', 'CD Numancia', 'SD Amorebieta', 'CD Guijuelo', 'Gernika Club', 'SD Logroñés', 'Real Valladolid Promesas'] },
+    PF2: { nom: 'Primera Federación · groupe 2', pays: 'es', niv: 61, haut: 'LL2', desc: 5, nats: ['es', 'es', 'es', 'ar', 'ma'], clubs: [
+      ['Real Saragosse', 0], ['SD Huesca', 0], ['FC Cartagena', 0], ['Hércules CF', 0], ['Real Murcia', 0], ['Gimnàstic de Tarragona', 0], ['AD Alcorcón', 0], ['Algeciras CF', 0],
+      ['Antequera CF', 0], ['UD Ibiza', 0], ['CD Teruel', 0], ['Real Jaén', 0], ['CE Europa', 0], ['UE Sant Andreu', 0], ['Rayo Majadahonda', 0], ['Águilas FC', 0],
+      ['Juventud Torremolinos', 0], ['Atlético Madrileño', 0, 'B'], ['Real Madrid Castilla', 0, 'B'], ['Villarreal B', 0, 'B']],
+      reservoir: ['CD Alcoyano', 'Atlético Baleares', 'Recreativo Huelva', 'CD Badajoz', 'Linares Deportivo', 'CF Intercity', 'UD San Sebastián de los Reyes'] },
+    // Allemagne
+    BL: { nom: 'Bundesliga', pays: 'de', niv: 79, bas: 'BL2', desc: 2, barrage: true, nats: ['de', 'de', 'fr', 'nl', 'ci', 'be'], clubs: [
       ['Bayern Munich', 950], ['Borussia Dortmund', 520], ['RB Leipzig', 300], ['Bayer Leverkusen', 300], ['Eintracht Francfort', 290], ['VfB Stuttgart', 270],
       ['Borussia Mönchengladbach', 170], ['TSG Hoffenheim', 170], ['SC Fribourg', 160], ['Union Berlin', 150], ['Werder Brême', 150], ['Schalke 04', 150],
-      ['Hambourg SV', 140], ['1. FC Cologne', 140], ['Mayence 05', 130], ['FC Augsbourg', 120], ['SC Paderborn 07', 55], ['SV Elversberg', 50]],
-      reservoir: ['VfL Wolfsburg', 'FC St. Pauli', '1. FC Heidenheim', 'Hertha Berlin', 'Fortuna Düsseldorf', '1. FC Kaiserslautern', 'Hanovre 96', 'VfL Bochum', 'Holstein Kiel'] },
-    NL: { nom: 'Eredivisie', pays: 'nl', niv: 73, desc: 1, barrage: true, nats: ['nl', 'nl', 'be', 'ma', 'br', 'gh'], clubs: [
+      ['Hambourg SV', 140], ['1. FC Cologne', 140], ['Mayence 05', 130], ['FC Augsbourg', 120], ['SC Paderborn 07', 55], ['SV Elversberg', 50]] },
+    BL2: { nom: '2. Bundesliga', pays: 'de', niv: 69, haut: 'BL', bas: 'BL3', desc: 2, barrage: true, nats: ['de', 'de', 'de', 'fr'], clubs: [
+      ['VfL Wolfsburg', 150], ['FC St. Pauli', 70], ['1. FC Heidenheim', 60], ['Hertha Berlin', 60], ['VfL Bochum', 50], ['Hanovre 96', 45], ['1. FC Kaiserslautern', 45],
+      ['1. FC Nuremberg', 45], ['SV Darmstadt 98', 40], ['Holstein Kiel', 40], ['Karlsruher SC', 35], ['Dynamo Dresde', 30], ['Arminia Bielefeld', 30],
+      ['1. FC Magdebourg', 30], ['Eintracht Brunswick', 28], ['Greuther Fürth', 25], ['VfL Osnabrück', 20], ['Energie Cottbus', 18]] },
+    BL3: { nom: '3. Liga', pays: 'de', niv: 62, haut: 'BL2', desc: 4, nats: ['de', 'de', 'de', 'fr', 'gh'], clubs: [
+      ['Fortuna Düsseldorf', 30], ['Preußen Münster', 15], ['Hansa Rostock', 14], ['MSV Duisbourg', 12], ['Rot-Weiss Essen', 12], ['Alemannia Aix-la-Chapelle', 11],
+      ['Waldhof Mannheim', 10], ['1. FC Sarrebruck', 10], ['FC Ingolstadt 04', 10], ['Jahn Ratisbonne', 9], ['SV Wehen Wiesbaden', 9], ['Viktoria Cologne', 6],
+      ['SC Verl', 6], ['TSV Havelse', 4], ['Fortuna Cologne', 5], ['SV Meppen', 6], ['Würzburger Kickers', 6], ['Sonnenhof Großaspach', 4],
+      ['TSG Hoffenheim II', 3, 'B'], ['VfB Stuttgart II', 3, 'B']],
+      reservoir: ['Erzgebirge Aue', 'SSV Ulm 1846', '1. FC Schweinfurt 05', 'TSV 1860 Munich', 'Kickers Offenbach', 'Rot-Weiß Oberhausen', 'Lok Leipzig'] },
+    // Italie
+    SA: { nom: 'Serie A', pays: 'it', niv: 79, bas: 'SB', desc: 3, nats: ['it', 'it', 'it', 'fr', 'br', 'ar', 'es', 'nl'], clubs: [
+      ['Inter Milan', 500], ['Juventus', 450], ['AC Milan', 400], ['SSC Naples', 300], ['AS Roma', 280], ['Atalanta', 250], ['Lazio Rome', 160], ['Fiorentina', 150],
+      ['Bologne FC', 130], ['Torino FC', 110], ['Côme 1907', 100], ['Genoa CFC', 80], ['Udinese', 75], ['Parme', 70], ['Cagliari', 65], ['US Sassuolo', 65],
+      ['US Lecce', 55], ['AC Monza', 55], ['Venise FC', 50], ['Frosinone', 45]] },
+    SB: { nom: 'Serie B', pays: 'it', niv: 68, haut: 'SA', bas: ['SC1', 'SC2', 'SC3'], desc: 4, nats: ['it', 'it', 'it', 'it', 'ar', 'fr'], clubs: [
+      ['Hellas Vérone', 40], ['Palerme FC', 30], ['US Cremonese', 30], ['Pise SC', 30], ['Empoli FC', 30], ['Sampdoria', 25], ['Modène FC', 12], ['Cesena FC', 10],
+      ['US Catanzaro', 10], ['Benevento', 10], ['Calcio Padoue', 9], ['LR Vicence', 9], ['US Avellino', 8], ['Ascoli', 8], ['Mantoue', 8], ['FC Südtirol', 8],
+      ['Carrarese', 6], ['Juve Stabia', 6], ['SS Arezzo', 6], ['Virtus Entella', 5]] },
+    SC1: { nom: 'Serie C · girone A', pays: 'it', niv: 60, haut: 'SB', desc: 4, nats: ['it', 'it', 'it', 'it', 'sn'], clubs: [
+      ['Union Brescia', 0], ['AS Cittadella', 0], ['Novara FC', 0], ['Calcio Lecco', 0], ['Trento', 0], ['Pro Vercelli', 0], ['Carpi', 0], ['Albinoleffe', 0],
+      ['Giana Erminio', 0], ['Renate', 0], ['Lumezzane', 0], ['Arzignano', 0], ['Pergolettese', 0], ['Alcione Milano', 0], ['Dolomiti Bellunesi', 0], ['Treviso', 0],
+      ['Desenzano', 0], ['Folgore Caratese', 0], ['Ospitaletto', 0], ['Juventus Next Gen', 0, 'B']],
+      reservoir: ['Varese', 'Pro Patria', 'Sangiuliano City', 'Pro Sesto', 'Virtus Verona', 'Legnago Salus'] },
+    SC2: { nom: 'Serie C · girone B', pays: 'it', niv: 60, haut: 'SB', desc: 4, nats: ['it', 'it', 'it', 'it', 'sn'], clubs: [
+      ['Spezia Calcio', 0], ['Pescara', 0], ['AC Pérouse', 0], ['Reggiana', 0], ['Livourne', 0], ['Ravenna', 0], ['Sambenedettese', 0], ['Vis Pesaro', 0], ['Torres', 0],
+      ['Gubbio', 0], ['Campobasso', 0], ['Forlì', 0], ['Grosseto', 0], ['Latina', 0], ['Pineto', 0], ['Pianese', 0], ['Guidonia', 0], ['Ostiamare', 0], ['Vado', 0],
+      ['Atalanta U23', 0, 'B']],
+      reservoir: ['Ancona', 'Siena', 'Fano', 'Rimini', 'Lucchese', 'Ternana'] },
+    SC3: { nom: 'Serie C · girone C', pays: 'it', niv: 60, haut: 'SB', desc: 4, nats: ['it', 'it', 'it', 'it', 'sn'], clubs: [
+      ['SSC Bari', 0], ['Salernitana', 0], ['Catania FC', 0], ['Cosenza', 0], ['FC Crotone', 0], ['Foggia', 0], ['Audace Cerignola', 0], ['Monopoli', 0], ['Potenza', 0],
+      ['Casertana', 0], ['Picerno', 0], ['Giugliano', 0], ['Cavese', 0], ['Sorrento', 0], ['Altamura', 0], ['Casarano', 0], ['Barletta', 0], ['Savoia', 0], ['Scafatese', 0],
+      ['Inter U23', 0, 'B']],
+      reservoir: ['Messina', 'Trapani', 'Nocerina', 'Turris', 'Taranto', 'Fidelis Andria'] },
+    // Pays-Bas
+    NL: { nom: 'Eredivisie', pays: 'nl', niv: 73, bas: 'NL2', desc: 1, barrage: true, nats: ['nl', 'nl', 'be', 'ma', 'br', 'gh'], clubs: [
       ['PSV', 170], ['Ajax', 160], ['Feyenoord', 140], ['AZ Alkmaar', 80], ['FC Twente', 60], ['FC Utrecht', 50], ['NEC Nimègue', 30], ['sc Heerenveen', 30],
       ['FC Groningen', 30], ['Sparta Rotterdam', 25], ['Go Ahead Eagles', 25], ['Fortuna Sittard', 22], ['PEC Zwolle', 22], ['Willem II', 20], ['ADO La Haye', 18],
-      ['Excelsior', 15], ['SC Cambuur', 15], ['Telstar', 12]],
-      reservoir: ['Heracles Almelo', 'FC Volendam', 'NAC Breda', 'RKC Waalwijk', 'De Graafschap', 'Roda JC', 'Vitesse'] },
-    BE: { nom: 'Pro League', pays: 'be', niv: 70, desc: 2, nats: ['be', 'be', 'nl', 'fr', 'ci', 'gh', 'ma'], clubs: [
+      ['Excelsior', 15], ['SC Cambuur', 15], ['Telstar', 12]] },
+    NL2: { nom: 'Eerste Divisie', pays: 'nl', niv: 63, haut: 'NL', bas: 'NL3', desc: 1, nats: ['nl', 'nl', 'nl', 'be', 'ma', 'ma'], clubs: [
+      ['Vitesse', 14], ['NAC Breda', 14], ['Heracles Almelo', 14], ['FC Volendam', 11], ['RKC Waalwijk', 9], ['De Graafschap', 8], ['Roda JC', 8], ['Almere City', 8],
+      ['FC Emmen', 6], ['VVV-Venlo', 5], ['MVV Maastricht', 4], ['FC Den Bosch', 4], ['FC Eindhoven', 4], ['Helmond Sport', 4], ['TOP Oss', 4], ['FC Dordrecht', 4],
+      ['Jong Ajax', 2, 'B'], ['Jong PSV', 2, 'B'], ['Jong AZ', 2, 'B'], ['Jong FC Utrecht', 2, 'B']] },
+    NL3: { nom: 'Tweede Divisie', pays: 'nl', niv: 55, haut: 'NL2', desc: 2, nats: ['nl', 'nl', 'nl', 'be', 'ma', 'ma'], clubs: [
+      ['Koninklijke HFC', 0], ['Quick Boys', 0], ['Kozakken Boys', 0], ['SV Spakenburg', 0], ['IJsselmeervogels', 0], ['Rijnsburgse Boys', 0], ['VV Katwijk', 0],
+      ['AFC', 0], ['De Treffers', 0], ['GVVV', 0], ['HHC Hardenberg', 0], ['HSV Hoek', 0], ['BVV Barendrecht', 0], ['RKAV Volendam', 0], ['ROHDA Raalte', 0],
+      ['VV Kloetinge', 0], ['Jong Almere City', 0, 'B'], ['Jong Sparta', 0, 'B']],
+      reservoir: ['ASWH', 'Excelsior Maassluis', 'DVS \'33', 'Sparta Nijkerk', 'ACV Assen', 'OFC Oostzaan'] },
+    // Belgique
+    BE: { nom: 'Pro League', pays: 'be', niv: 70, bas: 'BE2', desc: 2, nats: ['be', 'be', 'nl', 'fr', 'ci', 'gh', 'ma'], clubs: [
       ['Club Brugge', 150], ['RSC Anderlecht', 100], ['KRC Genk', 90], ['Union Saint-Gilloise', 80], ['Royal Antwerp', 80], ['KAA Gent', 70], ['Standard de Liège', 50],
       ['KV Malines', 35], ['Sporting Charleroi', 35], ['Cercle Brugge', 30], ['KVC Westerlo', 30], ['OH Louvain', 25], ['Saint-Trond VV', 25], ['KV Courtrai', 20],
-      ['SV Zulte Waregem', 20], ['RAAL La Louvière', 15], ['SK Beveren', 15], ['Lommel SK', 15]],
-      reservoir: ['FCV Dender', 'K. Beerschot VA', 'KSC Lokeren', 'RFC Seraing', 'RWD Molenbeek', 'KAS Eupen'] },
+      ['SV Zulte Waregem', 20], ['RAAL La Louvière', 15], ['SK Beveren', 15], ['Lommel SK', 15]] },
+    BE2: { nom: 'Challenger Pro League', pays: 'be', niv: 61, haut: 'BE', bas: ['BE3V', 'BE3F'], desc: 2, nats: ['be', 'be', 'be', 'nl', 'fr', 'ci', 'ma'], clubs: [
+      ['K. Beerschot VA', 10], ['FCV Dender', 8], ['KAS Eupen', 8], ['RFC Liège', 6], ['RFC Seraing', 5], ['KSC Lokeren', 5], ['Lierse SK', 5], ['Patro Eisden', 4],
+      ['Francs Borains', 4], ['Sporting Hasselt', 3], ['Excelsior Virton', 3], ['Club NXT', 2, 'B'], ['Jong Genk', 2, 'B'], ['Jong Gent', 2, 'B'], ['RSCA Futures', 2, 'B']] },
+    BE3V: { nom: 'Nationale 1 · Flandre', pays: 'be', niv: 54, haut: 'BE2', desc: 3, nats: ['be', 'be', 'be', 'nl', 'ma'], clubs: [
+      ['SK Roeselare', 0], ['RFC Mandel United', 0], ['KSK Heist', 0], ['Lyra-Lierse', 0], ['Royal Knokke', 0], ['KVK Tienen', 0], ['KFC Dessel', 0], ['KRC Harelbeke', 0],
+      ['Hoogstraten VV', 0], ['Merelbeke', 0], ['Tessenderlo', 0], ['KVV Zelzate', 0], ['Houtvenne', 0], ['Belisia Bilzen', 0], ['OH Louvain U23', 0, 'B'], ['Cercle Brugge B', 0, 'B']],
+      reservoir: ['KFC Diest', 'Sint-Eloois-Winkel', 'Ninove', 'KFC Duffel', 'KSV Oudenaarde', 'Racing Mechelen'] },
+    BE3F: { nom: 'Nationale 1 · Wallonie-Bruxelles', pays: 'be', niv: 54, haut: 'BE2', desc: 2, nats: ['be', 'be', 'be', 'fr', 'ci', 'ma'], clubs: [
+      ['RWD Molenbeek', 0], ['RAEC Mons', 0], ['Olympic Charleroi', 0], ['Tubize-Braine', 0], ['RFC Meux', 0], ['RCS Onhaye', 0], ['FC Flénu', 0], ['RSC Habay-la-Neuve', 0],
+      ['Union Rochefortoise', 0], ['Sporting Charleroi U23', 0, 'B'], ['Standard U23', 0, 'B'], ['Union SG U23', 0, 'B']],
+      reservoir: ['RFC Tournai', 'Rebecq', 'UR Namur', 'Stockay', 'Couvin-Mariembourg', 'RUS Binche'] },
+    // Portugal
     LP: { nom: 'Liga Portugal', pays: 'pt', niv: 71, bas: 'LP2', desc: 2, barrage: true, nats: ['pt', 'pt', 'br', 'br', 'sn', 'gh', 'es'], clubs: [
       ['Benfica', 280], ['Sporting CP', 250], ['FC Porto', 230], ['SC Braga', 90], ['Vitória SC', 40], ['FC Famalicão', 24], ['Rio Ave FC', 20], ['Estoril Praia', 20],
       ['Gil Vicente', 18], ['Santa Clara', 18], ['Moreirense FC', 15], ['Casa Pia AC', 15], ['FC Arouca', 15], ['CS Marítimo', 15], ['FC Alverca', 14],
       ['CD Nacional', 12], ['CF Estrela da Amadora', 12], ['Académico de Viseu', 8]] },
-    LP2: { nom: 'Liga 2', pays: 'pt', niv: 62, haut: 'LP', desc: 2, nats: ['pt', 'pt', 'br', 'gh', 'sn'], clubs: [
+    LP2: { nom: 'Liga 2', pays: 'pt', niv: 62, haut: 'LP', bas: ['LP3A', 'LP3B'], desc: 2, nats: ['pt', 'pt', 'br', 'gh', 'sn'], clubs: [
       ['CD Tondela', 9], ['AVS Futebol', 9], ['FC Vizela', 7], ['GD Chaves', 7], ['União de Leiria', 7], ['Portimonense', 7], ['SC Farense', 6], ['Leixões SC', 5],
       ['CD Feirense', 5], ['SCU Torreense', 5], ['Académica de Coimbra', 5], ['FC Felgueiras', 4], ['FC Penafiel', 4], ['Benfica B', 4, 'B'], ['FC Porto B', 4, 'B'],
-      ['Sporting CP B', 4, 'B'], ['Amarante FC', 3], ['Lusitânia Lourosa', 3]],
-      reservoir: ['FC Paços de Ferreira', 'UD Oliveirense', 'CF Os Belenenses', 'Varzim SC', 'CD Trofense', 'SC Covilhã'] }
+      ['Sporting CP B', 4, 'B'], ['Amarante FC', 3], ['Lusitânia Lourosa', 3]] },
+    LP3A: { nom: 'Liga 3 · série A', pays: 'pt', niv: 55, haut: 'LP2', desc: 2, nats: ['pt', 'pt', 'pt', 'br', 'gh'], clubs: [
+      ['FC Paços de Ferreira', 0], ['Varzim SC', 0], ['AD Fafe', 0], ['CD Trofense', 0], ['Leça FC', 0], ['SC Vianense', 0], ['AD Marco 09', 0], ['SC São João de Ver', 0],
+      ['Vitória SC B', 0, 'B'], ['SC Braga B', 0, 'B']],
+      reservoir: ['SC Salgueiros', 'Gondomar SC', 'FC Tirsense', 'SC Espinho'] },
+    LP3B: { nom: 'Liga 3 · série B', pays: 'pt', niv: 55, haut: 'LP2', desc: 2, nats: ['pt', 'pt', 'pt', 'br', 'br'], clubs: [
+      ['CF Os Belenenses', 0], ['UD Oliveirense', 0], ['Atlético CP', 0], ['Caldas SC', 0], ['CD Mafra', 0], ['Louletano DC', 0], ['Lusitano GC', 0], ['SC Covilhã', 0],
+      ['União de Santarém', 0], ['Vitória de Sernache', 0]],
+      reservoir: ['Benfica Castelo Branco', 'SU Sintrense', 'Real SC', 'Oriental Lisboa'] }
   };
-  const ORDRE = ['L1', 'L2', 'N', 'PL', 'LL', 'BL', 'NL', 'BE', 'LP', 'LP2'];
+  // revenus des divisions semi-pro : du plus gros au plus petit, entre deux bornes (ordre de grandeur)
+  const PALIERS = { PF1: [7, 1.5], PF2: [7, 1.5], SC1: [6, 1.5], SC2: [6, 1.5], SC3: [6, 1.5], NL3: [1.5, 0.4], BE3V: [1.2, 0.3], BE3F: [1.2, 0.3], LP3A: [3, 0.6], LP3B: [3, 0.6] };
+  for (const [k, [hi, lo]] of Object.entries(PALIERS)) { const cs = LIGUES[k].clubs, n = cs.length; cs.forEach((c, i) => { c[1] = Math.round((hi * Math.pow(lo / hi, i / Math.max(1, n - 1))) * 10) / 10; if (c[2] === 'B') c[1] = lo; }); }
+  // les groupes d'une même division (Primera Federación, Serie C, Liga 3, Nationale 1) : les champions montent d'abord
+  const groupes = L => L.bas ? [].concat(L.bas) : [];
+  const ORDRE = ['L1', 'L2', 'N', 'PL', 'E2', 'E3', 'LL', 'LL2', 'PF1', 'PF2', 'BL', 'BL2', 'BL3', 'SA', 'SB', 'SC1', 'SC2', 'SC3', 'LP', 'LP2', 'LP3A', 'LP3B', 'NL', 'NL2', 'NL3', 'BE', 'BE2', 'BE3V', 'BE3F'];
+  // les pays, dans l'ordre du choix du club, et leurs divisions de haut en bas
+  const PAYS = [['fr', 'France'], ['en', 'Angleterre'], ['es', 'Espagne'], ['de', 'Allemagne'], ['it', 'Italie'], ['pt', 'Portugal'], ['nl', 'Pays-Bas'], ['be', 'Belgique']];
   const POSTES = ['G', 'G', 'DD', 'DD', 'DC', 'DC', 'DC', 'DG', 'DG', 'MC', 'MC', 'MC', 'MOC', 'MOC', 'AD', 'AD', 'AG', 'AG', 'BU', 'BU', 'MC', 'DC'];
   const K = 3.8; // un club qui gagne e fois plus que le club médian de sa division vaut 3,8 points de plus
 
@@ -126,6 +221,7 @@
 
   /* ---------- une saison de championnat : calendrier aller-retour, journée par journée ---------- */
   function calendrier(n) {
+    if (n % 2) return calendrier(n + 1).map(m => m.filter(([a, b]) => a < n && b < n));
     const ids = [...Array(n).keys()], tours = [];
     for (let r = 0; r < n - 1; r++) { const m = []; for (let i = 0; i < n / 2; i++) { const a = ids[i], b = ids[n - 1 - i]; m.push(r % 2 ? [b, a] : [a, b]); } tours.push(m); ids.splice(1, 0, ids.pop()); }
     return tours.concat(tours.map(m => m.map(([a, b]) => [b, a])));
@@ -135,7 +231,7 @@
   const club = (W, nom) => W.clubs.find(c => c.nom === nom) || null;
   function nouvelleSaisonLigue(W, lg) {
     const cs = clubsDe(W, lg);
-    W.saisons[lg] = { j: 0, nbJ: (cs.length - 1) * 2, t: cs.map(c => ({ nom: c.nom, pts: 0, j: 0, bp: 0, bc: 0, g: 0, n: 0, p: 0 })) };
+    W.saisons[lg] = { j: 0, nbJ: (cs.length - 1 + cs.length % 2) * 2, t: cs.map(c => ({ nom: c.nom, pts: 0, j: 0, bp: 0, bc: 0, g: 0, n: 0, p: 0 })) };
   }
   const poisson = (W, l) => { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= alea(W); } while (p > L); return k - 1; };
   // le même modèle de match que celui du directeur sportif : écart de force, avantage du terrain
@@ -176,11 +272,17 @@
     const bouge = []; // [club, nouvelle division]
     for (const lg of ORDRE) {
       const L = LIGUES[lg], T = tables[lg], n = T.length;
-      const dessous = L.bas ? tables[L.bas] : null;
-      const montables = dessous ? dessous.filter(x => !club(W, x.nom).B) : W.clubs.filter(c => c.lg === 'res-' + lg).sort((a, b) => b.f + gauss(W) * 1.2 - a.f).map(c => ({ nom: c.nom }));
+      // en dessous : une division, ou plusieurs groupes (leurs premiers montent d'abord, puis leurs deuxièmes…)
+      const gs = groupes(L).map(k => tables[k].filter(x => !club(W, x.nom).B));
+      const montables = gs.length ? [...Array(Math.max(...gs.map(g => g.length)))].flatMap((_, r) => gs.map(g => g[r]).filter(Boolean)) : W.clubs.filter(c => c.lg === 'res-' + lg).sort((a, b) => b.f + gauss(W) * 1.2 - a.f).map(c => ({ nom: c.nom }));
+      // celui qui descend retourne dans son groupe s'il en vient, sinon dans le groupe le moins rempli
+      const charge = {}; for (const k of groupes(L)) charge[k] = tables[k].length;
+      const versBas = nom => { const g = groupes(L); if (!g.length) return 'res-' + lg; const c = club(W, nom), manque = k => charge[k] - LIGUES[k].clubs.length;
+        const k = g.slice().sort((a, b) => manque(a) - manque(b) || (b === c.g) - (a === c.g))[0]; charge[k]++; return k; };
       const desc = T.slice(n - L.desc);
       const mont = montables.slice(0, L.desc);
-      desc.forEach(x => bouge.push([x.nom, L.bas || 'res-' + lg]));
+      mont.forEach(x => { const c = club(W, x.nom); if (charge[c.lg] != null) charge[c.lg]--; });
+      desc.forEach(x => bouge.push([x.nom, versBas(x.nom)]));
       mont.forEach(x => bouge.push([x.nom, lg]));
       if (L.barrage && montables.length > L.desc) {
         // le premier non relégué d'en bas contre le meilleur suivant d'en dessous, aller-retour
@@ -188,13 +290,14 @@
         const [a1, b1] = match(W, ch.f, cb.f), [b2, a2] = match(W, cb.f, ch.f);
         const ga = a1 + a2, gb = b1 + b2, gagnant = ga > gb || (ga === gb && alea(W) < 0.55 + (ch.f - cb.f) / 40) ? haut.nom : bas_.nom;
         bilan.barrages.push({ lg, haut: haut.nom, bas: bas_.nom, score: `${ga}-${gb}`, gagnant });
-        if (gagnant !== haut.nom) { bouge.push([haut.nom, L.bas || 'res-' + lg]); bouge.push([bas_.nom, lg]); }
+        if (gagnant !== haut.nom) { bouge.push([haut.nom, versBas(haut.nom)]); bouge.push([bas_.nom, lg]); }
       }
     }
     for (const [nom, vers] of bouge) {
       const c = club(W, nom), de = c.lg;
       const monte = vers.startsWith('res-') ? false : de.startsWith('res-') || ORDRE.indexOf(vers) < ORDRE.indexOf(de) && LIGUES[de].haut === vers;
       (monte ? bilan.montees : bilan.descentes).push({ nom, de: nomDiv(de), vers: nomDiv(vers) });
+      if (monte && LIGUES[de] && LIGUES[de].haut === vers) c.g = de; // il se souvient de son groupe
       c.lg = vers;
       if (!vers.startsWith('res-') && !c.E) { c.t = r1(cible(c.rev, vers)); c.E = effectifNeuf(W, c); c.f = force(c); }
       if (vers.startsWith('res-')) { c.E = null; c.t = 0; }
@@ -203,7 +306,7 @@
     for (const c of W.clubs) {
       if (c.lg.startsWith('res-')) { const lg0 = c.lg.slice(4); c.rev = r1(c.rev * 0.75 + revenuDe(c, lg0, 1, 2) * 0.6 * 0.25); c.f = r1(c.f * 0.75 + Math.min(LIGUES[lg0].niv - 2, cible(c.rev, lg0) - 3) * 0.25 + gauss(W) * 0.8); continue; }
       const T = tables[c.lg] || [], rg = T.findIndex(x => x.nom === c.nom) + 1 || Math.ceil((LIGUES[c.lg].clubs.length || 18) * 0.7);
-      c.rev = r1(Math.max(1, c.rev * 0.7 + revenuDe(c, c.lg, rg, T.length || 18) * 0.3));
+      c.rev = r1(Math.max(0.2, c.rev * 0.7 + revenuDe(c, c.lg, rg, T.length || 18) * 0.3));
       c.b = r1(clamp(c.b * 0.96 + tailleDe(c.rev, c.lg, rg, T.length || 18) * 0.04, c.b0 * 0.7, c.b0 * 1.5)); // le succès qui dure fait grandir un club, un peu
       c.t = r1(cible(c.rev, c.lg));
     }
@@ -299,7 +402,7 @@
   }
   const annee = W => `${W.annee}-${String((W.annee + 1) % 100).padStart(2, '0')}`;
 
-  const M = { LIGUES, ORDRE, creer, clubsDe, club, jouer, jouerJournee, classement, imposer, finSaison, etat, annee, cible: (rev, lg) => cible(rev, lg), valeur, nomDiv, calendrier };
+  const M = { LIGUES, ORDRE, PAYS, groupes, creer, clubsDe, club, jouer, jouerJournee, classement, imposer, finSaison, etat, annee, cible: (rev, lg) => cible(rev, lg), valeur, nomDiv, calendrier };
   racine.FS_MONDE = M;
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);

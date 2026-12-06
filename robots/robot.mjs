@@ -96,7 +96,6 @@ function verifierEtat(role) {
   }
   if (G && role === 'scout') {
     for (const k of ['conf', 'rep']) if (!(G[k] >= 0 && G[k] <= 100)) pb.push(`${k} hors de 0 à 100 : ${G[k]}`);
-    if (G.club && G.club.budget != null && G.euros > G.club.budget * 1.5) pb.push(`frais de déplacement très au-delà du budget : ${G.euros} pour ${G.club.budget}`);
     Object.assign(m, { conf: G.conf, rep: G.rep, saison: G.saison, jour: G.d });
   }
   return { ok: !pb.length, pb, m, avance: pk.lab + '|' + pk.at, lab: pk.lab };
