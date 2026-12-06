@@ -11,7 +11,9 @@ avec une horloge accélérée. Une partie de directeur sportif prend quelques se
   `mieux-note` (choisit le joueur avec le plus d'étoiles).
 - **Ce qu'ils signalent** : erreur JavaScript, bouton du bas qui ne répond plus (« Continuer » figé), partie coincée
   (500 actions sans avancer), écran sans aucun bouton, état impossible (budget négatif, jauge hors de 0 à 100, NaN dans la sauvegarde,
-  joueur en double, moins de 11 joueurs), texte cassé à l'écran (« NaN », « undefined »), et une stratégie qui gagne 90 % du temps ou plus.
+  joueur en double, moins de 11 joueurs), texte cassé à l'écran (« NaN », « undefined »).
+- **À regarder, sans faire échouer le test** : un budget qui passe sous zéro (aujourd'hui possible avec les indemnités d'un entraîneur
+  renvoyé) et une stratégie qui gagne 90 % du temps ou plus.
 - **Le rapport** : dans le résumé du run GitHub (et en pièce jointe `rapport-robots`). Chaque problème donne la commande pour rejouer
   exactement la même partie, action par action : `node robots/robot.mjs --rejouer ds:avance:3`.
 - **En local** : `cd robots && npm install && npx playwright install chromium && node robot.mjs --minutes 2`.

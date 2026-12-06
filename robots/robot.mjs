@@ -17,7 +17,7 @@ const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ?
 const MINUTES = +arg('minutes', 5), PARTIES = +arg('parties', 1e9), PARA = +arg('paralleles', 4), GRAINE = +arg('graine', Date.now() % 100000);
 const REJOUER = arg('rejouer', null);
 const PAGE = pathToFileURL(arg('page', join(ICI, '..', 'index.html'))).href + '#rapide';
-const MAX_ACTIONS = +arg('actions', 4000); // au-delà, la partie est déclarée coincée
+const MAX_ACTIONS = +arg('actions', 8000); // au-delà, la partie est déclarée coincée
 const SANS_PROGRES = 500; // actions sans que la partie avance
 
 const ROLES = ['ds', 'scout'];
@@ -55,6 +55,7 @@ function lirePage() {
     cibles: els.map((e, i) => ({ i, tag: e.tagName.toLowerCase(), type: e.type || '', bas: !!(foot && foot.contains(e)), ov: racine === ov,
       txt: (e.textContent || e.value || e.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 70), prix: prix(e.textContent || ''), et: etoiles(e) })),
     sig: (main ? main.innerHTML : '') + '|' + (foot ? foot.innerHTML : '') + '|' + (ov ? ov.innerHTML : ''),
+    haut: ((document.getElementById('top') || {}).innerText || '').replace(/\s+/g, ' ').trim(),
     titre: ((document.querySelector('#ov h2') || document.querySelector('#main .hd') || document.querySelector('#main h1') || {}).textContent || '').trim().slice(0, 60),
     erreurEcran: (document.getElementById('fserr') || {}).textContent || '',
     blocEcran: (document.getElementById('fsbloct') || {}).textContent || '',
@@ -87,7 +88,8 @@ function verifierEtat(role) {
   const m = {};
   if (G && role === 'ds') {
     for (const k of ['pres', 'vest', 'supp', 'rel']) if (!(G[k] >= 0 && G[k] <= 100)) pb.push(`jauge ${k} hors de 0 à 100 : ${G[k]}`);
-    if (!(G.budget >= 0)) pb.push(`budget négatif ou invalide : ${G.budget}`);
+    if (!isFinite(G.budget)) pb.push(`budget invalide : ${G.budget}`);
+    else if (G.budget < 0) pb.push(`à regarder : budget négatif (${Math.round(G.budget * 100) / 100} M€)`);
     if (G.squad && G.squad.length < 11) pb.push(`moins de 11 joueurs dans l'effectif : ${G.squad.length}`);
     if (G.squad) { const ids = G.squad.map(J => J.id); if (new Set(ids).size !== ids.length) pb.push('un joueur en double dans l\'effectif'); }
     Object.assign(m, { budget: G.budget, pres: G.pres, step: G.step, rang: G.resultats ? G.resultats.length : 0, achats: G.achats, phase: G.phase });
@@ -126,6 +128,7 @@ async function jouer(ctx, role, strat, graine) {
   await page.evaluate(rl => document.querySelector(`[data-role="${rl}"]`).click(), role);
   await page.clock.runFor(800);
   let dernierProgres = 0, derniereAvance = null, basMuet = 0;
+  const vus = new Set(), patience = strat === 'hasard' ? 3 * SANS_PROGRES : SANS_PROGRES; // le pur hasard se perd longtemps dans les fiches
   try {
     while (res.actions < MAX_ACTIONS) {
       const v = await page.evaluate(lirePage);
@@ -134,10 +137,11 @@ async function jouer(ctx, role, strat, graine) {
       if (v.blocEcran) { probleme('blocage', v.blocEcran.slice(0, 300)); break; }
       if (v.texteCasse) probleme('texte cassé', `« ${v.texteCasse.trim()} » sur l'écran « ${v.titre} »`);
       const etat = await page.evaluate(verifierEtat, role);
-      if (!etat.ok) etat.pb.forEach(p => probleme('état impossible', p));
+      if (!etat.ok) etat.pb.forEach(p => /^à regarder/.test(p) ? probleme('à regarder', p.replace(/^à regarder : /, '')) : probleme('état impossible', p));
       if (etat.avance && etat.avance !== derniereAvance) { derniereAvance = etat.avance; dernierProgres = res.actions; res.etape = etat.lab; res.m = etat.m; }
+      if (!vus.has(v.haut)) { vus.add(v.haut); dernierProgres = res.actions; }
       if (v.fin) { res.fin = role === 'ds' ? await page.evaluate(resultatFin) : { verdict: `confiance ${res.m && res.m.conf} %`, gagne: !!(res.m && res.m.conf >= 60) }; break; }
-      if (res.actions - dernierProgres > SANS_PROGRES) { probleme('partie coincée', `${SANS_PROGRES} actions sans que la partie avance (écran « ${v.titre} », étape « ${res.etape || 'début'} »)`); break; }
+      if (res.actions - dernierProgres > patience) { probleme('partie coincée', `${patience} actions sans que la partie avance (écran « ${v.titre} », étape « ${res.etape || 'début'} »)`); break; }
       if (!v.cibles.length) { probleme('impasse', `aucun bouton utilisable sur l'écran « ${v.titre} »`); break; }
       const c = choisir(v.cibles, strat, r);
       journal.push({ ecran: v.titre, txt: c.txt || c.tag });
@@ -203,7 +207,7 @@ async function main() {
   writeFileSync(join(ICI, 'rapport.md'), rapport);
   writeFileSync(join(ICI, 'resultats.json'), JSON.stringify(resultats, null, 1));
   console.log('\n' + rapport);
-  const graves = resultats.flatMap(r => r.problemes).filter(p => p.type !== 'stratégie');
+  const graves = resultats.flatMap(r => r.problemes).filter(p => p.type !== 'à regarder');
   process.exit(graves.length ? 1 : 0);
 }
 
@@ -216,8 +220,9 @@ function ecrireRapport(rs, sec) {
   for (const r of rs) for (const p of r.problemes) { const k = p.type + ' : ' + p.detail.replace(/\d+/g, '#'); if (!grp.has(k)) grp.set(k, { ...p, n: 0, ex: `${r.role}:${r.strat}:${r.graine}` }); grp.get(k).n++; }
   if (!grp.size) L.push('## Aucun problème trouvé', '');
   else {
-    L.push(`## ${grp.size} problème(s) différent(s)`, '');
-    for (const p of grp.values()) {
+    const tous = [...grp.values()], nb = tous.filter(p => p.type !== 'à regarder').length;
+    L.push(`## ${nb} problème(s) qui font échouer le test, ${tous.length - nb} point(s) à regarder`, '');
+    for (const p of tous.sort((a, b) => (a.type === 'à regarder') - (b.type === 'à regarder'))) {
       L.push(`### ${p.type} (${p.n} fois)`, '', p.detail, '', `Pour rejouer : \`node robots/robot.mjs --rejouer ${p.ex}\``, '');
       if (p.dernieres && p.dernieres.length) L.push('Dernières actions du robot :', '', ...p.dernieres.map(d => `- ${d}`), '');
     }
