@@ -27,7 +27,7 @@ button:disabled{opacity:.45;cursor:default}
 .phone{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;background:radial-gradient(circle at 101% -12%,rgba(72,113,99,.14) 0%,transparent 42%),var(--bg);position:relative;overflow:hidden}
 @media(min-width:520px){.phone{border-left:1px solid #2b3d3f;border-right:1px solid #2b3d3f;box-shadow:0 30px 90px #0008}}
 /* en-tête */
-.top{flex:none;display:flex;align-items:center;gap:10px;min-height:54px;padding:6px 16px;background:#121E21;border-bottom:1px solid #33474A}
+.top{flex:none;display:flex;align-items:center;gap:10px;min-height:54px;padding:6px 16px;padding-top:max(6px,var(--safe-area-inset-top,env(safe-area-inset-top,0px)));padding-left:max(16px,var(--safe-area-inset-left,env(safe-area-inset-left,0px)));padding-right:max(16px,var(--safe-area-inset-right,env(safe-area-inset-right,0px)));background:#121E21;border-bottom:1px solid #33474A}
 .crest{height:36px;width:33px;flex:none;clip-path:polygon(50% 1%,95% 16%,86% 77%,50% 100%,14% 77%,5% 16%);background:linear-gradient(145deg,var(--c1,#8D3342),var(--c2,#521D27));display:grid;place-items:center;font-size:10px;font-weight:900;color:#fff;padding-bottom:3px}
 .back{flex:none;border:0;background:none;color:var(--soft);font-weight:800;font-size:16px;min-height:44px;padding:0 6px 0 0}
 .tmain{flex:1;display:grid;gap:1px}
@@ -42,8 +42,8 @@ button:disabled{opacity:.45;cursor:default}
 .main::-webkit-scrollbar{display:none}
 .foot{flex:none;display:flex;gap:9px;padding:10px 16px;background:var(--bg);border-top:1px solid #26393b}
 .foot:empty{display:none}
-.phone.nonav .foot{padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
-.nav{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#131F21;border-top:1px solid #34494A;padding-bottom:env(safe-area-inset-bottom,0px)}
+.phone.nonav .foot{padding-bottom:max(12px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
+.nav{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#131F21;border-top:1px solid #34494A;padding-bottom:var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px))}
 .nav[hidden]{display:none}
 body.ds .nav{grid-template-columns:repeat(5,minmax(0,1fr))}
 body.ds .nav button{font-size:11.5px}
@@ -88,6 +88,7 @@ p{margin:0 0 10px}
 .tag.gray{background:#303F41;color:#D2DAD6}
 .ava{flex:none;width:46px;height:46px;border-radius:11px;background:linear-gradient(145deg,#34554D,#233A3C);border:1px solid #648F82;color:#E7FCF1;display:grid;place-items:center;font-weight:900;font-size:15px}
 .ava.s{width:36px;height:36px;font-size:13px;border-radius:9px}
+.ava{position:relative;overflow:hidden}.ava img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ava.l{width:64px;height:64px;font-size:22px;border-radius:14px}
 .ib{flex:none;width:38px;height:38px;border-radius:9px;background:#2A4440;color:#A2F0C1;display:grid;place-items:center}
 .ib.gold{background:#544733;color:#F1C58C}
@@ -315,6 +316,36 @@ button.fpp{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:
 </div>
 <div id="ov"></div>
 <script>
+/* ---------- visages : une banque de portraits réalistes (générés par IA, personnes fictives), dans portraits/ ----------
+   Chaque joueur reçoit un visage qui va avec sa nationalité et son âge, le moins utilisé de sa catégorie ;
+   il le garde (J.ph, sauvegardé avec la partie). Sans image (fichier absent), les initiales restent. */
+window.FS_PORTRAITS = /*PORTRAITS*/{"eu":{"y":["eu-s-1.webp","eu-s-4.webp","eu-s-7.webp","eu-y-1.webp","eu-y-2.webp","eu-y-3.webp","eu-y-4.webp","eu-y-5.webp","eu-y-6.webp","eu-y-7.webp","eu-y-8.webp","eu-y-9.webp"],"p":["eu-p-1.webp","eu-p-2.webp","eu-p-3.webp","eu-p-4.webp","eu-p-5.webp","eu-p-6.webp","eu-p-7.webp","eu-p-8.webp","eu-p-9.webp","eu-s-9.webp"],"v":["eu-v-2.webp","eu-v-3.webp","eu-v-4.webp","eu-v-5.webp","eu-v-7.webp","eu-v-8.webp","eu-v-9.webp"]},"med":{"p":["med-p-1.webp","med-p-2.webp","med-p-3.webp","med-p-4.webp","med-p-5.webp","med-p-6.webp","med-p-7.webp","med-p-8.webp","med-p-9.webp"],"v":["med-v-1.webp","med-v-2.webp","med-v-3.webp","med-v-4.webp","med-v-5.webp","med-v-6.webp","med-v-7.webp","med-v-8.webp","med-v-9.webp"]},"mag":{"y":["mag-y-1.webp","mag-y-2.webp","mag-y-3.webp","mag-y-4.webp","mag-y-5.webp","mag-y-6.webp","mag-y-7.webp","mag-y-8.webp","mag-y-9.webp"],"p":["mag-pv-1.webp","mag-pv-2.webp","mag-pv-3.webp","mag-pv-4.webp","mag-pv-7.webp","mag-pv-9.webp"],"v":["mag-pv-5.webp","mag-pv-6.webp","mag-pv-8.webp"]},"br":{"y":["br-yp-1.webp","br-yp-2.webp","br-yp-4.webp","br-yp-6.webp"],"p":["br-pv-1.webp","br-pv-2.webp","br-pv-4.webp","br-pv-8.webp","br-yp-3.webp","br-yp-5.webp","br-yp-7.webp","br-yp-8.webp","br-yp-9.webp"],"v":["br-pv-3.webp","br-pv-5.webp","br-pv-6.webp","br-pv-7.webp","br-pv-9.webp"]},"afr":{"y":["afr-1.webp","afr-5.webp","afr-7.webp"],"p":["afr-2.webp","afr-3.webp","afr-4.webp","afr-8.webp"],"v":["afr-6.webp"]}};
+(() => {
+  // à quoi ressemblent les joueurs de chaque nationalité : des origines variées, comme dans les vrais effectifs
+  const LOOK = { fr: [['eu', 45], ['afr', 30], ['mag', 15], ['med', 10]], pt: [['med', 75], ['afr', 15], ['br', 10]], es: [['med', 85], ['mag', 10], ['br', 5]],
+    br: [['br', 100]], sn: [['afr', 100]], gh: [['afr', 100]], ci: [['afr', 100]], ma: [['mag', 100]], nl: [['eu', 70], ['afr', 20], ['mag', 10]],
+    en: [['eu', 75], ['afr', 25]], de: [['eu', 85], ['afr', 10], ['mag', 5]], be: [['eu', 65], ['afr', 25], ['mag', 10]] };
+  const h = x => { let a = 2166136261; for (const c of String(x)) { a ^= c.charCodeAt(0); a = Math.imul(a, 16777619); } return a >>> 0; };
+  const usage = new Map();
+  window.FS_PHOTO = J => {
+    if (!J) return '';
+    if (J.ph) { return 'portraits/' + J.ph; }
+    const P = window.FS_PORTRAITS, nat = typeof J.nat === 'string' ? J.nat : J.nk, cle = (J.uid != null ? 'u' + J.uid : 'i' + J.id) + (J.prenom || '') + (J.nom || '');
+    const L = LOOK[nat] || [['eu', 100]]; let r = h(cle) % 100, look = L[0][0];
+    for (const [k, w] of L) { if (r < w) { look = k; break; } r -= w; }
+    const age = J.age || 25, b = age <= 21 ? 'y' : age <= 29 ? 'p' : 'v', ordre = { y: ['y', 'p', 'v'], p: ['p', 'y', 'v'], v: ['v', 'p', 'y'] }[b];
+    const g = P[look] || P.eu; if (!g) return '';
+    const liste = (ordre.map(x => g[x] || []).find(x => x.length)) || []; if (!liste.length) return '';
+    // le moins utilisé ; à égalité, celui que désigne le nom (pour que deux joueurs n'aient pas vite le même visage)
+    const dep = h(cle + 'v') % liste.length; let best = null, bu = 1e9;
+    for (let i = 0; i < liste.length; i++) { const f = liste[(dep + i) % liste.length], u = usage.get(f) || 0; if (u < bu) { bu = u; best = f; } }
+    usage.set(best, bu + 1); J.ph = best; return 'portraits/' + best;
+  };
+  // l'image à glisser dans une pastille .ava (les initiales restent dessous si l'image manque)
+  window.FS_IMG = J => { const u = window.FS_PHOTO(J); return u ? `<img class="ph" src="${u}" alt="" loading="lazy" onerror="this.remove()">` : ''; };
+})();
+</script>
+<script>
 {
 /* ---------- hasard ---------- */
 let seed = Date.now() % 2147483647;
@@ -357,18 +388,18 @@ const EXP = 2, BRUIT = Math.max(4, 12 - 1.5 * EXP); // scout d'expérience 2 : b
 
 /* ---------- le monde : nationalités, championnats, clubs (joueurs inventés, clubs réels) ---------- */
 const NATS = {
-  fr: { pays: 'la France', sel: 'les Bleus', villes: ['Lyon', 'Bordeaux', 'Créteil', 'Marseille', 'Nantes', 'Toulouse', 'Roubaix'], pre: ['Lucas', 'Enzo', 'Mathis', 'Théo', 'Yanis', 'Noah', 'Ilan', 'Hugo', 'Rayan', 'Nathan'], nom: ['Martin', 'Lefèvre', 'Garnier', 'Moreau', 'Fontaine', 'Diarra', 'Benali', 'Rousseau', 'Mercier', 'Lambert'] },
-  pt: { pays: 'le Portugal', sel: 'la Seleção', villes: ['Braga', 'Guimarães', 'Setúbal', 'Viseu', 'Aveiro'], pre: ['Tiago', 'Rúben', 'Diogo', 'Gonçalo', 'Nuno', 'Rafael', 'Duarte', 'Afonso'], nom: ['Ferreira', 'Costa', 'Matos', 'Pires', 'Barros', 'Moreira', 'Teixeira', 'Lopes'] },
-  sn: { pays: 'le Sénégal', sel: 'les Lions de la Teranga', villes: ['Dakar', 'Thiès', 'Ziguinchor', 'Saint-Louis'], pre: ['Amadou', 'Ibrahima', 'Moussa', 'Cheikh', 'Pape', 'Abdou'], nom: ['Diallo', 'Sow', 'Ndiaye', 'Sarr', 'Faye', 'Cissé'] },
-  gh: { pays: 'le Ghana', sel: 'les Black Stars', villes: ['Kumasi', 'Accra', 'Tamale', 'Cape Coast'], pre: ['Kofi', 'Kwame', 'Samuel', 'Yaw', 'Emmanuel', 'Kojo'], nom: ['Mensah', 'Owusu', 'Asante', 'Appiah', 'Osei', 'Agyei'] },
-  br: { pays: 'le Brésil', sel: 'la Seleção', villes: ['Recife', 'Fortaleza', 'Belo Horizonte', 'Curitiba'], pre: ['Gabriel', 'Vitor', 'Matheus', 'Caio', 'Igor', 'Pedro'], nom: ['Souza', 'Oliveira', 'Santos', 'Lima', 'Almeida', 'Carvalho'] },
-  ci: { pays: 'la Côte d\'Ivoire', sel: 'les Éléphants', villes: ['Abidjan', 'Bouaké', 'Yamoussoukro'], pre: ['Yann', 'Serge', 'Christ', 'Wilfried', 'Jean-Eudes'], nom: ['Kouassi', 'Koné', 'Bamba', 'Touré', 'Yao'] },
-  ma: { pays: 'le Maroc', sel: 'les Lions de l\'Atlas', villes: ['Casablanca', 'Rabat', 'Tanger', 'Fès'], pre: ['Ayoub', 'Hamza', 'Ilyas', 'Zakaria', 'Anas'], nom: ['El Amrani', 'Benjelloun', 'Haddad', 'Tahiri', 'Alaoui'] },
-  es: { pays: 'l\'Espagne', sel: 'la Roja', villes: ['Séville', 'Bilbao', 'Valence', 'Saragosse'], pre: ['Pablo', 'Álvaro', 'Iker', 'Sergio', 'Unai', 'Marc'], nom: ['García', 'Ruiz', 'Navarro', 'Etxeberria', 'Romero', 'Vidal'] },
-  nl: { pays: 'les Pays-Bas', sel: 'les Oranje', villes: ['Rotterdam', 'Utrecht', 'Eindhoven', 'Groningue'], pre: ['Daan', 'Jesse', 'Milan', 'Sem', 'Luuk'], nom: ['de Vries', 'Bakker', 'Jansen', 'Visser', 'Smit'] },
-  en: { pays: 'l\'Angleterre', sel: 'les Three Lions', villes: ['Manchester', 'Leeds', 'Bristol', 'Sheffield'], pre: ['Jack', 'Harry', 'Callum', 'Oliver', 'Kian', 'Reece'], nom: ['Hughes', 'Clarke', 'Turner', 'Ward', 'Bennett'] },
-  de: { pays: 'l\'Allemagne', sel: 'la Mannschaft', villes: ['Cologne', 'Hambourg', 'Brême', 'Leipzig'], pre: ['Jonas', 'Leon', 'Finn', 'Lukas', 'Niklas'], nom: ['Schmidt', 'Becker', 'Wagner', 'Hoffmann', 'Krüger'] },
-  be: { pays: 'la Belgique', sel: 'les Diables rouges', villes: ['Liège', 'Anvers', 'Charleroi', 'Gand'], pre: ['Maxime', 'Jarne', 'Senne', 'Noa', 'Arthur'], nom: ['Peeters', 'Janssens', 'Dubois', 'Claes', 'Lemaire'] }
+  fr: { pays: 'la France', sel: 'les Bleus', villes: ['Lyon', 'Bordeaux', 'Créteil', 'Marseille', 'Nantes', 'Toulouse', 'Roubaix'], pre: ['Lucas', 'Enzo', 'Mathis', 'Théo', 'Yanis', 'Noah', 'Ilan', 'Hugo', 'Rayan', 'Nathan', 'Kylian', 'Bastien', 'Romain', 'Quentin', 'Florian', 'Maxence', 'Loïc', 'Gaëtan', 'Adrien', 'Clément', 'Sofiane', 'Mehdi', 'Bilal', 'Wesley', 'Kévin', 'Jordan', 'Anthony', 'Corentin', 'Évan', 'Malo', 'Tanguy', 'Aurélien', 'Killian', 'Samy', 'Ibrahim'], nom: ['Martin', 'Lefèvre', 'Garnier', 'Moreau', 'Fontaine', 'Diarra', 'Benali', 'Rousseau', 'Mercier', 'Lambert', 'Chevalier', 'Perrin', 'Gauthier', 'Lemoine', 'Barbier', 'Roux', 'Faure', 'Marchand', 'Boyer', 'Leroux', 'Le Goff', 'Kerbrat', 'Pujol', 'Delmas', 'Ancelin', 'Vasseur', 'Hamidou', 'Traoré', 'Bensaïd', 'Ait-Ali', 'Tessier', 'Gallet', 'Morvan', 'Duchêne'] },
+  pt: { pays: 'le Portugal', sel: 'la Seleção', villes: ['Braga', 'Guimarães', 'Setúbal', 'Viseu', 'Aveiro'], pre: ['Tiago', 'Rúben', 'Diogo', 'Gonçalo', 'Nuno', 'Rafael', 'Duarte', 'Afonso', 'Rodrigo', 'Tomás', 'Martim', 'Bernardo', 'Vasco', 'Simão', 'Lourenço', 'Henrique', 'Leandro', 'Hélder', 'Rui', 'Mauro', 'Iuri', 'Salvador', 'Gil'], nom: ['Ferreira', 'Matos', 'Pires', 'Barros', 'Moreira', 'Teixeira', 'Lopes', 'Carvalho', 'Rocha', 'Sequeira', 'Antunes', 'Cardoso', 'Brandão', 'Figueiredo', 'Vieira', 'Seabra', 'Tavares', 'Azevedo', 'Fontes', 'Mesquita', 'Valente', 'Correia', 'Pinheiro', 'Esteves', 'Gouveia', 'Loureiro'] },
+  sn: { pays: 'le Sénégal', sel: 'les Lions de la Teranga', villes: ['Dakar', 'Thiès', 'Ziguinchor', 'Saint-Louis'], pre: ['Amadou', 'Ibrahima', 'Cheikh', 'Mamadou', 'Ousmane', 'Lamine', 'Babacar', 'Modou', 'Alioune', 'Saliou', 'Serigne', 'Malick', 'Assane', 'Djibril', 'Bamba', 'Souleymane'], nom: ['Diallo', 'Sow', 'Ndiaye', 'Sarr', 'Faye', 'Cissé', 'Diop', 'Mbaye', 'Seck', 'Thiam', 'Diouf', 'Fall', 'Ba', 'Niang', 'Ndao', 'Sy', 'Mbengue', 'Badji', 'Sagna', 'Diatta', 'Tine', 'Wade'] },
+  gh: { pays: 'le Ghana', sel: 'les Black Stars', villes: ['Kumasi', 'Accra', 'Tamale', 'Cape Coast'], pre: ['Kofi', 'Kwame', 'Samuel', 'Yaw', 'Emmanuel', 'Kojo', 'Kwabena', 'Kwaku', 'Kwesi', 'Ebenezer', 'Prince', 'Isaac', 'Daniel', 'Felix', 'Nana', 'Fiifi', 'Godfred', 'Ransford', 'Michael', 'Abdul-Rahman'], nom: ['Mensah', 'Owusu', 'Asante', 'Appiah', 'Osei', 'Agyei', 'Badu', 'Darko', 'Ofori', 'Amponsah', 'Antwi', 'Gyamfi', 'Frimpong', 'Opoku', 'Quaye', 'Tetteh', 'Nkansah', 'Adjei', 'Bonsu', 'Acheampong', 'Sarpong'] },
+  br: { pays: 'le Brésil', sel: 'la Seleção', villes: ['Recife', 'Fortaleza', 'Belo Horizonte', 'Curitiba'], pre: ['Gabriel', 'Vitor', 'Matheus', 'Caio', 'Igor', 'Pedro', 'Thiago', 'Lucas', 'Guilherme', 'Wellington', 'Everton', 'Rodrigo', 'Felipe', 'João Victor', 'Luiz Henrique', 'Yuri', 'Breno', 'Kauã', 'Wesley', 'Diego', 'Renan', 'Murilo', 'Douglas', 'Danilo'], nom: ['Souza', 'Oliveira', 'Santos', 'Lima', 'Almeida', 'Carvalho', 'Nascimento', 'Araújo', 'Cavalcanti', 'Monteiro', 'Batista', 'Fagundes', 'Mendonça', 'Rezende', 'Siqueira', 'Prado', 'Medeiros', 'Paiva', 'Brito', 'Gomes', 'Moraes'] },
+  ci: { pays: 'la Côte d\'Ivoire', sel: 'les Éléphants', villes: ['Abidjan', 'Bouaké', 'Yamoussoukro'], pre: ['Yann', 'Serge', 'Christ', 'Wilfried', 'Jean-Eudes', 'Arsène', 'Hervé', 'Franck', 'Junior', 'Seydou', 'Lassina', 'Max-Alain', 'Didier', 'Romaric', 'Ange', 'Hamed', 'Sékou', 'Cédric', 'Jérémie'], nom: ['Kouassi', 'Koné', 'Bamba', 'Touré', 'Yao', 'Kouamé', 'Zahui', 'Coulibaly', 'Ouattara', 'Gnahoré', 'Aké', 'Konan', 'Tiéné', 'Diomandé', 'Gohi', 'Yapi', 'Sangaré'] },
+  ma: { pays: 'le Maroc', sel: 'les Lions de l\'Atlas', villes: ['Casablanca', 'Rabat', 'Tanger', 'Fès'], pre: ['Ayoub', 'Hamza', 'Ilyas', 'Zakaria', 'Anas', 'Yassine', 'Achraf', 'Soufiane', 'Bilal', 'Adam', 'Othmane', 'Amine', 'Nabil', 'Reda', 'Mehdi', 'Ismaël', 'Walid', 'Younes', 'Karim', 'Tarik'], nom: ['El Amrani', 'Benjelloun', 'Haddad', 'Tahiri', 'Alaoui', 'El Idrissi', 'Benali', 'Bennani', 'Chraibi', 'Lahlou', 'Bouzidi', 'Tazi', 'Mernissi', 'Berrada', 'Ezzaki', 'Ouazzani'] },
+  es: { pays: 'l\'Espagne', sel: 'la Roja', villes: ['Séville', 'Bilbao', 'Valence', 'Saragosse'], pre: ['Pablo', 'Álvaro', 'Iker', 'Sergio', 'Unai', 'Marc', 'Adrián', 'Javier', 'Rubén', 'Hugo', 'Mario', 'Óscar', 'Pau', 'Jon', 'Aitor', 'Íñigo', 'Dani', 'Borja', 'Nico', 'Gerard', 'Fermín'], nom: ['García', 'Ruiz', 'Navarro', 'Etxeberria', 'Romero', 'Vidal', 'Morales', 'Ortega', 'Delgado', 'Castro', 'Herrera', 'Iglesias', 'Medina', 'Garrido', 'Arrieta', 'Zubiría', 'Puig', 'Ferrer', 'Soler', 'Cabrera', 'Molina', 'Lozano', 'Gallego', 'Aranda'] },
+  nl: { pays: 'les Pays-Bas', sel: 'les Oranje', villes: ['Rotterdam', 'Utrecht', 'Eindhoven', 'Groningue'], pre: ['Daan', 'Jesse', 'Milan', 'Sem', 'Luuk', 'Thijs', 'Bram', 'Ruben', 'Stijn', 'Joris', 'Niels', 'Wout', 'Tijn', 'Jurriën', 'Kenneth', 'Quinten', 'Mees', 'Lars', 'Sven', 'Xavi'], nom: ['de Vries', 'Bakker', 'Jansen', 'Visser', 'Smit', 'Mulder', 'Bos', 'Vos', 'Hendriks', 'van Leeuwen', 'Dekker', 'Brouwer', 'de Graaf', 'Kuipers', 'Verbeek', 'van der Berg', 'Willems', 'Hoekstra', 'Postma'] },
+  en: { pays: 'l\'Angleterre', sel: 'les Three Lions', villes: ['Manchester', 'Leeds', 'Bristol', 'Sheffield'], pre: ['Jack', 'Harry', 'Callum', 'Oliver', 'Kian', 'Reece', 'Mason', 'Tyler', 'Jamie', 'Connor', 'Lewis', 'Ethan', 'Josh', 'Kieran', 'Alfie', 'Owen', 'Rhys', 'Danny', 'Liam', 'Archie', 'Morgan', 'Theo'], nom: ['Hughes', 'Clarke', 'Turner', 'Ward', 'Bennett', 'Hall', 'Fletcher', 'Pritchard', 'Holloway', 'Doyle', 'Barnes', 'Ashworth', 'Cartwright', 'Whitaker', 'Gibbs', 'Lowe', 'Marsh', 'Pearce', 'Dixon', 'Fowler', 'Okonkwo', 'Mills', 'Harding'] },
+  de: { pays: 'l\'Allemagne', sel: 'la Mannschaft', villes: ['Cologne', 'Hambourg', 'Brême', 'Leipzig'], pre: ['Jonas', 'Leon', 'Finn', 'Lukas', 'Niklas', 'Tim', 'Julian', 'Maximilian', 'Felix', 'Moritz', 'Jannik', 'Florian', 'Kevin', 'Marvin', 'Dennis', 'Tobias', 'Elias', 'Luca', 'Malte', 'Henrik'], nom: ['Schmidt', 'Becker', 'Wagner', 'Krüger', 'Neumann', 'Schulz', 'Richter', 'Wolf', 'Braun', 'Zimmermann', 'Hartmann', 'Lange', 'Engel', 'Seidel', 'Kühn', 'Fuchs', 'Lorenz', 'Pohl', 'Winkler'] },
+  be: { pays: 'la Belgique', sel: 'les Diables rouges', villes: ['Liège', 'Anvers', 'Charleroi', 'Gand'], pre: ['Maxime', 'Jarne', 'Senne', 'Noa', 'Arthur', 'Thibaut', 'Dries', 'Lander', 'Arne', 'Matthias', 'Jules', 'Cédric', 'Wout', 'Siebe', 'Mathéo', 'Nathan', 'Loïs', 'Brecht', 'Ilias', 'Romeo'], nom: ['Peeters', 'Janssens', 'Dubois', 'Claes', 'Lemaire', 'Maes', 'Jacobs', 'Willems', 'Goossens', 'Wouters', 'De Smet', 'Vermeulen', 'Lambrecht', 'Desmet', 'Verstraete', 'Lenaerts', 'Coppens', 'Hermans', 'Dupont', 'Van Damme', 'Lejeune'] }
 };
 const LIGUES = {
   N: { nom: 'Ligue 3', pays: 'fr', langue: 'français', niv: 58, nats: ['fr', 'fr', 'fr', 'sn', 'ci', 'ma'], clubs: ['FC Rouen 1899', 'SM Caen', 'Amiens SC', 'US Orléans', 'FC Versailles', 'SC Bastia', 'Valenciennes FC', 'US Concarneau', 'Le Puy Foot', 'FC Fleury 91'] },
@@ -1676,7 +1707,7 @@ function allerRapport(D) {
 }
 function ligneCand(D, u, droite = '') {
   const J = ALLP[u], nf = nfDe(D, u);
-  return `<div class="row" style="padding:6px 0"><span class="ava s">${ini(J)}</span><span class="grow"><span class="nm" style="font-size:16px">${esc(J.prenom)} ${J.age} ans${D.star === u ? ' <span class="amb">★</span>' : ''}</span><span class="dt" style="display:block">${nf ? `${etH(nf[0], nf[1])} · ` : ''}${plur(nObs(lire(D, u)), 'observation')}</span>${courseTag(D, u)}</span>${droite}</div>`;
+  return `<div class="row" style="padding:6px 0"><span class="ava s">${ini(J)}${FS_IMG(J)}</span><span class="grow"><span class="nm" style="font-size:16px">${esc(J.prenom)} ${J.age} ans${D.star === u ? ' <span class="amb">★</span>' : ''}</span><span class="dt" style="display:block">${nf ? `${etH(nf[0], nf[1])} · ` : ''}${plur(nObs(lire(D, u)), 'observation')}</span>${courseTag(D, u)}</span>${droite}</div>`;
 }
 // une piste du vivier : repérée en match, trouvée en base, pas retenue au départ ou écartée
 function cartePiste(D, u) {
@@ -1687,7 +1718,7 @@ function cartePiste(D, u) {
   if (ouvert && st === 'piste') btns.push(`<button class="chip ${liste ? 'on' : 'ghost'}" data-rev="${D.id}:${u}">${liste ? '✓ À revoir' : 'À revoir'}</button>`);
   if (p.vuTxt && p.club !== G.club.nom && !x) btns.push(`<button class="chip ghost" data-sg="${D.id}:${u}" ${deja ? 'disabled' : ''}>${deja ? 'Signalement déjà fait cette semaine' : 'Signaler au club'}</button>`);
   const info = st === 'ecarte' ? (() => { const nf = nfDe(D, u); return `Écarté · ${nf ? `estimé ${etT(nf[0], nf[1])} · ` : ''}${plur(nObs(lire(D, u)), 'observation')}`; })() : D.vu[u] ? esc(D.vu[u]) : p.vuTxt ? 'Repéré : ' + esc(p.vuTxt) : statsDe(p);
-  return `<div class="panel"><div class="row"><span class="ava">${ini(p)}</span><span class="grow"><span class="nm">${esc(p.nom)}</span><span class="dt" style="display:block">${p.age} ans · ${p.poste} · ${esc(p.club)}</span></span>${!memePoste ? `<span class="tag gray">${p.poste}</span>` : ''}</div>
+  return `<div class="panel"><div class="row"><span class="ava">${ini(p)}${FS_IMG(p)}</span><span class="grow"><span class="nm">${esc(p.nom)}</span><span class="dt" style="display:block">${p.age} ans · ${p.poste} · ${esc(p.club)}</span></span>${!memePoste ? `<span class="tag gray">${p.poste}</span>` : ''}</div>
     <p class="mini" style="margin:8px 0 0">${info}</p>${x ? `<p class="hand" style="margin:6px 0 0">${x.revu ? 'Signalé et revu : le club le suit' : 'Signalé au club : retourne le voir'}</p>` : ''}
     ${btns.length ? `<div class="row wrap" style="margin-top:10px;gap:8px">${btns.join('')}</div>` : ''}${ouvert && memePoste && D.actifs.length >= 3 && st !== 'actif' && st !== 'principal' ? '<p class="mini" style="margin:6px 0 0">3 candidats actifs : écarte-en un pour faire de la place.</p>' : ''}</div>`;
 }
@@ -1751,14 +1782,14 @@ const VUES = {
       <div class="metric" style="margin:10px 0 12px"><div class="row between"><span style="margin:0">Budget recrutement du club</span><b style="font-size:20px">${mv(G.club.maxT)}</b></div><span style="margin:4px 0 0">Le plus que le club paiera pour un joueur. L'agent demande souvent plus que la cote : c'est le directeur sportif qui négocie, avec ce que tu lui apprends de l'agent.</span></div>`;
     if (D.dem.impose) {
       const J = D.cands[0];
-      $('main').innerHTML = `${tete}${SH('Le nom demandé par le DS')}<div class="choice on" style="cursor:default"><span class="ava">${ini(J)}</span><span class="grow"><span class="nm">${esc(J.nom)}</span><span class="dt" style="display:block">${J.age} ans · ${esc(J.club)}</span><span class="am" style="display:block">${statsDe(J)}</span>${prixTag(J)}</span></div>
+      $('main').innerHTML = `${tete}${SH('Le nom demandé par le DS')}<div class="choice on" style="cursor:default"><span class="ava">${ini(J)}${FS_IMG(J)}</span><span class="grow"><span class="nm">${esc(J.nom)}</span><span class="dt" style="display:block">${J.age} ans · ${esc(J.club)}</span><span class="am" style="display:block">${statsDe(J)}</span>${prixTag(J)}</span></div>
       <p class="note">« Va le voir. Je veux savoir s'il vaut ce qu'on dit. »</p><p class="mini">Tu pourras ajouter des joueurs de ton réseau en élargissant la recherche : c'est là que ton flair compte.</p>`;
       return foot([['Compris', () => { D.vuArr = 1; suite(); }]]);
     }
     const sel = new Set(D.actifs.length ? D.actifs : []);
     const draw = () => {
       $('main').innerHTML = `${tete}${SH('La liste de la cellule data', `<span class="tag">${sel.size}/3 suivis</span>`)}
-      ${D.cands.map(J => `<div class="choice ${sel.has(J.uid) ? 'on' : ''}" data-sel="${J.uid}" role="checkbox" aria-checked="${sel.has(J.uid)}" tabindex="0"><span class="radio">${sel.has(J.uid) ? icon('check', 16) : ''}</span><span class="ava s">${ini(J)}</span><span class="grow"><span class="nm">${esc(J.nom)}</span><span class="dt" style="display:block">${J.age} ans · ${esc(J.club)}</span><span class="am" style="display:block">${statsDe(J)}</span>${prixTag(J)}</span></div>`).join('')}
+      ${D.cands.map(J => `<div class="choice ${sel.has(J.uid) ? 'on' : ''}" data-sel="${J.uid}" role="checkbox" aria-checked="${sel.has(J.uid)}" tabindex="0"><span class="radio">${sel.has(J.uid) ? icon('check', 16) : ''}</span><span class="ava s">${ini(J)}${FS_IMG(J)}</span><span class="grow"><span class="nm">${esc(J.nom)}</span><span class="dt" style="display:block">${J.age} ans · ${esc(J.club)}</span><span class="am" style="display:block">${statsDe(J)}</span>${prixTag(J)}</span></div>`).join('')}
       <p class="mini">Ces noms sortent des stats, pour la demande du directeur sportif. À toi de voir ce que les chiffres ne disent pas. Tous les joueurs suivis partent à égalité : tu choisiras celui que tu recommandes au moment d'écrire le rapport.</p>`;
       on('[data-sel]', d => { const u = +d.sel; if (sel.has(u)) sel.delete(u); else sel.add(u); draw(); });
       foot([[sel.size ? `Valider ${plur(sel.size, 'candidat')}` : 'Choisis au moins un joueur', () => { ouvrirDossier(D, D.cands.map(c => c.uid).filter(u => sel.has(u))); D.vuArr = 1; suite(); }, '', !sel.size]]);
@@ -1842,7 +1873,7 @@ const VUES = {
     const pm = J ? prochainMatchDe(J) : null;
     $('main').innerHTML = `${H1('Une seule action aujourd\'hui', 'Que veux-tu faire ?', `${posteNom(D)} · rapport ${jm(D.ech).toLowerCase()}`)}
     ${D.actifs.length > 1 ? `<div class="row wrap" style="gap:8px;margin-bottom:12px">${D.actifs.map(x => `<button class="chip ${x === u ? 'on' : 'ghost'}" data-u="${x}">${D.star === x ? '★ ' : ''}${esc(ALLP[x].prenom)}</button>`).join('')}</div>` : ''}
-    ${J ? `<button class="pcard" data-fiche="${u}"><span class="row between" style="margin-bottom:10px"><span class="pk">Fiche du joueur</span><span class="pk">Ouvrir ›</span></span><span class="row" style="align-items:flex-start"><span class="ava">${ini(J)}</span><span class="grow"><span class="nm">${esc(J.nom)}</span><span class="dt" style="display:block">${J.age} ans · ${J.poste} · ${esc(J.club)}</span></span><span class="niv"><small>niveau</small>${nfDe(D, u) ? etH(nfDe(D, u)[0], nfDe(D, u)[1]) : '?'}</span></span>${transfert(J)}${courseTag(D, u)}<span class="dt" style="display:block;margin-top:6px">${pm == null ? 'Pas de match avant deux semaines' : pm === d ? 'Joue aujourd\'hui' : 'Prochain match ' + jourLong(pm)}</span></button>${SH('Tes actions')}` : `<div class="panel warn">Aucun candidat actif. Réactive une piste ou élargis la recherche.</div>${tile('data-viv="1"', 'users', 'Pistes et écartés', 'Gratuit, sans perdre de journée')}`}
+    ${J ? `<button class="pcard" data-fiche="${u}"><span class="row between" style="margin-bottom:10px"><span class="pk">Fiche du joueur</span><span class="pk">Ouvrir ›</span></span><span class="row" style="align-items:flex-start"><span class="ava">${ini(J)}${FS_IMG(J)}</span><span class="grow"><span class="nm">${esc(J.nom)}</span><span class="dt" style="display:block">${J.age} ans · ${J.poste} · ${esc(J.club)}</span></span><span class="niv"><small>niveau</small>${nfDe(D, u) ? etH(nfDe(D, u)[0], nfDe(D, u)[1]) : '?'}</span></span>${transfert(J)}${courseTag(D, u)}<span class="dt" style="display:block;margin-top:6px">${pm == null ? 'Pas de match avant deux semaines' : pm === d ? 'Joue aujourd\'hui' : 'Prochain match ' + jourLong(pm)}</span></button>${SH('Tes actions')}` : `<div class="panel warn">Aucun candidat actif. Réactive une piste ou élargis la recherche.</div>${tile('data-viv="1"', 'users', 'Pistes et écartés', 'Gratuit, sans perdre de journée')}`}
     ${opts.join('')}${pistes.length ? SH('Pistes à revoir') + pistes.join('') : ''}
     <p class="mini" style="margin-top:12px">Une action fait avancer la journée. Consulter une fiche ou le Bureau ne coûte rien.</p>`;
     on('[data-u]', x => ecran('actions', { D, u: +x.u }, true));
@@ -1868,7 +1899,7 @@ const VUES = {
     const ouv = ouverts(), rendus = G.dossiers.filter(D => D.statut === 'rendu'), prochaine = G.demandes.find(dem => !DS[dem.id]);
     $('main').innerHTML = `${H1('Le directeur sportif', 'Demandes du club', ouv.length ? `${plur(ouv.length, 'besoin')} en cours. Tu choisis qui observer.` : 'Aucune demande en cours.')}
     ${ouv.map(D => { const [T, Rr] = G.eff[D.dem.poste]; return `<div class="req" data-dm="${D.id}" role="button" tabindex="0"><div class="row between"><span class="t">${posteNom(D)}</span>${tagJ(D.ech)}</div><p style="margin:6px 0 8px;font-size:18px;font-weight:800;color:#FFF6E6">${esc(D.titre)}</p>
-      <div class="row between" style="gap:8px"><span class="pile">${D.actifs.map(u => `<span class="ava s">${ini(ALLP[u])}</span>`).join('')}</span><span class="s grow">${D.actifs.length ? plur(D.actifs.length, 'candidat') + ' suivi' + (D.actifs.length > 1 ? 's' : '') : 'Aucun candidat actif'}</span><button class="chip" data-cmp="${D.id}">${D.actifs.length === 1 ? 'Fiche' : D.actifs.length ? 'Comparer' : 'Choisir'}</button></div>
+      <div class="row between" style="gap:8px"><span class="pile">${D.actifs.map(u => `<span class="ava s">${ini(ALLP[u])}${FS_IMG(ALLP[u])}</span>`).join('')}</span><span class="s grow">${D.actifs.length ? plur(D.actifs.length, 'candidat') + ' suivi' + (D.actifs.length > 1 ? 's' : '') : 'Aucun candidat actif'}</span><button class="chip" data-cmp="${D.id}">${D.actifs.length === 1 ? 'Fiche' : D.actifs.length ? 'Comparer' : 'Choisir'}</button></div>
       <p class="mini" style="margin:8px 0 0">Titulaire ${etH(T)} · Remplaçant ${etH(Rr)}</p></div>`; }).join('')}
     ${prochaine ? `<p class="mini">Prochaine demande : semaine ${prochaine.s}.</p>` : ''}
     ${tile('data-rendus="1"', 'report', 'Rapports rendus', rendus.length ? 'Décisions et nouvelles' : 'Aucun pour le moment', `<span class="tag gray">${rendus.length}</span>`)}`;
@@ -1950,7 +1981,7 @@ const VUES = {
     const statTag = st === 'principal' ? '<span class="tag gold">★ Principal</span>' : st === 'ecarte' ? '<span class="tag red">Écarté</span>' : st === 'actif' ? '<span class="tag">Candidat</span>' : '';
     $('main').innerHTML = `${H1(o.apres && lastJ ? (lastJ.e.video ? 'Après le résumé' : 'Après le match') : 'Fiche d\'observation', esc(K.nom))}
     ${o.apres && lastJ ? `<p class="sub">${esc(lastJ.e.video ? 'Résumé vidéo' : lastJ.e.dom + ' – ' + lastJ.e.ext)} (${lastJ.sc}) · ${plur(S.vuMatch.length, 'attribut')} observé${S.vuMatch.length > 1 ? 's' : ''}</p>` : ''}
-    <div class="panel on"><div class="row" style="align-items:flex-start"><span class="ava l">${ini(K)}</span><span class="grow"><span class="nm" style="font-size:19px">${K.age} ans · ${K.poste}${S.poste2Su && K.poste2 ? ` / ${K.poste2}` : ''}</span><span class="dt" style="display:block;font-size:15px">${esc(K.club)} · ${LIGUES[K.lg].nom}</span><span class="row wrap" style="gap:6px;margin-top:6px">${statTag}<span class="tag gray">${posteNom(D)}</span>${courseTag(D, u)}</span>${transfert(K)}</span></div>
+    <div class="panel on"><div class="row" style="align-items:flex-start"><span class="ava l">${ini(K)}${FS_IMG(K)}</span><span class="grow"><span class="nm" style="font-size:19px">${K.age} ans · ${K.poste}${S.poste2Su && K.poste2 ? ` / ${K.poste2}` : ''}</span><span class="dt" style="display:block;font-size:15px">${esc(K.club)} · ${LIGUES[K.lg].nom}</span><span class="row wrap" style="gap:6px;margin-top:6px">${statTag}<span class="tag gray">${posteNom(D)}</span>${courseTag(D, u)}</span>${transfert(K)}</span></div>
       <div style="border-top:1px solid #3A5151;margin:12px 0 8px"></div>
       <div class="row between" style="align-items:flex-end"><span><span class="mini">${D.statut === 'rendu' && D.k.uid === u ? 'Ton estimation au rapport' : 'Niveau estimé'}</span><span class="big" style="display:block">${D.statut === 'rendu' && D.k.uid === u ? etH(D.pot[0], D.pot[1]) : etH(nf[0], nf[1])}</span></span><span class="tag ${etat[1]}">${etat[0]}</span></div>
       <div class="meter"><i style="left:${pctN(nf[0])}%;width:${Math.max(2, pctN(nf[1]) - pctN(nf[0]))}%;opacity:${S.vus.length ? 1 : .45}"></i><u style="left:${pctN(T)}%"></u></div><div class="scale"><span></span><span>trait ambre : ton titulaire</span><span></span></div></div>
@@ -1971,7 +2002,7 @@ const VUES = {
     const e = S.cur, K = S.k, D = S;
     $('main').innerHTML = `${H1('Au stade', 'Prêt pour le match ?', `${esc(K.nom)} · tes frais de déplacement : ${e.cout} €`)}
     <div class="panel on"><div class="score" style="border:0;margin:0;padding:0"><span>${esc(e.dom)}</span><strong>VS</strong><span>${esc(e.ext)}</span></div><p class="mini" style="margin:8px 0 0">${cap(jourLong(G.d))} · 20 h · ${esc(e.comp)}</p></div>
-    <div class="panel row"><span class="ava s">${ini(K)}</span><span class="grow"><span class="nm">${esc(K.nom)}</span><span class="dt" style="display:block">Joueur observé · n° ${K.num}</span></span></div>
+    <div class="panel row"><span class="ava s">${ini(K)}${FS_IMG(K)}</span><span class="grow"><span class="nm">${esc(K.nom)}</span><span class="dt" style="display:block">Joueur observé · n° ${K.num}</span></span></div>
     ${e.gros ? '<div class="panel warn">Gros match ce soir : certains se transcendent, d\'autres se cachent.</div>' : ''}
     <p class="mini">En vrai, tu vois aussi ce qu'un montage ne montre pas. Prend la journée.</p>`;
     foot([['Coup d\'envoi', () => { S = D; G.euros += e.cout; M = preparerMatch(e); ecran('match'); }]]);
@@ -2310,7 +2341,7 @@ const VUES = {
   revue(k) {
     if (k === 'final' && !G.revues.final) G.revues.final = { out: revueCalc(G.saison - 1, 2, false), maj: [], ans: 2, final: 1 };
     const Rv = G.revues[k], O = Rv.out;
-    const ligne = x => `<div class="e"><span class="ava s">${ini(x.J)}</span><span class="x">${esc(x.J.nom)} · ${x.J.age + x.ans} ans · ${x.J.poste}${x.J.pep ? ' <span class="tag gold">pépite</span>' : ''}<small>${esc(x.txt)}</small><small>Niveau ${etH(x.J.niveau)} → ${etH(x.nv)} · cote ${mv(x.J.val)} → ${mv(x.cote)}</small><small style="color:#E9D3B0">${esc(x.ta)}</small></span>${x.pts && !Rv.final ? dl(x.pts) : ''}</div>`;
+    const ligne = x => `<div class="e"><span class="ava s">${ini(x.J)}${FS_IMG(x.J)}</span><span class="x">${esc(x.J.nom)} · ${x.J.age + x.ans} ans · ${x.J.poste}${x.J.pep ? ' <span class="tag gold">pépite</span>' : ''}<small>${esc(x.txt)}</small><small>Niveau ${etH(x.J.niveau)} → ${etH(x.nv)} · cote ${mv(x.J.val)} → ${mv(x.cote)}</small><small style="color:#E9D3B0">${esc(x.ta)}</small></span>${x.pts && !Rv.final ? dl(x.pts) : ''}</div>`;
     const bloc = (t, L) => L.length ? SH(t, `<span class="tag gray">${L.length}</span>`) + `<div class="lines">${L.map(ligne).join('')}</div>` : '';
     const vide = !Object.values(O).some(L => L.length);
     $('main').innerHTML = `${H1(Rv.final ? 'Deux ans après ta première saison' : `Début de la saison ${k} · un an après`, 'Que sont-ils devenus ?', Rv.final ? 'Les joueurs de ta première saison, deux ans plus tard.' : 'Les joueurs de ta saison passée : ceux que tu as recommandés… et ceux que tu as refusés.')}
@@ -2337,7 +2368,7 @@ const VUES = {
       const R2 = L.filter(x => (!q || (x.J.nom + ' ' + x.J.club).toLowerCase().includes(q)) && (!F.poste || x.J.poste === F.poste) && (!F.age || (F.age === 'j' ? x.J.age <= 20 : F.age === 'm' ? x.J.age >= 21 && x.J.age <= 25 : x.J.age >= 26)) && (!F.st || x.st === F.st))
         .sort((a, b) => F.tri === 'age' ? a.J.age - b.J.age : F.tri === 'cote' ? b.J.val - a.J.val : F.tri === 'est' ? (b.est ? b.est[1] : 0) - (a.est ? a.est[1] : 0) : a.J.nom.localeCompare(b.J.nom));
       $('cnt').textContent = plur(R2.length, 'joueur');
-      $('lst').innerHTML = R2.map(x => `<button class="lp" data-ar="${x.D.id}:${x.J.uid}"><span class="ava s">${ini(x.J)}</span><span class="grow"><span class="nm" style="font-size:16px">${esc(x.J.nom)}</span><span class="dt" style="display:block">${x.J.age} ans · ${x.J.poste} · ${esc(x.J.club)}</span><span class="am" style="display:block">${esc(x.st)}</span></span><span class="lv">${x.est ? x.est.join('–') : '?'}</span></button>`).join('') || '<p class="mini">Aucun joueur ne correspond.</p>';
+      $('lst').innerHTML = R2.map(x => `<button class="lp" data-ar="${x.D.id}:${x.J.uid}"><span class="ava s">${ini(x.J)}${FS_IMG(x.J)}</span><span class="grow"><span class="nm" style="font-size:16px">${esc(x.J.nom)}</span><span class="dt" style="display:block">${x.J.age} ans · ${x.J.poste} · ${esc(x.J.club)}</span><span class="am" style="display:block">${esc(x.st)}</span></span><span class="lv">${x.est ? x.est.join('–') : '?'}</span></button>`).join('') || '<p class="mini">Aucun joueur ne correspond.</p>';
       on('[data-ar]', d => { const [di, u] = d.ar.split(':').map(Number); aller('archive', { D: DS[di], u }); });
     };
     $('q').oninput = ev => { F.q = ev.target.value; rend(); };
@@ -2347,7 +2378,7 @@ const VUES = {
   archive(o) {
     const D = o.D, u = o.u, J = ALLP[u], x = suivisListe().find(y => y.J.uid === u) || { st: '', est: null }, e = lire(D, u), revele = D.verdict && D.k.uid === u;
     $('main').innerHTML = `${H1('Archive de scouting', esc(J.nom))}
-    <div class="panel on"><div class="row" style="align-items:flex-start"><span class="ava l">${ini(J)}</span><span class="grow"><span class="nm">${J.age} ans · ${J.poste}</span><span class="dt" style="display:block">${esc(J.club)} · ${LIGUES[J.lg].nom}</span><span class="tag gold" style="margin-top:6px">${esc(x.st)}</span></span></div>
+    <div class="panel on"><div class="row" style="align-items:flex-start"><span class="ava l">${ini(J)}${FS_IMG(J)}</span><span class="grow"><span class="nm">${J.age} ans · ${J.poste}</span><span class="dt" style="display:block">${esc(J.club)} · ${LIGUES[J.lg].nom}</span><span class="tag gold" style="margin-top:6px">${esc(x.st)}</span></span></div>
       <div style="border-top:1px solid #3A5151;margin:12px 0 8px"></div><div class="row between"><span class="mini">Ton estimation passée</span><span class="big" style="font-size:34px">${x.est ? x.est.join('–') : '?'}</span></div>
       <p class="mini" style="margin:6px 0 0">${revele ? `Vérité connue : ${etH(D.verdict.v)} (${tranche(J.age).mot.toLowerCase()}).` : 'Le niveau réel reste caché tant que le verdict n\'est pas tombé.'}</p></div>
     ${SH('Saison actuelle')}<div class="grid2"><div class="metric"><b>${J.m}</b><span>Matchs</span></div><div class="metric"><b>${J.b}</b><span>Buts</span></div><div class="metric"><b>${J.pd}</b><span>Passes décisives</span></div><div class="metric"><b>${mv(J.val)}</b><span>Cote actuelle</span></div></div>
@@ -2405,7 +2436,7 @@ const VUES = {
 function ficheLegere(D, u) {
   const p = ALLP[u];
   $('main').innerHTML = `${H1('Piste', esc(p.nom))}
-  <div class="panel on"><div class="row"><span class="ava l">${ini(p)}</span><span class="grow"><span class="nm">${p.age} ans · ${p.poste}</span><span class="dt" style="display:block">${esc(p.club)} · ${LIGUES[p.lg].nom}</span></span></div>
+  <div class="panel on"><div class="row"><span class="ava l">${ini(p)}${FS_IMG(p)}</span><span class="grow"><span class="nm">${p.age} ans · ${p.poste}</span><span class="dt" style="display:block">${esc(p.club)} · ${LIGUES[p.lg].nom}</span></span></div>
   <div style="border-top:1px solid #3A5151;margin:12px 0 8px"></div><div class="row between"><span class="mini">Niveau</span><span class="big" style="font-size:34px">?</span></div><p class="mini" style="margin:0">Une piste se juge à l'œil : pas de fourchette tant qu'elle n'est pas candidate.</p></div>
   ${D.vu[u] ? `<p class="note">${esc(D.vu[u])}</p>` : ''}
   <div class="grid2"><div class="metric"><b>${p.m}</b><span>Matchs</span></div><div class="metric"><b>${mv(p.val)}</b><span>Cote</span></div></div>
@@ -2772,18 +2803,18 @@ const EXP = 2, BRUIT = Math.max(4, 12 - 1.5 * EXP); // scout d'expérience 2 : b
 
 /* ---------- le monde : nationalités, championnats, clubs (joueurs inventés, clubs réels) ---------- */
 const NATS = {
-  fr: { pays: 'la France', sel: 'les Bleus', villes: ['Lyon', 'Bordeaux', 'Créteil', 'Marseille', 'Nantes', 'Toulouse', 'Roubaix'], pre: ['Lucas', 'Enzo', 'Mathis', 'Théo', 'Yanis', 'Noah', 'Ilan', 'Hugo', 'Rayan', 'Nathan'], nom: ['Martin', 'Lefèvre', 'Garnier', 'Moreau', 'Fontaine', 'Diarra', 'Benali', 'Rousseau', 'Mercier', 'Lambert'] },
-  pt: { pays: 'le Portugal', sel: 'la Seleção', villes: ['Braga', 'Guimarães', 'Setúbal', 'Viseu', 'Aveiro'], pre: ['Tiago', 'Rúben', 'Diogo', 'Gonçalo', 'Nuno', 'Rafael', 'Duarte', 'Afonso'], nom: ['Ferreira', 'Costa', 'Matos', 'Pires', 'Barros', 'Moreira', 'Teixeira', 'Lopes'] },
-  sn: { pays: 'le Sénégal', sel: 'les Lions de la Teranga', villes: ['Dakar', 'Thiès', 'Ziguinchor', 'Saint-Louis'], pre: ['Amadou', 'Ibrahima', 'Moussa', 'Cheikh', 'Pape', 'Abdou'], nom: ['Diallo', 'Sow', 'Ndiaye', 'Sarr', 'Faye', 'Cissé'] },
-  gh: { pays: 'le Ghana', sel: 'les Black Stars', villes: ['Kumasi', 'Accra', 'Tamale', 'Cape Coast'], pre: ['Kofi', 'Kwame', 'Samuel', 'Yaw', 'Emmanuel', 'Kojo'], nom: ['Mensah', 'Owusu', 'Asante', 'Appiah', 'Osei', 'Agyei'] },
-  br: { pays: 'le Brésil', sel: 'la Seleção', villes: ['Recife', 'Fortaleza', 'Belo Horizonte', 'Curitiba'], pre: ['Gabriel', 'Vitor', 'Matheus', 'Caio', 'Igor', 'Pedro'], nom: ['Souza', 'Oliveira', 'Santos', 'Lima', 'Almeida', 'Carvalho'] },
-  ci: { pays: 'la Côte d\'Ivoire', sel: 'les Éléphants', villes: ['Abidjan', 'Bouaké', 'Yamoussoukro'], pre: ['Yann', 'Serge', 'Christ', 'Wilfried', 'Jean-Eudes'], nom: ['Kouassi', 'Koné', 'Bamba', 'Touré', 'Yao'] },
-  ma: { pays: 'le Maroc', sel: 'les Lions de l\'Atlas', villes: ['Casablanca', 'Rabat', 'Tanger', 'Fès'], pre: ['Ayoub', 'Hamza', 'Ilyas', 'Zakaria', 'Anas'], nom: ['El Amrani', 'Benjelloun', 'Haddad', 'Tahiri', 'Alaoui'] },
-  es: { pays: 'l\'Espagne', sel: 'la Roja', villes: ['Séville', 'Bilbao', 'Valence', 'Saragosse'], pre: ['Pablo', 'Álvaro', 'Iker', 'Sergio', 'Unai', 'Marc'], nom: ['García', 'Ruiz', 'Navarro', 'Etxeberria', 'Romero', 'Vidal'] },
-  nl: { pays: 'les Pays-Bas', sel: 'les Oranje', villes: ['Rotterdam', 'Utrecht', 'Eindhoven', 'Groningue'], pre: ['Daan', 'Jesse', 'Milan', 'Sem', 'Luuk'], nom: ['de Vries', 'Bakker', 'Jansen', 'Visser', 'Smit'] },
-  en: { pays: 'l\'Angleterre', sel: 'les Three Lions', villes: ['Manchester', 'Leeds', 'Bristol', 'Sheffield'], pre: ['Jack', 'Harry', 'Callum', 'Oliver', 'Kian', 'Reece'], nom: ['Hughes', 'Clarke', 'Turner', 'Ward', 'Bennett'] },
-  de: { pays: 'l\'Allemagne', sel: 'la Mannschaft', villes: ['Cologne', 'Hambourg', 'Brême', 'Leipzig'], pre: ['Jonas', 'Leon', 'Finn', 'Lukas', 'Niklas'], nom: ['Schmidt', 'Becker', 'Wagner', 'Hoffmann', 'Krüger'] },
-  be: { pays: 'la Belgique', sel: 'les Diables rouges', villes: ['Liège', 'Anvers', 'Charleroi', 'Gand'], pre: ['Maxime', 'Jarne', 'Senne', 'Noa', 'Arthur'], nom: ['Peeters', 'Janssens', 'Dubois', 'Claes', 'Lemaire'] }
+  fr: { pays: 'la France', sel: 'les Bleus', villes: ['Lyon', 'Bordeaux', 'Créteil', 'Marseille', 'Nantes', 'Toulouse', 'Roubaix'], pre: ['Lucas', 'Enzo', 'Mathis', 'Théo', 'Yanis', 'Noah', 'Ilan', 'Hugo', 'Rayan', 'Nathan', 'Kylian', 'Bastien', 'Romain', 'Quentin', 'Florian', 'Maxence', 'Loïc', 'Gaëtan', 'Adrien', 'Clément', 'Sofiane', 'Mehdi', 'Bilal', 'Wesley', 'Kévin', 'Jordan', 'Anthony', 'Corentin', 'Évan', 'Malo', 'Tanguy', 'Aurélien', 'Killian', 'Samy', 'Ibrahim'], nom: ['Martin', 'Lefèvre', 'Garnier', 'Moreau', 'Fontaine', 'Diarra', 'Benali', 'Rousseau', 'Mercier', 'Lambert', 'Chevalier', 'Perrin', 'Gauthier', 'Lemoine', 'Barbier', 'Roux', 'Faure', 'Marchand', 'Boyer', 'Leroux', 'Le Goff', 'Kerbrat', 'Pujol', 'Delmas', 'Ancelin', 'Vasseur', 'Hamidou', 'Traoré', 'Bensaïd', 'Ait-Ali', 'Tessier', 'Gallet', 'Morvan', 'Duchêne'] },
+  pt: { pays: 'le Portugal', sel: 'la Seleção', villes: ['Braga', 'Guimarães', 'Setúbal', 'Viseu', 'Aveiro'], pre: ['Tiago', 'Rúben', 'Diogo', 'Gonçalo', 'Nuno', 'Rafael', 'Duarte', 'Afonso', 'Rodrigo', 'Tomás', 'Martim', 'Bernardo', 'Vasco', 'Simão', 'Lourenço', 'Henrique', 'Leandro', 'Hélder', 'Rui', 'Mauro', 'Iuri', 'Salvador', 'Gil'], nom: ['Ferreira', 'Matos', 'Pires', 'Barros', 'Moreira', 'Teixeira', 'Lopes', 'Carvalho', 'Rocha', 'Sequeira', 'Antunes', 'Cardoso', 'Brandão', 'Figueiredo', 'Vieira', 'Seabra', 'Tavares', 'Azevedo', 'Fontes', 'Mesquita', 'Valente', 'Correia', 'Pinheiro', 'Esteves', 'Gouveia', 'Loureiro'] },
+  sn: { pays: 'le Sénégal', sel: 'les Lions de la Teranga', villes: ['Dakar', 'Thiès', 'Ziguinchor', 'Saint-Louis'], pre: ['Amadou', 'Ibrahima', 'Cheikh', 'Mamadou', 'Ousmane', 'Lamine', 'Babacar', 'Modou', 'Alioune', 'Saliou', 'Serigne', 'Malick', 'Assane', 'Djibril', 'Bamba', 'Souleymane'], nom: ['Diallo', 'Sow', 'Ndiaye', 'Sarr', 'Faye', 'Cissé', 'Diop', 'Mbaye', 'Seck', 'Thiam', 'Diouf', 'Fall', 'Ba', 'Niang', 'Ndao', 'Sy', 'Mbengue', 'Badji', 'Sagna', 'Diatta', 'Tine', 'Wade'] },
+  gh: { pays: 'le Ghana', sel: 'les Black Stars', villes: ['Kumasi', 'Accra', 'Tamale', 'Cape Coast'], pre: ['Kofi', 'Kwame', 'Samuel', 'Yaw', 'Emmanuel', 'Kojo', 'Kwabena', 'Kwaku', 'Kwesi', 'Ebenezer', 'Prince', 'Isaac', 'Daniel', 'Felix', 'Nana', 'Fiifi', 'Godfred', 'Ransford', 'Michael', 'Abdul-Rahman'], nom: ['Mensah', 'Owusu', 'Asante', 'Appiah', 'Osei', 'Agyei', 'Badu', 'Darko', 'Ofori', 'Amponsah', 'Antwi', 'Gyamfi', 'Frimpong', 'Opoku', 'Quaye', 'Tetteh', 'Nkansah', 'Adjei', 'Bonsu', 'Acheampong', 'Sarpong'] },
+  br: { pays: 'le Brésil', sel: 'la Seleção', villes: ['Recife', 'Fortaleza', 'Belo Horizonte', 'Curitiba'], pre: ['Gabriel', 'Vitor', 'Matheus', 'Caio', 'Igor', 'Pedro', 'Thiago', 'Lucas', 'Guilherme', 'Wellington', 'Everton', 'Rodrigo', 'Felipe', 'João Victor', 'Luiz Henrique', 'Yuri', 'Breno', 'Kauã', 'Wesley', 'Diego', 'Renan', 'Murilo', 'Douglas', 'Danilo'], nom: ['Souza', 'Oliveira', 'Santos', 'Lima', 'Almeida', 'Carvalho', 'Nascimento', 'Araújo', 'Cavalcanti', 'Monteiro', 'Batista', 'Fagundes', 'Mendonça', 'Rezende', 'Siqueira', 'Prado', 'Medeiros', 'Paiva', 'Brito', 'Gomes', 'Moraes'] },
+  ci: { pays: 'la Côte d\'Ivoire', sel: 'les Éléphants', villes: ['Abidjan', 'Bouaké', 'Yamoussoukro'], pre: ['Yann', 'Serge', 'Christ', 'Wilfried', 'Jean-Eudes', 'Arsène', 'Hervé', 'Franck', 'Junior', 'Seydou', 'Lassina', 'Max-Alain', 'Didier', 'Romaric', 'Ange', 'Hamed', 'Sékou', 'Cédric', 'Jérémie'], nom: ['Kouassi', 'Koné', 'Bamba', 'Touré', 'Yao', 'Kouamé', 'Zahui', 'Coulibaly', 'Ouattara', 'Gnahoré', 'Aké', 'Konan', 'Tiéné', 'Diomandé', 'Gohi', 'Yapi', 'Sangaré'] },
+  ma: { pays: 'le Maroc', sel: 'les Lions de l\'Atlas', villes: ['Casablanca', 'Rabat', 'Tanger', 'Fès'], pre: ['Ayoub', 'Hamza', 'Ilyas', 'Zakaria', 'Anas', 'Yassine', 'Achraf', 'Soufiane', 'Bilal', 'Adam', 'Othmane', 'Amine', 'Nabil', 'Reda', 'Mehdi', 'Ismaël', 'Walid', 'Younes', 'Karim', 'Tarik'], nom: ['El Amrani', 'Benjelloun', 'Haddad', 'Tahiri', 'Alaoui', 'El Idrissi', 'Benali', 'Bennani', 'Chraibi', 'Lahlou', 'Bouzidi', 'Tazi', 'Mernissi', 'Berrada', 'Ezzaki', 'Ouazzani'] },
+  es: { pays: 'l\'Espagne', sel: 'la Roja', villes: ['Séville', 'Bilbao', 'Valence', 'Saragosse'], pre: ['Pablo', 'Álvaro', 'Iker', 'Sergio', 'Unai', 'Marc', 'Adrián', 'Javier', 'Rubén', 'Hugo', 'Mario', 'Óscar', 'Pau', 'Jon', 'Aitor', 'Íñigo', 'Dani', 'Borja', 'Nico', 'Gerard', 'Fermín'], nom: ['García', 'Ruiz', 'Navarro', 'Etxeberria', 'Romero', 'Vidal', 'Morales', 'Ortega', 'Delgado', 'Castro', 'Herrera', 'Iglesias', 'Medina', 'Garrido', 'Arrieta', 'Zubiría', 'Puig', 'Ferrer', 'Soler', 'Cabrera', 'Molina', 'Lozano', 'Gallego', 'Aranda'] },
+  nl: { pays: 'les Pays-Bas', sel: 'les Oranje', villes: ['Rotterdam', 'Utrecht', 'Eindhoven', 'Groningue'], pre: ['Daan', 'Jesse', 'Milan', 'Sem', 'Luuk', 'Thijs', 'Bram', 'Ruben', 'Stijn', 'Joris', 'Niels', 'Wout', 'Tijn', 'Jurriën', 'Kenneth', 'Quinten', 'Mees', 'Lars', 'Sven', 'Xavi'], nom: ['de Vries', 'Bakker', 'Jansen', 'Visser', 'Smit', 'Mulder', 'Bos', 'Vos', 'Hendriks', 'van Leeuwen', 'Dekker', 'Brouwer', 'de Graaf', 'Kuipers', 'Verbeek', 'van der Berg', 'Willems', 'Hoekstra', 'Postma'] },
+  en: { pays: 'l\'Angleterre', sel: 'les Three Lions', villes: ['Manchester', 'Leeds', 'Bristol', 'Sheffield'], pre: ['Jack', 'Harry', 'Callum', 'Oliver', 'Kian', 'Reece', 'Mason', 'Tyler', 'Jamie', 'Connor', 'Lewis', 'Ethan', 'Josh', 'Kieran', 'Alfie', 'Owen', 'Rhys', 'Danny', 'Liam', 'Archie', 'Morgan', 'Theo'], nom: ['Hughes', 'Clarke', 'Turner', 'Ward', 'Bennett', 'Hall', 'Fletcher', 'Pritchard', 'Holloway', 'Doyle', 'Barnes', 'Ashworth', 'Cartwright', 'Whitaker', 'Gibbs', 'Lowe', 'Marsh', 'Pearce', 'Dixon', 'Fowler', 'Okonkwo', 'Mills', 'Harding'] },
+  de: { pays: 'l\'Allemagne', sel: 'la Mannschaft', villes: ['Cologne', 'Hambourg', 'Brême', 'Leipzig'], pre: ['Jonas', 'Leon', 'Finn', 'Lukas', 'Niklas', 'Tim', 'Julian', 'Maximilian', 'Felix', 'Moritz', 'Jannik', 'Florian', 'Kevin', 'Marvin', 'Dennis', 'Tobias', 'Elias', 'Luca', 'Malte', 'Henrik'], nom: ['Schmidt', 'Becker', 'Wagner', 'Krüger', 'Neumann', 'Schulz', 'Richter', 'Wolf', 'Braun', 'Zimmermann', 'Hartmann', 'Lange', 'Engel', 'Seidel', 'Kühn', 'Fuchs', 'Lorenz', 'Pohl', 'Winkler'] },
+  be: { pays: 'la Belgique', sel: 'les Diables rouges', villes: ['Liège', 'Anvers', 'Charleroi', 'Gand'], pre: ['Maxime', 'Jarne', 'Senne', 'Noa', 'Arthur', 'Thibaut', 'Dries', 'Lander', 'Arne', 'Matthias', 'Jules', 'Cédric', 'Wout', 'Siebe', 'Mathéo', 'Nathan', 'Loïs', 'Brecht', 'Ilias', 'Romeo'], nom: ['Peeters', 'Janssens', 'Dubois', 'Claes', 'Lemaire', 'Maes', 'Jacobs', 'Willems', 'Goossens', 'Wouters', 'De Smet', 'Vermeulen', 'Lambrecht', 'Desmet', 'Verstraete', 'Lenaerts', 'Coppens', 'Hermans', 'Dupont', 'Van Damme', 'Lejeune'] }
 };
 const LIGUES = {
   N: { nom: 'Ligue 3', pays: 'fr', langue: 'français', niv: 58, nats: ['fr', 'fr', 'fr', 'sn', 'ci', 'ma'], clubs: ['FC Rouen 1899', 'SM Caen', 'Amiens SC', 'US Orléans', 'FC Versailles', 'SC Bastia', 'Valenciennes FC', 'US Concarneau', 'Le Puy Foot', 'FC Fleury 91'] },
@@ -2819,6 +2850,7 @@ const mv = x => x < 1 ? `${Math.max(10, R(x * 100) * 10)} k€` : x < 10 ? `${vi
 const pct = x => `${x >= 0 ? '+' : '−'}${Math.abs(R(x * 100))} %`;
 const avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0;
 const ini = J => esc(J.prenom[0] + J.nom.split(' ').pop()[0]);
+const avaJ = (J, t = 's') => `<span class="ava ${t}">${ini(J)}${FS_IMG(J)}</span>`;
 const nomc = J => `${J.prenom} ${J.nom}`;
 POIDS.G = { sf: 3, pui: 2, tet: 2, vit: 2 };
 NOMPOSTE.G = 'gardien';
@@ -3431,17 +3463,33 @@ function climatHtml() {
     <div class="lines" style="margin-top:6px">${CLIMAT.map(([k, nom, mots]) => { const v = climVal(k), i = climIdx(v), d = G.climPrev ? v - G.climPrev[k] : 0; return `<div class="e"><span class="x" style="font-size:15px">${nom}</span><span style="font-weight:800;color:${climCol(i)}">${mots[i]}</span><span class="mini" style="width:16px;text-align:right">${d >= 3 ? '<span class="pos">▲</span>' : d <= -3 ? '<span class="neg">▼</span>' : ''}</span></div>`; }).join('')}</div>
     <p class="mini" style="margin:8px 0 0">Les flèches comparent à la semaine ou au mois d'avant. Le président décide de ton avenir ; les autres pèsent sur lui.</p></div>`;
 }
-function budSal() { const rt = ratio(); const plaf = 0.7 * rt.rev, used = rt.sal + G.amort; return { plaf, used, sal: rt.sal, amort: G.amort, reste: plaf - used }; }
+function budSal() { const rt = ratio(); const plaf = 0.7 * rt.rev, used = rt.sal + G.amort; return { plaf, used, sal: rt.sal, amort: G.amort, reste: plaf - used, joueurs: salJoueurs(), coach: G.coach ? G.coach.sal : 0, staff: staffSal() }; }
+/* l'effet d'une décision sur le budget salaires, avant de la valider */
+function apresSal(delta) {
+  const b = budSal(), apres = b.used + delta, r = b.plaf - apres;
+  return `Budget salaires : ${mv(b.used)} → <b>${mv(apres)}</b> par an, sur ${mv(b.plaf)}. ${r >= 0 ? `Il resterait ${mv(r)}.` : `<span class="neg">${mv(-r)} au-dessus du budget.</span>`}`;
+}
+const apresSalTxt = delta => apresSal(delta).replace(/<[^>]+>/g, '');
 const barre = (v, max, mk) => `<div class="meter"><i style="left:0;width:${clamp(v / max * 100, 0, 100)}%;background:${v > max ? 'var(--coral)' : v > max * 0.92 ? 'var(--amber)' : 'var(--green)'}"></i>${mk ? `<u style="left:${clamp(mk / max * 100, 0, 100)}%"></u>` : ''}</div>`;
 function budgetsHtml() {
-  const b = budSal();
-  return `<div class="panel"><div class="row between"><b>Budget transferts</b><b class="cond" style="font-size:22px">${mv(G.budget)}</b></div>${barre(G.env - G.budget, G.env)}
-      <p class="mini" style="margin:0">Il reste ${mv(G.budget)} sur les ${mv(G.env)} donnés par le président pour la saison. Les ventes le remplissent${G.profil === 'comptable' && G.coach ? '' : ''}.</p></div>
-    <div class="panel"><div class="row between"><b>Budget salaires</b><b class="cond" style="font-size:22px">${mv(b.used)}<small style="font-size:14px;color:var(--muted)"> / ${mv(b.plaf)} par an</small></b></div>${barre(b.used, b.plaf)}
-      ${G.dette > 0.005 ? `<p class="mini" style="margin:0 0 4px">Paiements étalés : ${mv(G.dette)} à régler les saisons suivantes.</p>` : ''}<p class="mini" style="margin:0">${b.reste >= 0 ? `Il reste <b>${mv(b.reste)} par an</b> pour de nouveaux salaires.` : `<b class="neg">${mv(-b.reste)} par an au-dessus du budget</b> : il faut vendre ou prêter.`} Salaires ${mv(b.sal)}${b.amort > 0.005 ? ` + transferts étalés ${mv(b.amort)}` : ''}.</p></div>`;
+  const b = budSal(), dep = Math.max(0, (G.env0 != null ? G.env0 : G.env) - G.budget);
+  const ligne = (l, v) => `<div class="e" style="min-height:30px;padding:4px 0"><span class="x" style="font-size:14px">${l}</span><b style="font-size:14px">${v}</b></div>`;
+  return `<div class="panel"><div class="row between"><b>Budget transferts</b><span class="tag gray">pour la saison</span></div>
+      <div class="grid2" style="margin:8px 0"><div class="metric"><b style="font-size:20px">${mv(dep)}</b><span>Engagé</span></div><div class="metric"><b style="font-size:20px;color:${G.budget < 0 ? 'var(--coral)' : 'var(--green)'}">${G.budget < 0 ? '−' + mv(-G.budget) : mv(G.budget)}</b><span>Restant</span></div></div>
+      ${barre(dep, Math.max(dep, G.env0 != null ? G.env0 : G.env, 0.01))}
+      <p class="mini" style="margin:0">Une somme à dépenser une fois : achats de joueurs (et chantier s'il y en a un). Les ventes le rechargent. Les salaires n'y touchent pas.</p></div>
+    <div class="panel"><div class="row between"><b>Budget salaires</b><span class="tag gray">chaque année</span></div>
+      <div class="grid2" style="margin:8px 0"><div class="metric"><b style="font-size:20px">${mv(b.used)}</b><span>Engagé par an</span></div><div class="metric"><b style="font-size:20px;color:${b.reste < 0 ? 'var(--coral)' : 'var(--green)'}">${b.reste < 0 ? '−' + mv(-b.reste) : mv(b.reste)}</b><span>Restant sur ${mv(b.plaf)}</span></div></div>
+      ${barre(b.used, b.plaf)}
+      <div class="lines">${ligne('Joueurs', mv(b.joueurs))}${b.coach ? ligne('Entraîneur', mv(b.coach)) : ''}${b.staff > 0.004 ? ligne('Staff', mv(b.staff)) : ''}${b.amort > 0.005 ? ligne('Transferts payés en plusieurs fois', mv(b.amort)) : ''}</div>
+      ${G.dette > 0.005 ? `<p class="mini" style="margin:4px 0">Paiements étalés : ${mv(G.dette)} à régler les saisons suivantes.</p>` : ''}
+      <p class="mini" style="margin:4px 0 0">${b.reste >= 0 ? `Tu peux encore ajouter <b>${mv(b.reste)} par an</b> : recrue, prolongation, staff.` : `<b class="neg">Au-dessus du budget</b> : il faut vendre ou prêter.`} Plafond : 70 % des revenus du club.</p></div>`;
 }
+/* le staff est payé à l'année, comme les joueurs et l'entraîneur : il compte dans le budget salaires */
+const staffSal = (st = G.staff) => Object.keys(STAFF).filter(k => st && st[k]).reduce((s, k) => s + STAFF[k].c * G.rev, 0);
+const salJoueurs = () => G.squad.concat(G.pretes.map(J => ({ sal: J.sal * 0.5 }))).reduce((s, J) => s + J.sal, 0);
 function ratio() {
-  const sal = G.squad.concat(G.pretes.map(J => ({ sal: J.sal * 0.5 }))).reduce((s, J) => s + J.sal, 0) + (G.coach ? G.coach.sal : 0);
+  const sal = salJoueurs() + (G.coach ? G.coach.sal : 0) + staffSal();
   const rev = G.rev * (0.9 + 0.2 * G.supp / 100) + G.ventesPV;
   return { sal, rev, r: (sal + G.amort) / rev };
 }
@@ -3543,7 +3591,7 @@ function ligneP(J, o = {}) {
   const sl = G.onze.find(x => x.J === J), p2 = (POSTE2[J.poste] || []).slice(0, 2);
   return `<button class="lp eff" data-j="${J.id}">
     <span class="fpcol"><span class="fpb ${LGN(J.poste)}">${J.poste}</span>${p2.length && !o.court ? `<span class="fp2">${p2.join(' ')}</span>` : ''}</span>
-    <span class="grow"><span class="nm">${sl ? '<b class="pos">★</b> ' : ''}${esc(nomc(J))}</span>
+    ${avaJ(J)}<span class="grow"><span class="nm">${sl ? '<b class="pos">★</b> ' : ''}${esc(nomc(J))}</span>
       <span class="dt">${J.age} ans${J.poste !== 'G' ? ' · ' + esc(profilJ(J)) : ''}${sl ? ` · titulaire${sl.p !== J.poste ? ' en ' + sl.p : ''}` : ''}${J.inj ? ' · <span class="neg">blessé</span>' : ''}${!o.court && J.min ? ` · ${J.min} m.${J.buts ? ` ${J.buts} b.` : ''}` : ''}</span>
       ${J.integ != null && !o.court ? `<span class="dt">Intégration : <b class="${integIdx(J.integ) >= 2 ? 'pos' : integIdx(J.integ) === 0 ? 'neg' : 'amb'}">${integTxt(J)}</b></span>` : ''}
       ${o.court ? '' : `<span class="labels" style="margin-top:4px">${tagsJ(J)}</span>`}</span>${niveauH(J)}</button>`;
@@ -3561,7 +3609,7 @@ function blocPoste(poste, J, estime) {
 }
 const jauge = (nom, v, sous, inv) => `<div class="gauge"><div class="row between"><b>${nom}</b><span class="cond" style="font-size:22px;color:${(inv ? 100 - v : v) < 35 ? 'var(--coral)' : (inv ? 100 - v : v) > 64 ? 'var(--green)' : 'var(--amber)'}">${R(v)}</span></div><div class="meter"><i style="left:0;width:${clamp(v, 0, 100)}%;background:${(inv ? 100 - v : v) < 35 ? 'var(--coral)' : (inv ? 100 - v : v) > 64 ? 'var(--green)' : 'var(--amber)'}"></i></div>${sous ? `<div class="mini">${sous}</div>` : ''}</div>`;
 const etoiles = n => starsH(n, n);
-const ligneJ = (J, extra) => `<button class="lp" data-j="${J.id}"><span class="ava s">${ini(J)}</span><span class="grow"><span class="nm">${esc(nomc(J))}</span><span class="dt">${J.age} ans · ${NOMPOSTE[J.poste]}${extra ? ' · ' + extra : ''}</span><span class="labels" style="margin-top:4px">${tagsJ(J)}</span></span>${pal(vu(J))}</button>`;
+const ligneJ = (J, extra) => `<button class="lp" data-j="${J.id}">${avaJ(J)}<span class="grow"><span class="nm">${esc(nomc(J))}</span><span class="dt">${J.age} ans · ${NOMPOSTE[J.poste]}${extra ? ' · ' + extra : ''}</span><span class="labels" style="margin-top:4px">${tagsJ(J)}</span></span>${pal(vu(J))}</button>`;
 function tagsJ(J) {
   const t = [];
   if (J.capitaine) t.push('<span class="tag gold">Capitaine</span>'); else if (J.cadre) t.push('<span class="tag gold">Cadre</span>');
@@ -3603,10 +3651,10 @@ function president() {
     <p class="mini">Son caractère, tu le découvriras en travaillant avec lui.</p>
     <div class="panel"><b>${esc(MODELES[G.modele].nom)}</b><p class="mini" style="margin:4px 0 0">${esc(G.D.ident)}</p></div>
     <div class="grid2" style="margin:14px 0">
-      <div class="metric"><b>${mv(G.env)}</b><span>Enveloppe proposée (transferts, staff, académie, chantiers)</span></div>
-      <div class="metric"><b>${mv(G.rev)}</b><span>Revenus du club par an</span></div>
+      <div class="metric"><b>${mv(G.env)}</b><span>Budget transferts, pour la saison (achats, académie, chantier)</span></div>
+      <div class="metric"><b>${mv(0.7 * ratio().rev)}</b><span>Budget salaires, par an (joueurs, entraîneur, staff)</span></div>
     </div>
-    <p class="mini">Coûts de l'effectif (salaires, transferts amortis) plafonnés à 70 % des revenus, comme la règle de l'UEFA.</p>`,
+    <p class="mini">Deux caisses séparées. Les transferts : une somme à dépenser une fois, que les ventes rechargent. Les salaires : ce que le club paie chaque année, plafonné à 70 % de ses revenus (${mv(G.rev)} par an), comme la règle de l'UEFA. Le budget transferts bougera un peu selon l'objectif de classement que tu acceptes.</p>`,
     foot: '<button class="btn" id="go">L\'état des lieux</button>' });
   $('go').onclick = etatDesLieux;
 }
@@ -3690,7 +3738,7 @@ function objectifs() {
   const draw = () => {
     const P = PRIOS[st.prio];
     const hi = clamp(base + P.band + st.amb, 1, 12), lo = Math.max(1, hi - 2);
-    const env = env0 * P.env * (st.amb < 0 ? 1.25 : st.amb > 0 ? 0.8 : 1);
+    const fA = d => d < 0 ? 1.25 : d > 0 ? 0.8 : 1, env = env0 * P.env * fA(st.amb);
     const ecart = hi - pr.hi;
     cadre({ titre: G.club.nom, sous: 'Juin · les objectifs', back: etatDesLieux, html: `
       <p class="kick">Ce que le club attend</p><h1 class="hd">Les objectifs de la saison</h1>
@@ -3700,13 +3748,18 @@ function objectifs() {
       <div class="panel"><div class="row between"><b>${P.nom}</b><span class="tag gray">Fixée par le président</span></div><p class="mini" style="margin:4px 0 0">${P.txt}${pp === 'finances' && ratio().r > 0.64 ? ` Les salaires sont déjà à ${mv(budSal().used)} pour un budget de ${mv(budSal().plaf)} : il ne veut pas le dépasser.` : ''} Les deux objectifs plus bas en découlent.</p></div>
       <div class="sh"><h2 class="h2">2. Le classement</h2></div>
       <p class="mini" style="margin:-4px 0 8px">Sa fourchette. Tu peux la discuter : plus d'ambition contre plus d'argent, ou l'inverse.</p>
-      <div class="seg c3">${[[-2, 'Plus haut'], [0, 'Accepter'], [2, 'Plus bas']].map(([d, l]) => `<button class="${st.amb === d ? 'on' : ''}" data-am="${d}">${l}<small>${(h => h <= 1 ? '1er' : `${ord(Math.max(1, h - 2))} à ${ord(h)}`)(clamp(base + P.band + d, 1, 12))}</small></button>`).join('')}</div>
+      <div class="seg c3">${[[-2, 'Plus haut'], [0, 'Accepter'], [2, 'Plus bas']].map(([d, l]) => `<button class="${st.amb === d ? 'on' : ''}" data-am="${d}">${l}<small>${(h => h <= 1 ? '1er' : `${ord(Math.max(1, h - 2))} à ${ord(h)}`)(clamp(base + P.band + d, 1, 12))} · ${mv(env0 * P.env * fA(d))}</small></button>`).join('')}</div>
       <div class="panel" style="margin-top:8px"><div class="row between"><b>${lo < hi ? `Entre ${ord(lo)} et ${ord(hi)}` : `${ord(hi)} ou mieux`}</b>${st.prio === 'resultats' ? poidsTag(2) : poidsTag(1)}</div>
         <p class="mini" style="margin:4px 0 0">${ecart >= 1 ? 'Ton staff vous voit plus haut : objectif prudent.' : ecart <= -2 ? 'Plus haut que ce que voit ton staff : il faudra recruter fort.' : 'Dans ce que voit ton staff.'} Finir au-dessus de la fourchette rapporte un bonus, en dessous coûte cher.</p></div>
       <div class="sh"><h2 class="h2">3. Ce qu'il attend de toi</h2></div>
       <p class="mini" style="margin:-4px 0 8px">Deux objectifs tirés de sa priorité. Ils dépendent de tes décisions : recrutement, ventes, contrats.</p>
       ${impos.map(k => `<div class="panel"><div class="row between"><b>${esc(POOL[k].txt)}</b><span class="tag gray">Fixé par le président</span></div><p class="mini" style="margin:4px 0 0">${esc(POOL[k].sous)}</p></div>`).join('')}
-      <div class="grid2" style="margin-top:12px"><div class="metric"><b>${mv(env)}</b><span>Enveloppe de la saison</span></div><div class="metric"><b>${lo < hi ? `${ord(lo)} à ${ord(hi)}` : ord(hi)}</b><span>Classement visé</span></div></div>`,
+      <div class="grid2" style="margin-top:12px"><div class="metric"><b>${mv(env)}</b><span>Budget transferts de la saison</span></div><div class="metric"><b>${lo < hi ? `${ord(lo)} à ${ord(hi)}` : ord(hi)}</b><span>Classement visé</span></div></div>
+      <div class="panel" style="margin-top:8px"><b>D'où vient ce budget</b><div class="lines" style="margin-top:4px">
+        <div class="e" style="min-height:30px;padding:4px 0"><span class="x" style="font-size:14px">Budget de base du club</span><b style="font-size:14px">${mv(env0)}</b></div>
+        ${P.env !== 1 ? `<div class="e" style="min-height:30px;padding:4px 0"><span class="x" style="font-size:14px">Priorité « ${esc(P.nom)} »</span><b style="font-size:14px">${pct(P.env - 1)}</b></div>` : ''}
+        ${st.amb ? `<div class="e" style="min-height:30px;padding:4px 0"><span class="x" style="font-size:14px">${st.amb < 0 ? 'Tu vises plus haut : il met plus d\'argent' : 'Tu vises plus bas : il met moins d\'argent'}</span><b style="font-size:14px">${pct(fA(st.amb) - 1)}</b></div>` : ''}
+      </div><p class="mini" style="margin:6px 0 0">Plus tu promets haut, plus il donne pour les transferts. Le budget salaires, lui, ne change pas : ${mv(0.7 * ratio().rev)} par an.</p></div>`,
       foot: '<button class="btn" id="go">Signer et choisir l\'entraîneur</button>' });
     $('edl').onclick = etatDesLieux;
     on('[data-am]', d => { st.amb = +d.am; draw(); });
@@ -3746,25 +3799,33 @@ function choixCoach(apres) {
   draw();
 }
 function coutsProjet(o) {
-  const st = Object.keys(o.staff).filter(k => o.staff[k]).reduce((s, k) => s + STAFF[k].c * G.rev, 0);
-  return { st, ac: [0, 0.03, 0.06][o.acad] * G.rev, ch: o.chantier ? 0.12 * G.rev : 0 };
+  return { st: staffSal(o.staff), ac: [0, 0.03, 0.06][o.acad] * G.rev, ch: o.chantier ? 0.12 * G.rev : 0 };
 }
 function budgetEcran() {
   const o = { staff: { ...G.staff }, acad: G.acad, chantier: G.chantier };
   let refus = false;
   const draw = () => {
-    const c = coutsProjet(o), reste = G.env - c.st - c.ac - c.ch;
-    cadre({ titre: 'Staff et budget', sous: 'Répartis ton enveloppe', back: () => choixCoach(), html: `
-      <p class="kick">Ton enveloppe : ${mv(G.env)}</p><h1 class="hd">Où mettre l'argent ?</h1>
-      <p class="sub">Ce qui reste ira aux transferts. Les ventes le rechargeront.</p>
-      <div class="sh"><h2 class="h2">Le staff</h2></div>
-      ${Object.entries(STAFF).map(([k, S]) => `<button class="choice ${o.staff[k] ? 'on' : ''}" data-st="${k}"><span class="radio">${o.staff[k] ? '✓' : ''}</span><span class="grow"><span class="nm">${S.nom}</span><span class="dt">${S.ef}</span></span><b>${mv(S.c * G.rev)}</b></button>`).join('')}
-      <div class="sh"><h2 class="h2">L'académie</h2></div>
+    const c = coutsProjet(o), reste = G.env - c.ac - c.ch;
+    const rev = ratio().rev, plaf = 0.7 * rev, jou = salJoueurs(), co = G.coach ? G.coach.sal : 0, sal = jou + co + c.st + G.amort, resteS = plaf - sal;
+    const ligne = (l, v) => `<div class="e" style="min-height:30px;padding:4px 0"><span class="x" style="font-size:14px">${l}</span><b style="font-size:14px">${v}</b></div>`;
+    cadre({ titre: 'Staff et budgets', sous: 'Deux caisses séparées', back: () => choixCoach(), html: `
+      <p class="kick">Avant de commencer</p><h1 class="hd">Où mettre l'argent ?</h1>
+      <p class="sub">Le staff est payé chaque année, sur le budget salaires. L'académie et le chantier se paient sur le budget transferts. Tout ce qui reste en transferts sert à acheter des joueurs.</p>
+      <div class="sh"><h2 class="h2">Le staff</h2><span class="mini">salaire par an</span></div>
+      ${Object.entries(STAFF).map(([k, S]) => `<button class="choice ${o.staff[k] ? 'on' : ''}" data-st="${k}"><span class="radio">${o.staff[k] ? '✓' : ''}</span><span class="grow"><span class="nm">${S.nom}</span><span class="dt">${S.ef}</span></span><b>${mv(S.c * G.rev)}/an</b></button>`).join('')}
+      <div class="sh"><h2 class="h2">L'académie</h2><span class="mini">sur les transferts</span></div>
       <div class="seg c3">${['Minimum', 'Renforcée', 'Priorité'].map((l, i) => `<button class="${o.acad === i ? 'on' : ''}" data-ac="${i}">${l}<small>${i ? mv([0, 0.03, 0.06][i] * G.rev) : 'gratuit'}</small></button>`).join('')}</div>
       <p class="mini" style="margin-top:6px">Plus de jeunes qui sortent, et qui progressent plus vite. Ça ne paie que dans plusieurs saisons.</p>
-      <div class="sh"><h2 class="h2">Un chantier</h2></div>
+      <div class="sh"><h2 class="h2">Un chantier</h2><span class="mini">sur les transferts</span></div>
       <button class="choice ${o.chantier ? 'on' : ''}" data-ch="1"><span class="radio">${o.chantier ? '✓' : ''}</span><span class="grow"><span class="nm">Nouveau centre d'entraînement</span><span class="dt">Livré en décembre. Les joueurs progressent mieux et se blessent moins, pour des années.</span>${refus ? '<span class="am">Le président a refusé : « Pas cette année, les comptes d\'abord. »</span>' : ''}</span><b>${mv(0.12 * G.rev)}</b></button>
-      <div class="panel ${reste < 0 ? 'bad' : 'on'}" style="margin-top:14px"><div class="row between"><b>Reste pour les transferts</b><span class="cond" style="font-size:28px">${mv(Math.max(0, reste))}</span></div>${reste < 0 ? '<p class="mini">Tu dépasses ton enveloppe.</p>' : ''}</div>`,
+      <div class="sh"><h2 class="h2">Tes deux budgets</h2></div>
+      <div class="panel ${reste < 0 ? 'bad' : 'on'}"><div class="row between"><b>Budget transferts</b><span class="cond" style="font-size:24px">${reste < 0 ? '−' + mv(-reste) : mv(reste)}</span></div>
+        <div class="lines">${ligne('Donné par le président', mv(G.env))}${c.ac ? ligne('Académie', '− ' + mv(c.ac)) : ''}${c.ch ? ligne('Chantier', '− ' + mv(c.ch)) : ''}</div>
+        <p class="mini" style="margin:4px 0 0">${reste < 0 ? 'Tu dépasses : retire l\'académie renforcée ou le chantier.' : 'Ce qui reste pour acheter des joueurs.'}</p></div>
+      <div class="panel ${resteS < 0 ? 'bad' : 'on'}"><div class="row between"><b>Budget salaires</b><span class="cond" style="font-size:24px">${mv(sal)}<small style="font-size:14px;color:var(--muted)"> / ${mv(plaf)} par an</small></span></div>
+        ${barre(sal, plaf)}
+        <div class="lines">${ligne('Joueurs', mv(jou))}${co ? ligne(`Entraîneur (${esc(G.coach.nom)})`, mv(co)) : ''}${c.st ? ligne('Staff', mv(c.st)) : ''}</div>
+        <p class="mini" style="margin:4px 0 0">${resteS >= 0 ? `Il resterait <b>${mv(resteS)} par an</b> pour les salaires des recrues et les prolongations.` : `<b class="neg">${mv(-resteS)} au-dessus du plafond</b> : le président le verra chaque mois. Allège le staff, ou prévois de vendre.`}</p></div>`,
       foot: `<button class="btn" id="go" ${reste < 0 ? 'disabled' : ''}>Prendre ses fonctions</button>` });
     on('[data-st]', d => { o.staff[d.st] = !o.staff[d.st]; draw(); });
     on('[data-ac]', d => { o.acad = +d.ac; draw(); });
@@ -3783,6 +3844,8 @@ function budgetEcran() {
 // si l'écran du club plante, on garde la main : un autre onglet, et l'erreur écrite noir sur blanc pour la corriger
 let DERNIERE_ERREUR = '';
 function hub() {
+  // pendant un écran « À trancher », une fiche qui se referme laisse l'écran en place
+  if (EN_EVENT) { fermer(); return; }
   // revenir sur le même onglet (après une vente, un prêt, une fiche) garde la position dans la page
   const y = $('main').scrollTop, meme = document.body.dataset.ecran === 'hub-' + TAB;
   try { const r = hub0(); if (G.phase !== 'fin') { document.body.dataset.ecran = 'hub-' + TAB; if (meme && y) $('main').scrollTop = y; } return r; } catch (e) {
@@ -3837,7 +3900,7 @@ function ficheContrats() {
   modal(`<h2>Fins de contrat</h2><p class="mini">Ils arrivent au bout de leur contrat en juin. Sans prolongation, ils partiront libres : pas un euro pour le club. L'avis de ${lienC()} pour chacun.</p>
     ${L.map(J => { const a = avisCoach(J); return `<div class="panel"><div class="row between" style="gap:8px"><span class="grow"><b>${lienJ(J)}</b> ${pal(vu(J))}<span class="mini" style="display:block">${J.age} ans · ${J.poste} · ${mv(J.sal)} par an · ambition ${ambTxt(J.amb).toLowerCase()}</span></span><span class="dl ${a[1]}" style="padding:4px 8px">${a[0]}</span></div>
       ${J.prolo === 'oui' ? '<p class="mini pos" style="margin:6px 0 0">Prolongé.</p>' : J.prolo === 'non' ? '<p class="mini neg" style="margin:6px 0 0">Il a refusé : il partira libre en juin, sauf si tu le vends avant.</p>' : J.prolo === 'part' ? '<p class="mini" style="margin:6px 0 0">Tu le laisses partir en fin de saison.</p>' : ''}
-      ${!J.prolo ? `<div class="row wrap" style="gap:6px;margin-top:8px"><button class="chip" data-pl="${J.id}">Prolonger · ${mv(demandeProlo(J))}/an</button>${ouvert ? `<button class="chip" data-vte="${J.id}">${J.enVente ? 'En vente' : 'Mettre en vente'}</button>` : ''}<button class="chip ghost" data-lp="${J.id}">Laisser partir</button></div>` : J.prolo !== 'oui' && ouvert && !J.enVente ? `<div class="row wrap" style="gap:6px;margin-top:8px"><button class="chip" data-vte="${J.id}">Mettre en vente</button></div>` : ''}</div>`; }).join('')}
+      ${!J.prolo ? `<div class="row wrap" style="gap:6px;margin-top:8px"><button class="chip" data-pl="${J.id}">Prolonger · ${mv(demandeProlo(J))}/an</button>${ouvert ? `<button class="chip" data-vte="${J.id}">${J.enVente ? 'En vente' : 'Mettre en vente'}</button>` : ''}<button class="chip ghost" data-lp="${J.id}">Laisser partir</button></div><p class="mini" style="margin:6px 0 0">Si tu prolonges : ${apresSal(demandeProlo(J) - J.sal)}</p>` : J.prolo !== 'oui' && ouvert && !J.enVente ? `<div class="row wrap" style="gap:6px;margin-top:8px"><button class="chip" data-vte="${J.id}">Mettre en vente</button></div>` : ''}</div>`; }).join('')}
     <p class="mini">Prolonger coûte un salaire plus élevé. Les meilleurs et les plus ambitieux peuvent refuser.</p>
     <div class="stick"><button class="btn" id="ok">Fermer</button></div>`);
   $('ok').onclick = () => { fermer(); hub(); };
@@ -3856,6 +3919,24 @@ function ctxPoste(J) {
   const k = js.indexOf(J) + 1, apres = js.filter(x => x !== J)[0], titu = G.onze.some(o => o.J === J);
   return `${titu ? 'Titulaire' : 'Remplaçant'} · n°${k} sur ${js.length} au poste${apres ? ` · sans lui : ${esc(nomc(apres))} ${pal(vu(apres))}` : ' · personne derrière'}`;
 }
+/* l'écran « À faire » : les décisions qui t'attendent, les plus pressées d'abord (4 au plus) */
+function aFaire() {
+  const st = STEPS[G.step], ouvert = st.t === 'sem', it = [];
+  const tile = (attrs, hot, lab, meta) => `<button class="tile ${hot ? 'hot' : ''}" ${attrs}><span class="grow"><span class="lab">${lab}</span><span class="meta">${meta}</span></span><span class="chev">›</span></button>`;
+  const neufs = G.rapports.filter(r => r.etat === 'neuf');
+  if (neufs.length) it.push(tile('data-go="rapports"', true, `${neufs.length} rapport${neufs.length > 1 ? 's' : ''} à lire`, `Garder, refuser ou faire une offre : ${neufs.slice(0, 2).map(r => esc(nomc(r.J))).join(', ')}${neufs.length > 2 ? '…' : ''}`));
+  if (G.offres.length) { const o = G.offres[0]; it.push(tile(`data-of="${o.id}"`, true, `${G.offres.length} offre${G.offres.length > 1 ? 's' : ''} pour tes joueurs`, `${esc(o.club)} veut ${esc(nomc(o.J))} : ${mv(o.montant)}. Accepter, relancer ou refuser.`)); }
+  const fdc = finsContrat().filter(J => !J.prolo);
+  if (fdc.length) it.push(tile('id="fdc"', true, `${fdc.length} fin${fdc.length > 1 ? 's' : ''} de contrat à trancher`, `${fdc.slice(0, 2).map(J => esc(nomc(J))).join(', ')}${fdc.length > 2 ? '…' : ''} : prolonger, vendre ou laisser partir`));
+  const b = budSal();
+  if (b.reste < 0) it.push(tile('data-go="effectif"', true, 'Salaires au-dessus du budget', `${mv(-b.reste)} par an de trop. Le président le voit chaque mois : vendre ou prêter.`));
+  if (ouvert && !G.recherches.some(r => r.actif)) it.push(tile('data-newr="1"', false, 'Aucune demande à tes scouts', 'Dis-leur quel poste chercher : ils ramèneront des rapports.'));
+  const vente = G.squad.filter(J => J.enVente);
+  if (vente.length && !ouvert) it.push(tile('data-go="effectif"', false, `${vente.length} joueur${vente.length > 1 ? 's' : ''} en vente`, 'Les offres arriveront au prochain mercato.'));
+  const rest = it.length - 4;
+  return `<div class="sh"><h2 class="h2">À faire</h2>${it.length ? `<span class="mini">${it.length} décision${it.length > 1 ? 's' : ''}</span>` : ''}</div>
+    ${it.length ? it.slice(0, 4).join('') + (rest > 0 ? `<p class="mini">Et ${rest} autre${rest > 1 ? 's' : ''} plus bas.</p>` : '') : `<div class="panel"><b>Rien d'urgent</b><p class="mini" style="margin:4px 0 0">Tu peux passer à la suite : « ${st.t === 'sem' ? 'Semaine suivante' : st.t === 'mois' ? 'Jouer le mois' : 'Voir le bilan'} », en bas.</p></div>`}`;
+}
 function ongletClub() {
   const rt = ratio(), C = G.coach, st = STEPS[G.step];
   const ouvert = st.t === 'sem';
@@ -3865,8 +3946,8 @@ function ongletClub() {
   return `
     <p class="kick">${esc(st.lab)}</p><h1 class="hd">Le club</h1>
     ${G.dernierMot ? `<div class="besoin"><small>${esc(G.dernierMot.qui)}</small><b>« ${esc(G.dernierMot.t)} »</b></div>` : ''}
-    ${aTraiter ? `<button class="tile hot" data-go="rapports"><span class="grow"><span class="lab">${aTraiter} rapport${aTraiter > 1 ? 's' : ''} à traiter</span><span class="meta">Dans Rapports, rangés sous leurs demandes</span></span><span class="chev">›</span></button>` : ''}
-    ${finsContrat().length ? `<button class="tile ${finsContrat().some(J => !J.prolo) ? 'hot' : ''}" id="fdc"><span class="grow"><span class="lab">${finsContrat().length} joueur${finsContrat().length > 1 ? 's' : ''} en fin de contrat</span><span class="meta">${finsContrat().filter(J => !J.prolo).length ? `${finsContrat().filter(J => !J.prolo).length} à trancher : prolonger, vendre ou laisser partir` : 'Tout est tranché'}</span></span><span class="chev">›</span></button>` : ''}
+    ${aFaire()}
+    ${finsContrat().length && !finsContrat().some(J => !J.prolo) ? `<button class="tile" id="fdc"><span class="grow"><span class="lab">${finsContrat().length} joueur${finsContrat().length > 1 ? 's' : ''} en fin de contrat</span><span class="meta">Tout est tranché</span></span><span class="chev">›</span></button>` : ''}
     ${offres ? `<div class="sh"><h2 class="h2">Offres pour tes joueurs</h2></div><p class="mini" style="margin:-4px 0 8px">Pour chacun : sa place à son poste, et qui le remplacerait.</p>${offres}` : ''}
     <div class="sh"><h2 class="h2">Les objectifs</h2></div>
     <p class="mini" style="margin:-4px 0 8px">Priorité fixée par le président : <b>${PRIOS[G.prio].nom}</b>. Ses deux objectifs en découlent.</p>
@@ -3913,7 +3994,7 @@ function ongletRapports() {
     <p class="kick">Ce que ta cellule ramène</p><h1 class="hd">Rapports</h1>
     <p class="sub">Les rapports arrivent sous la demande qui les a lancés. Ceux de leur réseau aussi.</p>
     ${ouv.slice().sort((a, b) => a.id - b.id).map(carteDemande).join('') || '<p class="mini">Aucune demande ouverte. Lance une recherche dans l\'onglet Recherches.</p>'}
-    ${G.verdicts.length ? `<div class="sh"><h2 class="h2">Verdicts du staff</h2></div>${G.verdicts.map((v, i) => `<button class="tile hot" data-vd="${i}"><span class="ava s">${ini(v.J)}</span><span class="grow"><span class="lab">${esc(nomc(v.J))} : ${pal(v.J.verdict)}</span><span class="meta">${v.lignes.map(l => `${esc(l.s.nom.split(' ')[0])} : ${ecartTxt(l.e)}`).join(' · ') || 'recruté sans rapport'}</span></span><span class="chev">›</span></button>`).join('')}` : ''}
+    ${G.verdicts.length ? `<div class="sh"><h2 class="h2">Verdicts du staff</h2></div>${G.verdicts.map((v, i) => `<button class="tile hot" data-vd="${i}">${avaJ(v.J)}<span class="grow"><span class="lab">${esc(nomc(v.J))} : ${pal(v.J.verdict)}</span><span class="meta">${v.lignes.map(l => `${esc(l.s.nom.split(' ')[0])} : ${ecartTxt(l.e)}`).join(' · ') || 'recruté sans rapport'}</span></span><span class="chev">›</span></button>`).join('')}` : ''}
     ${G.recherches.some(r => !r.actif) ? `<details class="more"><summary>Demandes fermées (${G.recherches.filter(r => !r.actif).length})</summary><div class="in">${G.recherches.filter(r => !r.actif).map(carteDemande).join('')}</div></details>` : ''}`;
 }
 function ongletRecrut() {
@@ -3976,7 +4057,8 @@ function ficheJ(id) {
   const potS = J.age <= 23 ? J.pot + J.biaisStaff * Math.max(0.6, 2.5 - moisClub * 0.3) : null;
   const traj = J.age <= 23 && J.niv0 != null && G.step > 2 ? (J.niv - J.niv0 >= 2 ? 'Progresse vite' : J.niv - J.niv0 >= 0.7 ? 'Progresse' : 'Stagne') : null;
   const forme = J.inj ? 'Blessé' : J.moral >= 70 ? 'En confiance' : J.moral >= 50 ? 'Bien' : J.moral >= 35 ? 'Dans le doute' : 'Au plus mal';
-  modal(`<div class="row" style="gap:12px"><span class="ava l">${ini(J)}</span><span class="grow"><h2 style="margin:0">${esc(nomc(J))}</h2><span class="mini">${J.age} ans · ${esc(NATS[J.nat].pays.replace(/^(la |le |l'|les )/, ''))} · ${NOMPOSTE[J.poste]}</span></span></div>
+  const lect = EN_EVENT; // depuis un écran « À trancher » : on regarde, on décide sur l'écran
+  modal(`<div class="row" style="gap:12px">${avaJ(J, 'l')}<span class="grow"><h2 style="margin:0">${esc(nomc(J))}</h2><span class="mini">${J.age} ans · ${esc(NATS[J.nat].pays.replace(/^(la |le |l'|les )/, ''))} · ${NOMPOSTE[J.poste]}</span></span></div>
     <div class="labels" style="margin:10px 0">${tagsJ(J)}</div>
     <div class="panel" style="margin-bottom:8px"><div class="row between"><span><span class="mini">Profil</span><b style="display:block;font-size:18px">${esc(profilJ(J))}</b></span><span style="text-align:right"><span class="mini">Niveau${potS ? ' · potentiel' : ''}</span><span style="display:block">${potS && !niveauConnu(J).txt ? palR(vu(J), Math.max(vu(J), potS)) : niveauH(J)}</span></span></div>
       ${niveauConnu(J).txt ? `<p class="mini amb" style="margin:6px 0 0">${niveauConnu(J).txt}</p>` : ''}
@@ -3993,10 +4075,10 @@ function ficheJ(id) {
     ${J.avis ? `<p class="mini" style="margin-top:8px">Recruté sur les rapports de ${J.avis.map(a => lienS(G.scouts[a.sid])).join(' et ') || 'personne'}.</p>` : ''}
     ${blocPoste(J.poste, J)}
     <div class="stick"><div class="row wrap">
-      ${ouvert ? `<button class="btn sm sec" id="vt">${J.enVente ? 'Retirer de la vente' : 'Mettre en vente'}</button>` : ''}
-      ${ouvert && J.age <= 22 && !titu ? '<button class="btn sm sec" id="pr">Prêter pour qu\'il joue</button>' : ''}
-      ${J.acad && !J.pro ? `<button class="btn sm sec" id="spro">Contrat pro · ${mv(J.sal * 0.8)}/an de plus</button>` : ''}
-      <button class="btn sm" id="ok">Fermer</button></div>${ouvert ? '' : '<p class="mini">Ventes et prêts : pendant les mercatos.</p>'}</div>`);
+      ${ouvert && !lect ? `<button class="btn sm sec" id="vt">${J.enVente ? 'Retirer de la vente' : 'Mettre en vente'}</button>` : ''}
+      ${ouvert && !lect && J.age <= 22 && !titu ? '<button class="btn sm sec" id="pr">Prêter pour qu\'il joue</button>' : ''}
+      ${J.acad && !J.pro && !lect ? `<button class="btn sm sec" id="spro">Contrat pro · ${mv(J.sal * 0.8)}/an de plus</button>` : ''}
+      <button class="btn sm" id="ok">Fermer</button></div>${lect ? '<p class="mini">Ferme la fiche pour trancher.</p>' : ouvert ? '' : '<p class="mini">Ventes et prêts : pendant les mercatos.</p>'}${J.acad && !J.pro && !lect ? `<p class="mini">${apresSal(J.sal * 0.8)}</p>` : ''}</div>`);
   $('ok').onclick = fermer;
   if ($('spro')) $('spro').onclick = () => { J.pro = true; J.sal *= 1.8; J.contrat = Math.max(J.contrat, 3); G.supp = clamp(G.supp + 2, 0, 100); log(`${nomc(J)} signe son premier contrat pro.`, 'pos'); fermer(); hub(); };
   if ($('vt')) $('vt').onclick = () => { J.enVente = !J.enVente; if (J.enVente && J.cadre) G.vest = clamp(G.vest - 3, 0, 100); fermer(); hub(); };
@@ -4041,7 +4123,7 @@ function nouvelleRecherche(po) {
   const draw = () => {
     modal(`<h2>Nouvelle demande</h2>
       <p class="mini">Profil voulu par ton entraîneur : <b>${esc(roleVoulu(o.poste) || 'aucun, il ne joue pas avec ce poste')}</b></p>
-      <p class="mini">À ce poste chez toi : ${G.squad.filter(J => J.poste === o.poste).sort((a, b) => vu(b) - vu(a)).slice(0, 3).map(J => `${esc(nomc(J))} ${pal(vu(J))}`).join(' · ') || 'personne'}</p>
+      <p class="mini">À ce poste chez toi : ${G.squad.filter(J => J.poste === o.poste).sort((a, b) => vu(b) - vu(a)).slice(0, 3).map(J => `${lienJ(J)} ${pal(vu(J))}`).join(' · ') || 'personne'}</p>
       <p><b>Poste</b></p><div class="seg c3" style="grid-template-columns:repeat(3,1fr)">${Object.keys(COMPO).map(p => `<button class="${o.poste === p ? 'on' : ''}" data-po="${p}">${p}<small>${NOMPOSTE[p]}</small></button>`).join('')}</div>
       ${ROLES[o.poste] && Object.keys(ROLES[o.poste]).length > 1 ? `<p style="margin-top:12px"><b>Style recherché</b></p><div class="seg c2">${Object.keys(ROLES[o.poste]).map(k => `<button class="${o.style === k ? 'on' : ''}" data-sty="${esc(k)}">${esc(k)}<small>${ROLES[o.poste][k].map(x => QUAL[x].toLowerCase()).join(', ')}</small></button>`).join('')}<button class="${!o.style ? 'on' : ''}" data-sty="">Peu importe<small>le meilleur possible</small></button></div>` : ''}
       <p style="margin-top:12px"><b>Type</b></p><div class="seg">${Object.entries(PROFILS).map(([k, t]) => `<button class="${o.profil === k ? 'on' : ''}" data-pf="${k}">${t}</button>`).join('')}</div>
@@ -4129,7 +4211,7 @@ function ficheRapport(id) {
     const ag = agDe(rp), montant = ag.prix * o.m, off = { montant, ans: o.ans, promesse: o.promesse, sal: o.sal, pay: o.pay || 1, bonus: !!o.bonus }, cash = montant / (o.pay || 1);
     const p = proba(rp, off);
     const autres = G.scouts.filter(s => !rp.avis.some(a => a.sid === s.id));
-    modal(`<h2>${esc(nomc(J))}</h2><p class="mini">${J.age} ans · ${NOMPOSTE[J.poste]} · ${esc(J.club)} (${esc(LIGUES[J.lg].nom)}) · cote ${mv(J.cote != null ? J.cote : valeur(J))}</p>
+    modal(`<div class="row" style="gap:12px">${avaJ(J, 'l')}<h2 style="margin:0">${esc(nomc(J))}</h2></div><p class="mini">${J.age} ans · ${NOMPOSTE[J.poste]} · ${esc(J.club)} (${esc(LIGUES[J.lg].nom)}) · cote ${mv(J.cote != null ? J.cote : valeur(J))}</p>
       ${rp.avis.map(a => { const s = G.scouts[a.sid]; return `<div class="panel" style="margin-top:10px"><div class="row between"><b>Rapport de ${lienS(s)}</b><span class="tag gold">${esc(a.reco)}</span></div>
         <div style="margin-top:8px"><span class="big" style="font-size:32px">${estTxt(a)}</span><div class="mini">niveau selon lui (pleines : sûr, pâles : possible)${a.potE ? ` · à son sommet : <b>${palR(a.potE - marge(a.sid), a.potE + marge(a.sid))}</b>` : ''}</div>
         </div>
@@ -4172,9 +4254,9 @@ function ficheRapport(id) {
 function ficheCible(id) {
   CUR = () => ficheCible(id);
   const J = trouverJ(id), r = G.recherches.find(x => x.liste.includes(J)), v = G.vendus.find(x => x.J === J);
-  if (v) { modal(`<h2>${esc(nomc(J))}</h2><p class="mini">${J.age} ans · ${NOMPOSTE[J.poste]} · vendu pour ${mv(v.montant)}${J.club ? ' à ' + esc(J.club) : ''}.</p><div class="stick"><button class="btn" id="ok">Fermer</button></div>`); $('ok').onclick = fermer; return; }
+  if (v) { modal(`<div class="row" style="gap:12px">${avaJ(J, 'l')}<h2 style="margin:0">${esc(nomc(J))}</h2></div><p class="mini">${J.age} ans · ${NOMPOSTE[J.poste]} · vendu pour ${mv(v.montant)}${J.club ? ' à ' + esc(J.club) : ''}.</p><div class="stick"><button class="btn" id="ok">Fermer</button></div>`); $('ok').onclick = fermer; return; }
   const sc = G.scouts.find(x => x.cibles.some(c => c.J === J));
-  modal(`<p class="kick" style="margin:0">${r ? 'Liste de la cellule data' : 'Joueur suivi'}</p><h2 style="margin-top:2px">${esc(nomc(J))}</h2>
+  modal(`<p class="kick" style="margin:0">${r ? 'Liste de la cellule data' : 'Joueur suivi'}</p><div class="row" style="gap:12px;margin-top:2px">${avaJ(J, 'l')}<h2 style="margin:0">${esc(nomc(J))}</h2></div>
     <p class="mini">${J.age} ans · ${NOMPOSTE[J.poste]} · ${esc(J.club)} (${esc(LIGUES[J.lg].nom)}) · cote ${mv(J.cote != null ? J.cote : valeur(J))}</p>
     <div class="panel"><b>Ce que disent les stats</b><p class="mini" style="margin:4px 0 0">${esc(J.dataStats || '')}${J.dataProf ? ` · profil data : ${esc(J.dataProf)}` : ''}</p>
       <p class="mini" style="margin:6px 0 0">Aucun rapport de scout pour l'instant : pas d'étoiles. ${sc ? `${lienS(sc)} doit aller le voir.` : ''}</p></div>
@@ -4420,6 +4502,7 @@ function confirmerRecommencer() {
 function suite() {
   // un écran de la file qui ne s'affiche pas ne doit pas figer « Continuer » : on passe au suivant
   while (QUEUE.length) { const f = QUEUE.shift(), avant = $('main').innerHTML + $('foot').innerHTML; f(); if ($('main').innerHTML + $('foot').innerHTML !== avant || $('ov').innerHTML) return; }
+  EN_EVENT = false;
   if (STEPS[G.step].t === 'bilan') { G.phase = 'fin'; bilan(); return; }
   hub();
 }
@@ -4512,17 +4595,37 @@ function resumeMois(st, pq, news) {
 }
 
 /* ---------- événements : les décisions qui pèsent ---------- */
-function ev(titre, qui, texte, choix) { QUEUE.push(() => ecranEvent({ titre, qui, texte, choix })); }
+/* js : les joueurs concernés. Leur fiche et leur place dans l'effectif s'affichent pour décider en connaissance de cause. */
+function ev(titre, qui, texte, choix, js) { QUEUE.push(() => ecranEvent({ titre, qui, texte, choix, js })); }
+let EN_EVENT = false; // une fiche ouverte depuis un écran « À trancher » se consulte sans rien y changer
+/* les noms dans un texte déjà en HTML deviennent des liens vers la fiche */
+function lierH(h) {
+  const vus = new Set();
+  for (const J of connus()) { const n = esc(nomc(J)); if (vus.has(n) || !h.includes(n)) continue; vus.add(n); h = h.replace(n, lienJ(J)); }
+  if (G.coach && h.includes(esc(G.coach.nom))) h = h.replace(esc(G.coach.nom), lienC());
+  return h;
+}
+function ctxEvent(J) {
+  const nb = G.resultats.length, sl = G.onze.find(o => o.J === J);
+  return `<div class="sh" style="margin-top:6px"><h2 class="h2" style="font-size:20px">Pour décider</h2><button class="lk" data-j="${J.id}">Voir sa fiche ›</button></div>
+    ${ligneP(J)}
+    <p class="mini" style="margin:2px 0 0">${sl ? `<b class="pos">Titulaire</b> pour ${esc(G.coach.nom)}` : '<b>Pas titulaire</b> en ce moment'} · ${nb ? `${J.min} match${J.min > 1 ? 's' : ''} joué${J.min > 1 ? 's' : ''} sur ${nb}` : 'la saison n\'a pas commencé'} · ${mv(J.sal)}/an · contrat ${J.contrat} an${J.contrat > 1 ? 's' : ''}</p>
+    ${blocPoste(J.poste, J)}`;
+}
 function ecranEvent(E) {
+  EN_EVENT = true;
+  const js = (E.js || []).filter(J => J && G.squad.includes(J));
   cadre({ titre: G.club.nom, sous: E.titre, html: `
     <p class="kick">À trancher</p><h1 class="hd">${esc(E.titre)}</h1>
     ${E.qui ? `<div class="besoin"><small>${esc(E.qui[0])}</small><b>« ${esc(E.qui[1])} »</b></div>` : ''}
-    <p>${E.texte}</p>
-    ${E.choix.map((c, i) => `<button class="choice" data-ch="${i}"><span class="grow"><span class="nm">${esc(c.l)}</span>${c.s ? `<span class="dt">${esc(c.s)}</span>` : ''}</span><span class="chev">›</span></button>`).join('')}` });
+    <p>${lierH(E.texte)}</p>
+    ${E.choix.map((c, i) => `<button class="choice" data-ch="${i}"><span class="grow"><span class="nm">${esc(c.l)}</span>${c.s ? `<span class="dt">${esc(c.s)}</span>` : ''}</span><span class="chev">›</span></button>`).join('')}
+    ${js.map(ctxEvent).join('')}` });
   on('[data-ch]', d => {
+    fermer();
     const res = E.choix[+d.ch].f() || '';
     composer();
-    cadre({ titre: G.club.nom, sous: E.titre, html: `<p class="kick">${esc(E.titre)}</p><h1 class="hd">${esc(E.choix[+d.ch].l)}</h1><p>${res}</p>`, foot: '<button class="btn" id="cont">Continuer</button>' });
+    cadre({ titre: G.club.nom, sous: E.titre, html: `<p class="kick">${esc(E.titre)}</p><h1 class="hd">${esc(E.choix[+d.ch].l)}</h1><p>${lierH(res)}</p>`, foot: '<button class="btn" id="cont">Continuer</button>' });
     $('cont').onclick = suite;
   });
 }
@@ -4598,7 +4701,7 @@ function evVenteCoach(i) {
       { l: 'L\'écouter : le mettre en vente', s: 'Ton entraîneur apprécie. Le joueur le prend mal.', f: () => { J.enVente = true; J.moral -= 10; P('rel', 6); return `${esc(nomc(J))} est sur la liste des transferts. ${esc(G.coach.nom)} te remercie.`; } },
       { l: 'Le protéger', s: 'Tu crois en lui. Ton entraîneur, beaucoup moins.', f: () => { J.moral += 8; P('rel', -8); return `${esc(nomc(J))} reste. ${esc(G.coach.nom)} lâche : « C'est toi qui vois. »`; } },
       ...(J.age <= 22 ? [{ l: 'Le prêter pour qu\'il joue', s: 'Il reviendra plus fort, ou pas.', f: () => { J.pret = true; J.pretClub = pick(LIGUES[G.D.lg].clubs.filter(c => c !== G.club.nom)); G.squad = G.squad.filter(x => x !== J); G.pretes.push(J); P('rel', 3); composer(); return `${esc(nomc(J))} part en prêt à ${esc(J.pretClub)}.`; } }] : [])
-    ]);
+    ], [J]);
 }
 // un joueur qui décroche : on le convoque, on comprend pourquoi, puis on décide
 function evDecroche(J) {
@@ -4615,10 +4718,10 @@ function evDecroche(J) {
           { l: 'Le relancer toi-même', s: cause === 'partir' ? 'Lui parler du projet. Ça ne suffira peut-être pas.' : 'Un objectif clair, de la confiance.', f: () => { J.moral += cause === 'partir' ? 6 : 15; return cause === 'partir' ? 'Il écoute poliment. Il pense toujours à partir.' : 'Il ressort de ton bureau un peu plus droit.'; } },
           { l: 'En parler à l\'entraîneur', s: cause === 'temps' ? 'Lui demander de donner sa chance au joueur.' : cause === 'poste' ? 'Lui demander de le replacer à son vrai poste.' : 'Que le coach lui parle aussi.', f: () => { P('rel', -5); if (cause === 'temps') { G.force = J; J.moral += 10; return `${esc(G.coach.nom)} grogne, mais ${esc(J.prenom)} jouera le prochain match.`; } J.moral += cause === 'poste' ? 15 : 4; return cause === 'poste' ? `${esc(G.coach.nom)} accepte de revoir son placement. ${esc(J.prenom)} respire.` : 'Le coach lui parle. Rien ne change vraiment.'; } },
           { l: 'Le mettre en vente', s: 'Tourner la page.', f: () => { J.enVente = true; P('vest', -2); return `${esc(nomc(J))} sera vendu au prochain mercato, si un club en veut.`; } }
-        ] }));
+        ], js: [J] }));
         return `${esc(J.prenom)} entre, s'assoit, regarde par la fenêtre.`; } },
       { l: 'Laisser faire', s: 'Ça passera peut-être.', f: () => { J.moral -= 5; P('vest', -2); return 'Rien ne passe. Le vestiaire le voit.'; } }
-    ]);
+    ], [J]);
 }
 function evDiscours(cas) {
   G.discours = (G.discours || 0) + 1;
@@ -4686,7 +4789,7 @@ function evPromis(J) {
       { l: 'Exiger de l\'entraîneur qu\'il le fasse jouer', s: 'Tu tiens ta parole, mais tu marches sur son terrain.', f: () => { G.force = J; J.rompue = 0; P('rel', -14); P('vest', 3); return `${esc(G.coach.nom)} s\'exécute, de mauvaise grâce. « C\'est moi qui fais l\'équipe, normalement. »`; } },
       { l: 'Lui parler, lui demander de la patience', s: 'Le coach décide. Tu essaies de calmer le joueur.', f: () => { J.moral += 10; P('vest', -2); return 'Il hoche la tête. Il ne te croit qu\'à moitié.'; } },
       { l: 'Le mettre en vente au prochain mercato', s: 'Tu reconnais l\'erreur.', f: () => { J.enVente = true; J.promis = false; P('vest', -3); return 'Il sera sur la liste des transferts.'; } }
-    ]);
+    ], [J]);
 }
 function evBlessure(J) {
   J.evBl = true;
@@ -4697,7 +4800,7 @@ function evBlessure(J) {
       { l: 'Signer un joueur libre', s: 'Un joueur sans club, correct, salaire à payer.', f: () => { const N = genJ({ lg: G.D.lg, poste: J.poste, age: 29, niv: G.T0 - 3 + gauss() * 3 }); N.salD = G.kSal * salBrut(N); N.cote = 0; N.demande = 0; N.avis = []; N.joker = true; signer(N, 0, 1, false, false); return `${esc(nomc(N))} arrive pour la fin de saison.`; } },
       { l: 'Faire confiance au remplaçant', s: 'Pas de dépense. Le banc s\'aminci.', f: () => { if (remp) remp.moral += 10; P('vest', 2); return 'Le remplaçant reçoit la nouvelle comme une chance.'; } },
       ...(jeune ? [{ l: `Lancer ${nomc(jeune)}, de l'académie`, s: 'Les supporters adorent. Le niveau, c\'est moins sûr.', f: () => { G.force = jeune; P('supp', 6); return `${esc(nomc(jeune))} va découvrir l'équipe première.`; } }] : [])
-    ]);
+    ], [J]);
 }
 function evJeune() {
   const T0 = G.T0, star = rnd() < 0.3 + G.acad * 0.1;
@@ -4714,10 +4817,10 @@ function evProlong(J) {
   J.evPro = true;
   ev('Prolonger un cadre ?', [nomc(J), 'Mon contrat se termine en juin. J\'aimerais finir ici.'],
     `${esc(nomc(J))}, ${J.age} ans, cadre du vestiaire. Il demande deux ans de plus, au même salaire (${mv(J.sal)} par an).`, [
-      { l: 'Prolonger deux ans', s: 'Le vestiaire apprécie. La masse salariale vieillit.', f: () => { J.contrat += 2; J.sal *= 1.05; P('vest', 6); return 'Il signe dans la foulée.'; } },
-      { l: 'Proposer un an, salaire en baisse', s: 'Il peut accepter, ou mal le prendre.', f: () => { if (rnd() < 0.5) { J.contrat += 1; J.sal *= 0.85; return 'Il accepte, sans sourire.'; } P('vest', -5); J.moral -= 15; return 'Il refuse et le fait savoir dans le vestiaire.'; } },
+      { l: 'Prolonger deux ans', s: `Le vestiaire apprécie. ${mv(J.sal * 1.05)} par an. ${apresSalTxt(J.sal * 0.05)}`, f: () => { J.contrat += 2; J.sal *= 1.05; P('vest', 6); return 'Il signe dans la foulée.'; } },
+      { l: 'Proposer un an, salaire en baisse', s: `Il peut accepter, ou mal le prendre. ${mv(J.sal * 0.85)} par an s'il accepte.`, f: () => { if (rnd() < 0.5) { J.contrat += 1; J.sal *= 0.85; return 'Il accepte, sans sourire.'; } P('vest', -5); J.moral -= 15; return 'Il refuse et le fait savoir dans le vestiaire.'; } },
       { l: 'Le laisser partir en fin de saison', s: 'Tu libères son salaire. Le vestiaire perd un repère.', f: () => { J.part = true; P('vest', -6); return 'Il finira la saison, puis s\'en ira.'; } }
-    ]);
+    ], [J]);
 }
 function evPresse() {
   G.evPresse = true;
@@ -4741,15 +4844,15 @@ function evReval() {
   const J = [...G.onze].map(o => o.J).filter(J => !J.nouveau).sort((a, b) => b.niv - a.niv)[0];
   ev('Une demande de revalorisation', ['L\'agent de ' + nomc(J), 'Mon joueur est le meilleur de votre équipe. Son salaire doit le refléter.'],
     `${esc(nomc(J))} gagne ${mv(J.sal)} par an. Son agent demande +30 %.`, [
-      { l: 'Accepter', s: 'Il reste heureux. La masse salariale monte.', f: () => { J.sal *= 1.3; J.moral += 15; return 'Il signe l\'avenant.'; } },
+      { l: 'Accepter', s: `Il reste heureux. ${apresSalTxt(J.sal * 0.3)}`, f: () => { J.sal *= 1.3; J.moral += 15; return 'Il signe l\'avenant.'; } },
       { l: 'Refuser', s: 'Il pourrait demander à partir.', f: () => { J.moral -= 20; J.enVente = rnd() < 0.5; P('vest', -3); return J.enVente ? 'Son agent annonce qu\'il veut partir. Il est sur le marché.' : 'Il encaisse, mais il s\'en souviendra.'; } }
-    ]);
+    ], [J]);
 }
 function evPrep() {
   G.evPrep = true;
   ev('Série de blessures musculaires', ['Le médecin', 'Trois claquages en un mois. Les organismes ne suivent pas.'],
     'Tu n\'as pas de préparateur physique. Tu peux en recruter un en cours de saison.', [
-      { l: 'Recruter un préparateur physique', s: `${mv(STAFF.prep.c * G.rev * 0.6)} pour la fin de saison.`, f: () => { G.staff.prep = true; G.budget -= STAFF.prep.c * G.rev * 0.6; P('rel', 3); return 'Il arrive lundi.'; } },
+      { l: 'Recruter un préparateur physique', s: `${mv(STAFF.prep.c * G.rev)} par an de salaire. ${apresSalTxt(STAFF.prep.c * G.rev)}`, f: () => { G.staff.prep = true; P('rel', 3); return 'Il arrive lundi. Son salaire compte dans ton budget salaires.'; } },
       { l: 'Tenir jusqu\'à la fin de saison', s: 'Tu gardes l\'argent.', f: () => 'Le staff croise les doigts.' }
     ]);
 }
@@ -4761,7 +4864,7 @@ function evStar() {
       { l: 'Soutenir l\'entraîneur', s: 'L\'autorité du coach sort renforcée. La star, fâchée.', f: () => { P('rel', 10); J.moral -= 25; J.enVente = true; P('vest', -3); return `${esc(nomc(J))} demande à partir au prochain mercato.`; } },
       { l: 'Soutenir la star', s: 'Le joueur reste heureux. Le coach perd la face.', f: () => { P('rel', -15); J.moral += 10; P('vest', 2); return 'Le coach encaisse. Le vestiaire a compris qui pèse.'; } },
       { l: 'Organiser une médiation', s: 'Tout le monde fait un pas.', f: () => { P('rel', -3); J.moral -= 5; return 'Une réunion à trois, des mots durs, une trêve.'; } }
-    ]);
+    ], [J]);
 }
 
 /* ---------- les extraits vidéo envoyés par les scouts ---------- */
@@ -4846,8 +4949,8 @@ function bilan() {
     ${G.scouts.map(s => { const pv = precVue(s); return `<div class="panel"><div class="row between"><b>${esc(s.nom)}</b><span class="tag gold">${BIAIS[s.biais].nom}</span></div>
       <p class="mini" style="margin:6px 0 0">Précision réelle ${starsH(s.prec, s.prec)} (tu voyais ${pv.txt}) · flair ${starsH(s.flair, s.flair)} · fort en ${esc(LIGUES[s.zone].nom)}</p>
       <p class="mini" style="margin:4px 0 0">${s.conf === s.biais ? 'Tu avais confirmé son biais.' : s.signes[s.biais] ? 'Tu le soupçonnais.' : 'Tu ne l\'avais pas vu.'}${Object.keys(s.faux).length ? ` Fausse piste : ${Object.keys(s.faux).map(k => BIAIS[k].nom.toLowerCase()).join(', ')}.` : ''}</p></div>`; }).join('')}
-    ${G.signes.length ? `<div class="sh"><h2 class="h2">Tes recrues</h2></div><div class="panel lines">${G.signes.map(J => `<div class="e"><span class="x">${esc(nomc(J))}<small>${J.avis && J.avis.length ? J.avis.map(a => `${esc(G.scouts[a.sid].nom.split(' ')[0])} disait ${estTxt(a)}`).join(' · ') : 'sans rapport de scout'} · payé ${mv(J.prix || 0)}</small></span>${pal(J.niv)}</div>`).join('')}</div>` : ''}
-    ${ecartes.length ? `<div class="sh"><h2 class="h2">Ceux que tu as écartés</h2></div><div class="panel lines">${ecartes.map(x => `<div class="e"><span class="x">${esc(nomc(x.J))}<small>${(x.avis || []).map(a => `${esc(G.scouts[a.sid].nom.split(' ')[0])} disait ${estTxt(a)}`).join(' · ') || 'sans rapport'}</small></span>${pal(x.J.niv)}</div>`).join('')}</div>` : ''}
+    ${G.signes.length ? `<div class="sh"><h2 class="h2">Tes recrues</h2></div><div class="panel lines">${G.signes.map(J => `<div class="e"><span class="x">${lienJ(J)}<small>${J.avis && J.avis.length ? J.avis.map(a => `${esc(G.scouts[a.sid].nom.split(' ')[0])} disait ${estTxt(a)}`).join(' · ') : 'sans rapport de scout'} · payé ${mv(J.prix || 0)}</small></span>${pal(J.niv)}</div>`).join('')}</div>` : ''}
+    ${ecartes.length ? `<div class="sh"><h2 class="h2">Ceux que tu as écartés</h2></div><div class="panel lines">${ecartes.map(x => `<div class="e"><span class="x">${trouverJ(x.J.id) ? lienJ(x.J) : esc(nomc(x.J))}<small>${(x.avis || []).map(a => `${esc(G.scouts[a.sid].nom.split(' ')[0])} disait ${estTxt(a)}`).join(' · ') || 'sans rapport'}</small></span>${pal(x.J.niv)}</div>`).join('')}</div>` : ''}
     <p class="mini" style="margin-top:12px">Le prototype s'arrête ici. La vraie version enchaîne les saisons : l'académie et les installations y paient vraiment.</p>
     <button class="ghostlink" data-role-choice="1">Changer de rôle</button>`,
     foot: '<button class="btn" id="re">Rejouer</button>' });
