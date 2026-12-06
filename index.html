@@ -45,6 +45,8 @@ button:disabled{opacity:.45;cursor:default}
 .phone.nonav .foot{padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
 .nav{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#131F21;border-top:1px solid #34494A;padding-bottom:env(safe-area-inset-bottom,0px)}
 .nav[hidden]{display:none}
+body.ds .nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+body.ds .nav button{font-size:11.5px}
 .nav button{border:0;background:none;color:#A8BCB7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;font-size:12.5px;font-weight:700;position:relative}
 .nav button.on{color:#92F2BC}
 .nav button.on:after{content:'';position:absolute;bottom:5px;left:30%;right:30%;height:2px;border-radius:2px;background:var(--green)}
@@ -3352,6 +3354,7 @@ const $ = id => document.getElementById(id);
 const on = (sel, fn) => document.querySelectorAll(sel).forEach(b => b.onclick = ev => { ev.stopPropagation(); fn(b.dataset, b); });
 let TAB = 'club', VUE = null;
 function cadre(o) {
+  document.body.dataset.ecran = '';
   const ph = $('phone');
   ph.classList.toggle('nonav', !o.nav);
   const bl = G ? BLASON[G.club.id] : null;
@@ -3365,7 +3368,7 @@ function cadre(o) {
   const nav = $('nav');
   if (o.nav) {
     nav.hidden = false;
-    nav.innerHTML = [['club', 'Club', '◉'], ['effectif', 'Effectif', '▦'], ['recrut', 'Recrutement', '✎'], ['saison', 'Saison', '☰']].map(([k, l, i]) => `<button data-tab="${k}" class="${TAB === k ? 'on' : ''}"><span style="font-size:18px">${i}</span>${l}${k === 'recrut' && G.rapports.some(r => r.etat === 'neuf') ? ' •' : ''}</button>`).join('');
+    nav.innerHTML = [['club', 'Club', '◉'], ['effectif', 'Effectif', '▦'], ['rapports', 'Rapports', '✉'], ['recrut', 'Recherches', '✎'], ['saison', 'Saison', '☰']].map(([k, l, i]) => `<button data-tab="${k}" class="${TAB === k ? 'on' : ''}"><span style="font-size:18px">${i}</span>${l}${k === 'rapports' && G.rapports.some(r => r.etat === 'neuf') ? ' •' : ''}</button>`).join('');
     on('[data-tab]', d => { TAB = d.tab; hub(); });
   } else nav.hidden = true;
 }
@@ -3644,12 +3647,31 @@ function budgetEcran() {
 }
 
 /* ---------- 3. le bureau : quatre onglets ---------- */
+// si l'écran du club plante, on garde la main : un autre onglet, et l'erreur écrite noir sur blanc pour la corriger
+let DERNIERE_ERREUR = '';
 function hub() {
+  // revenir sur le même onglet (après une vente, un prêt, une fiche) garde la position dans la page
+  const y = $('main').scrollTop, meme = document.body.dataset.ecran === 'hub-' + TAB;
+  try { const r = hub0(); if (G.phase !== 'fin') { document.body.dataset.ecran = 'hub-' + TAB; if (meme && y) $('main').scrollTop = y; } return r; } catch (e) {
+    DERNIERE_ERREUR = `${e && e.message} · ${String(e && e.stack || '').split('\n').slice(1, 3).map(x => x.trim()).join(' · ')}`;
+    console.error('hub', e);
+    const onglet = TAB;
+    if (TAB !== 'club') { TAB = 'club'; try { hub0(); } catch (e2) { /* on affiche l'écran de secours plus bas */ } }
+    const msg = `L'onglet « ${onglet} » a planté : ${DERNIERE_ERREUR}. Fais une capture et envoie-la.`;
+    if (!document.querySelector('#main .hd') || TAB === onglet) {
+      cadre({ titre: G.club.nom, sous: 'Erreur', html: `<p class="kick">Erreur du prototype</p><h1 class="hd">Un écran a planté</h1><p class="mini" id="errtxt"></p>`, foot: '<button class="btn" id="nx">Semaine suivante</button>', nav: true });
+      $('errtxt').textContent = msg; $('nx').onclick = avancer;
+    } else {
+      const d = document.createElement('p'); d.className = 'mini neg'; d.textContent = msg; $('main').prepend(d);
+    }
+  }
+}
+function hub0() {
   if (G.phase === 'fin') return bilan();
   sauver();
   const st = STEPS[G.step];
   const foot = `<button class="btn" id="nx">${st.t === 'sem' ? 'Semaine suivante' : st.t === 'mois' ? 'Jouer le mois' : 'Voir le bilan'}</button>`;
-  const html = TAB === 'club' ? ongletClub() : TAB === 'effectif' ? ongletEffectif() : TAB === 'recrut' ? ongletRecrut() : ongletSaison();
+  const html = TAB === 'club' ? ongletClub() : TAB === 'effectif' ? ongletEffectif() : TAB === 'recrut' ? ongletRecrut() : TAB === 'rapports' ? ongletRapports() : ongletSaison();
   cadre({ titre: G.club.nom, sous: `${st.lab} · ${rang()}e`, html, foot, nav: true });
   $('nx').onclick = avancer;
   brancher();
@@ -3681,7 +3703,7 @@ function ongletClub() {
   return `
     <p class="kick">${esc(st.lab)}</p><h1 class="hd">Le club</h1>
     ${G.dernierMot ? `<div class="besoin"><small>${esc(G.dernierMot.qui)}</small><b>« ${esc(G.dernierMot.t)} »</b></div>` : ''}
-    ${aTraiter ? `<button class="tile hot" data-go="recrut"><span class="grow"><span class="lab">${aTraiter} rapport${aTraiter > 1 ? 's' : ''} à traiter</span><span class="meta">Dans Recrutement, rangés sous leurs demandes</span></span><span class="chev">›</span></button>` : ''}
+    ${aTraiter ? `<button class="tile hot" data-go="rapports"><span class="grow"><span class="lab">${aTraiter} rapport${aTraiter > 1 ? 's' : ''} à traiter</span><span class="meta">Dans Rapports, rangés sous leurs demandes</span></span><span class="chev">›</span></button>` : ''}
     ${offres ? `<div class="sh"><h2 class="h2">Offres pour tes joueurs</h2></div><p class="mini" style="margin:-4px 0 8px">Pour chacun : sa place à son poste, et qui le remplacerait.</p>${offres}` : ''}
     <div class="sh"><h2 class="h2">Les objectifs</h2></div>
     <p class="mini" style="margin:-4px 0 8px">Priorité fixée par le président : <b>${PRIOS[G.prio].nom}</b>. Ses deux objectifs en découlent.</p>
@@ -3716,19 +3738,27 @@ function carteDemande(r) {
     ${faits.length ? `<details class="more"><summary>Traités (${faits.length})</summary><div class="in">${faits.map(carteRapport).join('')}</div></details>` : ''}
     ${r.actif ? `<div class="row" style="gap:8px;margin-top:10px"><button class="btn sm" data-ld="${r.id}">Liste data (${r.liste.length})</button><button class="btn sm sec" data-stoprech="${r.id}">Fermer</button></div>` : ''}</div>`;
 }
-function ongletRecrut() {
+function ongletRapports() {
+  const ouv = G.recherches.filter(r => r.actif);
   return `
-    <p class="kick">Ta cellule</p><h1 class="hd">Recrutement</h1>
-    <p class="sub">Tu écris les demandes. La cellule data en tire des noms ; tes scouts vont les voir dans leur zone, et ramènent aussi des joueurs de leur réseau. Les rapports arrivent sous leur demande.</p>
-    <div class="sh"><h2 class="h2">Tes demandes</h2><span class="mini">${G.recherches.filter(r => r.actif).length}/5 ouvertes</span></div>
-    ${G.recherches.filter(r => r.actif).sort((a, b) => nNeufs(b) - nNeufs(a)).map(carteDemande).join('') || '<p class="mini">Aucune demande ouverte. Tes scouts n\'ont rien à chercher.</p>'}
-    <div class="row" style="margin:6px 0 4px"><button class="btn sec" data-newr="1" ${G.recherches.filter(r => r.actif).length >= 5 ? 'disabled' : ''}>Nouvelle demande</button></div>
-    <div class="sh"><h2 class="h2">Tes scouts</h2></div>
-    <p class="mini" style="margin:-4px 0 8px">Ils ont des notes cachées, comme les joueurs. Tu les découvres en comparant leurs rapports au vrai niveau des recrues, un mois après leur arrivée.</p>
-    ${G.scouts.map(s => { const pv = precVue(s), bv = biaisVus(s); const c = s.cibles[0]; return `<button class="tile" data-sc="${s.id}"><span class="ava s">${esc(s.nom.split(' ').map(x => x[0]).join(''))}</span><span class="grow"><span class="lab">${esc(s.nom)}</span><span class="meta">Sa zone : ${esc(LIGUES[s.zone].nom)}</span><span class="meta">Précision ${pv.txt}${bv.length ? ' · ' + bv.map(b => `${BIAIS[b.k].nom}${b.conf ? ' ✓' : ' ?'}`).join(' · ') : ' · biais inconnu'}</span><span class="meta amb">${c ? `Va voir ${esc(nomc(c.J))}${s.cibles.length > 1 ? ` (+${s.cibles.length - 1})` : ''}` : G.recherches.some(r => r.actif) ? 'Sur tes demandes ouvertes' : 'Sans demande'}</span></span><span class="chev">›</span></button>`; }).join('')}
-    ${listeCoach()}
+    <p class="kick">Ce que ta cellule ramène</p><h1 class="hd">Rapports</h1>
+    <p class="sub">Les rapports arrivent sous la demande qui les a lancés. Ceux de leur réseau aussi.</p>
+    ${ouv.sort((a, b) => nNeufs(b) - nNeufs(a)).map(carteDemande).join('') || '<p class="mini">Aucune demande ouverte. Lance une recherche dans l\'onglet Recherches.</p>'}
     ${G.verdicts.length ? `<div class="sh"><h2 class="h2">Verdicts du staff</h2></div>${G.verdicts.map((v, i) => `<button class="tile hot" data-vd="${i}"><span class="ava s">${ini(v.J)}</span><span class="grow"><span class="lab">${esc(nomc(v.J))} : ${pal(v.J.verdict)}</span><span class="meta">${v.lignes.map(l => `${esc(l.s.nom.split(' ')[0])} : ${ecartTxt(l.e)}`).join(' · ') || 'recruté sans rapport'}</span></span><span class="chev">›</span></button>`).join('')}` : ''}
     ${G.recherches.some(r => !r.actif) ? `<details class="more"><summary>Demandes fermées (${G.recherches.filter(r => !r.actif).length})</summary><div class="in">${G.recherches.filter(r => !r.actif).map(carteDemande).join('')}</div></details>` : ''}`;
+}
+function ongletRecrut() {
+  const ouv = G.recherches.filter(r => r.actif);
+  return `
+    <p class="kick">Ta cellule</p><h1 class="hd">Recherches</h1>
+    <p class="sub">Tu écris les demandes. La cellule data en tire des noms ; tes scouts vont les voir dans leur zone. Les rapports arrivent dans l'onglet Rapports.</p>
+    <div class="sh"><h2 class="h2">Tes demandes</h2><span class="mini">${ouv.length}/5 ouvertes</span></div>
+    ${ouv.length ? `<div class="panel"><div class="lines">${ouv.map(r => `<div class="e"><span class="fpb ${LGN(r.poste)}" style="flex:none;min-width:38px">${r.poste}</span><span class="x">${esc(PROFILS[r.profil])}<small>${fourch(r)} · ${G.rapports.filter(x => x.rech === r.id).length} rapport(s)${r.prio === 'haute' ? ' · prioritaire' : ''}</small></span><button class="btn sm sec" data-ld="${r.id}">Liste</button><button class="btn sm sec" data-stoprech="${r.id}">Fermer</button></div>`).join('')}</div></div>` : '<p class="mini">Aucune demande ouverte. Tes scouts n\'ont rien à chercher.</p>'}
+    <div class="row" style="margin:6px 0 4px"><button class="btn sec" data-newr="1" ${ouv.length >= 5 ? 'disabled' : ''}>Nouvelle demande</button></div>
+    ${listeCoach()}
+    <div class="sh"><h2 class="h2">Tes scouts</h2></div>
+    <p class="mini" style="margin:-4px 0 8px">Ils ont des notes cachées, comme les joueurs. Tu les découvres en comparant leurs rapports au vrai niveau des recrues, un mois après leur arrivée.</p>
+    ${G.scouts.map(s => { const pv = precVue(s), bv = biaisVus(s); const c = s.cibles[0]; return `<button class="tile" data-sc="${s.id}"><span class="ava s">${esc(s.nom.split(' ').map(x => x[0]).join(''))}</span><span class="grow"><span class="lab">${esc(s.nom)}</span><span class="meta">Sa zone : ${esc(LIGUES[s.zone].nom)}</span><span class="meta">Précision ${pv.txt}${bv.length ? ' · ' + bv.map(b => `${BIAIS[b.k].nom}${b.conf ? ' ✓' : ' ?'}`).join(' · ') : ' · biais inconnu'}</span><span class="meta amb">${c ? `Va voir ${esc(nomc(c.J))}${s.cibles.length > 1 ? ` (+${s.cibles.length - 1})` : ''}` : G.recherches.some(r => r.actif) ? 'Sur tes demandes ouvertes' : 'Sans demande'}</span></span><span class="chev">›</span></button>`; }).join('')}`;
 }
 function listeCoach() {
   const sl = G.coach.plan.filter(x => x.p !== 'G'), vus = new Set();
@@ -4112,8 +4142,34 @@ if (!window.__fsErr) {
     }
     d.textContent = `Le prototype a rencontré une erreur : ${m}. Fais une capture et envoie-la. Ta partie est sauvegardée à la dernière étape : recharge la page et choisis « Reprendre », ou ↺ pour recommencer. (Toucher pour fermer)`;
   };
-  window.addEventListener('error', e => montre(e.message || 'inconnue'));
+  window.addEventListener('error', e => { window.__fsDerniereErreur = String(e.message || 'inconnue').slice(0, 200) + (e.lineno ? ' (ligne ' + e.lineno + ')' : ''); montre(e.message || 'inconnue'); });
   window.addEventListener('unhandledrejection', e => montre(String(e.reason && e.reason.message || e.reason)));
+}
+// garde-fou : un bouton du bas qui ne fait rien deux fois de suite → on le dit, avec de quoi comprendre, et on propose de débloquer
+if (!window.__fsBloc) {
+  window.__fsBloc = 1;
+  let rate = 0;
+  const decrit = el => el ? `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : ''}` : 'rien';
+  document.addEventListener('click', e => {
+    if (!document.body.classList.contains('ds') || !G) return;
+    const f = document.getElementById('foot'); if (!f || !f.innerHTML) return;
+    const r = f.getBoundingClientRect();
+    if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) return;
+    const b = e.target.closest && e.target.closest('button');
+    const etat = () => document.getElementById('main').innerHTML + '|' + f.innerHTML + '|' + document.getElementById('ov').innerHTML;
+    const avant = etat();
+    const info = `cible ${decrit(e.target)} · dans le bas : ${f.contains(e.target) ? 'oui' : 'non'} · action : ${b && b.onclick ? 'oui' : 'non'} · écran « ${(document.querySelector('#main .hd') || {}).textContent || '?'} » · étape ${G.step} · file ${QUEUE.length} · onglet ${TAB}${DERNIERE_ERREUR ? ' · erreur : ' + DERNIERE_ERREUR : ''}${window.__fsDerniereErreur ? ' · ' + window.__fsDerniereErreur : ''}`;
+    setTimeout(() => {
+      if (etat() !== avant) { rate = 0; return; }
+      if (++rate < 2) return;
+      rate = 0;
+      let d = document.getElementById('fsbloc');
+      if (!d) { d = document.createElement('div'); d.id = 'fsbloc'; d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:999;background:#5a4a12;color:#fff;padding:10px 12px;border-radius:10px;font:600 13px/1.4 Inter,system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.4)'; document.body.appendChild(d); }
+      d.innerHTML = '<div id="fsbloct"></div><button id="fsblocb" style="margin-top:8px;padding:6px 12px;border-radius:8px;border:0;font:700 13px Inter,sans-serif;cursor:pointer">Débloquer</button>';
+      document.getElementById('fsbloct').textContent = `Le bouton ne répond pas. Fais une capture de ce message et envoie-la. (${info})`;
+      document.getElementById('fsblocb').onclick = () => { d.remove(); QUEUE.length = 0; fermer(); hub(); };
+    }, 400);
+  }, true);
 }
 const SAVE_V = 1;
 function packG() { return JSON.stringify({ v: SAVE_V, uid: UID, clubId: G.club.id, g: FS_SAVE.pack(G, new Map([[G.club, 'club'], [G.D, 'D']])) }); }
@@ -4144,7 +4200,8 @@ function confirmerRecommencer() {
   $('rz').onclick = async () => { fermer(); await effacerSauvegarde(); accueil(); };
 }
 function suite() {
-  if (QUEUE.length) { const f = QUEUE.shift(); f(); return; }
+  // un écran de la file qui ne s'affiche pas ne doit pas figer « Continuer » : on passe au suivant
+  while (QUEUE.length) { const f = QUEUE.shift(), avant = $('main').innerHTML + $('foot').innerHTML; f(); if ($('main').innerHTML + $('foot').innerHTML !== avant || $('ov').innerHTML) return; }
   if (STEPS[G.step].t === 'bilan') { G.phase = 'fin'; bilan(); return; }
   hub();
 }
@@ -4216,7 +4273,7 @@ function resumeSemaine(st, news, pq) {
     <p class="kick">${esc(st.lab)}</p><h1 class="hd">La semaine</h1>
     ${rs.map(r => `<div class="panel"><div class="row between"><b>${r.dom ? 'Contre' : 'Chez'} ${esc(r.adv)}</b><span class="dl ${r.bp > r.bc ? 'p' : r.bp === r.bc ? 'z' : 'm'}">${r.bp}–${r.bc}</span></div></div>`).join('')}
     ${news.length ? `<div class="panel lines">${news.map(n => `<div class="e"><span class="x ${n.c || ''}">${lier(n.t)}</span></div>`).join('')}</div>` : '<p class="mini">Semaine calme.</p>'}
-    ${G.rapports.filter(r => r.etat === 'neuf' && r.step === G.step - 1).length ? `<p class="pos"><b>${G.rapports.filter(r => r.etat === 'neuf' && r.step === G.step - 1).length} nouveau(x) rapport(s)</b> dans l'onglet Recrutement.</p>` : ''}
+    ${G.rapports.filter(r => r.etat === 'neuf' && r.step === G.step - 1).length ? `<p class="pos"><b>${G.rapports.filter(r => r.etat === 'neuf' && r.step === G.step - 1).length} nouveau(x) rapport(s)</b> dans l'onglet Rapports.</p>` : ''}
     ${G.offres.length ? `<p class="amb"><b>${G.offres.length} offre(s)</b> pour tes joueurs, dans l'onglet Club.</p>` : ''}`,
     foot: '<button class="btn" id="ok">Continuer</button>' });
   $('ok').onclick = suite;
