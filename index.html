@@ -3352,6 +3352,7 @@ const $ = id => document.getElementById(id);
 const on = (sel, fn) => document.querySelectorAll(sel).forEach(b => b.onclick = ev => { ev.stopPropagation(); fn(b.dataset, b); });
 let TAB = 'club', VUE = null;
 function cadre(o) {
+  document.body.dataset.ecran = '';
   const ph = $('phone');
   ph.classList.toggle('nonav', !o.nav);
   const bl = G ? BLASON[G.club.id] : null;
@@ -3644,7 +3645,26 @@ function budgetEcran() {
 }
 
 /* ---------- 3. le bureau : quatre onglets ---------- */
+// si l'écran du club plante, on garde la main : un autre onglet, et l'erreur écrite noir sur blanc pour la corriger
+let DERNIERE_ERREUR = '';
 function hub() {
+  // revenir sur le même onglet (après une vente, un prêt, une fiche) garde la position dans la page
+  const y = $('main').scrollTop, meme = document.body.dataset.ecran === 'hub-' + TAB;
+  try { const r = hub0(); if (G.phase !== 'fin') { document.body.dataset.ecran = 'hub-' + TAB; if (meme && y) $('main').scrollTop = y; } return r; } catch (e) {
+    DERNIERE_ERREUR = `${e && e.message} · ${String(e && e.stack || '').split('\n').slice(1, 3).map(x => x.trim()).join(' · ')}`;
+    console.error('hub', e);
+    const onglet = TAB;
+    if (TAB !== 'club') { TAB = 'club'; try { hub0(); } catch (e2) { /* on affiche l'écran de secours plus bas */ } }
+    const msg = `L'onglet « ${onglet} » a planté : ${DERNIERE_ERREUR}. Fais une capture et envoie-la.`;
+    if (!document.querySelector('#main .hd') || TAB === onglet) {
+      cadre({ titre: G.club.nom, sous: 'Erreur', html: `<p class="kick">Erreur du prototype</p><h1 class="hd">Un écran a planté</h1><p class="mini" id="errtxt"></p>`, foot: '<button class="btn" id="nx">Semaine suivante</button>', nav: true });
+      $('errtxt').textContent = msg; $('nx').onclick = avancer;
+    } else {
+      const d = document.createElement('p'); d.className = 'mini neg'; d.textContent = msg; $('main').prepend(d);
+    }
+  }
+}
+function hub0() {
   if (G.phase === 'fin') return bilan();
   sauver();
   const st = STEPS[G.step];
@@ -4112,7 +4132,7 @@ if (!window.__fsErr) {
     }
     d.textContent = `Le prototype a rencontré une erreur : ${m}. Fais une capture et envoie-la. Ta partie est sauvegardée à la dernière étape : recharge la page et choisis « Reprendre », ou ↺ pour recommencer. (Toucher pour fermer)`;
   };
-  window.addEventListener('error', e => montre(e.message || 'inconnue'));
+  window.addEventListener('error', e => { window.__fsDerniereErreur = String(e.message || 'inconnue').slice(0, 200) + (e.lineno ? ' (ligne ' + e.lineno + ')' : ''); montre(e.message || 'inconnue'); });
   window.addEventListener('unhandledrejection', e => montre(String(e.reason && e.reason.message || e.reason)));
 }
 // garde-fou : un bouton du bas qui ne fait rien deux fois de suite → on le dit, avec de quoi comprendre, et on propose de débloquer
@@ -4128,7 +4148,7 @@ if (!window.__fsBloc) {
     const b = e.target.closest && e.target.closest('button');
     const etat = () => document.getElementById('main').innerHTML + '|' + f.innerHTML + '|' + document.getElementById('ov').innerHTML;
     const avant = etat();
-    const info = `cible ${decrit(e.target)} · dans le bas : ${f.contains(e.target) ? 'oui' : 'non'} · action : ${b && b.onclick ? 'oui' : 'non'} · écran « ${(document.querySelector('#main .hd') || {}).textContent || '?'} » · étape ${G.step} · file ${QUEUE.length}`;
+    const info = `cible ${decrit(e.target)} · dans le bas : ${f.contains(e.target) ? 'oui' : 'non'} · action : ${b && b.onclick ? 'oui' : 'non'} · écran « ${(document.querySelector('#main .hd') || {}).textContent || '?'} » · étape ${G.step} · file ${QUEUE.length} · onglet ${TAB}${DERNIERE_ERREUR ? ' · erreur : ' + DERNIERE_ERREUR : ''}${window.__fsDerniereErreur ? ' · ' + window.__fsDerniereErreur : ''}`;
     setTimeout(() => {
       if (etat() !== avant) { rate = 0; return; }
       if (++rate < 2) return;
