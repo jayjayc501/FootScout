@@ -11,8 +11,6 @@ name: apk
 
 on:
   workflow_dispatch:
-  push: # ESSAI TEMPORAIRE, retiré avant la fusion
-    branches: [claude/project-thread-h81jtw]
 
 permissions:
   contents: write
