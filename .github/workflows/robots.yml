@@ -34,13 +34,16 @@ jobs:
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
 
+      - name: Le monde sur 10 saisons (montées, descentes, budgets, niveaux)
+        run: node robots/monde.mjs --graines 20 --saisons 10
+
       - name: Faire jouer les robots
         working-directory: robots
         run: node robot.mjs --minutes "${{ inputs.minutes || '5' }}" --paralleles 4 --graine "${{ github.run_number }}"
 
       - name: Rapport dans le résumé du run
         if: always()
-        run: cat robots/rapport.md >> "$GITHUB_STEP_SUMMARY" || true
+        run: cat robots/rapport-monde.md robots/rapport.md >> "$GITHUB_STEP_SUMMARY" || true
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -48,5 +51,6 @@ jobs:
           name: rapport-robots
           path: |
             robots/rapport.md
+            robots/rapport-monde.md
             robots/resultats.json
           retention-days: 14

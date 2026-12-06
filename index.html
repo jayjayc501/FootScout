@@ -328,6 +328,7 @@ button.fpp{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:
   <nav class="nav" id="nav" aria-label="Menu principal"></nav>
 </div>
 <div id="ov"></div>
+<script src="monde.js"></script>
 <script>
 /* ---------- visages : une banque de portraits réalistes (générés par IA, personnes fictives), dans portraits/ ----------
    Chaque joueur reçoit un visage qui va avec sa nationalité et son âge, le moins utilisé de sa catégorie ;
@@ -426,6 +427,8 @@ const LIGUES = {
   LL: { nom: 'Liga', pays: 'es', langue: 'espagnol', niv: 80, nats: ['es', 'es', 'br', 'fr', 'ma', 'pt'], clubs: ['Real Sociedad', 'Villarreal', 'Real Betis', 'Athletic Club', 'Sevilla FC', 'Valencia CF'] },
   BL: { nom: 'Bundesliga', pays: 'de', langue: 'allemand', niv: 79, nats: ['de', 'de', 'fr', 'nl', 'ci', 'be'], clubs: ['Bayer Leverkusen', 'RB Leipzig', 'Eintracht Francfort', 'VfB Stuttgart', 'SC Fribourg', 'Borussia Dortmund'] }
 };
+// les vrais clubs de la saison 2026-27 (monde.js) ; le directeur sportif les remet à jour quand le monde bouge
+if (window.FS_MONDE) for (const k in LIGUES) if (window.FS_MONDE.LIGUES[k]) LIGUES[k].clubs = window.FS_MONDE.LIGUES[k].clubs.filter(c => c[2] !== 'B').map(c => c[0]);
 const CLUBS = [
   { id: 'rouen', nom: 'FC Rouen 1899', court: 'Rouen', ville: 'Rouen', pays: 'fr', div: 'Ligue 3', T0: 58, budget: 3000, maxT: 0.4, prestige: 0.3, rivaux: ['SM Caen', 'Amiens SC', 'FC Versailles'], prestR: 0.4, feed: [['N', 0.65], ['L2', 0.35]],
     desc: 'Troisième division française. Petit budget de déplacements, joueurs de Ligue 3 et de Ligue 2. Rivaux : Caen (le derby normand), Amiens, Versailles.' },
@@ -2843,6 +2846,8 @@ const LIGUES = {
   LL: { nom: 'Liga', pays: 'es', langue: 'espagnol', niv: 80, nats: ['es', 'es', 'br', 'fr', 'ma', 'pt'], clubs: ['Real Sociedad', 'Villarreal', 'Real Betis', 'Athletic Club', 'Sevilla FC', 'Valencia CF'] },
   BL: { nom: 'Bundesliga', pays: 'de', langue: 'allemand', niv: 79, nats: ['de', 'de', 'fr', 'nl', 'ci', 'be'], clubs: ['Bayer Leverkusen', 'RB Leipzig', 'Eintracht Francfort', 'VfB Stuttgart', 'SC Fribourg', 'Borussia Dortmund'] }
 };
+// les vrais clubs de la saison 2026-27 (monde.js) ; le directeur sportif les remet à jour quand le monde bouge
+if (window.FS_MONDE) for (const k in LIGUES) if (window.FS_MONDE.LIGUES[k]) LIGUES[k].clubs = window.FS_MONDE.LIGUES[k].clubs.filter(c => c[2] !== 'B').map(c => c[0]);
 const CLUBS = [
   { id: 'rouen', nom: 'FC Rouen 1899', court: 'Rouen', ville: 'Rouen', pays: 'fr', div: 'Ligue 3', T0: 58, budget: 3000, maxT: 0.4, prestige: 0.3, rivaux: ['SM Caen', 'Amiens SC', 'FC Versailles'], prestR: 0.4, feed: [['N', 0.65], ['L2', 0.35]],
     desc: 'Troisième division française. Petit budget de déplacements, joueurs de Ligue 3 et de Ligue 2. Rivaux : Caen (le derby normand), Amiens, Versailles.' },
@@ -3070,16 +3075,35 @@ function nouvellePartie(club) {
   cad.forEach(J => J.cadre = true); cad[0].capitaine = true;
   const ch = pick(G.squad.filter(J => !J.acad && J.nat === L.pays && J.niv > T0 - 4) .concat(cad).slice(0, 4)); ch.chouchou = true;
   G.valStart = G.squad.reduce((s, J) => s + valeur(J), 0);
-  // le championnat : 12 équipes
-  const autres = [...D.ext, ...shuffle(L.clubs.filter(c => c !== club.nom))].slice(0, 11);
-  G.teams = [{ nom: club.nom, us: true, pts: 0, j: 0, bp: 0, bc: 0 }].concat(autres.map((nom, i) => ({ nom, f: T0 + 7.5 - i * 1.5 + gauss() * 1.2, pts: 0, j: 0, bp: 0, bc: 0 })));
-  G.cal = calendrier(12);
+  // le championnat : la vraie division du club, avec tous ses clubs, tirés du monde qui vit d'une saison à l'autre
+  G.monde = MONDE ? MONDE.creer(1 + Math.floor(rnd() * 2147483640)) : null;
+  if (G.monde && MONDE.club(G.monde, club.nom)) {
+    syncLigues();
+    // notre effectif vaut T0 ; le monde, lui, nous place à c.f : on cale les adversaires sur notre vraie place dans la division
+    const cale = T0 - MONDE.club(G.monde, club.nom).f;
+    G.teams = [{ nom: club.nom, us: true, pts: 0, j: 0, bp: 0, bc: 0 }].concat(MONDE.clubsDe(G.monde, D.lg).filter(c => c.nom !== club.nom).map(c => ({ nom: c.nom, f: Math.round((c.f + cale) * 10) / 10, pts: 0, j: 0, bp: 0, bc: 0 })));
+  } else {
+    const autres = [...D.ext, ...shuffle(L.clubs.filter(c => c !== club.nom))].slice(0, 11);
+    G.teams = [{ nom: club.nom, us: true, pts: 0, j: 0, bp: 0, bc: 0 }].concat(autres.map((nom, i) => ({ nom, f: T0 + 7.5 - i * 1.5 + gauss() * 1.2, pts: 0, j: 0, bp: 0, bc: 0 })));
+  }
+  G.nbJ = (G.teams.length - 1) * 2;
+  G.cal = calendrier(G.teams.length);
   // les scouts
   G.scouts = genScouts();
   // les candidats entraîneurs
   G.coachs = genCoachs();
 }
 
+/* ---------- le monde (monde.js) : les autres championnats jouent en même temps que nous ---------- */
+const MONDE = window.FS_MONDE;
+function syncLigues() { if (!MONDE || !G || !G.monde) return; for (const k in LIGUES) if (MONDE.LIGUES[k]) LIGUES[k].clubs = MONDE.clubsDe(G.monde, k).filter(c => !c.B).map(c => c.nom); }
+const nEq = () => G.teams.length;
+// la saison du DS compte 22 « journées de référence » réparties sur le calendrier ; une division de 18 ou 20 clubs en joue 34 ou 38
+const J_REF = STEPS.reduce((s, x) => s + (x.j || 0), 0);
+function jDe(st) {
+  const n = G.nbJ || J_REF; let c0 = 0; for (let i = 0; i < st; i++) c0 += STEPS[i].j || 0;
+  return Math.round((c0 + (STEPS[st].j || 0)) / J_REF * n) - Math.round(c0 / J_REF * n);
+}
 /* ---------- calendrier aller-retour ---------- */
 function calendrier(n) {
   const ids = [...Array(n).keys()], rounds = [];
@@ -3196,11 +3220,12 @@ function jouerJournee() {
     if (A.us || B.us) { const dom = A.us; G.resultats.push({ j: G.journee + 1, adv: dom ? B.nom : A.nom, dom, bp: dom ? ga : gb, bc: dom ? gb : ga }); statsMatch(dom ? ga : gb); }
   }
   G.journee++;
-  G.coh = Math.min(1.03, G.coh + 0.006);
+  const kJ = J_REF / (G.nbJ || J_REF); // plus de matchs dans la saison : chacun pèse un peu moins sur les jauges
+  G.coh = Math.min(1.03, G.coh + 0.006 * kJ);
   for (const o of G.onze) o.J.min = (o.J.min || 0) + 1;
   const last = G.resultats[G.resultats.length - 1], pts = last.bp > last.bc ? 3 : last.bp === last.bc ? 1 : 0;
-  G.vest = clamp(G.vest + (pts - 1.3) * 1.0, 0, 100);
-  G.supp = clamp(G.supp + (pts - 1.3) * 1.2, 0, 100);
+  G.vest = clamp(G.vest + (pts - 1.3) * 1.0 * kJ, 0, 100);
+  G.supp = clamp(G.supp + (pts - 1.3) * 1.2 * kJ, 0, 100);
 }
 const WB = { BU: 5, AD: 2.5, AG: 2.5, MOC: 2.5, MC: 1, DC: 0.5, DD: 0.4, DG: 0.4, G: 0 }, WP = { MOC: 4, AD: 3, AG: 3, MC: 2, BU: 1.5, DD: 1.2, DG: 1.2, DC: 0.3, G: 0.05 };
 function tirage(poids) { const t = poids.reduce((a, x) => a + x[1], 0); let r = rnd() * t; for (const [J, x] of poids) { if ((r -= x) <= 0) return J; } return poids[0][0]; }
@@ -3706,7 +3731,7 @@ function pronostic() {
   const nous = Math.max(...Object.keys(SYSTEMES).map(onzeVu)) + 1.5; // un onze bien construit vaut un peu plus que la moyenne de ses noms
   const eqs = G.teams.map(t => ({ nom: t.nom, us: !!t.us, f: t.us ? nous : t.f + gauss() * 1.5 })).sort((x, y) => y.f - x.f);
   const r = eqs.findIndex(t => t.us) + 1;
-  G.prono = { eqs, r, lo: Math.max(1, r - 1), hi: Math.min(12, r + 1), nous };
+  G.prono = { eqs, r, lo: Math.max(1, r - 1), hi: Math.min(nEq(), r + 1), nous };
   return G.prono;
 }
 function etatDesLieux() {
@@ -3766,12 +3791,12 @@ const objIcone = e => e > 0 ? '<span class="pos" style="font-weight:800">✓</sp
 const poidsTag = w => w >= 2 ? '<span class="tag gold">Prioritaire</span>' : '<span class="tag gray">Important</span>';
 function objectifs() {
   const pr = pronostic(), POOL = poolObjectifs();
-  const pp = prioPres(), base = G.D.obj, env0 = G.D.env;
+  const pp = prioPres(), base = Math.max(1, Math.round(G.D.obj * nEq() / 12)), env0 = G.D.env;
   const impos = PRIOS[pp].ks;
   const st = G.objState || (G.objState = { prio: pp, amb: 0 });
   const draw = () => {
     const P = PRIOS[st.prio];
-    const hi = clamp(base + P.band + st.amb, 1, 12), lo = Math.max(1, hi - 2);
+    const hi = clamp(base + P.band + st.amb, 1, nEq()), lo = Math.max(1, hi - 2);
     const fA = d => d < 0 ? 1.25 : d > 0 ? 0.8 : 1, env = env0 * P.env * fA(st.amb);
     const ecart = hi - pr.hi;
     cadre({ titre: G.club.nom, sous: 'Juin · les objectifs', back: etatDesLieux, html: `
@@ -3782,7 +3807,7 @@ function objectifs() {
       <div class="panel"><div class="row between"><b>${P.nom}</b><span class="tag gray">Fixée par le président</span></div><p class="mini" style="margin:4px 0 0">${P.txt}${pp === 'finances' && ratio().r > 0.64 ? ` Les salaires sont déjà à ${mv(budSal().used)} pour un budget de ${mv(budSal().plaf)} : il ne veut pas le dépasser.` : ''} Les deux objectifs plus bas en découlent.</p></div>
       <div class="sh"><h2 class="h2">2. Le classement</h2></div>
       <p class="mini" style="margin:-4px 0 8px">Sa fourchette. Tu peux la discuter : plus d'ambition contre plus d'argent, ou l'inverse.</p>
-      <div class="seg c3">${[[-2, 'Plus haut'], [0, 'Accepter'], [2, 'Plus bas']].map(([d, l]) => `<button class="${st.amb === d ? 'on' : ''}" data-am="${d}">${l}<small>${(h => h <= 1 ? '1er' : `${ord(Math.max(1, h - 2))} à ${ord(h)}`)(clamp(base + P.band + d, 1, 12))} · ${mv(env0 * P.env * fA(d))}</small></button>`).join('')}</div>
+      <div class="seg c3">${[[-2, 'Plus haut'], [0, 'Accepter'], [2, 'Plus bas']].map(([d, l]) => `<button class="${st.amb === d ? 'on' : ''}" data-am="${d}">${l}<small>${(h => h <= 1 ? '1er' : `${ord(Math.max(1, h - 2))} à ${ord(h)}`)(clamp(base + P.band + d, 1, nEq()))} · ${mv(env0 * P.env * fA(d))}</small></button>`).join('')}</div>
       <div class="panel" style="margin-top:8px"><div class="row between"><b>${lo < hi ? `Entre ${ord(lo)} et ${ord(hi)}` : `${ord(hi)} ou mieux`}</b>${st.prio === 'resultats' ? poidsTag(2) : poidsTag(1)}</div>
         <p class="mini" style="margin:4px 0 0">${ecart >= 1 ? 'Ton staff vous voit plus haut : objectif prudent.' : ecart <= -2 ? 'Plus haut que ce que voit ton staff : il faudra recruter fort.' : 'Dans ce que voit ton staff.'} Finir au-dessus de la fourchette rapporte un bonus, en dessous coûte cher.</p></div>
       <div class="sh"><h2 class="h2">3. Ce qu'il attend de toi</h2></div>
@@ -3916,6 +3941,7 @@ function brancher() {
   on('[data-stoprech]', d => { const r = G.recherches.find(x => x.id === +d.stoprech); r.actif = false; G.scouts.forEach(x => { x.cibles = x.cibles.filter(c => c.rid !== r.id); }); hub(); });
   on('[data-ld]', d => ficheListe(+d.ld));
   on('[data-pq]', () => voirPourquoi());
+  on('[data-monde]', () => ficheMonde());
   on('[data-vd]', d => voirVerdict(+d.vd));
   on('[data-reset]', () => confirmerRecommencer());
   if ($('fdc')) $('fdc').onclick = () => ficheContrats();
@@ -4086,7 +4112,8 @@ function ongletSaison() {
     ${G.lastPourquoi ? `<button class="tile hot" data-pq="1"><span class="grow"><span class="lab">Pourquoi ces résultats ?</span><span class="meta">Le détail de ce qui pèse sur ton équipe</span></span><span class="chev">›</span></button>` : ''}
     <div class="panel scroll"><table><tr><th>#</th><th>Club</th><th class="n">J</th><th class="n">Diff</th><th class="n">Pts</th></tr>
     ${cl.map((t, i) => `<tr style="${t.us ? 'color:var(--green);font-weight:800' : ''}${i + 1 === G.obj ? ';border-bottom:2px dashed var(--amber)' : ''}"><td>${i + 1}</td><td>${esc(t.nom)}</td><td class="n">${t.j}</td><td class="n">${t.bp - t.bc > 0 ? '+' : ''}${t.bp - t.bc}</td><td class="n">${t.pts}</td></tr>`).join('')}</table>
-    <p class="mini" style="margin-top:6px">Pointillés : la place visée par le président.</p></div>
+    <p class="mini" style="margin-top:6px">Pointillés : la place visée par le président. ${nEq()} clubs, ${G.nbJ || J_REF} journées.</p></div>
+    ${G.monde ? `<button class="tile" data-monde="1"><span class="grow"><span class="lab">Les autres championnats</span><span class="meta">${MONDE.ORDRE.length} divisions qui jouent en même temps que toi : classements, palmarès, transferts</span></span><span class="chev">›</span></button>` : ''}
     <div class="sh"><h2 class="h2">Mercato : arrivées et départs</h2></div>
     ${mercatoHtml()}
     ${G.squad.some(J => J.buts || J.pd) ? `<div class="sh"><h2 class="h2">Tes décisifs</h2></div><div class="panel lines">${G.squad.filter(J => J.buts || J.pd).sort((a, b) => (b.buts * 2 + b.pd) - (a.buts * 2 + a.pd)).slice(0, 4).map(J => `<div class="e"><span class="fpb ${LGN(J.poste)}" style="min-width:36px">${J.poste}</span><span class="x">${lienJ(J)}</span><span class="mini">${J.buts} but${J.buts > 1 ? 's' : ''} · ${J.pd} passe${J.pd > 1 ? 's' : ''}</span></div>`).join('')}</div>` : ''}
@@ -4368,6 +4395,51 @@ function voirVerdict(i) {
     <div class="stick"><button class="btn" id="ok">Fermer</button></div>`);
   $('ok').onclick = fermer;
 }
+/* ---------- le monde : les autres championnats, le palmarès, les transferts ailleurs ---------- */
+// un joueur du monde n'a pas de fiche : son nom se tire de sa nationalité et de son numéro, toujours le même
+const nomMonde = (id, nat) => { const N = NATS[nat] || NATS.fr; return `${N.pre[(id * 7) % N.pre.length]} ${N.nom[(id * 13 + 5) % N.nom.length]}`; };
+const ligneTransfert = t => `<div class="e"><span class="x">${esc(nomMonde(t.id, t.nat))}<small>${t.age} ans · ${t.poste} · ${esc(t.de)} → <b>${esc(t.vers)}</b></small></span><b style="white-space:nowrap">${mv(t.prix)}</b></div>`;
+function ficheMonde(lg0) {
+  if (!G.monde) return;
+  CUR = () => ficheMonde(lg0);
+  const lg = lg0 || G.D.lg, nous = lg === G.D.lg && !G.mondeBilan;
+  const fin = G.mondeBilan && G.mondeBilan.classements[lg];
+  const T = nous ? classement().map(t => ({ ...t })) : fin ? fin.map(([nom, pts, d]) => ({ nom, pts, j: (fin.length - 1) * 2, bp: d, bc: 0 })) : MONDE.classement(G.monde, lg);
+  const L = MONDE.LIGUES[lg], n = T.length, hist = G.monde.hist.slice().reverse();
+  const zone = i => i < (L.haut ? 2 : 1) ? 'pos' : i >= n - L.desc ? 'neg' : L.barrage && i === n - L.desc - 1 ? 'amb' : '';
+  modal(`<p class="kick" style="margin:0">Le monde · saison ${esc(G.mondeBilan ? G.mondeBilan.lab : MONDE.annee(G.monde))}</p><h2 style="margin-top:2px">${esc(L.nom)}</h2>
+    <div class="row wrap" style="gap:6px;margin:6px 0 10px">${MONDE.ORDRE.map(k => `<button class="chip" data-lgm="${k}" style="min-height:36px;padding:4px 10px;font-size:13px;${k === lg ? 'background:var(--green);color:#102a1f' : ''}">${esc(MONDE.LIGUES[k].nom)}</button>`).join('')}</div>
+    <div class="panel scroll"><table><tr><th>#</th><th>Club</th><th class="n">J</th><th class="n">Diff</th><th class="n">Pts</th></tr>
+    ${T.map((t, i) => `<tr style="${t.us || t.nom === G.club.nom ? 'color:var(--green);font-weight:800' : ''}"><td class="${zone(i)}">${i + 1}</td><td>${esc(t.nom)}</td><td class="n">${t.j}</td><td class="n">${t.bp - t.bc > 0 ? '+' : ''}${t.bp - t.bc}</td><td class="n">${t.pts}</td></tr>`).join('')}</table>
+    <p class="mini" style="margin-top:6px">${n} clubs. En vert : ${L.haut ? 'montée' : 'titre'}${L.barrage ? ' · en ambre : barrage' : ''} · en rouge : descente (${L.desc}).</p></div>
+    ${hist.length ? `<div class="sh"><h2 class="h2" style="font-size:20px">Palmarès</h2></div><div class="panel lines">${hist.slice(0, 10).map(b => `<div class="e"><span class="d">${esc(b.lab)}</span><span class="x">${esc(b.champions[lg])}<small>${b.montees.filter(x => x.vers === L.nom).map(x => '↑ ' + esc(x.nom)).concat(b.descentes.filter(x => x.de === L.nom).map(x => '↓ ' + esc(x.nom))).join(' · ')}</small></span></div>`).join('')}</div>` : ''}
+    ${G.monde.transferts.length ? `<div class="sh"><h2 class="h2" style="font-size:20px">Les gros transferts de l'été</h2></div><div class="panel lines">${G.monde.transferts.slice(0, 8).map(ligneTransfert).join('')}</div>` : ''}
+    <div class="stick"><button class="btn" id="ok">Fermer</button></div>`);
+  $('ok').onclick = fermer;
+  on('#ov [data-lgm]', d => ficheMonde(d.lgm));
+}
+// la fin de la saison, pour tout le monde : montées, descentes, argent, joueurs qui vieillissent, marché
+function mondeFinSaison() {
+  if (!G.monde || G.mondeBilan) return G.mondeBilan;
+  MONDE.imposer(G.monde, G.D.lg, classement());
+  G.mondeBilan = MONDE.finSaison(G.monde);
+  syncLigues();
+  return G.mondeBilan;
+}
+function blocMondeBilan() {
+  const b = mondeFinSaison(); if (!b) return '';
+  const nom = G.club.nom, L = MONDE.LIGUES[G.D.lg];
+  const m = b.montees.find(x => x.nom === nom), d = b.descentes.find(x => x.nom === nom), br = b.barrages.find(x => x.haut === nom || x.bas === nom);
+  const pays = MONDE.ORDRE.filter(k => MONDE.LIGUES[k].pays === L.pays).map(k => MONDE.LIGUES[k].nom);
+  const chez = x => pays.includes(x.vers) || pays.includes(x.de);
+  return `<div class="sh"><h2 class="h2">Le monde continue</h2></div>
+    <div class="panel"><b>${m ? `${esc(G.club.court || nom)} monte en ${esc(m.vers)} !` : d ? `${esc(G.club.court || nom)} descend : ${esc(d.vers)}` : `${esc(G.club.court || nom)} reste en ${esc(L.nom)}`}</b>
+      ${br ? `<p class="mini" style="margin:4px 0 0">Barrage ${esc(br.haut)} – ${esc(br.bas)} : ${esc(br.score)}, ${esc(br.gagnant)} l'emporte.</p>` : ''}
+      <div class="lines" style="margin-top:6px">${b.montees.filter(chez).map(x => `<div class="e"><span class="x"><b class="pos">↑</b> ${esc(x.nom)}<small>${esc(x.de)} → ${esc(x.vers)}</small></span></div>`).join('')}${b.descentes.filter(chez).map(x => `<div class="e"><span class="x"><b class="neg">↓</b> ${esc(x.nom)}<small>${esc(x.de)} → ${esc(x.vers)}</small></span></div>`).join('')}</div></div>
+    <div class="panel"><b>Les champions ${esc(b.lab)}</b><div class="lines" style="margin-top:4px">${MONDE.ORDRE.map(k => `<div class="e"><span class="d" style="min-width:110px">${esc(MONDE.LIGUES[k].nom)}</span><span class="x">${esc(b.champions[k])}</span></div>`).join('')}</div></div>
+    ${G.monde.transferts.length ? `<div class="panel"><b>L'été qui commence : les gros transferts</b><div class="lines" style="margin-top:4px">${G.monde.transferts.slice(0, 5).map(ligneTransfert).join('')}</div></div>` : ''}
+    <button class="tile" data-monde="1"><span class="grow"><span class="lab">Tous les championnats</span><span class="meta">Classements, palmarès, transferts</span></span><span class="chev">›</span></button>`;
+}
 function voirPourquoi(pq) {
   const P = pq || G.lastPourquoi;
   modal(`<h2>Pourquoi ces résultats</h2><p class="mini">${P.pts} points sur ${P.rs.length * 3}</p>
@@ -4529,12 +4601,19 @@ if (!window.__fsBloc) {
   }, true);
 }
 const SAVE_V = 1;
-function packG() { return JSON.stringify({ v: SAVE_V, uid: UID, clubId: G.club.id, g: FS_SAVE.pack(G, new Map([[G.club, 'club'], [G.D, 'D']])) }); }
+// le monde (des milliers de joueurs) part à part, en texte brut : bien plus rapide à sauver et à relire
+function packG() {
+  const W = G.monde; G.monde = null;
+  try { return JSON.stringify({ v: SAVE_V, uid: UID, clubId: G.club.id, g: FS_SAVE.pack(G, new Map([[G.club, 'club'], [G.D, 'D']])), m: W ? JSON.stringify(W) : null }); }
+  finally { G.monde = W; }
+}
 function unpackG(str) {
   const d = JSON.parse(str);
   if (!d || d.v !== SAVE_V) return null;
   const club = CLUBS.find(c => c.id === d.clubId); if (!club) return null;
-  return { g: FS_SAVE.unpack(d.g, { club, D: CDS[club.id] }), uid: d.uid };
+  const g = FS_SAVE.unpack(d.g, { club, D: CDS[club.id] });
+  if (d.m) g.monde = JSON.parse(d.m);
+  return { g, uid: d.uid };
 }
 function sauver() {
   if (!G || QUEUE.length || G.phase === 'debut') return;
@@ -4546,7 +4625,7 @@ const lireSauvegarde = () => FS_SAVE.lire('ds');
 const effacerSauvegarde = () => FS_SAVE.effacer('ds');
 function reprendre(pk) {
   const r = unpackG(pk.s); if (!r) return false;
-  G = r.g; UID = Math.max(UID, r.uid); if (!G.reseau) chargerReseau(); TAB = 'club'; VUE = null; MST = []; CUR = null; QUEUE.length = 0;
+  G = r.g; UID = Math.max(UID, r.uid); if (!G.reseau) chargerReseau(); syncLigues(); TAB = 'club'; VUE = null; MST = []; CUR = null; QUEUE.length = 0;
   hub(); return true;
 }
 function confirmerRecommencer() {
@@ -4579,7 +4658,8 @@ function avancer() {
   for (const rp of G.rapports.filter(r => r.etat === 'avis')) { rp.avis.push(estimer(G.scouts[rp.second], rp.J)); rp.etat = 'neuf'; }
   // 3. les matchs
   composer();
-  for (let i = 0; i < st.j; i++) { jouerJournee(); if (G.journee % 2 === 0) composer(); }
+  for (let i = 0, n = jDe(G.step); i < n; i++) { jouerJournee(); if (G.journee % 2 === 0) composer(); }
+  if (G.monde) MONDE.jouer(G.monde, G.journee / G.nbJ, G.D.lg);
   bougerInteg(st.t === 'mois' ? 3 : 1);
   // 4. le mois qui se termine
   if (st.fin) { tickMois(st.mois); majJauges(); }
@@ -5009,10 +5089,12 @@ function bilan() {
       <p class="mini" style="margin:4px 0 0">${s.conf === s.biais ? 'Tu avais confirmé son biais.' : s.signes[s.biais] ? 'Tu le soupçonnais.' : 'Tu ne l\'avais pas vu.'}${Object.keys(s.faux).length ? ` Fausse piste : ${Object.keys(s.faux).map(k => BIAIS[k].nom.toLowerCase()).join(', ')}.` : ''}</p></div>`; }).join('')}
     ${G.signes.length ? `<div class="sh"><h2 class="h2">Tes recrues</h2></div><div class="panel lines">${G.signes.map(J => `<div class="e"><span class="x">${lienJ(J)}<small>${J.avis && J.avis.length ? J.avis.map(a => `${esc(G.scouts[a.sid].nom.split(' ')[0])} disait ${estTxt(a)}`).join(' · ') : 'sans rapport de scout'} · payé ${mv(J.prix || 0)}</small></span>${pal(J.niv)}</div>`).join('')}</div>` : ''}
     ${ecartes.length ? `<div class="sh"><h2 class="h2">Ceux que tu as écartés</h2></div><div class="panel lines">${ecartes.map(x => `<div class="e"><span class="x">${trouverJ(x.J.id) ? lienJ(x.J) : esc(nomc(x.J))}<small>${(x.avis || []).map(a => `${esc(G.scouts[a.sid].nom.split(' ')[0])} disait ${estTxt(a)}`).join(' · ') || 'sans rapport'}</small></span>${pal(x.J.niv)}</div>`).join('')}</div>` : ''}
-    <p class="mini" style="margin-top:12px">Le prototype s'arrête ici. La vraie version enchaîne les saisons : l'académie et les installations y paient vraiment.</p>
+    ${blocMondeBilan()}
+    <p class="mini" style="margin-top:12px">Le prototype du directeur sportif s'arrête ici pour toi ; le monde, lui, a déjà tourné la page. La vraie version enchaîne les saisons : l'académie et les installations y paient vraiment.</p>
     <button class="ghostlink" data-role-choice="1">Changer de rôle</button>`,
     foot: '<button class="btn" id="re">Rejouer</button>' });
   $('re').onclick = accueil;
+  on('[data-monde]', () => ficheMonde());
 }
 
 window.FS_DS_REPRENDRE = pk => { document.body.classList.add('ds'); return reprendre(pk); };
