@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#101A1D">
-<title>ClubMercato</title>
+<title>Club Mercato</title>
 <script>/* l'ancien site GitHub Pages est fermé : on part vers le jeu en ligne */ if (location.hostname === 'jayjayc501.github.io') location.replace('https://clubmercato.jayjayc501.workers.dev/');</script>
 <link rel="icon" type="image/png" href="icone/icone-192.png">
 <link rel="apple-touch-icon" href="icone/apple-touch-icon.png">
@@ -1971,7 +1971,7 @@ function barre() {
   const top = $('top');
  top.classList.toggle('club', ECR !== 'accueil' && !!BLASON[G && G.club && G.club.id]);
   if (ECR !== 'accueil' && BLASON[G.club.id]) { top.style.setProperty('--k1', BLASON[G.club.id][1]); top.style.setProperty('--k2', BLASON[G.club.id][2]); }
-  if (ECR === 'accueil') top.innerHTML = '<div class="crest" style="--c1:#2f6b55;--c2:#183a31">CM</div><div class="tmain"><b>ClubMercato</b><span>Deux saisons de scout · les mercatos se jouent</span></div>';
+  if (ECR === 'accueil') top.innerHTML = `<span class="cmmini">${window.FS_LOGO ? window.FS_LOGO('') : 'Club Mercato'}</span><button class="back" data-role-choice="1" style="margin-left:auto">Retour</button>`;
   else {
     const bl = BLASON[G.club.id] || ['FS', '#2f6b55', '#183a31'], s = sem(G.d), rest = Math.max(0, G.club.budget - G.euros);
     top.innerHTML = `${PILE.length ? '<button class="back" id="bk">Retour</button>' : `<div class="crest" style="--c1:${bl[1]};--c2:${bl[2]};--ct:${bl[3] || '#fff'}">${bl[0]}</div>`}<div class="tmain"><b>${esc(G.club.court)}</b><span>Saison ${G.saison} · ${fenetre(G.d) ? fenetre(G.d).nom : 'en accéléré'}</span></div><span class="money" title="Ce que le club peut payer au plus pour un joueur"><small>Recrutement</small>${mv(G.club.maxT)}</span><button class="rztop" id="rzTop" title="Recommencer la carrière" aria-label="Recommencer la carrière">↺</button>`;
@@ -4171,7 +4171,7 @@ function tagsJ(J) {
 /* ---------- 1. accueil ---------- */
 function accueil() {
   G = null;
-  cadre({ titre: 'ClubMercato · Directeur sportif', sous: 'Prototype · une saison', html: `
+  cadre({ titre: 'Club Mercato · Directeur sportif', sous: 'Prototype · une saison', html: `
     <p class="kick">Rôle 2</p><h1 class="hd">Construis un club</h1>
     <p class="sub">Tu ne joues pas les matchs et tu ne vois jamais les vrais niveaux. Tu choisis l'entraîneur, le staff, les scouts, les recrues et le budget. L'équipe joue avec ce que tu as construit.</p>
     <div id="reprise"></div>
@@ -5775,6 +5775,7 @@ function choix() {
   });
 }
 window.FS_CHOIX = choix;
+window.FS_LOGO = LOGO;
 window.FS_CONNEXION = () => connexionObligatoire(); // pour les captures et les tests
 document.addEventListener('click', e => { if (e.target.closest('[data-role-choice]')) { e.preventDefault(); choix(); } });
 // Sur le serveur du jeu (Cloudflare), la connexion Google est obligatoire : première page = « Se connecter avec Google ».

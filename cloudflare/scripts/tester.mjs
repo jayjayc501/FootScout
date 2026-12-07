@@ -15,7 +15,7 @@ const avec = (h = {}) => ({ ...h, cookie });
 await etape('le jeu est servi (index.html, monde.js, portraits)', async () => {
   const r = await fetch(`${base}/`);
   assert.equal(r.status, 200);
-  assert.match(await r.text(), /ClubMercato/);
+  assert.match(await r.text(), /Club Mercato/);
   assert.equal((await fetch(`${base}/monde.js`)).status, 200);
   assert.equal((await fetch(`${base}/icone/icone-192.png`)).status, 200);
 });
