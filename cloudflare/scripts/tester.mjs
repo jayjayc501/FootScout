@@ -58,6 +58,26 @@ await etape('« Se connecter avec Google » part vers Google avec le bon retour'
   assert.ok(r.headers.getSetCookie().length > 0, 'cookie d’état posé');
 });
 
+await etape('APK : « Se connecter avec Google » demande un retour vers clubmercato://connecte', async () => {
+  const r = await fetch(`${base}/connexion/google?appli=1`, { redirect: 'manual' });
+  assert.equal(r.status, 302, await r.text());
+  assert.equal(new URL(r.headers.get('location')).hostname, 'accounts.google.com');
+});
+
+await etape('APK : une session reçue par l’appli est posée dans le jeu, une fausse est refusée', async () => {
+  const s = await fetch(`${base}/api/auth/sign-up/email`, { method: 'POST', headers: json, body: JSON.stringify({ email: 'apk@test.fr', password: 'motdepasse-de-test', name: 'Apk' }) });
+  const setCookie = s.headers.getSetCookie().join(', ');
+  const r = await fetch(`${base}/connexion/appli?cookie=${encodeURIComponent(setCookie)}`, { redirect: 'manual' });
+  assert.equal(r.status, 302);
+  assert.equal(r.headers.get('location'), `${base}/`);
+  const c = r.headers.getSetCookie().map((x) => x.split(';')[0]).join('; ');
+  const d = await (await fetch(`${base}/api/etat`, { headers: { cookie: c } })).json();
+  assert.equal(d.connecte.email, 'apk@test.fr');
+  const faux = await fetch(`${base}/connexion/appli?cookie=${encodeURIComponent('better-auth.session_token=faux.faux')}`, { redirect: 'manual' });
+  assert.match(faux.headers.get('location'), /connexion=erreur/);
+  assert.equal(faux.headers.getSetCookie().length, 0);
+});
+
 await etape('/admin sans être connecté renvoie vers la connexion', async () => {
   const r = await fetch(`${base}/admin`, { redirect: 'manual' });
   assert.equal(r.status, 302);

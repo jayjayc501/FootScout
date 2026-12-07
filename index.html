@@ -6,6 +6,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#101A1D">
 <title>ClubMercato</title>
+<script>/* l'ancien site GitHub Pages est fermé : on part vers le jeu en ligne */ if (location.hostname === 'jayjayc501.github.io') location.replace('https://clubmercato.jayjayc501.workers.dev/');</script>
 <link rel="icon" type="image/png" href="icone/icone-192.png">
 <link rel="apple-touch-icon" href="icone/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4814,7 +4815,7 @@ const FS_SAVE = (() => {
   let etat0 = null;
   const etat = (frais) => (!frais && etat0) || (etat0 = (async () => {
     try {
-      if (!/^https?:$/.test(location.protocol) || window.Capacitor) return null;
+      if (!/^https?:$/.test(location.protocol)) return null;
       const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 5000);
       const r = await fetch('/api/etat', { credentials: 'same-origin', cache: 'no-store', signal: ctl.signal });
       clearTimeout(t);
@@ -4837,11 +4838,11 @@ const FS_SAVE = (() => {
     const now = Date.now(); if (dernStat[nom] && now - dernStat[nom] < 30000) return;
     dernStat[nom] = now;
     const e = await etat(); const a = appareil(); if (!e || !a) return;
-    envoyer('/api/stat', { appareil: a, role: nom, club: pk.club || null, lab: pk.lab || null, plateforme: 'web' });
+    envoyer('/api/stat', { appareil: a, role: nom, club: pk.club || null, lab: pk.lab || null, plateforme: window.Capacitor ? 'apk' : 'web' });
   }
   async function erreur(message) {
     const e = await etat(); if (!e) return;
-    envoyer('/api/erreur', { appareil: appareil(), message: String(message || '').slice(0, 400), ecran: ((document.querySelector('#main .hd') || {}).textContent || '').slice(0, 200), version: 'web' });
+    envoyer('/api/erreur', { appareil: appareil(), message: String(message || '').slice(0, 400), ecran: ((document.querySelector('#main .hd') || {}).textContent || '').slice(0, 200), version: window.Capacitor ? 'apk' : 'web' });
   }
   async function ecrireSrv(nom, pk) {
     const e = await etat(); if (!e || !e.connecte) return;
@@ -5501,13 +5502,13 @@ function choix() {
     const z = $('compte'); if (!z || !e || (!e.google && !e.connecte)) return;
     const h = s => String(s || '').replace(/[<>&"]/g, '');
     if (e.connecte) {
-      z.innerHTML = `<div class="panel" style="margin-top:14px"><b>Connecté : ${h(e.connecte.nom || e.connecte.email)}</b><p class="mini" style="margin:6px 0 0">Tes parties sont aussi sauvegardées en ligne : tu les retrouves sur un autre téléphone ou ordinateur en te connectant avec le même compte Google.</p>
+      z.innerHTML = `<div class="panel" style="margin-top:14px"><b>Connecté : ${h(e.connecte.nom || e.connecte.email)}</b><p class="mini" style="margin:6px 0 0">Tes parties sont sauvegardées automatiquement sur ton compte : tu les retrouves sur ton téléphone comme sur ton ordinateur.</p>
         <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sec" id="deco">Se déconnecter</button>${e.admin ? '<a class="btn sec" href="/admin" style="text-decoration:none;display:flex;align-items:center;justify-content:center">Statistiques</a>' : ''}</div></div>`;
       $('deco').onclick = () => window.FS_SAVE.deconnecter().then(() => location.reload());
     } else {
       z.innerHTML = `<div class="panel" style="margin-top:14px"><b>Sauvegarde en ligne (facultatif)</b><p class="mini" style="margin:6px 0 0">Connecte-toi avec Google pour retrouver ta partie sur un autre téléphone ou ordinateur. Sans compte, tout marche pareil : la partie reste sur cet appareil.</p>
         <button class="btn sec" id="cnx" style="margin-top:10px">Se connecter avec Google</button></div>`;
-      $('cnx').onclick = () => { location.href = '/connexion/google'; };
+      $('cnx').onclick = allerVersGoogle;
     }
   });
   document.querySelectorAll('[data-role]').forEach(b => b.onclick = () => (b.dataset.role === 'ds' ? window.FS_DS : window.FS_SCOUT)());
@@ -5536,9 +5537,23 @@ function connexionObligatoire() {
     <p class="sub">Ta carrière est sauvegardée sur ton compte : tu la retrouves sur ton téléphone comme sur ton ordinateur.</p>
     ${erreur ? '<div class="panel" style="margin-top:14px"><b>La connexion n’a pas abouti.</b><p class="mini" style="margin:6px 0 0">Réessaie avec le bouton en bas.</p></div>' : ''}
     <div class="panel" style="margin-top:14px"><b>Deux rôles, un même monde</b><p class="mini" style="margin:6px 0 0">Scout : tu vas voir les joueurs et tu rends tes rapports. Directeur sportif : tu construis le club avec ce que te disent tes scouts.</p></div>`;
-  $('cnx').onclick = () => { location.href = '/connexion/google'; };
+  $('cnx').onclick = allerVersGoogle;
 }
-if (window.FS_SAVE && window.FS_SAVE.etat && /^https?:$/.test(location.protocol) && !window.Capacitor) {
+// APK : Google refuse les connexions dans une appli « WebView ». On ouvre donc Google dans le navigateur du téléphone,
+// qui rend la main à l'appli par clubmercato://connecte?cookie=… ; le jeu pose alors la session (/connexion/appli).
+const PLUG = () => (window.Capacitor && window.Capacitor.Plugins) || {};
+function allerVersGoogle() {
+  const { Browser } = PLUG();
+  if (Browser) Browser.open({ url: location.origin + '/connexion/google?appli=1' });
+  else location.href = '/connexion/google';
+}
+if (PLUG().App) PLUG().App.addListener('appUrlOpen', ({ url }) => {
+  if (!/^clubmercato:/.test(url || '')) return;
+  try { if (PLUG().Browser) PLUG().Browser.close(); } catch (e) { /* déjà fermé */ }
+  let cookie = null; try { cookie = new URL(url).searchParams.get('cookie'); } catch (e) { cookie = null; }
+  location.href = cookie ? '/connexion/appli?cookie=' + encodeURIComponent(cookie) : '/?connexion=erreur';
+});
+if (window.FS_SAVE && window.FS_SAVE.etat && /^https?:$/.test(location.protocol)) {
   $('main').innerHTML = '<p class="sub" style="margin-top:30px">Chargement…</p>';
   window.FS_SAVE.etat().then(e => { if (e && e.google && !e.connecte) connexionObligatoire(); else choix(); }, () => choix());
 } else choix();
