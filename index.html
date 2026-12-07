@@ -729,6 +729,29 @@ button.cj{cursor:pointer}button.cj:active{transform:scale(.99)}
 .feed .e .d{flex:none;min-width:46px;text-align:center;padding:3px 6px;border-radius:10px;font:700 15px var(--cm-ttl);color:#E9FFF2;border:1.5px solid transparent;background:linear-gradient(180deg,rgba(16,44,44,.92),rgba(6,22,24,.95)) padding-box,var(--v3bd) border-box}
 .feed .e .sign{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-weight:800}
 .feed .e .sign.pos{background:linear-gradient(180deg,#9BF59E,#3CC25A);color:#05281a}.feed .e .sign.neg{background:linear-gradient(180deg,#F08A7E,#C0392B);color:#fff}.feed .e .sign.muted{background:rgba(255,255,255,.12);color:#dfe9e5}.feed .e .sign.amb{background:linear-gradient(180deg,#FFE08A,#E8A93E);color:#3a2306}
+.supt{display:flex;align-items:center;gap:14px;margin:0 0 10px}.supt h1{font:700 34px/1 var(--cm-ttl);margin:0}.supt .sw{display:block;height:3px;width:170px;margin-top:8px;border-radius:3px;background:linear-gradient(90deg,#7DEBAE,#C8F56A 60%,transparent);box-shadow:0 0 10px rgba(125,235,174,.7)}
+.chipm{display:inline-flex;align-items:center;height:36px;padding:0 16px;border-radius:12px;font:600 18px var(--cm-ttl);white-space:nowrap;border:1.5px solid transparent;background:linear-gradient(180deg,rgba(16,44,44,.92),rgba(6,22,24,.95)) padding-box,var(--v3bd) border-box}
+.suph{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.supp{width:70px!important;height:70px!important;border-radius:18px!important;font-size:22px;border:2px solid transparent;background:linear-gradient(#173230,#173230) padding-box,linear-gradient(160deg,#FFE7A3,#C8F56A) border-box!important}
+.supp img.ph{object-position:50% 16%;transform:scale(1.24);transform-origin:50% 28%}
+.supn{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.supn b{font:700 22px/1.05 var(--cm-ttl);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.supa{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px;color:var(--soft)}.supl{font-size:13.5px}
+.supc{flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding-left:9px;border-left:1px solid rgba(255,255,255,.2);font:600 14px var(--cm-ttl);max-width:72px;text-align:center;line-height:1.1}
+.flag{font-size:26px;line-height:30px;width:30px;height:30px;border-radius:50%;overflow:hidden;display:grid;place-items:center;box-shadow:0 0 0 1.5px rgba(255,255,255,.4)}
+.pbar .crest{flex:none}
+.pctl{display:flex;align-items:center;gap:8px;margin:6px 0 8px;position:relative;z-index:2}
+.pbtn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:999px;font:700 17px var(--cm-ttl);color:var(--ink);white-space:nowrap;border:1.5px solid transparent;background:linear-gradient(180deg,rgba(16,44,44,.92),rgba(6,22,24,.95)) padding-box,var(--v3bd) border-box}
+.pbtn.sm{padding:0 11px;font-size:20px}.pbtn.on{color:#05281a;background:linear-gradient(180deg,#CFFFE3,#3CC27A) padding-box,linear-gradient(#B9FFD8,#B9FFD8) border-box}
+.pbtn[disabled]{opacity:.5}.pbtn svg{color:#C8F56A}.ppic{font-size:13px;letter-spacing:-2px}
+.pprog{flex:1;height:8px;border-radius:5px;background:rgba(255,255,255,.18);position:relative}
+.pprog i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:5px;background:linear-gradient(90deg,#7DEBAE,#C8F56A);box-shadow:0 0 8px rgba(200,245,106,.6);transition:width .3s}
+.pprog i:after{content:'';position:absolute;right:-9px;top:-5px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.7)}
+@media(max-width:380px){.supc{max-width:58px;font-size:12.5px}.supp{width:60px!important;height:60px!important}.pbtn{padding:0 10px;font-size:15px}}
+.supn b{white-space:normal;overflow:visible;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.obsm{padding:10px 12px!important}.obst{display:flex;align-items:center;gap:10px;font:700 22px var(--cm-ttl);margin:0 0 4px}.obst svg{color:#FFD94A}.obst .tag{margin-left:auto}
+.obsm .lines{background:none!important;border:0!important;box-shadow:none!important;padding:0 0 0 20px;position:relative}
+.obsm .lines:before{content:'';position:absolute;left:6px;top:18px;bottom:18px;width:2px;background:rgba(200,245,106,.45);border-radius:2px}
+.obsm .lines .e{position:relative}.obsm .lines .e:before{content:'';position:absolute;left:-19px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#C8F56A;box-shadow:0 0 6px rgba(200,245,106,.7)}
 </style>
 </head>
 <body>
@@ -800,7 +823,9 @@ button.cj{cursor:pointer}button.cj:active{transform:scale(.99)}
     };
     draw();
   }
-  window.FS_CLUBS = { profil, choix, court };
+  // écusson maison d'un club (ses couleurs, ses initiales) : jamais de vrai logo
+  const ecusson = (nom, h = 30) => { const k = couleurs(String(nom)) || ['#4A5A5C', '#25302F'], ct = clair(k[0]) ? '#132126' : '#fff'; return `<span class="crest" style="--c1:${k[0]};--c2:${k[1]};--ct:${ct};height:${h}px;width:${Math.round(h * 0.9)}px;font-size:${Math.round(h / 3.2)}px" aria-hidden="true">${esc(String(nom).replace(/[^A-Za-zÀ-ÿ ]/g, '').split(' ').filter(w => w.length > 2 && !/^(FC|SC|US|AS|AC|Club|Stade|Racing)$/i.test(w))[0] || String(nom)).slice(0, 3).toUpperCase()}</span>`; };
+  window.FS_CLUBS = { profil, choix, court, ecusson };
 })();
 </script>
 <script>
@@ -2421,6 +2446,7 @@ const ligneNote = n => `<div class="e"><span class="d">${n.lab || n.min + "'"}</
 const ligneMk = (n, i) => ligneNote(n).replace('<div class="e">', `<div class="e mk ${n.marque ? 'on' : ''}" data-mk="${i}" role="button" tabindex="0" aria-pressed="${!!n.marque}">`);
 const marquables = L => L.filter(n => !n.tags || n.tags[0][0] !== 'Score');
 // « US Thionville Lusitanos » → « THI » : le code court du score, comme sur la maquette
+const drapeau = nat => { const k = Object.keys(NATS).find(x => NATS[x] === nat) || ''; if (k === 'en') return '🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}'; return k.length === 2 ? String.fromCodePoint(...[...k.toUpperCase()].map(c => 0x1F1E6 + c.charCodeAt(0) - 65)) : ''; };
 const abrClub = n => esc(String(n).replace(/^((FC|SC|US|AS|SM|RC|AJ|OGC|SCO|ES|EA|CS|CA|SO|USL|AC|Stade|Olympique|Racing|Real|Club|Union|Sporting|Paris)\s+)+/i, '').replace(/[^A-Za-zÀ-ÿ]/g, '').slice(0, 3).toUpperCase() || String(n).slice(0, 3).toUpperCase());
 function marqueur(P, num) {
   const kg = el('g', { id: 'kofi' });
@@ -2721,11 +2747,13 @@ const VUES = {
   },
   match() {
     const e = M.def, K = S.k, D = S;
-    $('main').innerHTML = `<p class="kick" id="kk">${e.video ? 'Montage de son agent · biais possible' : 'Match au stade · ' + esc(e.comp)}</p>
-    ${FS_COM.carteJoueur(K, { cl: 's', nom: esc(K.nom), meta: `${K.age} ans · ${esc(K.club)}`, sous: `<span style="display:block;margin-top:2px">${transfert(K)}</span>` })}
-    <div class="pitch"><div class="pbar">${e.video ? `<span class="pt">Montage vidéo</span>` : `<span class="pt" title="${esc(e.dom)}">${abrClub(e.dom)}</span><strong id="sc" class="psc">0 – 0</strong><span class="pt" title="${esc(e.ext)}">${abrClub(e.ext)}</span>`}<span class="ptm" id="mn">${e.video ? 'séquence 1' : "0'"}</span></div><svg id="pitch" viewBox="0 0 ${PW} ${PH}" role="img" aria-label="Terrain : seul le joueur observé y figure"></svg></div>
+    const pays = String(K.nat.pays).replace(/^(la |le |les |l')/, ''), clubK = (window.FS_CLUBS && FS_CLUBS.ecusson) ? FS_CLUBS.ecusson(K.club, 32) : '';
+    $('main').innerHTML = `<div class="supt"><span><h1>Supervision</h1><span class="sw"></span></span><span class="chipm" id="kk">${e.video ? 'Vidéo' : 'Match ' + (S.vus.length + 1)}</span></div>
+    <div class="suph"><span class="ava cjp supp">${ini(K)}${FS_IMG(K)}</span><span class="supn"><b>${esc(K.nom)}</b><span class="supa"><span>${K.age} ans</span>${FS_COM.posteB(K.poste)}<span class="supl">${esc(NOMPOSTE[K.poste] || '')}</span></span></span><span class="supc">${clubK}<span>${esc(FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(K.club) : K.club)}</span></span><span class="supc"><span class="flag">${drapeau(K.nat)}</span><span>${esc(pays)}</span></span></div>
+    <div class="pitch"><div class="pbar">${e.video ? `<span class="pt">Montage vidéo</span>` : `${FS_CLUBS.ecusson(e.dom, 28)}<span class="pt" title="${esc(e.dom)}">${abrClub(e.dom)}</span><strong id="sc" class="psc">0 – 0</strong><span class="pt" title="${esc(e.ext)}">${abrClub(e.ext)}</span>${FS_CLUBS.ecusson(e.ext, 28)}`}<span class="ptm" id="mn">${e.video ? 'séquence 1' : "0'"}</span></div><svg id="pitch" viewBox="0 0 ${PW} ${PH}" role="img" aria-label="Terrain : seul le joueur observé y figure"></svg>
+      <div class="pctl"><button class="pbtn" id="mpause"><span class="ppic">❚❚</span> <span id="mpl">Pause</span></button><button class="pbtn sm" id="mvite" title="Accélérer">»</button><span class="pprog"><i id="mprog"></i></span><button class="pbtn" id="mtout">${FS_COM.picto('avance', 18)} Tout</button></div></div>
     <div id="rep"></div><div id="inc"></div>
-    ${SH(e.video ? 'Les séquences' : 'Fil du match', '<span class="tag" id="nobs">0 observation</span>')}<div class="lines feed" id="nt"><div class="e"><span class="d">…</span><span class="x muted">En attente de sa première action.</span></div></div>
+    <div class="cmc obsm"><h2 class="obst">${FS_COM.picto('rapport', 26)} ${e.video ? 'Les séquences' : 'Observations en match'}<span class="tag" id="nobs">0 observation</span></h2><div class="lines feed" id="nt"><div class="e"><span class="d">…</span><span class="x muted">En attente de sa première action.</span></div></div></div>
     <svg id="goal" viewBox="0 0 400 118"></svg>`;
     const P = $('pitch'), Gs = $('goal');
     terrain(P); cage(Gs);
@@ -2747,7 +2775,10 @@ const VUES = {
       on('#nt [data-mk]', x => marquer(shown[+x.mk]));
     };
     const marquer = n => { n.marque = !n.marque; if (n.jn) n.jn.marque = n.marque; draw(); };
-    const setPause = p => { paused = p; last = performance.now(); foot([[p ? 'Reprendre' : 'Pause', () => setPause(!paused), 'sec'], [vit > VN ? 'Ralentir' : 'Accélérer', () => { vit = vit > VN ? VN : VA; setPause(paused); }, 'sec'], ['Tout', () => { tout = true; setPause(false); }]]); };
+    const setPause = p => { paused = p; last = performance.now(); foot([]); if ($('mpl')) { $('mpl').textContent = p ? 'Reprendre' : 'Pause'; $('mvite').classList.toggle('on', vit > VN); } };
+    $('mpause').onclick = () => setPause(!paused);
+    $('mvite').onclick = () => { vit = vit > VN ? VN : VA; setPause(paused); };
+    $('mtout').onclick = () => { tout = true; setPause(false); };
     setPause(false);
     const tick = now => {
       if (ECR !== 'match') return;
@@ -2758,6 +2789,7 @@ const VUES = {
       if (!mt && min >= 45) { mt = true; if (!e.video && !tout) { t = 45 / MPS; paused = true; mitemps(); } }
       const cur = mt || min < 45 ? min : 45;
       $('mn').textContent = e.video ? `séquence ${Math.max(1, Math.min(ni, M.notes.length))}/${M.notes.length}` : `${R(cur)}e minute`;
+      if ($('mprog')) $('mprog').style.width = (e.video ? Math.min(ni, M.notes.length) / Math.max(1, M.notes.length) * 100 : cur / 90 * 100) + '%';
       while (ni < M.notes.length && M.notes[ni].min <= cur && (tout || attente <= 0)) {
         const n = M.notes[ni++]; n.apply(); if (n.ti != null) n.w = annot(n); shown.push(n);
         if (n.k) { const r = bouger(placer0, dessiner(n, P, Gs, pos)); if (r) pos = r; }
@@ -2785,7 +2817,9 @@ const VUES = {
       S.journal.push({ e, sc: e.video ? 'résumé' : sd + ' – ' + se, notes: shown.filter(n => n.tags[0][0] !== 'Score').map(n => (n.jn = { min: n.lab || n.min + "'", txt: n.txt, pic: n.pic, k: n.k, ti: n.ti, eclair: n.eclair, marque: n.marque })) });
       if (S.moralSignes >= 2 && !S.moralSu) S.moralSu = 'signes';
       $('mn').textContent = e.video ? 'fin' : 'terminé';
-      $('kk').textContent = e.video ? 'Montage terminé' : 'Match terminé';
+      $('kk').textContent = 'Terminé';
+      if ($('mprog')) $('mprog').style.width = '100%';
+      document.querySelectorAll('.pctl .pbtn').forEach(b => b.disabled = true);
       const rep = shown.filter(n => n.prosp).map(n => n.prosp);
       const dessin = () => { $('rep').innerHTML = rep.length ? `${SH('Joueur repéré')}${rep.map(p => cartePiste(D, p.uid)).join('')}` : ''; brancherPistes(dessin); };
       dessin();
