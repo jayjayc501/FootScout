@@ -479,7 +479,7 @@ body.ds .top{background:linear-gradient(180deg,rgba(6,18,20,.35),rgba(10,26,28,.
 .cmh h1{font-family:var(--cm-ttl);font-size:36px;line-height:1;margin:0;font-weight:700}
 .cmh i{display:block;font-size:21px;color:#dfe9e5;margin-top:2px}
 .cmh .sw{display:block;height:3px;width:80%;margin-top:9px;border-radius:3px;background:linear-gradient(90deg,#6fe0a3,rgba(111,224,163,0));transform:skewX(-20deg)}
-.cmh .dt{margin-left:auto;color:#dfe9e5;font-size:19px;padding-left:12px;border-left:1px solid rgba(255,255,255,.25)}
+.cmh .dt{margin-left:auto;color:#dfe9e5;font-size:19px;padding-left:12px;border-left:1px solid rgba(255,255,255,.25);white-space:nowrap}
 /* cartes de la maquette */
 .cmc{background:var(--cm-card);border:1px solid var(--cm-bord);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 22px rgba(0,0,0,.28);padding:14px 16px;margin-bottom:12px;color:var(--ink)}
 .cmc.hot{border-color:rgba(243,192,119,.6);background:linear-gradient(135deg,rgba(122,92,48,.4) 0%,rgba(18,40,40,.85) 58%);box-shadow:0 0 22px rgba(243,192,119,.14),inset 0 1px 0 rgba(255,255,255,.08)}
@@ -543,6 +543,7 @@ body.ds .top{background:linear-gradient(180deg,rgba(6,18,20,.35),rgba(10,26,28,.
 .tile.role{flex-direction:column;align-items:stretch;padding:0;overflow:hidden;gap:0}
 .tile.role .rimg{display:block;height:148px;background:center 35%/cover;-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent);mask-image:linear-gradient(180deg,#000 70%,transparent)}
 .tile.role .rbody{display:flex;gap:12px;align-items:flex-start;padding:4px 14px 14px}
+@media(max-width:380px){.cmmet{gap:8px;padding:12px 10px}.cmmet .ic svg{width:36px;height:36px}.cmmet span{font-size:16px}.cmmet b{font-size:28px}.cmh h1{font-size:31px}.cmh .ic{width:46px}.cmh .ic svg{width:42px;height:42px}.cmh .dt{font-size:15px;white-space:nowrap}.cmdem b{font-size:21px}.cmc .cmmet b small{display:block}.cmprio .t{font-size:18px!important}.cmrow b{font-size:18px}.cmrow .amb{font-size:18px}.tmain b{font-size:16px}}
 .cand>:not(.ava):not(.grow):not(.cst){grid-column:3;grid-row:1/span 2}
 
 </style>
