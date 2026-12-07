@@ -10,7 +10,7 @@ const PUBLIC = join(ICI, '..', 'public');
 
 rmSync(PUBLIC, { recursive: true, force: true });
 mkdirSync(PUBLIC, { recursive: true });
-for (const f of ['index.html', 'monde.js', 'portraits', 'icone', 'decors']) cpSync(join(RACINE, f), join(PUBLIC, f), { recursive: true });
+for (const f of ['index.html', 'monde.js', 'portraits', 'icone', 'decors', 'polices']) cpSync(join(RACINE, f), join(PUBLIC, f), { recursive: true });
 // pas de page 404 du jeu : une adresse inconnue renvoie un simple texte
 writeFileSync(join(PUBLIC, '404.html'), '<!doctype html><meta charset="utf-8"><title>Club Mercato</title><p>Page introuvable. <a href="/">Retour au jeu</a></p>');
 // fichiers de travail de l'icône : pas besoin en ligne
