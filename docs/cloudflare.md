@@ -16,7 +16,7 @@ Sur Cloudflare seulement, on gagne :
   dans `cloudflare/package.json`. Page d'essai : `/test-connexion`.
 - Base D1 `footscout` : `migrations/0001_comptes.sql` (copie de celle du module) puis `0002_footscout.sql`
   (parties sauvegardées en morceaux, activité, erreurs).
-- Côté jeu (`index.html`, `FS_SAVE`) : le jeu demande `/api/etat`. Sur GitHub Pages, dans l'APK ou en fichier local,
+- Côté jeu (`index.html`, `FS_SAVE`) : le jeu demande `/api/etat`. Sur Cloudflare, la connexion Google est obligatoire (première page « Connecte-toi pour jouer », décidé par Jérome le 07/12). Sur GitHub Pages, dans l'APK ou en fichier local,
   cette adresse n'existe pas et rien ne change. Sinon : panneau « Sauvegarde en ligne » sur l'écran du choix du rôle,
   sauvegarde envoyée au serveur si connecté, la plus récente gagne (appareil ou serveur), statistiques et erreurs envoyées.
 - `.github/workflows/cloudflare.yml` : test de bout en bout à chaque pull request (serveur local) ; mise en ligne à

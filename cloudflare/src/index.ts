@@ -34,7 +34,7 @@ function config(env: Env, origine: string) {
     // L'adresse du serveur est celle par laquelle on arrive : …workers.dev aujourd'hui, le nom de domaine demain.
     urlServeur: origine,
     nomAppli: 'ClubMercato',
-    schemesAppli: ['footscout'],
+    schemesAppli: ['clubmercato'], // l'APK revient par clubmercato://connecte après Google
     methodes: { google: { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET } },
     modeTest: env.MODE_TEST === '1',
   };
@@ -62,10 +62,16 @@ function memeOrigine(requete: Request, origine: string): boolean {
 /** Départ vers Google par une vraie navigation de page (comme la page de test du module, plus fiable sur téléphone). */
 async function versGoogle(connexion: Connexion, requete: Request, origine: string, google: boolean): Promise<Response> {
   if (!google) return new Response('La connexion Google n’est pas encore réglée sur ce serveur.', { status: 503 });
-  const retourDemande = new URL(requete.url).searchParams.get('retour') ?? '/';
+  const params = new URL(requete.url).searchParams;
+  const retourDemande = params.get('retour') ?? '/';
   const retour = /^\/(?!\/)[\w\-./?=&#]*$/.test(retourDemande) ? retourDemande : '/';
+  // APK : Google s'ouvre dans le navigateur du téléphone (Google refuse les connexions dans une appli « WebView ») ;
+  // au retour, le navigateur rend la main à l'appli par clubmercato://connecte?cookie=… (plugin Expo de Better Auth).
+  const appli = params.get('appli') === '1';
   const reponse = await connexion.api.signInSocial({
-    body: { provider: 'google', callbackURL: origine + retour, errorCallbackURL: origine + '/?connexion=erreur' },
+    body: appli
+      ? { provider: 'google', callbackURL: 'clubmercato://connecte', errorCallbackURL: 'clubmercato://connecte?erreur=1' }
+      : { provider: 'google', callbackURL: origine + retour, errorCallbackURL: origine + '/?connexion=erreur' },
     headers: requete.headers,
     asResponse: true,
   });
@@ -73,6 +79,22 @@ async function versGoogle(connexion: Connexion, requete: Request, origine: strin
   if (!reponse.ok || !donnees?.url) return new Response(`Connexion impossible (${reponse.status}).`, { status: 502 });
   const entetes = new Headers({ location: donnees.url, 'cache-control': 'no-store' });
   for (const cookie of reponse.headers.getSetCookie()) entetes.append('set-cookie', cookie);
+  return new Response(null, { status: 302, headers: entetes });
+}
+
+/**
+ * APK : l'appli reçoit la session dans clubmercato://connecte?cookie=…, puis ouvre /connexion/appli?cookie=… dans le jeu.
+ * On vérifie que la session est valide, puis on la pose comme cookie du jeu.
+ */
+async function sessionAppli(connexion: Connexion, requete: Request, origine: string): Promise<Response> {
+  const brut = new URL(requete.url).searchParams.get('cookie') ?? '';
+  const paires = [...brut.matchAll(/((?:__Secure-)?better-auth\.[\w.]+)=([^;,\s]+)/g)].map((m) => [m[1], m[2]] as const);
+  const enTete = paires.map(([n, v]) => `${n}=${v}`).join('; ');
+  const session = enTete ? await lireSession(connexion, new Request(requete.url, { headers: { cookie: enTete } })).catch(() => null) : null;
+  if (!session) return Response.redirect(`${origine}/?connexion=erreur`, 302);
+  const securise = origine.startsWith('https:') ? '; Secure' : '';
+  const entetes = new Headers({ location: `${origine}/`, 'cache-control': 'no-store' });
+  for (const [n, v] of paires) entetes.append('set-cookie', `${n}=${v}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800${securise}`);
   return new Response(null, { status: 302, headers: entetes });
 }
 
@@ -184,6 +206,7 @@ export default {
     if (module) return module;
 
     if (pathname === '/connexion/google') return versGoogle(connexion, requete, origine, google);
+    if (pathname === '/connexion/appli') return sessionAppli(connexion, requete, origine);
 
     const session = await lireSession(connexion, requete).catch(() => null);
     const moi = session?.utilisateur ?? null;

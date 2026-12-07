@@ -1,11 +1,11 @@
-# APK Android de Foot Scout : le site tel quel (index.html), emballé avec Capacitor, fabriqué sur la machine de GitHub.
+# APK Android de ClubMercato : une appli qui ouvre le jeu en ligne (URL_JEU), emballée avec Capacitor, fabriquée sur la machine de GitHub.
 # Seulement à la demande, jamais à chaque fusion : Actions › apk › Run workflow.
 # Pas d'Expo (son offre gratuite limite le nombre de fabrications par mois) : ici, rien d'autre que des minutes d'Actions,
 # gratuites pour un dépôt public.
 # Le résultat est publié comme « release » du dépôt ; le lien fixe vers le dernier APK :
 #   https://github.com/jayjayc501/FootScout/releases/latest/download/FootScout.apk
 # Il est signé toujours avec la même clé (apk/debug.keystore, clé d'essai) : un nouvel APK s'installe par-dessus
-# l'ancien, sans perdre la partie en cours.
+# l'ancien. La partie est sauvegardée automatiquement sur le compte Google (connexion obligatoire, internet nécessaire).
 # Compte environ 5 à 10 minutes.
 name: apk
 
@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 40
     env:
       APP_ID: io.github.jayjayc501.footscout
+      # l'appli ouvre le jeu en ligne (connexion Google obligatoire, sauvegarde automatique sur le compte)
+      URL_JEU: https://clubmercato.jayjayc501.workers.dev
     steps:
       - uses: actions/checkout@v4
 
@@ -47,13 +49,16 @@ jobs:
           mkdir -p ../app/www && cp index.html monde.js ../app/www/ && cp -r portraits icone ../app/www/
           cd ../app
           npm init -y > /dev/null
-          npm install --no-audit --no-fund @capacitor/core@9 @capacitor/cli@9 @capacitor/android@9
+          npm install --no-audit --no-fund @capacitor/core@9 @capacitor/cli@9 @capacitor/android@9 @capacitor/browser@9 @capacitor/app@9
           npx cap init "ClubMercato" "$APP_ID" --web-dir www
           # zone sûre : Capacitor donne la vraie hauteur de la barre d'état (heure, icônes) à la page,
           # dans --safe-area-inset-top ; l'en-tête du jeu se place dessous
-          node -e "const f='capacitor.config.json',c=JSON.parse(require('fs').readFileSync(f));c.plugins=Object.assign(c.plugins||{},{SystemBars:{insetsHandling:'css',style:'DARK'}});require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
+          node -e "const f='capacitor.config.json',c=JSON.parse(require('fs').readFileSync(f));c.plugins=Object.assign(c.plugins||{},{SystemBars:{insetsHandling:'css',style:'DARK'}});c.server={url:process.env.URL_JEU};require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
           cat capacitor.config.json
           npx cap add android
+          # retour de la connexion Google : le navigateur du téléphone rouvre l'appli par clubmercato://connecte
+          node -e "const f='android/app/src/main/AndroidManifest.xml';let m=require('fs').readFileSync(f,'utf8');const i='<intent-filter><action android:name=\"android.intent.action.VIEW\" /><category android:name=\"android.intent.category.DEFAULT\" /><category android:name=\"android.intent.category.BROWSABLE\" /><data android:scheme=\"clubmercato\" /></intent-filter>';const k=m.indexOf('</intent-filter>');if(k<0)process.exit(1);m=m.slice(0,k+16)+i+m.slice(k+16);require('fs').writeFileSync(f,m)"
+          grep -c 'android:scheme="clubmercato"' android/app/src/main/AndroidManifest.xml
           # l'icône de Foot Scout (loupe, ballon, étoile) à la place de celle de Capacitor : icone/fabriquer.mjs la refait depuis icone/icone.svg
           cp -r "$GITHUB_WORKSPACE/icone/android-res/." android/app/src/main/res/
           npx cap sync android
