@@ -813,7 +813,7 @@ button.cj{cursor:pointer}button.cj:active{transform:scale(.99)}
 /* DS : effectif et rapports en lignes façon maquettes 13 et 14 */
 .supt .chip{margin-left:auto}
 .cj.rds .cjr{display:flex}.rdsr{display:flex;align-items:center;gap:8px}.rdsv{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-.cj.rds .cjb{min-width:0;flex:1}.rdsv .cjst{font-size:13px;padding:5px 9px;max-width:118px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cj.rds .cjb{min-width:96px;flex:1}.cj.rds .cjn{white-space:nowrap}.rdsv .cjst{font-size:13px;padding:5px 9px;max-width:118px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cj.hist .cjr .ent{display:flex}
 @media(max-width:380px){.rdsr .crest{display:none}}
 
@@ -5068,7 +5068,7 @@ function ongletRapports() {
   const ligne = rp => { const J = rp.J, a = rp.avis[0], moy = avg(rp.avis.map(x => x.est)), n = rp.avis.length, rc = G.recherches.find(x => x.id === rp.rech);
     const et = { accord: ['Accord', 'ok'], offre: ['Offre envoyée', 'or'], avis: ['Autre avis', 'gr'], signe: ['Signé', 'ok'], refuse: ['Écarté', 'gr'], perdu: ['Perdu', 'rg'] }[rp.etat] || (rp.garde ? ['Au mercato', 'or'] : [a.reco, TON[a.reco] || 'gr']);
     return FS_COM.carteJoueur(J, { cl: 'rds', attrs: `data-rp="${rp.id}"`, nom: esc(FS_COM.nomCourt(J)), meta: `${J.age} ans${n > 1 ? ` · ${n} avis` : ''}`, chev: 1,
-      droite: `<span class="rdsr">${FS_CLUBS.ecusson(J.club, 30)}<span class="rdsv">${pal(moy)}${FS_COM.statut(esc(et[0]), et[1])}</span></span>` }); };
+      droite: `<span class="rdsr"><span class="rdsv">${pal(moy)}${FS_COM.statut(esc(et[0]), et[1])}</span></span>` }); };
   const L = G.rapports.slice().reverse();
   const nv = L.filter(r => r.etat === 'neuf' && !r.garde), suivre = L.filter(r => (r.etat === 'neuf' && r.garde) || ['accord', 'offre', 'avis'].includes(r.etat)), cl = L.filter(r => !nv.includes(r) && !suivre.includes(r));
   const vide = t => `<p class="mini" style="margin:8px 2px">${t}</p>`;
