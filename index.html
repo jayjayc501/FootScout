@@ -3003,7 +3003,7 @@ function nouvelleSaison() {
 function clubScout(p) { BLASON[p.id] = p.bl; return { ...p, prestR: Math.min(0.95, p.prestige + 0.05) }; }
 const FM = () => window.FS_MONDE;
 function mondeAvance(jour) { if (G.monde && G.lgC && !G.mondeBilan) FM().jouer(G.monde, Math.min(1, (jour == null ? G.d : jour) / FIN), null); }
-function rangClub() { if (!G.monde || !G.lgC || G.lgC.startsWith('res-') || !(G.monde.saisons[G.lgC] && G.monde.saisons[G.lgC].j)) return 0; // pas de classement avant la première journée return FM().classement(G.monde, G.lgC).findIndex(x => x.nom === G.club.nom) + 1; }
+function rangClub() { if (!G.monde || !G.lgC || G.lgC.startsWith('res-') || !(G.monde.saisons[G.lgC] && G.monde.saisons[G.lgC].j)) return 0; /* pas de classement avant la première journée */ return FM().classement(G.monde, G.lgC).findIndex(x => x.nom === G.club.nom) + 1; }
 function ficheClassement(lg0) {
   if (!G.monde) return;
   const W = G.monde, lg = lg0 || (G.lgC && !G.lgC.startsWith('res-') ? G.lgC : 'L1'), L = FM().LIGUES[lg];

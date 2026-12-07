@@ -1,4 +1,22 @@
-# Foot Scout
+# Club Mercato
+
+## Refonte Club Mercato (7 décembre)
+
+D'après le cahier des charges validé (le texte prime sur les maquettes) :
+
+- **Étoiles Bronze / Argent / Or** (code commun `FS_COM.etoiles`) : 15 paliers sur une échelle absolue, la même dans tous les clubs,
+  toujours cinq étoiles. Pleine = borne basse de l'estimation, contour = encore possible, grise = hors estimation. Si l'estimation
+  chevauche deux métaux, une petite pastille dit jusqu'où elle peut monter. Plus aucune note chiffrée de niveau à l'écran.
+- **Pictogrammes** recréés en SVG (`FS_COM.picto`), **icône de l'appli** refaite d'après l'icône validée (`icone/`), logo en HTML/SVG.
+- **Scout** : candidats en nombre libre (tous au poste demandé), demande compacte (poste + phrase du DS, titulaire et remplaçant sur une ligne),
+  **rapport de supervision multi-joueurs** : pour chaque joueur, « Mon estimation » (niveau au poste, potentiel s'il a moins de 26 ans),
+  « Ma recommandation » (Coup de cœur, À recruter, À suivre, À écarter) et l'horizon (Renfort immédiat, Pari sur l'avenir) ;
+  le club tente les joueurs recommandés dans l'ordre. Terrain de supervision redessiné (même fonctionnement), entretien avec l'interlocuteur,
+  **historique des joueurs** toutes saisons, **réussites et regrets**.
+- **Directeur sportif** : menu Bureau / Club / Mercato (recherches et rapports) / Saison, bureau avec philosophie et deux budgets,
+  aucun classement avant la première journée, faits marquants au bilan.
+- **Accueil** : écran de connexion (globe, bouton Google seul) puis « Mes sauvegardes » (reprise d'un toucher, suppression dans ⋮ avec confirmation).
+
 
 
 Document de conception complet : [docs/conception.md](docs/conception.md).
