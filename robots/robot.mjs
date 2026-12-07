@@ -226,7 +226,7 @@ async function main() {
   const suivante = () => { if (REJOUER) { if (n++) return null; const [role, strat, g] = REJOUER.split(':'); return { role, strat, graine: +g }; }
     if (n >= PARTIES || fini()) return null; const i = n++; return { role: ROLES[i % 2], strat: STRATS[Math.floor(i / 2) % STRATS.length], graine: GRAINE + i }; };
   async function ouvrier() {
-    const ctx = await browser.newContext({ viewport: CAPTURES ? { width: 390, height: 844 } : { width: 400, height: 860 } });
+    const ctx = await browser.newContext({ viewport: CAPTURES ? { width: 412, height: 892 } : { width: 400, height: 860 }, deviceScaleFactor: CAPTURES && process.env.DSF ? +process.env.DSF : 1 });
     await ctx.route(/^https?:/, rt => rt.abort()); // jamais de réseau : ni polices, ni sauvegarde en ligne
     for (let p; (p = suivante());) {
       const res = await jouer(ctx, p.role, p.strat, p.graine);
