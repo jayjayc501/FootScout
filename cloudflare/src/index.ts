@@ -20,7 +20,9 @@ export type Env = {
   MODE_TEST?: string;
 };
 
-const NOMS_PARTIE = new Set(['scout', 'ds', 'reseau']);
+// « scout », « ds », « reseau » (anciens noms) ou une carrière parmi d'autres : « scout-xxxx », « ds-xxxx ».
+const NOM_PARTIE = /^(?:reseau|(?:scout|ds)(?:-[a-z0-9]{1,12})?)$/;
+const PARTIES_MAX = 30;
 const MORCEAU = 900_000; // caractères par ligne D1 (une ligne est limitée à 2 Mo)
 const TAILLE_MAX = 20_000_000; // une sauvegarde compressée fait bien moins
 
@@ -131,6 +133,10 @@ async function partie(requete: Request, env: Env, userId: string, nom: string): 
       .bind(userId, nom)
       .first<{ at: number }>();
     if (actuelle && actuelle.at > corps.at) return json({ ok: false, plusRecente: actuelle.at }, 409);
+    if (!actuelle) {
+      const nb = await env.DB.prepare('select count(*) as n from "partie" where "userId" = ?').bind(userId).first<{ n: number }>();
+      if (nb && nb.n >= PARTIES_MAX) return json({ erreur: 'trop de parties' }, 409);
+    }
 
     const s = corps.s;
     const n = Math.max(1, Math.ceil(s.length / MORCEAU));
@@ -222,9 +228,17 @@ export default {
 
     if (requete.method !== 'GET' && !memeOrigine(requete, origine)) return json({ erreur: 'origine' }, 403);
 
-    const m = pathname.match(/^\/api\/partie\/([a-z]+)$/);
+    if (pathname === '/api/parties' && requete.method === 'GET') {
+      if (!moi) return json({ erreur: 'pas connecté' }, 401);
+      const { results } = await env.DB.prepare('select "nom", "at", "club", "lab" from "partie" where "userId" = ? order by "at" desc')
+        .bind(moi.id)
+        .all<{ nom: string; at: number; club: string | null; lab: string | null }>();
+      return json({ parties: results.filter((p) => p.nom !== 'reseau') });
+    }
+
+    const m = pathname.match(/^\/api\/partie\/([a-z0-9-]+)$/);
     if (m) {
-      if (!NOMS_PARTIE.has(m[1])) return json({ erreur: 'partie inconnue' }, 404);
+      if (!NOM_PARTIE.test(m[1])) return json({ erreur: 'partie inconnue' }, 404);
       if (!moi) return json({ erreur: 'pas connecté' }, 401);
       return partie(requete, env, moi.id, m[1]);
     }

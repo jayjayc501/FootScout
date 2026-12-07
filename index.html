@@ -2106,14 +2106,6 @@ const VUES = {
     <div id="choixClub"></div>
     <button class="ghostlink" data-role-choice="1">Changer de rôle</button>`;
     if (window.FS_CLUBS) FS_CLUBS.choix($('choixClub'), { meta: p => `<span class="meta">${esc(p.div)} · titulaires ${FS_COM.etoiles(p.T0, null, { taille: 'p' })}</span><span class="meta">Ta zone : <b>${esc(zoneTxt(p))}</b></span><span class="meta">Recrutement : jusqu'à <b>${mv(p.maxT)}</b> par joueur</span>`, choisir: p => commencer(clubScout(p)) });
-    const jeton = {}; VUES.jeton = jeton;
-    if (window.FS_SAVE) window.FS_SAVE.lire('scout').then(pk => {
-      if (!pk || ECR !== 'accueil' || VUES.jeton !== jeton) return;
-      const z = document.createElement('div');
-      z.innerHTML = `<div class="sh"><h2 class="h2">Ta carrière en cours</h2></div><button class="tile hot" id="rep"><span class="grow"><span class="lab">Reprendre avec ${esc(pk.club || 'ton club')}</span><span class="meta">${esc(pk.lab || '')} · sauvegardée ${esc(window.FS_SAVE.quand(pk.at))}</span></span></button><p class="mini">Choisir un club ci-dessous lance une nouvelle carrière, qui remplacera celle-ci.</p>`;
-      const pan = $('main').querySelector('.panel'); if (pan) pan.before(z); else $('main').prepend(z);
-      $('rep').onclick = () => { if (!reprendreScout(pk)) z.innerHTML = '<p class="mini neg">Cette sauvegarde ne se lit plus avec cette version du prototype.</p>'; };
-    });
   },
   arrivees() {
     const L = G.dossiers.filter(D => D.statut === 'nouveau' || (D.statut === 'ouvert' && !D.vuArr)), D = L[0];
@@ -4174,17 +4166,10 @@ function accueil() {
   cadre({ titre: 'Club Mercato · Directeur sportif', sous: 'Prototype · une saison', html: `
     <p class="kick">Rôle 2</p><h1 class="hd">Construis un club</h1>
     <p class="sub">Tu ne joues pas les matchs et tu ne vois jamais les vrais niveaux. Tu choisis l'entraîneur, le staff, les scouts, les recrues et le budget. L'équipe joue avec ce que tu as construit.</p>
-    <div id="reprise"></div>
     <div class="sh"><h2 class="h2">Choisis ton club</h2></div>
     <div id="choixClub"></div>
     <button class="ghostlink" data-role-choice="1">Changer de rôle</button>` });
   if (window.FS_CLUBS) FS_CLUBS.choix($('choixClub'), { meta: p => `<span class="meta">${esc(p.div)} · titulaires ${FS_COM.etoiles(p.T0, null, { taille: 'p' })}</span><span class="meta">Revenus ${mv(p.rev)} par an · transferts <b>${mv(p.maxT)}</b></span><span class="meta">Objectif : ${p.obj}e place · ${esc(MODELES[p.modele].nom)}</span>`, choisir: p => { nouvellePartie(clubDS(p)); president(); } });
-  const jeton = {}; accueil.jeton = jeton;
-  lireSauvegarde().then(pk => {
-    if (!pk || G || accueil.jeton !== jeton || !$('reprise')) return;
-    $('reprise').innerHTML = `<div class="sh"><h2 class="h2">Ta partie en cours</h2></div><button class="tile hot" id="rep"><span class="grow"><span class="lab">Reprendre avec ${esc(pk.club || 'ton club')}</span><span class="meta">${esc(pk.lab || '')} · sauvegardée ${esc(FS_SAVE.quand(pk.at))}</span></span></button><p class="mini">Choisir un club ci-dessous lance une nouvelle partie, qui remplacera celle-ci.</p>`;
-    $('rep').onclick = () => { if (!reprendre(pk)) { $('reprise').innerHTML = '<p class="mini neg">Cette sauvegarde ne se lit plus avec cette version du prototype.</p>'; } };
-  });
 }
 
 /* ---------- 2. prise de fonction ---------- */
@@ -4982,7 +4967,8 @@ const QUEUE = [];
 /* ---------- sauvegarde de la partie ---------- */
 // Une partie est un graphe : un même joueur est dans l'effectif, le onze, les rapports, les listes.
 // On numérote chaque objet à sa première rencontre, puis on écrit une référence.
-// Bibliothèque commune aux deux rôles (window.FS_SAVE), un emplacement par rôle.
+// Bibliothèque commune aux deux rôles (window.FS_SAVE). Plusieurs carrières en parallèle : chaque partie a son emplacement
+// (« scout-xxxx », « ds-xxxx » ; « scout » et « ds » = anciennes sauvegardes, toujours lues). slot(rôle) = la partie en cours.
 const FS_SAVE = (() => {
   function pack(root, spec) {
     const ids = new Map(); let n = 0;
@@ -5039,6 +5025,13 @@ const FS_SAVE = (() => {
     return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   }
   const PART = 180000, V = 1, file = {};
+  const RX = /^(scout|ds)(-[a-z0-9]{1,12})?$/, roleDe = nom => (RX.exec(nom) || [])[1] || null;
+  const slots = { scout: 'scout', ds: 'ds' };
+  const slot = role => slots[role] || role;
+  const cible = nom => (nom === 'scout' || nom === 'ds') ? slot(nom) : nom;
+  // nouvelle carrière : un emplacement neuf, l'ancienne partie reste dans « Mes sauvegardes »
+  const nouveau = role => (slots[role] = role + '-' + (Date.now().toString(36) + Math.random().toString(36).slice(2, 5)).slice(-12));
+  const choisir = (role, nom) => { if (roleDe(nom) === role) slots[role] = nom; };
   // serveur Cloudflare du jeu (s'il existe à cette adresse) : connexion Google facultative, sauvegarde en ligne, statistiques.
   // Sur GitHub Pages, dans l'APK ou en fichier local, /api/etat n'existe pas : rien ne change, tout reste sur l'appareil.
   let etat0 = null;
@@ -5063,7 +5056,7 @@ const FS_SAVE = (() => {
   const envoyer = (adr, corps) => fetch(adr, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corps), keepalive: true }).catch(() => null);
   const dernStat = {};
   async function stat(nom, pk) {
-    if (nom !== 'scout' && nom !== 'ds') return;
+    nom = roleDe(nom); if (!nom) return;
     const now = Date.now(); if (dernStat[nom] && now - dernStat[nom] < 30000) return;
     dernStat[nom] = now;
     const e = await etat(); const a = appareil(); if (!e || !a) return;
@@ -5095,8 +5088,9 @@ const FS_SAVE = (() => {
   }
   // pk = { s: texte, club, lab } ; une écriture à la fois, seule la plus récente en attente
   function sauver(nom, pk) {
+    nom = cible(nom);
     pk.at = Date.now();
-    try { localStorage.setItem('footscout-' + nom + '-partie', JSON.stringify(pk)); } catch (e) { /* pas de stockage local ici */ }
+    try { localStorage.setItem('footscout-' + nom + '-partie', JSON.stringify(pk)); localStorage.setItem('footscout-' + nom + '-meta', JSON.stringify({ at: pk.at, club: pk.club, lab: pk.lab })); } catch (e) { /* pas de stockage local ici */ }
     stat(nom, pk);
     const f = file[nom] || (file[nom] = { en: null, suiv: null });
     f.suiv = pk;
@@ -5107,6 +5101,7 @@ const FS_SAVE = (() => {
     })();
   }
   async function lire(nom) {
+    nom = cible(nom);
     let loc = null;
     try { const t = localStorage.getItem('footscout-' + nom + '-partie'); if (t) loc = JSON.parse(t); } catch (e) { loc = null; }
     let dist = null;
@@ -5130,17 +5125,41 @@ const FS_SAVE = (() => {
     return meilleure;
   }
   async function effacer(nom) {
+    nom = cible(nom);
     const f = file[nom]; if (f) f.suiv = null;
-    try { localStorage.removeItem('footscout-' + nom + '-partie'); } catch (e) { /* rien */ }
+    try { localStorage.removeItem('footscout-' + nom + '-partie'); localStorage.removeItem('footscout-' + nom + '-meta'); } catch (e) { /* rien */ }
     try { if (f && f.en) await f.en; const c = await col(); if (c) await c.doc(nom + '-partie').delete(); } catch (e) { /* rien */ }
     try { const e = await etat(); if (e && e.connecte) await fetch('/api/partie/' + nom, { method: 'DELETE', credentials: 'same-origin' }); } catch (e) { /* rien */ }
+  }
+  // toutes les carrières (cet appareil + le compte), sans leur contenu : { nom, role, at, club, lab }, la plus récente d'abord
+  async function liste() {
+    const vu = new Map();
+    const ajoute = (nom, m) => { if (!m || !roleDe(nom)) return; const x = vu.get(nom); if (!x || m.at > x.at) vu.set(nom, { nom, role: roleDe(nom), at: m.at, club: m.club, lab: m.lab }); };
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i), r = /^footscout-(.+)-partie$/.exec(k || ''); if (!r || !roleDe(r[1])) continue;
+        let m = null; try { m = JSON.parse(localStorage.getItem('footscout-' + r[1] + '-meta')); } catch (e) { m = null; }
+        if (!m) try { const pk = JSON.parse(localStorage.getItem(k)); m = pk && { at: pk.at, club: pk.club, lab: pk.lab }; } catch (e) { m = null; }
+        ajoute(r[1], m);
+      }
+    } catch (e) { /* pas de stockage local */ }
+    try {
+      const e = await etat();
+      if (e && e.connecte) {
+        const r = await Promise.race([fetch('/api/parties', { credentials: 'same-origin', cache: 'no-store' }), new Promise(ok => setTimeout(() => ok(null), 10000))]);
+        if (r && r.ok) for (const p of ((await r.json()).parties || [])) ajoute(p.nom, p);
+      }
+    } catch (e) { /* hors ligne : celles de l'appareil suffisent */ }
+    // l'ancienne base de l'artifact (prototype) ne connaît que « scout » et « ds »
+    for (const n of ['scout', 'ds']) if (!vu.has(n)) { try { const c = await Promise.race([col(), new Promise(r => setTimeout(() => r(null), 3000))]); if (c) { const m = await c.doc(n + '-partie').get(); if (m.exists) ajoute(n, m.data()); } } catch (e) { /* rien */ } }
+    return [...vu.values()].sort((a, b) => b.at - a.at);
   }
   async function deconnecter() {
     try { await fetch('/api/auth/sign-out', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}' }); } catch (e) { /* rien */ }
     etat0 = null;
   }
   const quand = at => new Date(at).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-  return { pack, unpack, sauver, lire, effacer, quand, etat, erreur, deconnecter };
+  return { pack, unpack, sauver, lire, effacer, liste, slot, nouveau, choisir, quand, etat, erreur, deconnecter };
 })();
 window.FS_SAVE = FS_SAVE;
 // si le prototype plante, on le dit à l'écran au lieu de rester bloqué sans rien voir
@@ -5742,28 +5761,41 @@ function choixRole(retour) {
       <span class="meta">Tu construis le club : objectifs fixés avec le président, entraîneur et son plan de jeu, scouts, transferts, budget. Tu ne vois jamais les vrais niveaux : seulement ce que te disent tes scouts.</span></span><span class="chev">›</span></button>
     <div class="panel" style="margin-top:14px"><b>Les étoiles</b><p class="mini" style="margin:6px 0 8px">Bronze, puis Argent, puis Or : la même échelle dans tous les clubs. Étoiles pleines : le niveau au moins atteint ; à contour : encore possible ; grises : hors estimation.</p>
       <div class="row wrap" style="gap:10px">${FS_COM.etoiles(56, 61)}${FS_COM.etoiles(72, 72)}${FS_COM.etoiles(85, 90)}</div></div>`;
-  document.querySelectorAll('[data-role]').forEach(b => b.onclick = () => (b.dataset.role === 'ds' ? window.FS_DS : window.FS_SCOUT)());
+  document.querySelectorAll('[data-role]').forEach(b => b.onclick = () => { if (window.FS_SAVE && window.FS_SAVE.nouveau) window.FS_SAVE.nouveau(b.dataset.role); (b.dataset.role === 'ds' ? window.FS_DS : window.FS_SCOUT)(); });
 }
-// « Mon compte / Mes sauvegardes » : les carrières en cours, à reprendre d'un toucher ; un seul bouton « Nouvelle partie »
+// « Mon compte / Mes sauvegardes » : toutes les carrières en cours (plusieurs par métier), à reprendre d'un toucher ; un seul bouton « Nouvelle partie »
 function choix() {
   choixRole(false);
   if (!window.FS_SAVE) return;
   const z0 = $('main').innerHTML;
-  Promise.all([['ds', 'Directeur sportif'], ['scout', 'Recruteur']].map(([n, m]) => window.FS_SAVE.lire(n).then(pk => pk && { n, m, pk }, () => null)).concat([window.FS_SAVE.etat ? window.FS_SAVE.etat().catch(() => null) : Promise.resolve(null)])).then(r => {
-    const e = r.pop(), parts = r.filter(Boolean);
+  const METIER = { ds: 'Directeur sportif', scout: 'Recruteur' };
+  Promise.all([window.FS_SAVE.liste().catch(() => []), window.FS_SAVE.etat ? window.FS_SAVE.etat().catch(() => null) : Promise.resolve(null)]).then(([L, e]) => {
+    const parts = L.map(pk => ({ n: pk.nom, r: pk.role, m: METIER[pk.role], pk }));
     if ($('main').innerHTML !== z0 || (!parts.length && !(e && e.connecte))) return; // l'écran a changé, ou rien à montrer
     $('top').innerHTML = `<span class="cmmini">${LOGO('')}</span>`;
     $('main').innerHTML = `<p class="kick">Mon compte</p><h1 class="hd">Mes sauvegardes</h1>
       ${e && e.connecte ? `<div class="acct"><span class="ava s">${FS_COM.picto('profil', 22)}</span><span class="grow"><b>${h(e.connecte.nom || e.connecte.email)}</b><span class="mini">${h(e.connecte.email || '')}</span></span><button class="chip ghost" id="deco">Se déconnecter</button></div>
         <p class="mini" style="margin:4px 2px 12px">Sauvegarde automatique sur ton compte.</p>` : `<p class="mini" style="margin:0 2px 12px">Sauvegardes sur cet appareil${e && e.google ? ' (pas encore connecté)' : ''}.</p>`}
-      ${parts.length ? parts.map(x => `<div class="savec"><button class="savem" data-rep="${x.n}"><span class="ava">${FS_COM.picto(x.n === 'ds' ? 'president' : 'jumelles', 24)}</span><span class="grow"><b>${h(x.pk.club || 'Ma carrière')}</b><span class="mini">${x.m} · ${h(x.pk.lab || '')}</span><span class="mini">Sauvegardée ${h(window.FS_SAVE.quand(x.pk.at))}</span></span></button><button class="chip ghost xs" data-menu="${x.n}" aria-label="Options de la partie">${FS_COM.picto('menu', 20)}</button></div>`).join('')
+      ${parts.length ? parts.map(x => `<div class="savec"><button class="savem" data-rep="${x.n}"><span class="ava">${FS_COM.picto(x.r === 'ds' ? 'president' : 'jumelles', 24)}</span><span class="grow"><b>${h(x.pk.club || 'Ma carrière')}</b><span class="mini">${x.m} · ${h(x.pk.lab || '')}</span><span class="mini">Sauvegardée ${h(window.FS_SAVE.quand(x.pk.at))}</span></span></button><button class="chip ghost xs" data-menu="${x.n}" aria-label="Options de la partie">${FS_COM.picto('menu', 20)}</button></div>`).join('')
         : '<div class="panel"><p class="mini" style="margin:0">Aucune carrière en cours. Lance une nouvelle partie.</p></div>'}
-      <p class="mini" style="margin-top:10px">Une carrière en cours par métier : une nouvelle partie du même métier remplace l'ancienne.</p>
+      <p class="mini" style="margin-top:10px">Tu peux mener plusieurs carrières en parallèle, dans les deux métiers : une nouvelle partie ne remplace jamais les autres.</p>
       ${e && e.admin ? '<a class="btn sec" href="/admin" style="text-decoration:none;display:flex;align-items:center;justify-content:center;margin-top:10px">Statistiques</a>' : ''}`;
     $('foot').innerHTML = '<button class="btn" id="np">Nouvelle partie</button>';
     $('np').onclick = () => choixRole(true);
     if ($('deco')) $('deco').onclick = () => window.FS_SAVE.deconnecter().then(() => location.reload());
-    document.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => { const x = parts.find(p => p.n === b.dataset.rep); const ok = x.n === 'ds' ? window.FS_DS_REPRENDRE(x.pk) : window.FS_SCOUT_REPRENDRE(x.pk); if (!ok) b.querySelector('.grow').insertAdjacentHTML('beforeend', '<span class="mini neg">Cette sauvegarde ne se lit plus avec cette version.</span>'); });
+    const illisible = b => b.querySelector('.grow').insertAdjacentHTML('beforeend', '<span class="mini neg">Cette sauvegarde ne se lit plus avec cette version.</span>');
+    document.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => {
+      if (b.dataset.lit) return; b.dataset.lit = '1';
+      const x = parts.find(p => p.n === b.dataset.rep);
+      b.querySelector('.grow').insertAdjacentHTML('beforeend', '<span class="mini lit">Chargement…</span>');
+      window.FS_SAVE.lire(x.n).then(pk => {
+        const l = b.querySelector('.lit'); if (l) l.remove(); delete b.dataset.lit;
+        if (!pk) return illisible(b);
+        window.FS_SAVE.choisir(x.r, x.n);
+        const ok = x.r === 'ds' ? window.FS_DS_REPRENDRE(pk) : window.FS_SCOUT_REPRENDRE(pk);
+        if (!ok) illisible(b);
+      }, () => { delete b.dataset.lit; illisible(b); });
+    });
     document.querySelectorAll('[data-menu]').forEach(b => b.onclick = () => {
       const x = parts.find(p => p.n === b.dataset.menu);
       $('ov').innerHTML = `<div class="ov" id="ovb"><div class="modal"><h2>${h(x.pk.club || 'Ma carrière')}</h2><p>${x.m} · ${h(x.pk.lab || '')}</p><div class="row"><button class="btn sec" id="mno">Fermer</button><button class="btn danger" id="msup">Supprimer…</button></div></div></div>`;

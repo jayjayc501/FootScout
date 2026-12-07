@@ -97,7 +97,7 @@ function agir([i, x]) {
 
 // Lit la sauvegarde du rôle et vérifie que l'état du jeu est possible.
 function verifierEtat(role) {
-  const pk = (() => { try { return JSON.parse(localStorage.getItem('footscout-' + role + '-partie')); } catch (e) { return null; } })();
+  const pk = (() => { try { return JSON.parse(localStorage.getItem('footscout-' + (window.FS_SAVE.slot ? window.FS_SAVE.slot(role) : role) + '-partie')); } catch (e) { return null; } })();
   if (!pk || !pk.s) return { ok: true, avance: null };
   const pb = [];
   if (/"\$n"/.test(pk.s)) pb.push('un nombre impossible (NaN ou infini) dans la sauvegarde');
@@ -183,6 +183,16 @@ async function jouer(ctx, role, strat, graine) {
       }
     }
     if (!res.fin && !res.problemes.length) probleme('partie coincée', `pas finie après ${MAX_ACTIONS} actions (étape « ${res.etape || 'début'} »)`);
+    // reprise depuis « Mes sauvegardes » : la carrière de ce robot doit se rouvrir (plusieurs sauvegardes en parallèle)
+    const slot = await page.evaluate(rl => window.FS_SAVE.slot(rl), role);
+    if (await page.evaluate(s => !!localStorage.getItem('footscout-' + s + '-partie'), slot)) {
+      await page.evaluate(() => window.FS_CHOIX()); await page.clock.runFor(1500);
+      const vu = await page.evaluate(s => { const b = document.querySelector(`[data-rep="${s}"]`); if (b) b.click(); return !!b; }, slot);
+      await page.clock.runFor(2000);
+      const apres = await page.evaluate(() => ({ neg: /ne se lit plus/.test(document.getElementById('main').textContent), liste: /Mes sauvegardes/.test(document.getElementById('main').textContent) }));
+      if (!vu) probleme('reprise', `la partie « ${slot} » n'apparaît pas dans « Mes sauvegardes »`);
+      else if (apres.neg || apres.liste) probleme('reprise', `la partie « ${slot} » ne se rouvre pas depuis « Mes sauvegardes »`);
+    }
   } catch (e) { probleme('erreur du robot', String(e.message || e).slice(0, 200)); }
   await page.close();
   return res;
