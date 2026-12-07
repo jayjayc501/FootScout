@@ -752,6 +752,8 @@ button.cj{cursor:pointer}button.cj:active{transform:scale(.99)}
 .obsm .lines{background:none!important;border:0!important;box-shadow:none!important;padding:0 0 0 20px;position:relative}
 .obsm .lines:before{content:'';position:absolute;left:6px;top:18px;bottom:18px;width:2px;background:rgba(200,245,106,.45);border-radius:2px}
 .obsm .lines .e{position:relative}.obsm .lines .e:before{content:'';position:absolute;left:-19px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#C8F56A;box-shadow:0 0 6px rgba(200,245,106,.7)}
+.mkb{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:17px;color:#FFD94A;border:1.5px solid rgba(255,217,74,.45);margin-left:2px}.e.mk.on .mkb{background:linear-gradient(180deg,#FFE7A3,#E8A93E);color:#3a2306;border-color:#FFE7A3}
+.obsm .lines .e:first-child{animation:cmIn .3s ease-out both}
 </style>
 </head>
 <body>
@@ -2443,7 +2445,7 @@ function joursHtml() {
 const sigNote = n => n.ti != null ? (n.ti >= 2 ? '<span class="sign pos">+</span>' : n.ti === 0 ? '<span class="sign neg">−</span>' : '<span class="sign muted">=</span>') : n.trait || (n.tags && n.tags[0][1] === 'amb') ? '<span class="sign amb">?</span>' : n.prosp ? `<span class="sign">${icon('eye', 18)}</span>` : '<span class="sign"></span>';
 const ligneNote = n => `<div class="e"><span class="d">${n.lab || n.min + "'"}</span><span class="x">${n.marque ? '<b class="amb">★</b> ' : ''}${esc(n.txt)}</span>${sigNote(n)}</div>`;
 // un toucher sur une action la marque comme moment marquant : elle ira dans le rapport
-const ligneMk = (n, i) => ligneNote(n).replace('<div class="e">', `<div class="e mk ${n.marque ? 'on' : ''}" data-mk="${i}" role="button" tabindex="0" aria-pressed="${!!n.marque}">`);
+const ligneMk = (n, i) => ligneNote(n).replace('<div class="e">', `<div class="e mk ${n.marque ? 'on' : ''}" data-mk="${i}" role="button" tabindex="0" aria-pressed="${!!n.marque}" title="Toucher pour garder ce moment pour le rapport">`).replace(/<\/div>$/, `<span class="mkb" aria-hidden="true">${n.marque ? '★' : '☆'}</span></div>`);
 const marquables = L => L.filter(n => !n.tags || n.tags[0][0] !== 'Score');
 // « US Thionville Lusitanos » → « THI » : le code court du score, comme sur la maquette
 const drapeau = nat => { const k = Object.keys(NATS).find(x => NATS[x] === nat) || ''; if (k === 'en') return '🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}'; return k.length === 2 ? String.fromCodePoint(...[...k.toUpperCase()].map(c => 0x1F1E6 + c.charCodeAt(0) - 65)) : ''; };
@@ -2769,8 +2771,8 @@ const VUES = {
       const obs = shown.filter(n => n.tags[0][0] !== 'Score'), n = shown[shown.length - 1];
       $('nobs').textContent = plur(obs.length, 'observation');
       const mkOk = n && n.tags && n.tags[0][0] !== 'Score';
-      if (n) $('inc').innerHTML = `<div class="inc"><span class="w">${n.lab || n.min + "'"} · à l'instant</span><h3>${esc(cap(n.txt))}</h3>${mkOk ? `<div class="row between" style="gap:8px;align-items:center;flex-wrap:nowrap"><div class="labels" style="margin:0">${n.tags.map(t => `<span>${t[1] === 'pos' ? '+ ' : t[1] === 'neg' ? '− ' : ''}${esc(t[0])}</span>`).join('')}</div><button class="chip ${n.marque ? 'on' : 'ghost'}" id="mk" title="Marquer ce moment" style="flex:none;min-height:40px;padding:4px 12px">${n.marque ? '★ Marqué' : '☆ Marquer'}</button></div>` : ''}</div>`;
-      $('nt').innerHTML = shown.slice(0, -1).map((x, i) => [x, i]).reverse().map(([x, i]) => x.tags && x.tags[0][0] === 'Score' ? ligneNote(x) : ligneMk(x, i)).join('') || `<div class="e"><span class="x muted">${e.video ? 'Les séquences s\'affichent ici.' : 'Le fil se remplit au fil du match.'}</span></div>`;
+      $('inc').innerHTML = '';
+      $('nt').innerHTML = shown.map((x, i) => [x, i]).reverse().map(([x, i]) => x.tags && x.tags[0][0] === 'Score' ? ligneNote(x) : ligneMk(x, i)).join('') || `<div class="e"><span class="x muted">${e.video ? 'Les séquences s\'affichent ici.' : 'Le fil se remplit au fil du match.'}</span></div>`;
       if ($('mk')) $('mk').onclick = () => marquer(n);
       on('#nt [data-mk]', x => marquer(shown[+x.mk]));
     };
@@ -6099,8 +6101,7 @@ function voirMontage(rp, sid) {
     const n = seq[k++]; shown.unshift(n);
     try { jouer(n); } catch (e) { /* un tracé raté ne bloque pas le montage */ }
     $('mn').textContent = `séq. ${k}/${seq.length}`;
-    $('inc').innerHTML = `<div class="inc"><span class="w">${esc(n.lab)}${encre(n)}</span><h3>${esc(MO.cap(n.txt))}</h3></div>`;
-    $('nt').innerHTML = shown.slice(1).map(MO.ligneNote).join('');
+    $('nt').innerHTML = shown.map(MO.ligneNote).join('');
     setTimeout(tick, tout ? 30 : 2600 / vit);
   };
   setTimeout(tick, 300);
