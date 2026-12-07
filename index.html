@@ -692,6 +692,33 @@ button.cj{cursor:pointer}button.cj:active{transform:scale(.99)}
 .ftiles small{font:500 15px Barlow;color:var(--soft)}.ftiles .big .st .s{width:24px;height:24px}
 .fprix .prix{font-size:13px}.fprix{display:block;line-height:1.2}
 .cj .cjc{align-self:center}
+.cj.prio .cjr,.prio0 .cjr{max-width:none;align-items:flex-end;gap:5px}
+.prt{display:flex;align-items:center;gap:4px;font:700 15px var(--cm-ttl);color:var(--ink);white-space:nowrap}.prt .ic{color:var(--cm-amb)}
+.pra{display:flex;gap:6px}.pra .cmbtn{min-height:34px;padding:2px 12px;font-size:16px;border-radius:11px}
+.cj.prio .cjr .tag{font-size:13px}
+@media(max-width:380px){.pra .cmbtn{padding:2px 9px;font-size:15px}.prt{font-size:14px}}
+.cj.prio .st .s{width:16px;height:16px}.cj.prio .stx{display:none}.cj.prio .cjn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fhead .cj.l .cjp{width:112px;height:112px;border-radius:20px}.fhead{margin:0 0 10px}.fhead .cjn .fnom{font-size:31px}
+.fband{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px!important;font:600 16px var(--cm-ttl);flex-wrap:wrap}.fband>span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.fband .amb{color:#FFE08A}.fband svg{color:var(--cm-amb)}
+.ftabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.ftabs button{min-height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;gap:6px;font:600 18px var(--cm-ttl);color:var(--soft);border:1.5px solid transparent;background:linear-gradient(180deg,rgba(18,52,50,.9),rgba(6,24,26,.95)) padding-box,var(--v3bd) border-box}
+.ftabs button.on{background:var(--v3gbg) padding-box,var(--v3gbd) border-box;color:#FFE08A;font-weight:700;box-shadow:0 0 16px rgba(246,195,94,.3)}
+.fgrid{display:grid;grid-template-columns:1.45fr 1fr;gap:8px;margin-bottom:8px}.fgrid .cmc{margin:0;padding:10px 12px}
+.fqt{display:flex;align-items:center;gap:6px;font:700 18px var(--cm-ttl);margin-bottom:6px}.fqt svg{color:var(--cm-amb)}
+.fql{display:flex;align-items:center;justify-content:space-between;gap:6px;font:600 16px var(--cm-ttl);padding:4px 0}
+.jg{display:inline-flex;gap:2px}.jg i{width:9px;height:12px;border-radius:3px;background:rgba(255,255,255,.1)}.jg i.f{background:linear-gradient(180deg,#9BF59E,#3CC25A);box-shadow:0 0 5px rgba(94,213,106,.5)}.jg i.o{background:rgba(94,213,106,.35)}
+.fcol{display:flex;flex-direction:column;gap:8px}
+.fpt{display:flex;flex-direction:column;gap:3px;font-size:14.5px}.fpt b{font:700 16px var(--cm-ttl);display:flex;align-items:center;gap:5px;margin-bottom:2px}.fpt b svg{color:#7DEBAE}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}.dot.g{background:#5ED56A}.dot.o{background:#F6A33E}.dot.r{background:#E0443A}
+.f4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+.ft4{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:14px;border:1.5px solid transparent;background:var(--v3bg) padding-box,var(--v3bd) border-box}
+.ft4 .lab{display:flex;align-items:center;gap:3px;font-size:13px;color:var(--soft);white-space:nowrap}.ft4 .lab svg{color:var(--cm-amb);width:15px;height:15px}.ft4 b{font:700 18px var(--cm-ttl);white-space:nowrap}
+.ft4 b.pos{color:#9BF59E}.ft4 b.amb{color:#FFE08A}.ft4 b.neg{color:#FF8F80}
+.fest{display:flex;align-items:center;gap:12px;padding:10px 14px!important}.fest .ic{color:var(--cm-amb)}.fest small{display:block;color:var(--soft);font-size:15px}.fest b{font:700 30px/1 var(--cm-ttl);color:#FFE08A}.fest .sep{width:1px;align-self:stretch;background:rgba(246,195,94,.5)}
+@media(max-width:380px){.jg i{width:7px}.fql{font-size:14.5px}.ft4 b{font-size:16px}.ft4 .lab{font-size:12px}.fhead .cj.l .cjp{width:92px;height:92px}}
+@media(max-width:380px){.top .money,.tpill{padding:0 9px 0 7px;font-size:13.5px;gap:4px}.foot .btn{font-size:17px;padding-left:8px;padding-right:8px}}
+.foot .btn{line-height:1.05}
+.lines{padding:0 14px}.lines>p,.lines:not(:has(.e)){padding:12px 14px;margin:0}.lines .e{border-bottom-color:rgba(125,235,174,.16)}.lines .e:last-child{border-bottom:0}
 </style>
 </head>
 <body>
@@ -920,6 +947,10 @@ window.FS_PORTRAITS = /*PORTRAITS*/{"eu":{"y":["eu-m-2.webp","eu-m-9.webp","eu-s
   // portrait arrondi bordé menthe · nom · badge de poste + âge/club · à droite : étoiles, statut, chevron
   const iniJ = J => esc((String(J.prenom || J.nom || '?')[0] + (String(J.nom || '').split(' ').pop()[0] || '')).toUpperCase());
   const posteB = p => p ? `<span class="cjpo">${esc(p)}</span>` : '';
+  // taille et poids : infos publiques, tirées une fois pour toutes du joueur (même valeur partout)
+  const gabarit = J => { const n = (+J.uid || String(J.nom).length) * 2654435761 >>> 0, b = { G: 189, DC: 186, DD: 178, DG: 177, MC: 180, MOC: 176, AD: 175, AG: 175, BU: 183 }[J.poste] || 180, t = b + (n % 11) - 5, p = Math.round((t - 100) * 0.92 + ((n >> 5) % 7) - 3); return { t: (t / 100).toFixed(2).replace('.', ',') + ' m', p: p + ' kg' }; };
+  // « Malo Perrin » → « M. Perrin » (listes, comme la maquette)
+  const nomCourt = J => { const t = String(J.prenom && !String(J.nom).startsWith(J.prenom) ? J.prenom + ' ' + J.nom : J.nom).trim().split(/\s+/); return esc(t.length > 1 ? t[0][0] + '. ' + t.slice(1).join(' ') : t[0]); };
   const statut = (txt, ton = 'gr') => `<span class="cjst ${ton}">${txt}</span>`;
   const carteJoueur = (J, o = {}) => {
     const t = o.el || (o.attrs ? 'button' : 'div');
@@ -928,7 +959,7 @@ window.FS_PORTRAITS = /*PORTRAITS*/{"eu":{"y":["eu-m-2.webp","eu-m-9.webp","eu-s
     const po = o.poste !== undefined ? o.poste : J.poste;
     return `<${t} class="cj${o.cl ? ' ' + o.cl : ''}"${t === 'button' ? ' type="button"' : ''}${o.attrs ? ' ' + o.attrs : ''}>${o.avant || ''}<span class="ava cjp">${iniJ(J)}${window.FS_IMG(J)}</span><span class="cjb"><span class="cjn">${nom}${o.apresNom || ''}</span>${po || meta ? `<span class="cjm">${posteB(po)}${meta ? `<span>${meta}</span>` : ''}</span>` : ''}${o.ligne ? `<span class="cjl">${o.ligne}</span>` : ''}${o.sous || ''}</span>${o.droite ? `<span class="cjr">${o.droite}</span>` : ''}${o.chev ? '<span class="cjc" aria-hidden="true">›</span>' : ''}</${t}>`;
   };
-  window.FS_COM = { decor, carteJoueur, posteB, statut, ROLES, profil, profilData, stats, prix, lignesStats, panelStats, ROLE_VISE, roleTxt, roleTag, palier, decoupe, nomPalier, etoiles, etTexte, etoilesQ, METAUX, PICTOS, picto };
+  window.FS_COM = { decor, carteJoueur, nomCourt, gabarit, posteB, statut, ROLES, profil, profilData, stats, prix, lignesStats, panelStats, ROLE_VISE, roleTxt, roleTag, palier, decoupe, nomPalier, etoiles, etTexte, etoilesQ, METAUX, PICTOS, picto };
 })();
 </script>
 <script>
@@ -2344,9 +2375,10 @@ function allerRapport(D) {
 }
 function ligneCand(D, u, o = {}) {
   const J = ALLP[u], nf = nfDe(D, u), e = lire(D, u), n = nObs(e);
-  return FS_COM.carteJoueur(J, { ...o, nom: esc(J.nom), apresNom: D.star === u ? ` <span class="princ" title="Candidat principal" aria-label="Candidat principal">${FS_COM.picto('favori', 15)}</span>` : '',
-    meta: `${J.age} ans · ${esc(J.club)}`,
-    sous: `<span style="display:block;margin:2px 0">${nf ? etH(nf[0], nf[1]) : FS_COM.etoiles(null, null, { inconnu: 1 })}</span><span class="dt">${n ? (e.vus.length ? `Supervisé ${e.vus.length} fois` : 'Repéré, pas encore supervisé') + (e.entretiens.length ? ` · ${plur(e.entretiens.length, 'entretien')}` : '') : 'Suivi, pas encore supervisé'}</span>${courseTag(D, u)}` });
+  const pas = e && e.vus.length ? FS_COM.statut('Supervisé', 'ok') : n ? FS_COM.statut('À voir', 'bl') : FS_COM.statut('Nouveau', 'gr');
+  return FS_COM.carteJoueur(J, { ...o, nom: FS_COM.nomCourt(J), apresNom: D.star === u ? ` <span class="princ" title="Candidat principal" aria-label="Candidat principal">${FS_COM.picto('favori', 15)}</span>` : '',
+    meta: `${J.age} ans`, droite: pas,
+    sous: `<span style="display:block">${nf ? etH(nf[0], nf[1]) : FS_COM.etoiles(null, null, { inconnu: 1 })}</span>${courseTag(D, u)}` });
 }
 // une piste du vivier : repérée en match, trouvée en base, pas retenue au départ ou écartée
 function cartePiste(D, u) {
@@ -2435,12 +2467,13 @@ const VUES = {
     for (const D of G.dossiers.filter(D => D.news && D.news.length && !D.six)) alertes.push(tile(`data-fi="${D.id}:${D.k.uid}"`, 'whistle', `Nouvelles de ${esc(D.k.prenom)}`, esc(D.news[D.news.length - 1].L[0][0]).slice(0, 80)));
     // le joueur à la une : le premier candidat de la demande la plus urgente
     const une = next && next.actifs.length ? { D: next, u: next.actifs[0] } : null;
-    const carteUne = une ? (() => { const J = ALLP[une.u], nf = nfDe(une.D, une.u); return FS_COM.carteJoueur(J, { cl: 'l', attrs: `data-fi="${une.D.id}:${une.u}"`, nom: esc(J.nom), meta: `${J.age} ans · ${esc(J.club)}`, sous: `<span style="display:block;margin-top:4px">${nf ? FS_COM.etoiles(nf[0], nf[1]) : FS_COM.etoiles(null, null, { inconnu: 1 })}</span>`, chev: 1 }); })() : '';
+    const carteUne = une ? (() => { const J = ALLP[une.u], nf = nfDe(une.D, une.u); return FS_COM.carteJoueur(J, { attrs: `data-fi="${une.D.id}:${une.u}"`, nom: esc(J.nom), meta: `${J.age} ans · ${esc(J.club)}`, sous: `<span style="display:block;margin-top:4px">${nf ? FS_COM.etoiles(nf[0], nf[1]) : FS_COM.etoiles(null, null, { inconnu: 1 })}</span>`, chev: 1 }); })() : '';
     const zone = esc(zoneTxt(G.club)).replace(/, /g, ' · ');
     $('main').innerHTML = `<div class="cmh"><span class="ic">${FS_COM.picto('jumelles', 52)}</span><span class="bar"></span><span><h1>Mon bureau</h1><i>Recruteur</i><span class="sw"></span></span></div>
     <div class="cmc hot cmdem"><span class="ic">${FS_COM.picto('demande', 46)}</span><span class="grow"><span class="row between" style="gap:8px;align-items:center"><b>${ouv.length ? `${plur(ouv.length, 'demande')} à traiter` : 'Aucune demande en cours'}</b>${next ? `<span class="tag gold">${FS_COM.picto('calendrier', 16)} ${jm(next.ech)}</span>` : ''}</span>${ouv.length ? `<button class="cmbtn" data-go="demandes" style="margin-top:10px;width:100%">Voir les demandes <span style="font-size:22px">›</span></button>` : ''}</span></div>
     <div class="grid2"><div class="cmc cmmet"><span class="ic">${FS_COM.picto('poignee', 46)}</span><span><span>Confiance</span><b>${G.conf} %</b></span></div><div class="cmc cmmet"><span class="ic">${FS_COM.picto('classement', 46)}</span><span><span>Réputation</span><b>${G.rep}</b></span></div></div>
     <div class="cmc cmlist" style="padding:2px 0"><button class="cmli" data-clas="1"><span class="ic">${FS_COM.picto('trophee', 28)}</span><span class="grow">${zone}<small>Ta zone de recrutement</small></span><span class="chev">›</span></button><button class="cmli" data-clas="1"><span class="crest" style="--c1:${(BLASON[G.club.id] || [])[1] || '#2f6b55'};--c2:${(BLASON[G.club.id] || [])[2] || '#183a31'};--ct:${(BLASON[G.club.id] || [])[3] || '#fff'};height:34px;width:31px;font-size:10px">${(BLASON[G.club.id] || ['CM'])[0]}</span><span class="grow">${esc(G.club.court)} · <span class="muted">${rangClub() ? `${ieme(rangClub())} de ${esc(FM().LIGUES[G.lgC].nom)}` : G.monde && G.lgC && FM().LIGUES[G.lgC] ? `${esc(FM().LIGUES[G.lgC].nom)}` : 'classement'}</span></span><span class="chev">›</span></button></div>
+    ${carteUne}
     <h2 class="cmsh">Mon activité</h2>
     <div class="cmc cmlist" style="padding:2px 0">
       <button class="cmli" data-go="suivis"><span class="ic">${FS_COM.picto('effectif', 28)}</span><span class="grow">Joueurs suivis · ${suivis}</span><span class="chev">›</span></button>
@@ -2449,7 +2482,6 @@ const VUES = {
       <button class="cmli" data-go="carriere"><span class="ic">${FS_COM.picto('historique', 28)}</span><span class="grow">Ma carrière</span><span class="chev">›</span></button>
       <button class="cmli" data-go="effectif"><span class="ic">${FS_COM.picto('terrain', 28)}</span><span class="grow">Effectif du club</span><span class="chev">›</span></button>
     </div>
-    ${carteUne}
     ${alertes.length ? `<h2 class="cmsh">À ne pas manquer</h2>${alertes.join('')}` : ''}
     <p class="mini" style="margin-top:16px">Ta carrière est sauvegardée à chaque journée. Pour repartir de zéro : <button class="ghostlink" id="rz" style="display:inline;padding:0">Recommencer</button></p>
     <button class="ghostlink" id="dbg">Outils de test</button>`;
@@ -2474,10 +2506,9 @@ const VUES = {
     for (let x = d + 1; x < Math.min(d + 8, FIN) && avenir2.length < 4; x++) { const ev = evenementsDu(x).filter(e => e.t !== 'p'); if (ev.length) avenir2.push(`<div class="cmli" style="cursor:default"><span class="ic">${FS_COM.picto('calendrier', 26)}</span><span style="min-width:128px">${jourLong(x).replace(/^\w/, c => c.toUpperCase())}</span><span class="sep" style="width:1px;align-self:stretch;margin:10px 4px;background:rgba(255,255,255,.2)"></span><span class="grow" style="display:flex;align-items:center;gap:8px">${ev.map(e => e.t === 'm' ? `${FS_COM.picto('terrain', 22)} ${esc(ALLP[e.u] ? ALLP[e.u].prenom : e.nom)} joue` : e.t === 'r' ? `<span class="amb">Rapport ${esc(posteNom(e.D).toLowerCase())}</span>` : 'Nouvelles demandes').join(' · ')}</span></div>`); }
     const prio = D => {
       const u = D.actifs[0], J = u != null ? ALLP[u] : null, nf = J ? nfDe(D, u) : null;
-      return `<div class="cmc cmprio" style="grid-template-columns:auto 1fr">${J ? `<span class="ava cjp" style="width:68px;height:68px;font-size:22px">${ini(J)}${FS_IMG(J)}</span>` : `<span class="ic" style="width:72px;display:grid;place-items:center">${FS_COM.picto('poste', 44)}</span>`}
-        <span style="min-width:0"><span class="row between" style="gap:8px;align-items:center"><span class="t" style="font-size:20px;display:flex;align-items:center;gap:6px"><span class="ic" style="color:var(--cm-amb)">${FS_COM.picto('poste', 22)}</span>${posteNom(D)}</span><span class="tag gold">${FS_COM.picto('calendrier', 15)} ${jm(D.ech)}</span></span>
-        ${J ? `<b style="font-family:var(--cm-ttl);font-size:21px;display:block;margin-top:4px">${esc(J.nom)}${D.actifs.length > 1 ? ` <span class="muted" style="font-size:16px;font-weight:500">+${D.actifs.length - 1}</span>` : ''}</b><span class="cjm" style="margin:2px 0 4px">${FS_COM.posteB(J.poste)}<span>${J.age} ans</span></span>${nf ? FS_COM.etoiles(nf[0], nf[1]) : FS_COM.etoiles(null, null, { inconnu: 1 })}` : '<span class="muted">Aucun candidat suivi</span>'}</span>
-        <span class="acts"><button class="cmbtn sec" data-cmp="${D.id}">${FS_COM.picto('rapport', 20)} ${D.actifs.length > 1 ? 'Comparer' : 'Fiche'}</button><button class="cmbtn" data-agir="${D.id}">› Agir</button></span></div>`;
+      const droite = `<span class="prt"><span class="ic">${FS_COM.picto('poste', 18)}</span>${posteNom(D)}</span><span class="tag gold">${jm(D.ech)}</span><span class="pra"><button class="cmbtn sec" data-cmp="${D.id}">Fiche</button><button class="cmbtn" data-agir="${D.id}">Agir ›</button></span>`;
+      if (!J) return `<div class="cj prio0"><span class="ic" style="width:78px;display:grid;place-items:center;color:var(--cm-amb)">${FS_COM.picto('poste', 44)}</span><span class="cjb"><span class="cjn">${posteNom(D)}</span><span class="cjm">Aucun candidat suivi</span></span><span class="cjr">${droite}</span></div>`;
+      return FS_COM.carteJoueur(J, { cl: 'prio', nom: FS_COM.nomCourt(J) , meta: `${J.age} ans${D.actifs.length > 1 ? ` · +${D.actifs.length - 1}` : ''}`, sous: `<span style="display:block">${nf ? FS_COM.etoiles(nf[0], nf[1]) : FS_COM.etoiles(null, null, { inconnu: 1 })}</span>`, droite });
     };
     $('main').innerHTML = `<div class="cmh" style="margin-bottom:10px"><span class="ic">${FS_COM.picto('calendrier', 46)}</span><span><h1>Aujourd'hui</h1><span class="sw"></span></span><span class="dt">${jourLong(d).replace(/^\w/, c => c.toUpperCase())}</span></div>
     <div style="text-align:center;margin:0 0 10px"><span class="cmpill">1 action disponible</span></div>
@@ -2561,7 +2592,7 @@ const VUES = {
     const [T, Rr] = G.eff[D.dem.poste], A = D.actifs, nViv = Object.keys(D.prosp).length - A.length, fait = D.faitBase === sem(G.d);
     $('main').innerHTML = `${besoin(D)}${reperes(T, Rr, D)}
     ${SH(`${FS_COM.picto('jumelles', 22)} Candidats suivis`, `<span class="tag">${A.length}</span>`)}
-    ${A.length ? `<div class="cjlist">${A.map(u => `<div class="cjw">${ligneCand(D, u, { attrs: `data-fiche="${u}" aria-label="Fiche de ${esc(ALLP[u].nom)}"`, chev: 1 })}<button class="cjx" data-ec="${u}" aria-label="Écarter ${esc(ALLP[u].nom)}" title="Écarter">${icon('x', 15)}</button></div>`).join('')}</div>`
+    ${A.length ? `<div class="cjlist">${A.map(u => `${ligneCand(D, u, { attrs: `data-fiche="${u}" aria-label="Fiche de ${esc(ALLP[u].nom)}"`, chev: 1 })}`).join('')}</div>`
       : `<div class="panel warn">Aucun candidat suivi. Réactive une piste ou élargis la recherche : la partie continue.</div>`}
     <div style="height:10px"></div>
     ${tile('data-viv="1"', 'users', 'Pistes et écartés', nViv ? `${plur(nViv, 'joueur')} · réactiver est gratuit` : 'Aucune pour l\'instant', `<span class="tag gray">${nViv}</span>`)}
@@ -2622,22 +2653,46 @@ const VUES = {
     const statTag = st === 'principal' ? `<span class="tag gold">${D.statut === 'rendu' ? 'Recommandé' : 'Suivi'}</span>` : st === 'ecarte' ? '<span class="tag red">Écarté</span>' : st === 'actif' ? '<span class="tag">Candidat</span>' : '';
     const nivH = D.statut === 'rendu' && D.k.uid === u ? etH(D.pot[0], D.pot[1]) : S.vus.length || S.entretiens.length ? etH(nf[0], nf[1]) : FS_COM.etoiles(null, null, { inconnu: 1 });
     const ctag = courseTag(D, u);
-    $('main').innerHTML = `${o.apres && lastJ ? H1(lastJ.e.video ? 'Après le résumé' : 'Après le match', esc(K.nom)) : ''}
-    ${o.apres && lastJ ? `<p class="sub">${esc(lastJ.e.video ? 'Résumé vidéo' : lastJ.e.dom + ' – ' + lastJ.e.ext)} (${lastJ.sc}) · ${plur(S.vuMatch.length, 'attribut')} observé${S.vuMatch.length > 1 ? 's' : ''}</p>` : ''}
-    <div class="panel on fichetop">${FS_COM.carteJoueur(K, { cl: 'l nu', nom: `<h1 class="fnom">${esc(K.nom)}</h1>`, poste: K.poste + (S.poste2Su && K.poste2 ? ' / ' + K.poste2 : ''), meta: `${K.age} ans`, sous: `<span class="cjm" style="display:block">${esc(K.club)} · ${LIGUES[K.lg].nom}</span>${statTag || ctag ? `<span class="row wrap" style="gap:6px;margin-top:4px">${statTag}${ctag}</span>` : ''}` })}
-      <div class="ftiles"><div><small>${D.statut === 'rendu' && D.k.uid === u ? 'Au rapport' : 'Niveau estimé'}</small><span class="big">${nivH}</span><span class="tag ${etat[1]}">${etat[0]}</span></div><div><small>Ton titulaire</small><span class="big">${etH(T)}</span><span class="fprix">${transfert(K)}</span></div></div></div>
-    ${D.statut === 'ouvert' && st !== 'piste' ? `<div class="row wrap" style="gap:8px;margin-bottom:6px">${st === 'ecarte' ? `<button class="chip" data-re="1" ${peutActiver(D, u) ? '' : 'disabled'}>Réactiver</button>` : `<button class="chip ghost" data-ec="1">Écarter</button>`}</div>` : ''}
-    ${SH('Ce que tu sais', `<span class="tag">${vusF}/4 domaines</span>`)}${carteFamilles(o)}
-    <div style="height:14px"></div>
+    // jauges à 9 cases : pleines = au moins, claires = possible, vides = hors estimation
+    const jauge = x => `<span class="jg">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => { const c = (i + 0.5) / 9 * 100; return `<i class="${!x ? '' : c <= x.lo ? 'f' : c <= x.hi ? 'o' : ''}"></i>`; }).join('')}</span>`;
+    const forts = Object.keys(S.tr).filter(t => TRAITS[t].pos && statutTrait(t) === 'confirmé');
+    const aConf = Object.keys(S.tr).filter(t => !(TRAITS[t].pos && statutTrait(t) === 'confirmé'));
+    const gab = FS_COM.gabarit(K), r = K.val / Math.max(1, G.club.maxT);
+    const marge = r <= 0.5 ? ['Élevée', 'pos'] : r <= 0.85 ? ['Correcte', ''] : r <= 1 ? ['Faible', 'amb'] : ['Hors budget', 'neg'];
+    const pays = String(K.nat.pays).replace(/^(la |le |les |l')/, '');
+    const tile4 = (ic, lab, val, cl = '') => `<div class="ft4"><span class="lab">${FS_COM.picto(ic, 18)} ${lab}</span><b class="${cl}">${val}</b></div>`;
+    $('main').innerHTML = `${o.apres && lastJ ? H1(lastJ.e.video ? 'Après le résumé' : 'Après le match', esc(K.nom)) + `<p class="sub">${esc(lastJ.e.video ? 'Résumé vidéo' : lastJ.e.dom + ' – ' + lastJ.e.ext)} (${lastJ.sc}) · ${plur(S.vuMatch.length, 'attribut')} observé${S.vuMatch.length > 1 ? 's' : ''}</p>` : `<div class="cmh" style="margin-bottom:10px"><span><h1>Fiche joueur</h1><span class="sw"></span></span></div>`}
+    <div class="fhead">${FS_COM.carteJoueur(K, { cl: 'l nu', nom: `<h1 class="fnom">${esc(K.nom)}</h1>`, poste: K.poste + (S.poste2Su && K.poste2 ? ' / ' + K.poste2 : ''), meta: `${posteNom(D)}`, sous: `<span class="cjm" style="display:block">${K.age} ans${statTag ? ' · ' : ''}${statTag}</span><span style="display:block;margin-top:4px" class="big">${nivH}</span>${ctag}` })}</div>
+    <div class="cmc fband"><span>${esc(pays)}</span><span>${FS_COM.picto('bouclier', 18)} ${esc(K.club)}</span><span class="amb">${FS_COM.picto('budget', 18)} ${mv(K.val)}</span><span class="tag ${etat[1]}">${etat[0]}</span></div>
+    <div class="ftabs" role="tablist"><button class="on a" data-ftab="pr">${FS_COM.picto('classement', 18)} Profil</button><button data-ftab="ra">${FS_COM.picto('rapport', 18)} Rapport</button><button data-ftab="ev">${FS_COM.picto('historique', 18)} Évolution</button></div>
+    <div class="fpane" data-fp="pr">
+      <div class="fgrid"><div class="cmc fq"><b class="fqt">${FS_COM.picto('classement', 20)} Qualités estimées</b>${FAM.map(([f, nm]) => { const x = famille(f); return `<div class="fql"><span>${nm}</span>${jauge(x)}</div>`; }).join('')}</div>
+      <div class="fcol"><div class="cmc fpt"><b>${FS_COM.picto('poignee', 18)} Points forts</b>${forts.map(t => `<span><i class="dot g"></i>${esc(t)}</span>`).join('') || '<span class="muted">À découvrir</span>'}</div>
+      <div class="cmc fpt"><b>✕ À confirmer</b>${aConf.map(t => `<span><i class="dot ${TRAITS[t].pos ? 'o' : 'r'}"></i>${esc(t)}${statutTrait(t) === 'confirmé' ? '' : ' ?'}</span>`).join('') || '<span class="muted">Rien pour l\'instant</span>'}</div></div></div>
+      <div class="f4">${tile4('terrain', 'Pied fort', S.piedVu ? K.fort[0].toUpperCase() + K.fort.slice(1) : '?')}${tile4('classement', 'Taille', gab.t)}${tile4('effectif', 'Poids', gab.p)}${tile4('transfert', 'Marge', marge[0], marge[1])}</div>
+      <div class="cmc hot fest"><span class="ic">${FS_COM.picto('budget', 40)}</span><span><small>Estimation</small><b>${mv(K.val)}</b></span><span class="sep"></span><span><small>Ton titulaire</small>${etH(T)}</span></div>
+    </div>
+    <div class="fpane" data-fp="ra" hidden>
+      ${SH('Ce que tu sais', `<span class="tag">${vusF}/4 domaines</span>`)}${carteFamilles(o)}
+      <div style="height:14px"></div>
     <details class="more"><summary>Traits et caractère</summary><div class="in"><div class="row wrap" style="gap:6px;margin-bottom:10px">${traits}</div>
       <div class="chars" style="margin-bottom:8px"><div>Pied faible<b>${pfr} / 5</b></div><div>Moral<b>${esc(mor)}</b></div><div>Exigence<b>${S.exig ? EXIGS[K.exig][0] : '?'}</b></div><div>Entretiens<b>${S.entretiens.length} / ${Object.keys(PERS).length}</b></div></div>${caractere(false)}</div></details>
+    </div>
+    <div class="fpane" data-fp="ev" hidden>
     <details class="more"><summary>Carnet d'observation</summary><div class="in">${S.journal.length || S.carnet.length ? [...S.journal.map(j => `<p style="margin:10px 0 4px"><b>${esc(j.e.video ? 'Résumé vidéo' : j.e.dom + ' – ' + j.e.ext)}</b> <span class="muted">${j.sc}</span></p><div class="lines feed">${j.notes.map(n => `<div class="e"><span class="d">${n.min}</span><span class="x">${n.marque ? '<b class="amb">★</b> ' : ''}${esc(n.txt)}</span></div>`).join('')}</div>`), ...S.carnet.map(c => `<p style="margin:10px 0 4px"><b>Entretien : ${esc(c.qui)}</b></p>${c.infos.map(i => `<p class="mini" style="margin:0 0 4px">${esc(i)}</p>`).join('')}`)].join('') : '<p class="mini">Rien encore : un match, un résumé ou un entretien rempliront ce carnet.</p>'}</div></details>
-    <details class="more"><summary>Infos publiques</summary><div class="in"><div class="chars"><div>Matchs<b>${K.m}</b></div><div>Buts<b>${K.b}</b></div><div>Passes déc.<b>${K.pd}</b></div><div>Cote<b>${mv(K.val)}</b></div></div>${FS_COM.panelStats(K)}</div></details>`;
+    <details class="more"><summary>Infos publiques</summary><div class="in"><div class="chars"><div>Matchs<b>${K.m}</b></div><div>Buts<b>${K.b}</b></div><div>Passes déc.<b>${K.pd}</b></div><div>Cote<b>${mv(K.val)}</b></div></div>${FS_COM.panelStats(K)}</div></details>
+    </div>`;
+    document.querySelectorAll('[data-ftab]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-ftab]').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('[data-ftab]').forEach(x => x.classList.toggle('a', x === b)); document.querySelectorAll('[data-fp]').forEach(x => x.hidden = x.dataset.fp !== b.dataset.ftab); });
     brancherFamilles(o);
     on('[data-re]', () => { activer(D, u); refaire(); });
-    on('[data-ec]', () => confirmer(`Écarter ${esc(K.prenom)} ?`, 'Il garde tout ce que tu as observé et reste dans tes pistes. Ça ne prend pas de journée.', 'Écarter', () => { ecarter(D, u); refaire(); }));
+    const ecart = () => confirmer(`Écarter ${esc(K.prenom)} ?`, 'Il garde tout ce que tu as observé et reste dans tes pistes. Ça ne prend pas de journée.', 'Écarter', () => { ecarter(D, u); refaire(); });
     if (o.apres) foot([['Continuer', () => suite()]]);
-    else if (D.statut === 'ouvert' && D.actifs.includes(u)) foot([['Choisir une action', () => aller('actions', { D, u })]]);
+    else {
+      const b = [['Retour', () => retour(), 'sec']];
+      if (D.statut === 'ouvert' && st !== 'piste') b.push(st === 'ecarte' ? ['Réactiver', () => { activer(D, u); refaire(); }, 'sec', !peutActiver(D, u)] : ['Écarter', ecart, 'sec']);
+      if (D.statut === 'ouvert' && D.actifs.includes(u)) b.push(['Passer à l\'action', () => aller('actions', { D, u })]);
+      foot(b);
+    }
   },
   avantMatch() {
     const e = S.cur, K = S.k, D = S;
