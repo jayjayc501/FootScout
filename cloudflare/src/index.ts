@@ -33,7 +33,7 @@ function config(env: Env, origine: string) {
     secret: env.BETTER_AUTH_SECRET,
     // L'adresse du serveur est celle par laquelle on arrive : …workers.dev aujourd'hui, le nom de domaine demain.
     urlServeur: origine,
-    nomAppli: 'Foot Scout',
+    nomAppli: 'ClubMercato',
     schemesAppli: ['footscout'],
     methodes: { google: { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET } },
     modeTest: env.MODE_TEST === '1',
@@ -180,7 +180,7 @@ export default {
     const methodes = methodesActives(cfg);
     const google = methodes.includes('google');
 
-    const module = await gererConnexion(connexion, requete, { nomAppli: 'Foot Scout', methodes, pageTest: true });
+    const module = await gererConnexion(connexion, requete, { nomAppli: 'ClubMercato', methodes, pageTest: true });
     if (module) return module;
 
     if (pathname === '/connexion/google') return versGoogle(connexion, requete, origine, google);

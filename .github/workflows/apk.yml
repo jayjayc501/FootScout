@@ -48,7 +48,7 @@ jobs:
           cd ../app
           npm init -y > /dev/null
           npm install --no-audit --no-fund @capacitor/core@9 @capacitor/cli@9 @capacitor/android@9
-          npx cap init "Foot Scout" "$APP_ID" --web-dir www
+          npx cap init "ClubMercato" "$APP_ID" --web-dir www
           # zone sûre : Capacitor donne la vraie hauteur de la barre d'état (heure, icônes) à la page,
           # dans --safe-area-inset-top ; l'en-tête du jeu se place dessous
           node -e "const f='capacitor.config.json',c=JSON.parse(require('fs').readFileSync(f));c.plugins=Object.assign(c.plugins||{},{SystemBars:{insetsHandling:'css',style:'DARK'}});require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
@@ -89,7 +89,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="apk-${{ github.run_number }}"
-          gh release create "$tag" FootScout.apk --target "$GITHUB_SHA" --title "Foot Scout · APK ${{ github.run_number }}" \
+          gh release create "$tag" FootScout.apk --target "$GITHUB_SHA" --title "ClubMercato · APK ${{ github.run_number }}" \
             --notes "APK Android fabriqué le $(date -u +'%d/%m/%Y'). Sur le téléphone : télécharger FootScout.apk, l'ouvrir, autoriser l'installation."
           echo "### APK prêt" >> "$GITHUB_STEP_SUMMARY"
           echo "https://github.com/${{ github.repository }}/releases/latest/download/FootScout.apk" >> "$GITHUB_STEP_SUMMARY"

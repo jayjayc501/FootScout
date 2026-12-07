@@ -65,7 +65,7 @@ export async function pageAdmin(db: D1Database, email: string): Promise<Response
 
   const html = `<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex"><title>Foot Scout · statistiques</title>
+<meta name="robots" content="noindex"><title>ClubMercato · statistiques</title>
 <style>
   body { font: 15px/1.45 system-ui, sans-serif; background: #0d1210; color: #eef3f0; margin: 0; padding: 20px 14px 40px; }
   main { max-width: 720px; margin: 0 auto; }
@@ -80,7 +80,7 @@ export async function pageAdmin(db: D1Database, email: string): Promise<Response
   .barre { height: 8px; background: #3ecf7a; border-radius: 4px; min-width: 2px; }
   .vide { color: #7d8a83; font-size: 13px; } .err { color: #ffb4b4; word-break: break-word; }
 </style></head><body><main>
-<h1>Foot Scout · statistiques</h1>
+<h1>ClubMercato · statistiques</h1>
 <p class="sous">Connecté : ${esc(email)} · heure de Paris · un « appareil » = un navigateur ou un téléphone, sans nom ni adresse.</p>
 
 <div class="grille">
