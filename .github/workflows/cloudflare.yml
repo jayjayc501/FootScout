@@ -147,4 +147,4 @@ jobs:
 
       - name: Supprimer l'ancienne adresse footscout.…workers.dev (le jeu s'appelle ClubMercato)
         if: steps.compte.outputs.pret == 'oui'
-        run: npx wrangler delete --name footscout --force || echo "Ancien Worker footscout déjà supprimé."
+        run: npx wrangler delete footscout --force || echo "Ancien Worker footscout déjà supprimé."
