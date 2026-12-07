@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="icone/icone-192.png">
 <link rel="apple-touch-icon" href="icone/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,500;1,600&family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow+Condensed:wght@600;700;800&family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE jeu de gestion sérieux, lisible au pouce : peu de texte, gros caractères
    IDEA le bureau du recruteur : demandes du directeur sportif, fiches, carnet de match
@@ -394,22 +394,157 @@ button.fpp{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:
 .nav .dot{color:var(--amber)}
 .philo{background:linear-gradient(135deg,#2c2a20,#1d2a28);border:1px solid #6b5636;border-radius:12px;padding:12px 14px;margin-bottom:12px}.philo .pi{color:var(--amber)}
 /* Club Mercato : logo, connexion, sauvegardes */
-.cmlogo{display:flex;align-items:center;justify-content:center;gap:4px}
+.cmlogo{display:flex;align-items:center;justify-content:center}.cmlogo img{width:min(88%,380px);height:auto;filter:drop-shadow(0 4px 18px rgba(0,0,0,.45))}.cmmini .cmlogo img{width:auto;height:44px;filter:none}.cmmini .cmlogo{justify-content:flex-start}
 .cmb{width:110px;height:64px;flex:none}
 .cmw{display:flex;flex-direction:column;font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-style:italic;font-weight:800;line-height:.86;letter-spacing:.01em}
 .cmw span{font-size:44px;color:#fff}.cmw b{font-size:52px;background:linear-gradient(90deg,#18E07A,#C9F03A);-webkit-background-clip:text;background-clip:text;color:transparent}
 .cmslog{text-align:center;text-transform:uppercase;letter-spacing:.32em;font-size:13px;font-weight:700;color:#E2E9E6;margin:10px 0 0;font-style:italic}
 .cmmini .cmlogo{justify-content:flex-start}.cmmini .cmb{width:44px;height:26px}.cmmini .cmw{flex-direction:row;gap:5px}.cmmini .cmw span,.cmmini .cmw b{font-size:24px}
 .phone.login .top{display:none}
+.decor{height:132px;margin:0 -16px 14px;background:#0d1d1e center/cover no-repeat;position:relative;-webkit-mask-image:linear-gradient(180deg,#000 55%,transparent);mask-image:linear-gradient(180deg,#000 55%,transparent)}
+.decor{margin:-18px -16px 12px}
+.decor.bd{height:116px}
+.decor.mt{height:120px;margin:0 0 -12px;border-radius:16px 16px 0 0;-webkit-mask-image:linear-gradient(180deg,#000 60%,transparent);mask-image:linear-gradient(180deg,#000 60%,transparent)}
+.decor.sm{height:84px}
+.phone.login{background-color:#00191a;background-image:var(--fond-cnx);background-size:cover;background-position:center bottom;background-repeat:no-repeat}
+.phone.login .cnx .globe{display:none}
+.phone.login .cnx{padding-bottom:40vh}
 .cnx{min-height:100%;display:flex;flex-direction:column;justify-content:space-between;padding-top:8vh}
 .cnx .globe{flex:1;min-height:240px;margin:20px -16px -24px;background:url(icone/globe.webp) center top/cover no-repeat;-webkit-mask-image:linear-gradient(180deg,transparent,#000 22%);mask-image:linear-gradient(180deg,transparent,#000 22%)}
 .cnxerr{background:#3d2624;border:1px solid var(--coral);border-radius:12px;padding:10px 12px;color:#FFD9D3}
-.gbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:12px;min-height:52px;border-radius:999px;border:1px solid #dadce0;background:#fff;color:#1f1f1f;font:600 16px Roboto,Inter,system-ui,sans-serif}
+.gbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:14px;min-height:64px;border-radius:999px;border:0;background:#fff;color:#1f1f1f;font:600 21px Barlow,Roboto,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45)}.gbtn svg{width:28px;height:28px}
+.phone.login .foot{background:none;padding:14px 22px 26px}
+.phone.login .cnx{padding-top:5vh}.phone.login .cmlogo img{width:min(92%,400px)}
 .acct{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}.acct .grow{display:flex;flex-direction:column}
 .savec{display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
 .savem{flex:1;display:flex;align-items:center;gap:12px;background:none;border:0;color:inherit;text-align:left;padding:12px;min-height:72px}.savem .grow{display:flex;flex-direction:column;gap:2px}.savem b{font-size:17px}
 .savem .ava{color:var(--amber)}
 .btn.danger{background:#7a2e27;color:#fff}
+
+/* ===== Habillage Club Mercato (maquettes du 07/12) : verre sombre, bordures menthe, icônes ambre, typo Barlow ===== */
+:root{--bg:#0a1a1c;--cm-card:linear-gradient(180deg,rgba(40,78,74,.42) 0%,rgba(14,34,36,.78) 100%);--cm-bord:rgba(132,237,175,.24);--cm-amb:#F3C077;--cm-ttl:'Barlow Semi Condensed','Barlow',sans-serif}
+body{font-family:Barlow,Inter,system-ui,sans-serif;font-weight:500;font-size:16.5px}
+.phone{background:radial-gradient(120% 55% at 50% -8%,#17403b 0%,rgba(10,26,28,0) 62%),radial-gradient(90% 40% at 100% 100%,#0f2a29 0%,rgba(10,26,28,0) 70%),#0a1a1c}
+.hd,.h2,.cond{font-family:var(--cm-ttl)}
+.hd{border-left:0;padding-left:0;font-size:36px;font-weight:700;letter-spacing:.1px;margin:2px 0 14px;position:relative;padding-bottom:10px}
+.hd:after{content:'';position:absolute;left:0;bottom:0;width:min(62%,230px);height:3px;border-radius:3px;background:linear-gradient(90deg,#6fe0a3 0%,rgba(111,224,163,.55) 60%,rgba(111,224,163,0));transform:skewX(-20deg)}
+.h2{font-size:25px;font-weight:700}
+.sh .h2{display:flex;align-items:center;gap:10px}
+.sh .h2:before{content:'';width:3px;height:22px;border-radius:2px;background:var(--cm-amb);flex:none}
+.kick{color:#8fe6bb;letter-spacing:1.6px}
+.sub{color:#c9d8d3}
+.panel,.tile,.metric,.choice,.req,.savec,.acct,.lines,.rcard,.dmh,.cands,.tr1{background:var(--cm-card);border:1px solid var(--cm-bord);border-radius:17px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 22px rgba(0,0,0,.28)}
+.tile{min-height:68px;padding:13px 14px}
+.tile .lab{font-size:18px;font-weight:600}
+.tile .ib{background:none;border:0;color:var(--cm-amb)}
+.tile .ib svg{width:28px;height:28px}
+.panel.on,.tile.hot,.req.hot{border-color:rgba(243,192,119,.6);background:linear-gradient(135deg,rgba(122,92,48,.38) 0%,rgba(18,40,40,.82) 55%);box-shadow:0 0 0 1px rgba(243,192,119,.12),0 0 22px rgba(243,192,119,.13),inset 0 1px 0 rgba(255,255,255,.08)}
+.choice.on{border-color:#6fe0a3;background:linear-gradient(180deg,rgba(50,120,92,.45),rgba(14,40,36,.85))}
+.btn{border-radius:999px;background:linear-gradient(180deg,#a3f7c9 0%,#74e2a6 100%);color:#0c2a1e;font-family:var(--cm-ttl);font-weight:700;font-size:19px;box-shadow:0 0 18px rgba(116,226,166,.28),inset 0 1px 0 rgba(255,255,255,.55)}
+.btn.sec{background:rgba(14,36,36,.7);color:#e9f6f0;border:1px solid rgba(132,237,175,.45);box-shadow:none}
+.btn[disabled]{filter:grayscale(.6) brightness(.7);box-shadow:none}
+.chip{border-radius:999px}
+.tag{border-radius:9px}
+.tag.gold{background:linear-gradient(180deg,#f8d49a,#e9b46a);color:#3a2708;box-shadow:0 0 12px rgba(243,192,119,.25)}
+.foot{background:linear-gradient(180deg,rgba(10,26,28,.6),#0a1a1c);border-top:0}
+/* barre du bas : un bloc arrondi, l'onglet actif en vert lumineux */
+.nav{margin:0 8px 8px;border-radius:20px;border:1px solid rgba(132,237,175,.22);background:linear-gradient(180deg,rgba(26,52,52,.92),rgba(10,26,28,.96));padding:5px;gap:2px;box-shadow:0 -6px 20px rgba(0,0,0,.35);margin-bottom:max(8px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));padding-bottom:5px}
+.nav button{min-height:62px;border-radius:15px;font-size:14px;font-weight:600;color:#d9e6e1;font-family:Barlow,sans-serif}
+.nav button svg{width:27px;height:27px}
+.nav button.on{color:#fff;background:linear-gradient(180deg,#22704f 0%,#164a39 100%);border:1px solid #6fe0a3;box-shadow:0 0 16px rgba(111,224,163,.35),inset 0 1px 0 rgba(255,255,255,.15)}
+.nav button.on:after{display:none}
+.nav button+button:not(.on):not(:has(+ .on)):before{content:'';position:absolute;left:-1px;top:22%;bottom:22%;width:1px;background:rgba(132,237,175,.18)}
+/* en-tête : stade de nuit, écusson, « Club · Saison », budget en pastille dessous */
+.top{min-height:78px;align-items:center;background:linear-gradient(180deg,rgba(6,18,20,.35),rgba(10,26,28,.92)),url(decors/bandeau-scout.webp) center 30%/cover;border-bottom:1px solid rgba(132,237,175,.16)}
+body.ds .top{background:linear-gradient(180deg,rgba(6,18,20,.35),rgba(10,26,28,.92)),url(decors/bandeau-ds.webp) center 45%/cover}
+.top.club{background:radial-gradient(70% 130% at 0% 50%,color-mix(in srgb,var(--k1) 55%,transparent) 0%,transparent 60%),linear-gradient(180deg,rgba(6,18,20,.35),rgba(10,26,28,.92)),url(decors/bandeau-scout.webp) center 30%/cover;border-bottom:2px solid color-mix(in srgb,var(--k1) 80%,#6fe0a3);box-shadow:none}
+.top .crest{height:46px;width:42px;font-size:12px}
+.tmain{gap:5px}
+.tmain b{font-size:18px;font-weight:700;font-family:var(--cm-ttl)}
+.tmain b i{font-style:normal;color:#cfe0da;font-weight:600}
+.tpills{display:flex;gap:8px;align-items:center;min-width:0}
+.tmain .tsous{font-size:14px;color:#cfe0da;min-width:0}
+.tmain b{white-space:nowrap}
+.top .money,.tpill{display:inline-flex;align-items:center;gap:6px;background:rgba(8,22,24,.78);border:1px solid rgba(132,237,175,.35);border-radius:999px;padding:3px 11px 3px 8px;font-size:14px;font-weight:600;color:#e8f3ee;white-space:nowrap}
+.top .money b,.tpill b{color:var(--cm-amb);font-weight:700}
+.top .money svg,.tpill svg{color:var(--cm-amb)}
+.top .money small{display:none}
+.top .money:before{display:none}
+.rztop{background:rgba(8,22,24,.7);border-color:rgba(132,237,175,.35)}
+/* titres d'écran façon maquette : grosse icône ambre, trait, titre, sous-titre en italique */
+.cmh{display:flex;align-items:center;gap:14px;margin:2px 0 16px}
+.cmh .ic{color:var(--cm-amb);flex:none;display:grid;place-items:center;width:58px}
+.cmh .ic svg{width:52px;height:52px}
+.cmh .bar{width:2px;align-self:stretch;margin:6px 0;background:linear-gradient(180deg,transparent,rgba(243,192,119,.8),transparent);flex:none}
+.cmh h1{font-family:var(--cm-ttl);font-size:36px;line-height:1;margin:0;font-weight:700}
+.cmh i{display:block;font-size:21px;color:#dfe9e5;margin-top:2px}
+.cmh .sw{display:block;height:3px;width:80%;margin-top:9px;border-radius:3px;background:linear-gradient(90deg,#6fe0a3,rgba(111,224,163,0));transform:skewX(-20deg)}
+.cmh .dt{margin-left:auto;color:#dfe9e5;font-size:19px;padding-left:12px;border-left:1px solid rgba(255,255,255,.25)}
+/* cartes de la maquette */
+.cmc{background:var(--cm-card);border:1px solid var(--cm-bord);border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 22px rgba(0,0,0,.28);padding:14px 16px;margin-bottom:12px;color:var(--ink)}
+.cmc.hot{border-color:rgba(243,192,119,.6);background:linear-gradient(135deg,rgba(122,92,48,.4) 0%,rgba(18,40,40,.85) 58%);box-shadow:0 0 22px rgba(243,192,119,.14),inset 0 1px 0 rgba(255,255,255,.08)}
+.cmc .ic{color:var(--cm-amb)}
+.cmdem{display:flex;gap:14px;align-items:center}
+.cmdem .ic svg{width:46px;height:46px}
+.cmdem b{font-family:var(--cm-ttl);font-size:25px;font-weight:700;line-height:1.05}
+.cmbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;background:linear-gradient(180deg,#a3f7c9,#74e2a6);color:#0c2a1e;font-family:var(--cm-ttl);font-weight:700;font-size:19px;min-height:44px;padding:6px 22px;box-shadow:0 0 16px rgba(116,226,166,.3),inset 0 1px 0 rgba(255,255,255,.55);cursor:pointer}
+.cmbtn.sec{background:rgba(10,30,30,.6);color:#eaf6f0;border:1px solid rgba(132,237,175,.45);box-shadow:none}
+.cmbtn.sq{min-width:46px;padding:6px 12px;border-radius:12px}
+.cmmet{display:flex;align-items:center;gap:12px;padding:14px}
+.cmmet .ic svg{width:46px;height:46px}
+.cmmet span{display:block;font-size:19px;color:#e5efeb}
+.cmmet b{display:block;font-family:var(--cm-ttl);font-size:34px;line-height:1;color:var(--cm-amb);font-weight:700}
+.cmlist{padding:4px 0}
+.cmli{width:100%;display:flex;align-items:center;gap:14px;min-height:56px;padding:6px 16px;background:none;border:0;color:var(--ink);text-align:left;font:inherit;font-size:19px;font-weight:500;cursor:pointer}
+.cmli+.cmli{border-top:1px solid rgba(132,237,175,.14)}
+.cmli .ic{color:#e8f1ec;width:32px;display:grid;place-items:center;flex:none}
+.cmli .ic svg{width:28px;height:28px}
+.cmli .grow{min-width:0}
+.cmli small{display:block;font-size:14px;color:#a9bdb7}
+.cmli .chev{margin-left:auto;color:#e8f1ec;font-size:26px;line-height:1}
+.cmpl{display:flex;align-items:center;gap:14px}
+.cmpl .ph{width:84px;height:84px;border-radius:50%;overflow:hidden;flex:none;background:#203a38;position:relative;display:grid;place-items:center;font-weight:700;font-size:24px}
+.cmpl .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cmpl .sep{width:1px;align-self:stretch;margin:8px 0;background:rgba(243,192,119,.5)}
+.cmpl b{font-family:var(--cm-ttl);font-size:23px;font-weight:700;display:block}
+.cmpl .m{color:#d3e0dc;font-size:17px}
+.cmsh{display:flex;align-items:center;gap:12px;font-family:var(--cm-ttl);font-size:27px;font-weight:700;margin:20px 0 12px}
+.cmsh:before{content:'';width:3px;height:26px;border-radius:2px;background:var(--cm-amb)}
+.cmsh .ic{color:var(--cm-amb)}
+.cmsh.ico:before{display:none}
+.cmpill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:5px 22px;background:linear-gradient(180deg,#a3f7c9,#74e2a6);color:#0c2a1e;font-family:var(--cm-ttl);font-weight:700;font-size:19px;box-shadow:0 0 16px rgba(116,226,166,.3)}
+.days{gap:0;background:var(--cm-card);border:1px solid var(--cm-bord);border-radius:18px;padding:6px 4px;margin:6px 0 14px}
+.day{background:none;border:0;border-radius:14px;font-size:15px;color:#e9f2ee;padding:6px 0}
+.day+.day{border-left:1px solid rgba(132,237,175,.13)}
+.day strong{font-size:22px;font-family:var(--cm-ttl)}
+.day.now{background:linear-gradient(180deg,rgba(122,92,48,.5),rgba(40,40,30,.6));border:2px solid #f3c077;color:var(--cm-amb);box-shadow:0 0 16px rgba(243,192,119,.35)}
+.day.now strong{color:var(--cm-amb)}
+.day.mark{border-color:rgba(132,237,175,.13)}
+.cmrow{display:flex;align-items:center;gap:12px;padding:10px 14px}
+.cmrow .ic svg{width:34px;height:34px}
+.cmrow .sep{width:1px;align-self:stretch;background:rgba(255,255,255,.2)}
+.cmrow b{font-family:var(--cm-ttl);font-size:21px;font-weight:600}
+.cmrow .amb{font-style:italic;color:var(--cm-amb);font-family:var(--cm-ttl);font-size:21px;font-weight:600}
+.cmprio{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center;padding:12px 14px}
+.cmprio .t{font-family:var(--cm-ttl);font-size:22px;font-weight:700}
+.cmprio .acts{grid-column:1/-1;display:flex;gap:8px}
+.cmprio .acts .cmbtn{flex:1;min-height:42px;font-size:18px}
+.st svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+.top .money{flex:none}
+.hand,.note,.ink{font-family:Barlow,sans-serif;font-style:italic;font-weight:600;color:var(--cm-amb);font-size:18px;line-height:1.25}
+.back{width:44px;height:44px;min-height:44px;border-radius:12px;border:1px solid rgba(132,237,175,.35);background:rgba(8,22,24,.7);font-size:0;padding:0;display:grid;place-items:center;flex:none}
+.back:before{content:'←';font-size:24px;color:#eaf6f0;font-weight:600;line-height:1}
+.cand{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0}
+.cand .ava{grid-row:span 2;width:56px;height:56px;border-radius:12px}
+.cand .grow{grid-column:2}
+.cand .nm{font-size:19px;font-weight:700;font-family:var(--cm-ttl)}
+.cand .dt{font-size:15px}
+.cand .cst{grid-column:2;grid-row:2}
+.tile.role{flex-direction:column;align-items:stretch;padding:0;overflow:hidden;gap:0}
+.tile.role .rimg{display:block;height:148px;background:center 35%/cover;-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent);mask-image:linear-gradient(180deg,#000 70%,transparent)}
+.tile.role .rbody{display:flex;gap:12px;align-items:flex-start;padding:4px 14px 14px}
+.cand>:not(.ava):not(.grow):not(.cst){grid-column:3;grid-row:1/span 2}
+
 </style>
 </head>
 <body>
@@ -632,7 +767,9 @@ window.FS_PORTRAITS = /*PORTRAITS*/{"eu":{"y":["eu-m-2.webp","eu-m-9.webp","eu-s
   const picto = (id, s = 20) => `<svg class="pi" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PICTOS[id] || PICTOS.etoile}</svg>`;
   // le dessin de l'étoile, une seule fois dans la page
   document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="cm-st" viewBox="0 0 24 24"><path d="M12 2.6l2.85 5.9 6.5.85-4.75 4.45 1.2 6.45L12 17.1l-5.8 3.15 1.2-6.45L2.65 9.35l6.5-.85z" stroke-width="1.6" stroke-linejoin="round"/></symbol></svg>');
-  window.FS_COM = { ROLES, profil, profilData, stats, prix, lignesStats, panelStats, ROLE_VISE, roleTxt, roleTag, palier, decoupe, nomPalier, etoiles, etTexte, etoilesQ, METAUX, PICTOS, picto };
+  // décors (images Kling, dossier decors/) : un bandeau photo, assombri vers le bas pour que le texte reste lisible
+  const decor = (id, o = {}) => `<div class="decor${o.cl ? ' ' + o.cl : ''}" style="background-image:url(decors/${id}.webp)${o.h ? ';height:' + o.h + 'px' : ''}${o.pos ? ';background-position:' + o.pos : ''}" role="img" aria-hidden="true"></div>`;
+  window.FS_COM = { decor, ROLES, profil, profilData, stats, prix, lignesStats, panelStats, ROLE_VISE, roleTxt, roleTag, palier, decoupe, nomPalier, etoiles, etTexte, etoilesQ, METAUX, PICTOS, picto };
 })();
 </script>
 <script>
@@ -1883,7 +2020,7 @@ let ECR = 'accueil', ARG = null, M = null, PILE = [];
 const CARRIERE = [];
 const IMMERSIF = ['accelere', 'revue', 'nego', 'accueil', 'arrivees', 'avantMatch', 'match', 'visite', 'entretien', 'rapport', 'decision', 'nouvelles', 'six', 'finSaison', 'verite', 'bilan', 'pistes'];
 const TABDE = { bureau: 'bureau', suivis: 'bureau', memoire: 'bureau', archive: 'bureau', emplois: 'bureau', emploi: 'bureau', carriere: 'bureau', effectif: 'bureau', aujourdhui: 'aujourdhui', actions: 'aujourdhui', contacts: 'aujourdhui', demandes: 'demandes', demande: 'demandes', fiche: 'demandes', vivier: 'demandes', rendus: 'demandes', reseau: 'reseau', info: 'reseau', contactJ: 'reseau', contactG: 'reseau', appel: 'reseau' };
-const ONGLETS = [['bureau', 'Bureau', 'brief'], ['aujourdhui', 'Aujourd\'hui', 'calendar'], ['demandes', 'Demandes', 'list'], ['reseau', 'Réseau', 'users']];
+const ONGLETS = [['bureau', 'Bureau', 'bureau'], ['aujourdhui', 'Aujourd\'hui', 'calendrier'], ['demandes', 'Demandes', 'demande'], ['reseau', 'Réseau', 'reseau']];
 
 
 /* ---------- sauvegarde de la carrière de scout (FS_SAVE est défini avec le rôle DS) ---------- */
@@ -1974,14 +2111,14 @@ function barre() {
   if (ECR === 'accueil') top.innerHTML = `<span class="cmmini">${window.FS_LOGO ? window.FS_LOGO('') : 'Club Mercato'}</span><button class="back" data-role-choice="1" style="margin-left:auto">Retour</button>`;
   else {
     const bl = BLASON[G.club.id] || ['FS', '#2f6b55', '#183a31'], s = sem(G.d), rest = Math.max(0, G.club.budget - G.euros);
-    top.innerHTML = `${PILE.length ? '<button class="back" id="bk">Retour</button>' : `<div class="crest" style="--c1:${bl[1]};--c2:${bl[2]};--ct:${bl[3] || '#fff'}">${bl[0]}</div>`}<div class="tmain"><b>${esc(G.club.court)}</b><span>Saison ${G.saison} · ${fenetre(G.d) ? fenetre(G.d).nom : 'en accéléré'}</span></div><span class="money" title="Ce que le club peut payer au plus pour un joueur"><small>Recrutement</small>${mv(G.club.maxT)}</span><button class="rztop" id="rzTop" title="Recommencer la carrière" aria-label="Recommencer la carrière">↺</button>`;
+    top.innerHTML = `${PILE.length ? '<button class="back" id="bk">Retour</button>' : ''}<div class="crest" style="--c1:${bl[1]};--c2:${bl[2]};--ct:${bl[3] || '#fff'}">${bl[0]}</div><div class="tmain"><b>${esc(G.club.court)} <i>· Saison ${G.saison}</i></b><span class="tpills"><span class="money" title="Ce que le club peut payer au plus pour un joueur">${FS_COM.picto('budget', 17)}Recrutement : <b>${mv(G.club.maxT)}</b></span></span></div><button class="rztop" id="rzTop" title="Recommencer la carrière" aria-label="Recommencer la carrière">↺</button>`;
     if ($('bk')) $('bk').onclick = retour;
     $('rzTop').onclick = confirmerRecommencerScout;
   }
   const cache = IMMERSIF.includes(ECR);
   $('nav').hidden = cache; $('phone').classList.toggle('nonav', cache);
   const t = TABDE[ECR];
-  $('nav').innerHTML = cache ? '' : ONGLETS.map(([id, nm, ic]) => `<button data-tab="${id}" class="${t === id ? 'on' : ''}" ${t === id ? 'aria-current="page"' : ''}>${icon(ic, 23)}<span>${nm}</span></button>`).join('');
+  $('nav').innerHTML = cache ? '' : ONGLETS.map(([id, nm, ic]) => `<button data-tab="${id}" class="${t === id ? 'on' : ''}" ${t === id ? 'aria-current="page"' : ''}>${FS_COM.picto(ic, 27)}<span>${nm}</span></button>`).join('');
   on('[data-tab]', d => ecran(d.tab));
 }
 function foot(btns) {
@@ -2137,19 +2274,25 @@ const VUES = {
       if (G.d >= D.ech) alertes.push(tile(`data-dm="${D.id}"`, 'report', `Rapport en retard : ${posteNom(D).toLowerCase()}`, '−3 de confiance déjà comptés à l\'envoi', null, 'gold'));
     }
     for (const D of G.dossiers.filter(D => D.news && D.news.length && !D.six)) alertes.push(tile(`data-fi="${D.id}:${D.k.uid}"`, 'whistle', `Nouvelles de ${esc(D.k.prenom)}`, esc(D.news[D.news.length - 1].L[0][0]).slice(0, 80)));
-    $('main').innerHTML = `<div class="bh"><span class="bhi">${FS_COM.picto('jumelles', 34)}</span><span><h1 class="hd" style="margin:0">Mon bureau</h1><span class="bhs">Recruteur</span></span></div>
-    <div class="panel on"><p class="kick">${FS_COM.picto('demande', 15)} Directeur sportif</p><div class="row between" style="align-items:flex-start"><span class="cond" style="font-size:26px;line-height:1.05">${ouv.length ? `${plur(ouv.length, 'demande')} à traiter` : 'Aucune demande en cours'}</span>${next ? `<span style="text-align:right">${tagJ(next.ech)}<span class="mini" style="display:block;margin-top:4px">prochaine échéance</span></span>` : ''}</div><button class="link" data-go="demandes">Voir les demandes ›</button></div>
-    <div class="grid2"><div class="metric mi"><span class="ic">${FS_COM.picto('poignee', 26)}</span><b>${G.conf} %</b><span>Confiance du club</span></div><div class="metric mi"><span class="ic">${FS_COM.picto('classement', 26)}</span><b>${G.rep}</b><span>Réputation</span></div></div>
-    <div class="metric" style="margin-top:10px"><div class="row between"><span style="margin:0">Ta zone de recrutement</span></div><b style="font-size:17px">${esc(zoneTxt(G.club))}</b><span style="margin:6px 0 0">Tu vas voir les matchs où tu veux dans ta zone. Pour chaque demande, le club peut mettre jusqu'à ${mv(G.club.maxT)} par joueur.</span></div>
-    ${rangClub() ? tile('data-clas="1"', 'table', `${esc(G.club.court)} : ${ieme(rangClub())} de ${esc(FM().LIGUES[G.lgC].nom)}`, 'Le classement, et les autres championnats') : G.monde && G.lgC && FM().LIGUES[G.lgC] ? tile('data-clas="1"', 'table', `${esc(G.club.court)} · ${esc(FM().LIGUES[G.lgC].nom)}`, 'Le championnat n\'a pas commencé · les autres championnats') : ''}
-    ${SH('Mon activité')}
-    ${tile('data-go="suivis"', 'archive', 'Historique des joueurs', 'Tous ceux que tu as croisés · filtres, parcours', `<span class="tag">${suivis}</span>`)}
-    ${tile('data-go="memoire"', 'trophy', 'Réussites et regrets', 'Les histoires de ta carrière')}
-    ${tile('data-go="emplois"', 'brief', 'Offres d\'emploi', 'Opportunités de carrière', '<span class="tag gold">démo</span>')}
-    ${tile('data-go="carriere"', 'flag', 'Ma carrière', 'Bilans et réputation')}
-    ${tile('data-go="effectif"', 'table', 'Effectif du club', 'Titulaire et remplaçant par poste')}
-    ${SH('À ne pas manquer')}${alertes.join('') || '<p class="mini">Rien d\'urgent pour le moment.</p>'}
-    <p class="mini" style="margin-top:16px">Ta carrière est sauvegardée à chaque journée : tu la retrouves en revenant. Le bouton ↺ en haut, ou <button class="ghostlink" id="rz" style="display:inline;padding:0">Recommencer</button></p>
+    // le joueur à la une : le premier candidat de la demande la plus urgente
+    const une = next && next.actifs.length ? { D: next, u: next.actifs[0] } : null;
+    const carteUne = une ? (() => { const J = ALLP[une.u], nf = nfDe(une.D, une.u); return `<button class="cmc cmpl" data-fi="${une.D.id}:${une.u}" style="width:100%;text-align:left;font:inherit"><span class="ph">${ini(J)}${FS_IMG(J)}</span><span class="sep"></span><span class="grow"><b>${esc(J.nom)}</b><span class="m">${J.age} ans · ${J.poste} · ${esc(J.club)}</span><span style="display:block;margin-top:6px">${nf ? FS_COM.etoiles(nf[0], nf[1], { taille: 'g' }) : FS_COM.etoiles(null, null, { inconnu: 1, taille: 'g' })}</span></span><span class="chev" style="font-size:30px">›</span></button>`; })() : '';
+    const zone = esc(zoneTxt(G.club)).replace(/, /g, ' · ');
+    $('main').innerHTML = `<div class="cmh"><span class="ic">${FS_COM.picto('jumelles', 52)}</span><span class="bar"></span><span><h1>Mon bureau</h1><i>Recruteur</i><span class="sw"></span></span></div>
+    <div class="cmc hot cmdem"><span class="ic">${FS_COM.picto('demande', 46)}</span><span class="grow"><span class="row between" style="gap:8px;align-items:center"><b>${ouv.length ? `${plur(ouv.length, 'demande')} à traiter` : 'Aucune demande en cours'}</b>${next ? `<span class="tag gold">${FS_COM.picto('calendrier', 16)} ${jm(next.ech)}</span>` : ''}</span>${ouv.length ? `<button class="cmbtn" data-go="demandes" style="margin-top:10px;width:100%">Voir les demandes <span style="font-size:22px">›</span></button>` : ''}</span></div>
+    <div class="grid2"><div class="cmc cmmet"><span class="ic">${FS_COM.picto('poignee', 46)}</span><span><span>Confiance</span><b>${G.conf} %</b></span></div><div class="cmc cmmet"><span class="ic">${FS_COM.picto('classement', 46)}</span><span><span>Réputation</span><b>${G.rep}</b></span></div></div>
+    <div class="cmc cmlist" style="padding:2px 0"><button class="cmli" data-clas="1"><span class="ic">${FS_COM.picto('trophee', 28)}</span><span class="grow">${zone}<small>Ta zone de recrutement</small></span><span class="chev">›</span></button><button class="cmli" data-clas="1"><span class="crest" style="--c1:${(BLASON[G.club.id] || [])[1] || '#2f6b55'};--c2:${(BLASON[G.club.id] || [])[2] || '#183a31'};--ct:${(BLASON[G.club.id] || [])[3] || '#fff'};height:34px;width:31px;font-size:10px">${(BLASON[G.club.id] || ['CM'])[0]}</span><span class="grow">${esc(G.club.court)} · <span class="muted">${rangClub() ? `${ieme(rangClub())} de ${esc(FM().LIGUES[G.lgC].nom)}` : G.monde && G.lgC && FM().LIGUES[G.lgC] ? `${esc(FM().LIGUES[G.lgC].nom)}` : 'classement'}</span></span><span class="chev">›</span></button></div>
+    <h2 class="cmsh">Mon activité</h2>
+    <div class="cmc cmlist" style="padding:2px 0">
+      <button class="cmli" data-go="suivis"><span class="ic">${FS_COM.picto('effectif', 28)}</span><span class="grow">Joueurs suivis · ${suivis}</span><span class="chev">›</span></button>
+      <button class="cmli" data-go="memoire"><span class="ic">${FS_COM.picto('trophee', 28)}</span><span class="grow">Réussites et regrets</span><span class="chev">›</span></button>
+      <button class="cmli" data-go="emplois"><span class="ic">${FS_COM.picto('contrat', 28)}</span><span class="grow">Offres d'emploi</span><span class="chev">›</span></button>
+      <button class="cmli" data-go="carriere"><span class="ic">${FS_COM.picto('historique', 28)}</span><span class="grow">Ma carrière</span><span class="chev">›</span></button>
+      <button class="cmli" data-go="effectif"><span class="ic">${FS_COM.picto('terrain', 28)}</span><span class="grow">Effectif du club</span><span class="chev">›</span></button>
+    </div>
+    ${carteUne}
+    ${alertes.length ? `<h2 class="cmsh">À ne pas manquer</h2>${alertes.join('')}` : ''}
+    <p class="mini" style="margin-top:16px">Ta carrière est sauvegardée à chaque journée. Pour repartir de zéro : <button class="ghostlink" id="rz" style="display:inline;padding:0">Recommencer</button></p>
     <button class="ghostlink" id="dbg">Outils de test</button>`;
     $('rz').onclick = confirmerRecommencerScout;
     on('[data-go]', d => d.go === 'demandes' ? ecran('demandes') : aller(d.go));
@@ -2168,14 +2311,26 @@ const VUES = {
     for (const D of ouv) for (const u of D.actifs) { const m = matchDe(ALLP[u], d); if (m) matchs.push({ D, u, m }); }
     const avenir = [];
     for (let x = d + 1; x < Math.min(d + 8, FIN) && avenir.length < 5; x++) { const ev = evenementsDu(x).filter(e => e.t !== 'p'); if (ev.length) avenir.push(`<div class="e"><span class="d">${JN[x % 7]} ${dateDe(x).getDate()}</span><span class="x">${ev.map(e => e.t === 'm' ? `${esc(e.nom)} joue` : e.t === 'r' ? `<span class="amb">rapport ${esc(posteNom(e.D).toLowerCase())}</span>` : 'nouvelles demandes').join(' · ')}</span></div>`); }
-    $('main').innerHTML = `${H1(jourLong(d), 'Aujourd\'hui', 'Une seule action pour la journée.')}${joursHtml()}
-    <div class="row between" style="margin:-4px 0 12px"><span class="mini" style="margin:0">${F.nom} : ${F.a - d > 1 ? `encore ${F.a - d} jours` : 'dernier jour'}. Ensuite, ${F.de === 0 ? 'septembre à décembre passent en accéléré' : 'la fin de saison passe en accéléré'}.</span></div>
+    const avenir2 = [];
+    for (let x = d + 1; x < Math.min(d + 8, FIN) && avenir2.length < 4; x++) { const ev = evenementsDu(x).filter(e => e.t !== 'p'); if (ev.length) avenir2.push(`<div class="cmli" style="cursor:default"><span class="ic">${FS_COM.picto('calendrier', 26)}</span><span style="min-width:128px">${jourLong(x).replace(/^\w/, c => c.toUpperCase())}</span><span class="sep" style="width:1px;align-self:stretch;margin:10px 4px;background:rgba(255,255,255,.2)"></span><span class="grow" style="display:flex;align-items:center;gap:8px">${ev.map(e => e.t === 'm' ? `${FS_COM.picto('terrain', 22)} ${esc(ALLP[e.u] ? ALLP[e.u].prenom : e.nom)} joue` : e.t === 'r' ? `<span class="amb">Rapport ${esc(posteNom(e.D).toLowerCase())}</span>` : 'Nouvelles demandes').join(' · ')}</span></div>`); }
+    const prio = D => {
+      const u = D.actifs[0], J = u != null ? ALLP[u] : null, nf = J ? nfDe(D, u) : null;
+      return `<div class="cmc cmprio" style="grid-template-columns:auto 1fr">${J ? `<span class="cmpl"><span class="ph" style="width:72px;height:72px">${ini(J)}${FS_IMG(J)}</span></span>` : `<span class="ic" style="width:72px;display:grid;place-items:center">${FS_COM.picto('poste', 44)}</span>`}
+        <span style="min-width:0"><span class="row between" style="gap:8px;align-items:center"><span class="t" style="font-size:20px;display:flex;align-items:center;gap:6px"><span class="ic" style="color:var(--cm-amb)">${FS_COM.picto('poste', 22)}</span>${posteNom(D)}</span><span class="tag gold">${FS_COM.picto('calendrier', 15)} ${jm(D.ech)}</span></span>
+        ${J ? `<b style="font-family:var(--cm-ttl);font-size:21px;display:block;margin-top:4px">${esc(J.nom)}${D.actifs.length > 1 ? ` <span class="muted" style="font-size:16px;font-weight:500">+${D.actifs.length - 1}</span>` : ''}</b><span class="muted" style="font-size:16px">${J.age} ans · ${J.poste}</span> ${nf ? FS_COM.etoiles(nf[0], nf[1]) : FS_COM.etoiles(null, null, { inconnu: 1 })}` : '<span class="muted">Aucun candidat suivi</span>'}</span>
+        <span class="acts"><button class="cmbtn sec" data-cmp="${D.id}">${FS_COM.picto('rapport', 20)} ${D.actifs.length > 1 ? 'Comparer' : 'Fiche'}</button><button class="cmbtn" data-agir="${D.id}">› Agir</button></span></div>`;
+    };
+    $('main').innerHTML = `<div class="cmh" style="margin-bottom:10px"><span class="ic">${FS_COM.picto('calendrier', 46)}</span><span><h1>Aujourd'hui</h1><span class="sw"></span></span><span class="dt">${jourLong(d).replace(/^\w/, c => c.toUpperCase())}</span></div>
+    <div style="text-align:center;margin:0 0 10px"><span class="cmpill">1 action disponible</span></div>
+    ${joursHtml()}
+    <div class="cmc cmrow" style="padding:10px 14px"><span class="ic">${FS_COM.picto('transfert', 32)}</span><b class="grow" style="font-size:20px">${esc(F.nom)}</b><span class="sep"></span><span class="ic" style="color:var(--cm-amb)">${FS_COM.picto('saison', 28)}</span><span class="amb">${F.a - d > 1 ? `${F.a - d} jours restants` : 'Dernier jour'}</span></div>
     ${flash.map(x => `<div class="panel bad"><b>${esc(x[0])}</b><p class="mini" style="margin:4px 0 0">${esc(x[1])}</p></div>`).join('')}
-    ${matchs.map(({ D, u, m }) => `<div class="panel on"><div class="row between"><b style="font-size:17px">Match aujourd'hui</b><span class="tag">${esc(m.lieu || '')}</span></div><p style="margin:6px 0 2px" class="muted">${esc(m.dom)} – ${esc(m.ext)}</p><div class="row between"><span>${esc(ALLP[u].nom)}</span><button class="link" data-stade="${D.id}:${u}">Voir le match ›</button></div></div>`).join('')}
-    ${ouv.length ? SH('Tes priorités', `<span class="tag">${plur(ouv.length, 'demande')}</span>`) : ''}
-    ${ouv.map(D => `<div class="req"><div class="row between"><span class="t">${posteNom(D)}</span>${tagJ(D.ech)}</div><div style="margin-top:4px">${roleD(D)}</div><div class="row between" style="margin-top:8px;gap:8px"><span class="s grow">${D.actifs.length ? `${plur(D.actifs.length, 'candidat')}${D.star != null ? ` · ★ ${esc(ALLP[D.star].prenom)}` : ''}` : 'Aucun candidat actif'}</span><button class="chip" data-cmp="${D.id}">${D.actifs.length === 1 ? 'Fiche' : 'Comparer'}</button><button class="chip" data-agir="${D.id}">Agir</button></div></div>`).join('')}
-    ${SH('Autre possibilité')}${ouv.length ? tile('data-repos="1"', 'bed', 'Repos', 'Avance d\'une journée sans observer') : tile('data-wait="1"', 'clock', prochaineDem ? 'Attendre la prochaine demande' : 'Finir le mercato', prochaineDem ? `Semaine ${prochaineDem.s}` : 'Plus de demande pendant ce mercato : la suite en accéléré')}
-    ${avenir.length ? `${SH('Les jours qui viennent')}<div class="lines">${avenir.join('')}</div>` : ''}
+    ${matchs.map(({ D, u, m }) => `<div class="cmc hot"><div class="row between"><b style="font-size:19px">${FS_COM.picto('terrain', 22)} Match aujourd'hui</b><span class="tag">${esc(m.lieu || '')}</span></div><p style="margin:6px 0 2px" class="muted">${esc(m.dom)} – ${esc(m.ext)}</p><div class="row between"><span>${esc(ALLP[u].nom)}</span><button class="cmbtn" data-stade="${D.id}:${u}" style="min-height:40px">Voir le match ›</button></div></div>`).join('')}
+    ${ouv.length ? `<h2 class="cmsh ico"><span class="ic">${FS_COM.picto('demande', 30)}</span>Mes priorités</h2>` : ''}
+    ${ouv.map(prio).join('')}
+    ${ouv.length ? `<button class="cmc cmrow" data-repos="1" style="width:100%;text-align:left;font:inherit;color:inherit"><span class="ic">${FS_COM.picto('repos', 40)}</span><b style="font-size:24px">Repos</b><span class="sep"></span><span class="grow amb" style="color:#dfe9e5;font-size:16px;font-weight:500">Passer au jour suivant sans observation.</span><span class="cmbtn sq">›</span></button>` : `<button class="cmc cmrow" data-wait="1" style="width:100%;text-align:left;font:inherit;color:inherit"><span class="ic">${FS_COM.picto('repos', 40)}</span><b style="font-size:22px">${prochaineDem ? 'Attendre la prochaine demande' : 'Finir le mercato'}</b><span class="grow"></span><span class="cmbtn sq">›</span></button>`}
+    ${avenir2.length ? `<h2 class="cmsh ico"><span class="ic">${FS_COM.picto('calendrier', 28)}</span>Prochains jours</h2><div class="cmc cmlist" style="padding:2px 0">${avenir2.join('')}</div>` : ''}
+    <p class="mini">${F.nom} : ensuite, ${F.de === 0 ? 'septembre à décembre passent en accéléré' : 'la fin de saison passe en accéléré'}.</p>
     <button class="ghostlink" id="dbg">Outils de test</button>`;
     on('[data-stade]', x => { const [di, u] = x.stade.split(':').map(Number); allerStade(DS[di], u); });
     on('[data-cmp]', x => ouvrirDemande(DS[+x.cmp]));
@@ -2334,7 +2489,7 @@ const VUES = {
   },
   match() {
     const e = M.def, K = S.k, D = S;
-    $('main').innerHTML = `<p class="kick" id="kk">${e.video ? 'Montage de son agent · biais possible' : 'Match au stade · ' + esc(e.comp)}</p>
+    $('main').innerHTML = `${e.video ? '' : FS_COM.decor('scene-supervision', { cl: 'sm', pos: 'center 40%' })}<p class="kick" id="kk">${e.video ? 'Montage de son agent · biais possible' : 'Match au stade · ' + esc(e.comp)}</p>
     ${e.video ? '' : `<div class="score"><span>${esc(e.dom)}</span><strong id="sc">0 – 0</strong><span>${esc(e.ext)}</span></div>`}
     <div class="row between"><b style="font-size:17px">${esc(K.nom)}</b><span class="tag" id="mn">${e.video ? 'séquence 1' : "0'"}</span></div>${transfert(K)}
     <div class="pitch"><svg id="pitch" viewBox="0 0 ${PW} ${PH}" role="img" aria-label="Terrain : seul le joueur observé y figure"></svg></div>
@@ -2467,7 +2622,7 @@ const VUES = {
       S = D;
       const tr = S.trust[pid], trl = tr >= 4 ? ['Très forte', ''] : tr >= 3 ? ['En hausse', ''] : tr >= 2 ? ['Neutre', 'gold'] : ['Fragile', 'red'];
       const icP = { joueur: null, parents: 'effectif', coach: 'sifflet', agent: 'contrat' }[pid];
-      $('main').innerHTML = `<p class="kick">Entretien</p><div class="itv"><span class="ava l itp">${icP ? FS_COM.picto(icP, 30) : ini(K) + FS_IMG(K)}</span><span class="grow"><b>${esc(qui)}</b><span class="mini">${pid === 'joueur' ? 'Face à face' : 'Au sujet de'} <span class="chipj"><span class="ava s">${ini(K)}${FS_IMG(K)}</span>${esc(K.nom)} · ${K.poste}</span></span></span></div>
+      $('main').innerHTML = `${FS_COM.decor('scene-entretien')}<p class="kick">Entretien</p><div class="itv"><span class="ava l itp">${icP ? FS_COM.picto(icP, 30) : ini(K) + FS_IMG(K)}</span><span class="grow"><b>${esc(qui)}</b><span class="mini">${pid === 'joueur' ? 'Face à face' : 'Au sujet de'} <span class="chipj"><span class="ava s">${ini(K)}${FS_IMG(K)}</span>${esc(K.nom)} · ${K.poste}</span></span></span></div>
       <div class="trustbar"><div class="panel row between" style="margin:0"><span>Confiance</span><span class="row" style="gap:8px"><span class="trust">${[1, 2, 3, 4, 5].map(i => `<i class="${tr >= i ? 'on' : tr >= i - 0.5 ? 'half' : ''}"></i>`).join('')}</span><span class="tag ${trl[1]}">${trl[0]}</span></span></div></div>
       ${etat === 'acc' ? `<div class="panel"><p class="mini" style="margin:0 0 4px">${esc(remplir(SC.lieu))}</p><p style="margin:0">${esc(remplir(SC.intro))}</p>${prof.intro[pid] ? `<p style="margin:8px 0 0">${esc(remplir(prof.intro[pid]))}</p>` : ''}${ev[0] ? `<p class="mini" style="margin:8px 0 0;font-style:italic">${imp ? '<b>Imprévu.</b> ' : ''}${esc(remplir(ev[0]))}</p>` : ''}</div>` : ''}
       ${tell ? `<p class="note">Tu remarques ${esc(remplir(tell))}</p>` : ''}
@@ -4075,7 +4230,7 @@ function cadre(o) {
   const bl = G ? BLASON[G.club.id] : null;
   teinterHaut(bl);
   $('top').innerHTML = o.back ? `<button class="back" id="bk">Retour</button><div class="tmain"><b>${esc(o.titre || '')}</b>${o.sous ? `<span>${esc(o.sous)}</span>` : ''}</div>`
-    : `${bl ? `<span class="crest" style="--c1:${bl[1]};--c2:${bl[2]};--ct:${bl[3] || '#fff'}">${bl[0]}</span>` : '<span class="crest">DS</span>'}<div class="tmain"><b>${esc(o.titre || 'Directeur sportif')}</b>${o.sous ? `<span>${esc(o.sous)}</span>` : ''}</div>${G && G.phase === 'jeu' ? `<div class="money" title="Budget transferts">${mv(Math.max(0, G.budget))}</div>` : ''}${G && G.phase !== 'debut' ? '<button class="rztop" id="rzTop" title="Recommencer la partie" aria-label="Recommencer la partie">↺</button>' : ''}`;
+    : `${bl ? `<span class="crest" style="--c1:${bl[1]};--c2:${bl[2]};--ct:${bl[3] || '#fff'}">${bl[0]}</span>` : '<span class="crest">DS</span>'}<div class="tmain"><b>${esc(o.titre || 'Directeur sportif')}${G ? ' <i>· Saison 1</i>' : ''}</b><span class="tpills">${G && G.phase === 'jeu' ? `<span class="money" title="Budget transferts">${FS_COM.picto('budget', 17)}Transferts : <b>${mv(Math.max(0, G.budget))}</b></span>` : o.sous ? `<span class="tsous">${esc(o.sous)}</span>` : ''}</span></div>${G && G.phase !== 'debut' ? '<button class="rztop" id="rzTop" title="Recommencer la partie" aria-label="Recommencer la partie">↺</button>' : ''}`;
   if (o.back) $('bk').onclick = o.back;
   if ($('rzTop')) $('rzTop').onclick = () => confirmerRecommencer();
   $('main').innerHTML = o.html; $('main').scrollTop = 0;
@@ -4176,7 +4331,7 @@ function accueil() {
 function president() {
   const P = PRES[G.profil];
   cadre({ titre: G.club.nom, sous: 'Juin · prise de fonction', html: `
-    <p class="kick">Réunion avec le président</p><h1 class="hd">Ta première saison</h1>
+    ${FS_COM.decor('scene-president')}<p class="kick">Réunion avec le président</p><h1 class="hd">Ta première saison</h1>
     <div class="besoin"><small>Le président</small><b>« ${esc(P.mot)} »</b></div>
     <p class="mini">Son caractère, tu le découvriras en travaillant avec lui.</p>
     <div class="panel"><b>${esc(MODELES[G.modele].nom)}</b><p class="mini" style="margin:4px 0 0">${esc(G.D.ident)}</p></div>
@@ -4486,9 +4641,11 @@ function ongletClub() {
   const aTraiter = G.rapports.filter(r => r.etat === 'neuf').length;
   const news = G.journal.filter(n => n.step >= G.step - 1).slice(0, 6);
   return `
-    <p class="kick">${esc(st.lab)}</p><div class="bh"><span class="bhi">${FS_COM.picto('president', 34)}</span><span><h1 class="hd" style="margin:0">Mon bureau</h1><span class="bhs">Directeur sportif</span></span></div>
-    <div class="philo">${G.dernierMot ? `<p class="hand" style="margin:0 0 6px">« ${esc(G.dernierMot.t)} »</p><span class="mini">${esc(G.dernierMot.qui)}</span>` : ''}<div class="row" style="gap:8px;margin-top:${G.dernierMot ? 8 : 0}px">${FS_COM.picto('bouclier', 18)}<span>Philosophie : <b>${esc(MODELES[G.modele].nom)}</b></span></div></div>
-    <div class="grid2" style="margin-bottom:12px"><div class="metric mi"><span class="ic">${FS_COM.picto('budget', 26)}</span><b>${G.budget < 0 ? '−' + mv(-G.budget) : mv(G.budget)}</b><span>Transferts : restant</span></div><div class="metric mi"><span class="ic">${FS_COM.picto('salaire', 26)}</span><b>${(() => { const b = budSal(); return b.reste < 0 ? '−' + mv(-b.reste) : mv(b.reste); })()}</b><span>Salaires : marge / an</span></div></div>
+    <div class="cmh"><span class="ic">${FS_COM.picto('president', 52)}</span><span class="bar"></span><span><h1>Mon bureau</h1><i>Directeur sportif</i><span class="sw"></span></span></div>
+    <p class="kick" style="margin:-6px 0 10px">${esc(st.lab)}</p>
+    <div class="cmc hot" style="text-align:center">${G.dernierMot ? `<p class="hand" style="margin:0 0 4px;font-size:21px">« ${esc(G.dernierMot.t)} »</p><span class="mini">${esc(G.dernierMot.qui)}</span>` : ''}<div class="row" style="gap:8px;justify-content:center;margin-top:${G.dernierMot ? 8 : 0}px;font-size:18px"><span class="ic">${FS_COM.picto('bouclier', 20)}</span><span>Philosophie : <i>${esc(MODELES[G.modele].nom)}</i></span></div></div>
+    <div class="cmc" style="display:grid;grid-template-columns:1fr 1px 1fr;gap:10px;align-items:center;padding:12px 14px"><div class="cmmet" style="padding:0"><span class="ic">${FS_COM.picto('budget', 40)}</span><span><span style="font-size:17px">Transferts</span><b style="font-size:28px">${G.budget < 0 ? '−' + mv(-G.budget) : mv(G.budget)}</b></span></div><span style="background:rgba(255,255,255,.18);align-self:stretch"></span><div class="cmmet" style="padding:0"><span class="ic">${FS_COM.picto('salaire', 40)}</span><span><span style="font-size:17px">Salaires (marge)</span><b style="font-size:28px">${(() => { const b = budSal(); return b.reste < 0 ? '−' + mv(-b.reste) : mv(b.reste); })()}<small style="font-size:16px">/an</small></b></span></div></div>
+    <div class="cmc cmlist" style="padding:2px 0">${[['effectif', 'effectif', 'Effectif et staff'], ['rapports', 'jumelles', `Rapports des scouts${G.rapports.some(r => r.etat === 'neuf') ? ` · ${G.rapports.filter(r => r.etat === 'neuf').length} nouveau${G.rapports.filter(r => r.etat === 'neuf').length > 1 ? 'x' : ''}` : ''}`], ['recrut', 'transfert', 'Mercato : mes recherches'], ['saison', 'classement', 'La saison']].map(([k, ic, l]) => `<button class="cmli" data-dtab="${k}"><span class="ic">${FS_COM.picto(ic, 28)}</span><span class="grow">${l}</span><span class="chev">›</span></button>`).join('')}</div>
     ${aFaire()}
     ${finsContrat().length && !finsContrat().some(J => !J.prolo) ? `<button class="tile" id="fdc"><span class="grow"><span class="lab">${finsContrat().length} joueur${finsContrat().length > 1 ? 's' : ''} en fin de contrat</span><span class="meta">Tout est tranché</span></span><span class="chev">›</span></button>` : ''}
     ${offres ? `<div class="sh"><h2 class="h2">Offres pour tes joueurs</h2></div><p class="mini" style="margin:-4px 0 8px">Pour chacun : sa place à son poste, et qui le remplacerait.</p>${offres}` : ''}
@@ -5355,7 +5512,8 @@ function resumeMois(st, pq, news) {
 
 /* ---------- événements : les décisions qui pèsent ---------- */
 /* js : les joueurs concernés. Leur fiche et leur place dans l'effectif s'affichent pour décider en connaissance de cause. */
-function ev(titre, qui, texte, choix, js) { QUEUE.push(() => ecranEvent({ titre, qui, texte, choix, js })); }
+let EV_DECOR = null;
+function ev(titre, qui, texte, choix, js) { const decor = EV_DECOR || (qui && /président/i.test(qui[0]) ? 'scene-president' : null); EV_DECOR = null; QUEUE.push(() => ecranEvent({ titre, qui, texte, choix, js, decor })); }
 let EN_EVENT = false; // une fiche ouverte depuis un écran « À trancher » se consulte sans rien y changer
 /* les noms dans un texte déjà en HTML deviennent des liens vers la fiche (joueurs de l'effectif : fiche en lecture seule) */
 function lierH(h) {
@@ -5375,7 +5533,7 @@ function ecranEvent(E) {
   EN_EVENT = true;
   const js = (E.js || []).filter(J => J && G.squad.includes(J));
   cadre({ titre: G.club.nom, sous: E.titre, html: `
-    <p class="kick">À trancher</p><h1 class="hd">${esc(E.titre)}</h1>
+    ${E.decor ? FS_COM.decor(E.decor) : ''}<p class="kick">À trancher</p><h1 class="hd">${esc(E.titre)}</h1>
     ${E.qui ? `<div class="besoin"><small>${esc(E.qui[0])}</small><b>« ${esc(E.qui[1])} »</b></div>` : ''}
     <p>${lierH(E.texte)}</p>
     ${E.choix.map((c, i) => `<button class="choice" data-ch="${i}"><span class="grow"><span class="nm">${esc(c.l)}</span>${c.s ? `<span class="dt">${esc(c.s)}</span>` : ''}</span><span class="chev">›</span></button>`).join('')}
@@ -5490,6 +5648,7 @@ function evDiscours(cas) {
     sprint: ['Avant le sprint final', 'L\'entraîneur', 'Il reste deux mois. Un mot de ta part avant la dernière ligne droite ?', `Tu es ${ord(rang())}, l'objectif est ${objTxt().toLowerCase()}. Les deux derniers mois décident de la saison.`],
     bravo: ['Une belle série', 'Le capitaine', 'Le groupe est bien. On sent que ça tourne.', 'Quatre matchs, dix points ou plus. Le moment de le dire, ou de rester exigeant.'] }[cas];
   const fort = G.vest >= 40 ? 1 : 0.5;
+  EV_DECOR = 'scene-vestiaire';
   ev(T[0], [T[1], T[2]], T[3], cas === 'bravo' ? [
     { l: 'Féliciter le groupe', s: 'Le moral monte. Gare au relâchement.', f: () => { tous(6); P('vest', 4); G.pousse = -0.005; return 'Les joueurs applaudissent. L\'entraîneur te glisse : « Pas trop, hein. »'; } },
     { l: 'Rester exigeant', s: 'Rien n\'est gagné.', f: () => { P('vest', -1); G.pousse = 0.01; return 'Le message passe. Personne ne s\'endort.'; } }
@@ -5726,6 +5885,7 @@ function bilan() {
   on('[data-monde]', () => ficheMonde());
 }
 
+document.addEventListener('click', e => { const b = e.target.closest('[data-dtab]'); if (b && G && document.body.classList.contains('ds')) { TAB = b.dataset.dtab; hub(); } });
 window.FS_DS_REPRENDRE = pk => { document.body.classList.add('ds'); return reprendre(pk); };
 window.FS_DS = () => { document.body.classList.add('ds'); accueil(); };
 }
@@ -5737,10 +5897,8 @@ window.FS_DS = () => { document.body.classList.add('ds'); accueil(); };
 const $ = id => document.getElementById(id);
 const h = s => String(s == null ? '' : s).replace(/[<>&"]/g, '');
 // le logo Club Mercato, en vrai HTML/SVG (le nom ne se traduit pas ; le slogan, si)
-const LOGO = (slogan = 'Le jeu du recrutement') => `<div class="cmlogo" role="img" aria-label="Club Mercato"><svg class="cmb" viewBox="0 0 120 70" aria-hidden="true"><defs><linearGradient id="cmsw" x1="0" x2="1"><stop offset="0" stop-color="#18E07A"/><stop offset="1" stop-color="#E6F23A"/></linearGradient></defs>
-  <path d="M4 52C26 26 58 14 92 16" fill="none" stroke="url(#cmsw)" stroke-width="9" stroke-linecap="round"/><path d="M14 62C34 44 58 36 86 34" fill="none" stroke="#F6F5EE" stroke-width="6" stroke-linecap="round"/>
-  <circle cx="96" cy="30" r="20" fill="#fff" stroke="#101A1D" stroke-width="2"/><path d="M96 21l8 6-3 9h-10l-3-9z" fill="#101A1D"/><path d="M96 21v-11M104 27l10-3M101 36l6 9M91 36l-6 9M88 27l-10-3" stroke="#101A1D" stroke-width="2"/></svg>
-  <div class="cmw"><span>CLUB</span><b>MERCATO</b></div></div>${slogan ? `<p class="cmslog">${slogan}</p>` : ''}`;
+// le logo du dossier Club Mercato (icone/logo-complet.webp : avec « Le jeu du recrutement » ; icone/logo.webp : sans)
+const LOGO = (slogan = 'Le jeu du recrutement') => `<div class="cmlogo${slogan ? '' : ' court'}" role="img" aria-label="Club Mercato"><img src="icone/${slogan ? 'logo-complet' : 'logo'}.webp" alt="Club Mercato" decoding="async"></div>`;
 const GOOGLE = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6C6.6 42.6 14.6 48 24 48z"/></svg>';
 // une nouvelle partie : le choix du métier
 function choixRole(retour) {
@@ -5755,10 +5913,10 @@ function choixRole(retour) {
   $('main').innerHTML = `
     <p class="kick">Nouvelle partie</p><h1 class="hd">Quel métier ?</h1>
     <p class="sub">Les deux métiers vivent dans le même monde : les mêmes clubs, les mêmes joueurs, les mêmes étoiles.</p>
-    <button class="tile hot" data-role="scout" style="align-items:flex-start;min-height:120px"><span class="ib gold">${FS_COM.picto('jumelles', 24)}</span><span class="grow"><span class="lab" style="font-size:22px">Recruteur</span>
-      <span class="meta">Tu vas voir les joueurs, tu les écoutes, tu estimes ce qu'ils valent. Tu rends un rapport au club, et la vérité tombe des années plus tard.</span></span><span class="chev">›</span></button>
-    <button class="tile hot" data-role="ds" style="align-items:flex-start;min-height:120px"><span class="ib gold">${FS_COM.picto('president', 24)}</span><span class="grow"><span class="lab" style="font-size:22px">Directeur sportif</span>
-      <span class="meta">Tu construis le club : objectifs fixés avec le président, entraîneur et son plan de jeu, scouts, transferts, budget. Tu ne vois jamais les vrais niveaux : seulement ce que te disent tes scouts.</span></span><span class="chev">›</span></button>
+    <button class="tile hot role" data-role="scout"><span class="rimg" style="background-image:url(decors/metier-recruteur.webp)"></span><span class="rbody"><span class="ib gold">${FS_COM.picto('jumelles', 24)}</span><span class="grow"><span class="lab" style="font-size:22px">Recruteur</span>
+      <span class="meta">Tu vas voir les joueurs, tu les écoutes, tu estimes ce qu'ils valent. Tu rends un rapport au club, et la vérité tombe des années plus tard.</span></span><span class="chev">›</span></span></button>
+    <button class="tile hot role" data-role="ds"><span class="rimg" style="background-image:url(decors/metier-ds.webp)"></span><span class="rbody"><span class="ib gold">${FS_COM.picto('president', 24)}</span><span class="grow"><span class="lab" style="font-size:22px">Directeur sportif</span>
+      <span class="meta">Tu construis le club : objectifs fixés avec le président, entraîneur et son plan de jeu, scouts, transferts, budget. Tu ne vois jamais les vrais niveaux : seulement ce que te disent tes scouts.</span></span><span class="chev">›</span></span></button>
     <div class="panel" style="margin-top:14px"><b>Les étoiles</b><p class="mini" style="margin:6px 0 8px">Bronze, puis Argent, puis Or : la même échelle dans tous les clubs. Étoiles pleines : le niveau au moins atteint ; à contour : encore possible ; grises : hors estimation.</p>
       <div class="row wrap" style="gap:10px">${FS_COM.etoiles(56, 61)}${FS_COM.etoiles(72, 72)}${FS_COM.etoiles(85, 90)}</div></div>`;
   document.querySelectorAll('[data-role]').forEach(b => b.onclick = () => { if (window.FS_SAVE && window.FS_SAVE.nouveau) window.FS_SAVE.nouveau(b.dataset.role); (b.dataset.role === 'ds' ? window.FS_DS : window.FS_SCOUT)(); });
@@ -5816,6 +5974,8 @@ function connexionObligatoire() {
   document.body.classList.remove('ds');
   $('ov').innerHTML = '';
   $('phone').classList.add('nonav', 'login');
+  const fonds = ['1-carnet', '2-globe', '3-polaroids', '4-tableau'];
+  $('phone').style.setProperty('--fond-cnx', `linear-gradient(180deg,#00191a 0%,rgba(0,25,26,.6) 34%,rgba(0,25,26,0) 58%,rgba(0,25,26,.4) 100%),url(decors/connexion-${fonds[Math.floor(Math.random() * fonds.length)]}.webp)`);
   $('nav').hidden = true; $('nav').innerHTML = '';
   $('top').classList.remove('club');
   $('top').innerHTML = '';
