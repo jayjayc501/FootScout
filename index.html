@@ -5520,7 +5520,28 @@ function choix() {
 }
 window.FS_CHOIX = choix;
 document.addEventListener('click', e => { if (e.target.closest('[data-role-choice]')) { e.preventDefault(); choix(); } });
-choix();
+// Sur le serveur du jeu (Cloudflare), la connexion Google est obligatoire : première page = « Se connecter avec Google ».
+// Sans serveur (GitHub Pages, APK, fichier local), le jeu s'ouvre directement, comme avant.
+function connexionObligatoire() {
+  document.body.classList.remove('ds');
+  $('ov').innerHTML = '';
+  $('phone').classList.add('nonav');
+  $('nav').hidden = true; $('nav').innerHTML = '';
+  $('top').classList.remove('club');
+  $('top').innerHTML = '<span class="crest">CM</span><div class="tmain"><b>ClubMercato</b><span>Scout ou directeur sportif</span></div>';
+  $('foot').innerHTML = '<button class="btn" id="cnx">Se connecter avec Google</button>';
+  const erreur = /[?&]connexion=erreur/.test(location.search) || /[?&]error=/.test(location.search);
+  $('main').innerHTML = `
+    <p class="kick">Bienvenue</p><h1 class="hd">Connecte-toi pour jouer</h1>
+    <p class="sub">Ta carrière est sauvegardée sur ton compte : tu la retrouves sur ton téléphone comme sur ton ordinateur.</p>
+    ${erreur ? '<div class="panel" style="margin-top:14px"><b>La connexion n’a pas abouti.</b><p class="mini" style="margin:6px 0 0">Réessaie avec le bouton en bas.</p></div>' : ''}
+    <div class="panel" style="margin-top:14px"><b>Deux rôles, un même monde</b><p class="mini" style="margin:6px 0 0">Scout : tu vas voir les joueurs et tu rends tes rapports. Directeur sportif : tu construis le club avec ce que te disent tes scouts.</p></div>`;
+  $('cnx').onclick = () => { location.href = '/connexion/google'; };
+}
+if (window.FS_SAVE && window.FS_SAVE.etat && /^https?:$/.test(location.protocol) && !window.Capacitor) {
+  $('main').innerHTML = '<p class="sub" style="margin-top:30px">Chargement…</p>';
+  window.FS_SAVE.etat().then(e => { if (e && e.google && !e.connecte) connexionObligatoire(); else choix(); }, () => choix());
+} else choix();
 }
 </script>
 </body>
