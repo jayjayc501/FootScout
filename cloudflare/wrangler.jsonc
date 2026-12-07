@@ -1,9 +1,9 @@
-// Foot Scout sur Cloudflare : un Worker qui sert le jeu (dossier public/) et répond à /api, /admin, /connexion.
+// Foot Scout (ClubMercato) sur Cloudflare : un Worker, adresse https://clubmercato.jayjayc501.workers.dev, qui sert le jeu (dossier public/) et répond à /api, /admin, /connexion.
 // Mis en ligne par GitHub Actions (.github/workflows/cloudflare.yml) : la base D1 « footscout » est créée
 // au premier passage et son identifiant est écrit ici à ce moment-là (le zéro ci-dessous ne sert qu'aux tests locaux).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "footscout",
+  "name": "clubmercato",
   "main": "src/index.ts",
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat"],
