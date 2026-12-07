@@ -144,3 +144,7 @@ jobs:
           " "$existants"
           npx wrangler secret bulk /tmp/secrets.json
           rm -f /tmp/secrets.json
+
+      - name: Supprimer l'ancienne adresse footscout.…workers.dev (le jeu s'appelle ClubMercato)
+        if: steps.compte.outputs.pret == 'oui'
+        run: npx wrangler delete footscout --force || echo "Ancien Worker footscout déjà supprimé."
