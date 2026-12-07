@@ -16,6 +16,8 @@ const ICI = dirname(fileURLToPath(import.meta.url));
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const MINUTES = +arg('minutes', 5), PARTIES = +arg('parties', 1e9), PARA = +arg('paralleles', 4), GRAINE = +arg('graine', Date.now() % 100000);
 const REJOUER = arg('rejouer', null);
+const CAPTURES = arg('captures', null); // dossier : une capture de chaque écran rencontré (taille téléphone 390 × 844)
+const capturesVues = new Set();
 const PAGE = pathToFileURL(arg('page', join(ICI, '..', 'index.html'))).href + '#rapide';
 const MAX_ACTIONS = +arg('actions', 8000); // au-delà, la partie est déclarée coincée
 const SANS_PROGRES = 500; // actions sans que la partie avance
@@ -47,7 +49,8 @@ function lirePage() {
     .concat([...racine.querySelectorAll('div, span, li, a')].filter(e => e.onclick))
     .filter((e, i, a) => a.indexOf(e) === i && vis(e) && !e.disabled && !interdit(e));
   const prix = t => { const m = [...t.matchAll(/(\d+(?:[.,]\d+)?)\s*(k|M)€/g)]; if (!m.length) return null; return Math.min(...m.map(x => parseFloat(x[1].replace(',', '.')) * (x[2] === 'M' ? 1000 : 1))); };
-  const etoiles = e => { let n = (e.textContent.match(/★/g) || []).length; e.querySelectorAll('.stars i').forEach(i => { const m = /#F1C58C (\d+(?:\.\d+)?)%/.exec(i.getAttribute('style') || ''); if (m) n += +m[1] / 100; }); return n; };
+  // les étoiles Club Mercato : data-et="bas,haut" (paliers de 0 à 15, l'estimation affichée, jamais le vrai niveau)
+  const etoiles = e => { let n = 0; e.querySelectorAll('[data-et]').forEach(x => { const [a, b] = x.dataset.et.split(',').map(Number); n = Math.max(n, (a + b) / 2); }); return n; };
   window.__robot = els;
   const texte = ((main && main.innerText) || '') + '\n' + ((ov && ov.innerText) || '') + '\n' + ((foot && foot.innerText) || '');
   const fin = !!(document.getElementById('re') && /Rejouer/.test(foot.innerText)) || /Nouvelle carrière/.test(foot ? foot.innerText : '');
@@ -64,6 +67,25 @@ function lirePage() {
   };
 }
 
+// Le rapport de supervision du scout : les stratégies raisonnables le remplissent comme un joueur appliqué
+// (étoiles proches de ce qu'il a observé, avis selon le titulaire du club). Le hasard, lui, clique n'importe où.
+function remplirRapport(x) {
+  const tit = document.querySelector('.tr1 [data-et]'), T = tit ? +tit.dataset.et.split(',')[0] : 5;
+  const clic = e => e && e.click();
+  for (let tour = 0; tour < 40; tour++) {
+    const cartes = [...document.querySelectorAll('.rcard')], c = cartes.find(k => !k.classList.contains('ok'));
+    if (!c) return true;
+    const obs = c.querySelector('.rtop [data-et]'), [a, b] = obs ? obs.dataset.et.split(',').map(Number) : [T - 2, T + 2], m = Math.round((a + b) / 2 + (x - 0.5) * 2);
+    const n = Math.max(1, Math.min(15, m)), met = n <= 5 ? 0 : n <= 10 ? 1 : 2, k = Math.max(1, n - 5 * met);
+    const pk = [...c.querySelectorAll('.pk')], vide = pk.find(p => !p.querySelector('.pks .s.f'));
+    if (vide) { clic(vide.querySelectorAll('[data-met]')[met]); const v2 = document.querySelectorAll('.rcard')[cartes.indexOf(c)].querySelectorAll('.pk')[pk.indexOf(vide)]; clic(v2.querySelectorAll('[data-ep]')[k - 1]); continue; }
+    if (!c.querySelector('[data-rc].on')) { const r = n >= T + 1 ? (x < 0.2 ? 'abs' : 'oui') : n >= T - 2 ? 'revoir' : 'non'; clic(c.querySelector(`[data-rc$=":${r}"]`)); continue; }
+    if (!c.querySelector('[data-hr].on')) { clic(c.querySelectorAll('[data-hr]')[x < 0.5 ? 0 : 1]); continue; }
+    return false;
+  }
+  return false;
+}
+
 // Agit sur la cible n° i (clic, ou valeur au hasard pour un champ).
 function agir([i, x]) {
   const e = window.__robot[i]; if (!e) return;
@@ -75,7 +97,7 @@ function agir([i, x]) {
 
 // Lit la sauvegarde du rôle et vérifie que l'état du jeu est possible.
 function verifierEtat(role) {
-  const pk = (() => { try { return JSON.parse(localStorage.getItem('footscout-' + role + '-partie')); } catch (e) { return null; } })();
+  const pk = (() => { try { return JSON.parse(localStorage.getItem('footscout-' + (window.FS_SAVE.slot ? window.FS_SAVE.slot(role) : role) + '-partie')); } catch (e) { return null; } })();
   if (!pk || !pk.s) return { ok: true, avance: null };
   const pb = [];
   if (/"\$n"/.test(pk.s)) pb.push('un nombre impossible (NaN ou infini) dans la sauvegarde');
@@ -134,6 +156,10 @@ async function jouer(ctx, role, strat, graine) {
       if (erreurs.length) { erreurs.splice(0).forEach(e => probleme('erreur', e)); }
       if (v.erreurEcran) { probleme('erreur', v.erreurEcran.slice(0, 200)); await page.evaluate(() => document.getElementById('fserr').remove()); }
       if (v.blocEcran) { probleme('blocage', v.blocEcran.slice(0, 300)); break; }
+      if (CAPTURES && v.titre && !capturesVues.has(role + v.titre)) {
+        capturesVues.add(role + v.titre);
+        await page.screenshot({ path: join(CAPTURES, `${role}-${String(capturesVues.size).padStart(3, '0')}-${v.titre.normalize('NFD').replace(/[^a-zA-Z0-9]+/g, '-').slice(0, 40)}.png`) }).catch(() => {});
+      }
       if (v.texteCasse) probleme('texte cassé', `« ${v.texteCasse.trim()} » sur l'écran « ${v.titre} »`);
       const etat = await page.evaluate(verifierEtat, role);
       if (!etat.ok) etat.pb.forEach(p => /^à regarder/.test(p) ? probleme('à regarder', p.replace(/^à regarder : /, '')) : probleme('état impossible', p));
@@ -142,6 +168,7 @@ async function jouer(ctx, role, strat, graine) {
       if (v.fin) { res.fin = role === 'ds' ? await page.evaluate(resultatFin) : { verdict: `confiance ${res.m && res.m.conf} %`, gagne: !!(res.m && res.m.conf >= 60) }; break; }
       if (res.actions - dernierProgres > patience) { probleme('partie coincée', `${patience} actions sans que la partie avance (écran « ${v.titre} », étape « ${res.etape || 'début'} »)`); break; }
       if (!v.cibles.length) { probleme('impasse', `aucun bouton utilisable sur l'écran « ${v.titre} »`); break; }
+      if (strat !== 'hasard' && v.titre === 'Mon rapport' && r() < 0.8) { await page.evaluate(remplirRapport, r()); await page.clock.runFor(300); res.actions++; journal.push({ ecran: v.titre, txt: 'remplit le rapport' }); continue; }
       const c = choisir(v.cibles, strat, r);
       journal.push({ ecran: v.titre, txt: c.txt || c.tag });
       if (REJOUER) console.log('T', res.actions, v.cibles.length, v.titre, '›', c.txt);
@@ -156,6 +183,16 @@ async function jouer(ctx, role, strat, graine) {
       }
     }
     if (!res.fin && !res.problemes.length) probleme('partie coincée', `pas finie après ${MAX_ACTIONS} actions (étape « ${res.etape || 'début'} »)`);
+    // reprise depuis « Mes sauvegardes » : la carrière de ce robot doit se rouvrir (plusieurs sauvegardes en parallèle)
+    const slot = await page.evaluate(rl => window.FS_SAVE.slot(rl), role);
+    if (await page.evaluate(s => !!localStorage.getItem('footscout-' + s + '-partie'), slot)) {
+      await page.evaluate(() => window.FS_CHOIX()); await page.clock.runFor(1500);
+      const vu = await page.evaluate(s => { const b = document.querySelector(`[data-rep="${s}"]`); if (b) b.click(); return !!b; }, slot);
+      await page.clock.runFor(2000);
+      const apres = await page.evaluate(() => ({ neg: /ne se lit plus/.test(document.getElementById('main').textContent), liste: /Mes sauvegardes/.test(document.getElementById('main').textContent) }));
+      if (!vu) probleme('reprise', `la partie « ${slot} » n'apparaît pas dans « Mes sauvegardes »`);
+      else if (apres.neg || apres.liste) probleme('reprise', `la partie « ${slot} » ne se rouvre pas depuis « Mes sauvegardes »`);
+    }
   } catch (e) { probleme('erreur du robot', String(e.message || e).slice(0, 200)); }
   await page.close();
   return res;
@@ -189,7 +226,7 @@ async function main() {
   const suivante = () => { if (REJOUER) { if (n++) return null; const [role, strat, g] = REJOUER.split(':'); return { role, strat, graine: +g }; }
     if (n >= PARTIES || fini()) return null; const i = n++; return { role: ROLES[i % 2], strat: STRATS[Math.floor(i / 2) % STRATS.length], graine: GRAINE + i }; };
   async function ouvrier() {
-    const ctx = await browser.newContext({ viewport: { width: 400, height: 860 } });
+    const ctx = await browser.newContext({ viewport: CAPTURES ? { width: 390, height: 844 } : { width: 400, height: 860 } });
     await ctx.route(/^https?:/, rt => rt.abort()); // jamais de réseau : ni polices, ni sauvegarde en ligne
     for (let p; (p = suivante());) {
       const res = await jouer(ctx, p.role, p.strat, p.graine);

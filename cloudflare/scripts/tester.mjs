@@ -15,7 +15,7 @@ const avec = (h = {}) => ({ ...h, cookie });
 await etape('le jeu est servi (index.html, monde.js, portraits)', async () => {
   const r = await fetch(`${base}/`);
   assert.equal(r.status, 200);
-  assert.match(await r.text(), /ClubMercato/);
+  assert.match(await r.text(), /Club Mercato/);
   assert.equal((await fetch(`${base}/monde.js`)).status, 200);
   assert.equal((await fetch(`${base}/icone/icone-192.png`)).status, 200);
 });
@@ -107,6 +107,11 @@ await etape('sauvegarde en ligne : écrire, relire (en morceaux), refuser une pl
   assert.equal(neuve.status, 200);
   const relue = await (await fetch(`${base}/api/partie/ds`, { headers: avec() })).json();
   assert.equal(relue.partie.s, 'petite');
+  // plusieurs carrières en parallèle
+  assert.equal((await fetch(`${base}/api/partie/ds-abc123`, { method: 'PUT', headers: avec(json), body: JSON.stringify({ at: 4000, club: 'FC Nantes', lab: 'Juillet · 5e', z: 0, s: 'deuxieme' }) })).status, 200);
+  const liste = await (await fetch(`${base}/api/parties`, { headers: avec() })).json();
+  assert.deepEqual(liste.parties.map((p) => p.nom).sort(), ['ds', 'ds-abc123']);
+  assert.equal((await (await fetch(`${base}/api/partie/ds`, { headers: avec() })).json()).partie.s, 'petite');
   assert.equal((await fetch(`${base}/api/partie/inconnue`, { headers: avec() })).status, 404);
 });
 
