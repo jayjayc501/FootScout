@@ -4809,7 +4809,54 @@ const FS_SAVE = (() => {
     return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   }
   const PART = 180000, V = 1, file = {};
+  // serveur Cloudflare du jeu (s'il existe à cette adresse) : connexion Google facultative, sauvegarde en ligne, statistiques.
+  // Sur GitHub Pages, dans l'APK ou en fichier local, /api/etat n'existe pas : rien ne change, tout reste sur l'appareil.
+  let etat0 = null;
+  const etat = (frais) => (!frais && etat0) || (etat0 = (async () => {
+    try {
+      if (!/^https?:$/.test(location.protocol) || window.Capacitor) return null;
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 5000);
+      const r = await fetch('/api/etat', { credentials: 'same-origin', cache: 'no-store', signal: ctl.signal });
+      clearTimeout(t);
+      if (!r.ok) return null;
+      const d = await r.json();
+      return d && d.serveur ? d : null;
+    } catch (e) { return null; }
+  })());
+  const appareil = () => {
+    try {
+      let a = localStorage.getItem('footscout-appareil');
+      if (!a) { a = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/[^\w-]/g, ''); localStorage.setItem('footscout-appareil', a); }
+      return a;
+    } catch (e) { return null; }
+  };
+  const envoyer = (adr, corps) => fetch(adr, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corps), keepalive: true }).catch(() => null);
+  const dernStat = {};
+  async function stat(nom, pk) {
+    if (nom !== 'scout' && nom !== 'ds') return;
+    const now = Date.now(); if (dernStat[nom] && now - dernStat[nom] < 30000) return;
+    dernStat[nom] = now;
+    const e = await etat(); const a = appareil(); if (!e || !a) return;
+    envoyer('/api/stat', { appareil: a, role: nom, club: pk.club || null, lab: pk.lab || null, plateforme: 'web' });
+  }
+  async function erreur(message) {
+    const e = await etat(); if (!e) return;
+    envoyer('/api/erreur', { appareil: appareil(), message: String(message || '').slice(0, 400), ecran: ((document.querySelector('#main .hd') || {}).textContent || '').slice(0, 200), version: 'web' });
+  }
+  async function ecrireSrv(nom, pk) {
+    const e = await etat(); if (!e || !e.connecte) return;
+    const { z, s } = await gz(pk.s);
+    await fetch('/api/partie/' + nom, { method: 'PUT', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ at: pk.at, club: pk.club || null, lab: pk.lab || null, z, s }) });
+  }
+  async function lireSrv(nom) {
+    const e = await etat(); if (!e || !e.connecte) return null;
+    const r = await fetch('/api/partie/' + nom, { credentials: 'same-origin', cache: 'no-store' });
+    if (!r.ok) return null;
+    const { partie: p } = await r.json();
+    return p ? { at: p.at, club: p.club, lab: p.lab, s: await ungz(p.z, p.s), srv: 1 } : null;
+  }
   async function ecrireDb(nom, pk) {
+    try { await ecrireSrv(nom, pk); } catch (e) { console.warn('sauvegarde sur le serveur impossible', e); }
     const c = await col(); if (!c) return;
     const { z, s: data } = await gz(pk.s);
     const n = Math.max(1, Math.ceil(data.length / PART));
@@ -4820,6 +4867,7 @@ const FS_SAVE = (() => {
   function sauver(nom, pk) {
     pk.at = Date.now();
     try { localStorage.setItem('footscout-' + nom + '-partie', JSON.stringify(pk)); } catch (e) { /* pas de stockage local ici */ }
+    stat(nom, pk);
     const f = file[nom] || (file[nom] = { en: null, suiv: null });
     f.suiv = pk;
     if (f.en) return;
@@ -4844,15 +4892,25 @@ const FS_SAVE = (() => {
         }
       }
     } catch (e) { dist = null; }
-    return dist || loc;
+    let srv = null;
+    try { srv = await Promise.race([lireSrv(nom), new Promise(r => setTimeout(() => r(null), 10000))]); } catch (e) { srv = null; }
+    // la plus récente des trois gagne ; si celle de l'appareil est plus récente que celle du serveur, on l'y envoie
+    const meilleure = [loc, dist, srv].filter(Boolean).sort((a, b) => b.at - a.at)[0] || null;
+    if (meilleure && meilleure !== srv) etat().then(e => { if (e && e.connecte && (!srv || meilleure.at > srv.at)) ecrireSrv(nom, meilleure).catch(() => null); });
+    return meilleure;
   }
   async function effacer(nom) {
     const f = file[nom]; if (f) f.suiv = null;
     try { localStorage.removeItem('footscout-' + nom + '-partie'); } catch (e) { /* rien */ }
     try { if (f && f.en) await f.en; const c = await col(); if (c) await c.doc(nom + '-partie').delete(); } catch (e) { /* rien */ }
+    try { const e = await etat(); if (e && e.connecte) await fetch('/api/partie/' + nom, { method: 'DELETE', credentials: 'same-origin' }); } catch (e) { /* rien */ }
+  }
+  async function deconnecter() {
+    try { await fetch('/api/auth/sign-out', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}' }); } catch (e) { /* rien */ }
+    etat0 = null;
   }
   const quand = at => new Date(at).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-  return { pack, unpack, sauver, lire, effacer, quand };
+  return { pack, unpack, sauver, lire, effacer, quand, etat, erreur, deconnecter };
 })();
 window.FS_SAVE = FS_SAVE;
 // si le prototype plante, on le dit à l'écran au lieu de rester bloqué sans rien voir
@@ -4868,8 +4926,8 @@ if (!window.__fsErr) {
     }
     d.textContent = `Le prototype a rencontré une erreur : ${m}. Fais une capture et envoie-la. Ta partie est sauvegardée à la dernière étape : recharge la page et choisis « Reprendre », ou ↺ pour recommencer. (Toucher pour fermer)`;
   };
-  window.addEventListener('error', e => { window.__fsDerniereErreur = String(e.message || 'inconnue').slice(0, 200) + (e.lineno ? ' (ligne ' + e.lineno + ')' : ''); montre(e.message || 'inconnue'); });
-  window.addEventListener('unhandledrejection', e => montre(String(e.reason && e.reason.message || e.reason)));
+  window.addEventListener('error', e => { window.__fsDerniereErreur = String(e.message || 'inconnue').slice(0, 200) + (e.lineno ? ' (ligne ' + e.lineno + ')' : ''); montre(e.message || 'inconnue'); try { window.FS_SAVE.erreur(window.__fsDerniereErreur); } catch (x) { /* rien */ } });
+  window.addEventListener('unhandledrejection', e => { const m = String(e.reason && e.reason.message || e.reason); montre(m); try { window.FS_SAVE.erreur('promesse : ' + m); } catch (x) { /* rien */ } });
 }
 // garde-fou : un bouton du bas qui ne fait rien deux fois de suite → on le dit, avec de quoi comprendre, et on propose de débloquer
 if (!window.__fsBloc) {
@@ -5437,7 +5495,21 @@ function choix() {
       <span class="meta">Tu vas voir les joueurs, tu les écoutes, tu estimes ce qu'ils valent. Tu rends un rapport au club, et la vérité tombe des années plus tard.</span></span><span class="chev">›</span></button>
     <button class="tile hot" data-role="ds" style="align-items:flex-start;min-height:120px"><span class="grow"><span class="lab" style="font-size:22px">Directeur sportif</span>
       <span class="meta">Tu construis le club : objectifs fixés avec le président, entraîneur et son plan de jeu, scouts, transferts, budget. Tu ne vois jamais les vrais niveaux : seulement ce que te disent tes scouts.</span></span><span class="chev">›</span></button>
-    <div class="panel" style="margin-top:14px"><b>Les étoiles</b><p class="mini" style="margin:6px 0 0">Trois étoiles, c'est le niveau d'un titulaire de ton club. Les étoiles pleines sont sûres, les pâles seulement possibles : elles se remplissent à mesure qu'on connaît le joueur.</p></div>`;
+    <div class="panel" style="margin-top:14px"><b>Les étoiles</b><p class="mini" style="margin:6px 0 0">Trois étoiles, c'est le niveau d'un titulaire de ton club. Les étoiles pleines sont sûres, les pâles seulement possibles : elles se remplissent à mesure qu'on connaît le joueur.</p></div>
+    <div id="compte"></div>`;
+  if (window.FS_SAVE && window.FS_SAVE.etat) window.FS_SAVE.etat().then(e => {
+    const z = $('compte'); if (!z || !e || (!e.google && !e.connecte)) return;
+    const h = s => String(s || '').replace(/[<>&"]/g, '');
+    if (e.connecte) {
+      z.innerHTML = `<div class="panel" style="margin-top:14px"><b>Connecté : ${h(e.connecte.nom || e.connecte.email)}</b><p class="mini" style="margin:6px 0 0">Tes parties sont aussi sauvegardées en ligne : tu les retrouves sur un autre téléphone ou ordinateur en te connectant avec le même compte Google.</p>
+        <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sec" id="deco">Se déconnecter</button>${e.admin ? '<a class="btn sec" href="/admin" style="text-decoration:none;display:flex;align-items:center;justify-content:center">Statistiques</a>' : ''}</div></div>`;
+      $('deco').onclick = () => window.FS_SAVE.deconnecter().then(() => location.reload());
+    } else {
+      z.innerHTML = `<div class="panel" style="margin-top:14px"><b>Sauvegarde en ligne (facultatif)</b><p class="mini" style="margin:6px 0 0">Connecte-toi avec Google pour retrouver ta partie sur un autre téléphone ou ordinateur. Sans compte, tout marche pareil : la partie reste sur cet appareil.</p>
+        <button class="btn sec" id="cnx" style="margin-top:10px">Se connecter avec Google</button></div>`;
+      $('cnx').onclick = () => { location.href = '/connexion/google'; };
+    }
+  });
   document.querySelectorAll('[data-role]').forEach(b => b.onclick = () => (b.dataset.role === 'ds' ? window.FS_DS : window.FS_SCOUT)());
   if (window.FS_SAVE) Promise.all(['ds', 'scout'].map(n => window.FS_SAVE.lire(n).catch(() => null))).then(([ds, sc]) => {
     const z = $('reprises'); if (!z || (!ds && !sc)) return;

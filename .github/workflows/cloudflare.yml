@@ -1,0 +1,146 @@
+# Foot Scout sur Cloudflare (dossier cloudflare/) : le jeu + connexion Google facultative + sauvegardes en ligne + statistiques.
+# - À chaque pull request : test de bout en bout sur un serveur local (wrangler dev, base D1 locale), sans compte Cloudflare.
+# - À chaque fusion dans main (ou Actions › cloudflare › Run workflow) : mise en ligne sur Cloudflare,
+#   seulement si les secrets GitHub CLOUDFLARE_API_TOKEN et CLOUDFLARE_ACCOUNT_ID existent (sinon : rien, sans erreur).
+# GitHub Pages et l'APK ne changent pas : ils continuent de servir index.html depuis la racine du dépôt.
+#
+# Secrets GitHub (Settings › Secrets and variables › Actions) :
+#   CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID : pour mettre en ligne (obligatoires)
+#   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET      : la connexion Google (sans eux, le bouton n'apparaît pas)
+#   ADMINS                                      : adresse(s) e-mail qui ouvrent /admin, séparées par des virgules
+# BETTER_AUTH_SECRET n'est pas à fournir : il est tiré au hasard au premier passage, rangé chez Cloudflare, jamais changé.
+name: cloudflare
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tester:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: cloudflare
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Installation
+        run: npm install --no-audit --no-fund
+
+      - name: Types
+        run: npm run types
+
+      - name: Fichiers du jeu
+        run: npm run preparer
+
+      - name: Base D1 locale
+        run: npx wrangler d1 migrations apply DB --local
+
+      - name: Test de bout en bout (wrangler dev)
+        run: |
+          cat > .dev.vars <<'VARS'
+          BETTER_AUTH_SECRET=secret-de-test-secret-de-test-secret-de-test
+          GOOGLE_CLIENT_ID=client-de-test.apps.googleusercontent.com
+          GOOGLE_CLIENT_SECRET=secret-de-test
+          ADMINS=admin@test.fr
+          MODE_TEST=1
+          VARS
+          npx wrangler dev --ip 127.0.0.1 --port 8787 > ../wrangler.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -sf http://127.0.0.1:8787/api/etat > /dev/null && break
+            sleep 2
+          done
+          npm run tester -- http://127.0.0.1:8787 || { echo '--- journal wrangler ---'; cat ../wrangler.log; exit 1; }
+
+  mettre-en-ligne:
+    needs: tester
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: cloudflare
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compte Cloudflare réglé ?
+        id: compte
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::notice::Pas encore de compte Cloudflare réglé (secrets CLOUDFLARE_API_TOKEN et CLOUDFLARE_ACCOUNT_ID) : rien n'est mis en ligne."
+            echo "pret=non" >> "$GITHUB_OUTPUT"
+          else
+            echo "pret=oui" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.compte.outputs.pret == 'oui'
+        with:
+          node-version: 24
+
+      - name: Installation et fichiers du jeu
+        if: steps.compte.outputs.pret == 'oui'
+        run: npm install --no-audit --no-fund && npm run preparer
+
+      - name: Base D1 « footscout » (créée au premier passage)
+        if: steps.compte.outputs.pret == 'oui'
+        run: |
+          trouver() { npx wrangler d1 list --json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const l=JSON.parse(s);const b=l.find(x=>x.name==='footscout');process.stdout.write(b?b.uuid:'')})"; }
+          id=$(trouver)
+          if [ -z "$id" ]; then
+            npx wrangler d1 create footscout
+            id=$(trouver)
+          fi
+          [ -n "$id" ] || { echo "::error::Base D1 introuvable après création"; exit 1; }
+          sed -i "s/00000000-0000-0000-0000-000000000000/$id/" wrangler.jsonc
+          echo "Base D1 : $id"
+          npx wrangler d1 migrations apply DB --remote
+
+      - name: Mise en ligne
+        if: steps.compte.outputs.pret == 'oui'
+        run: |
+          npx wrangler deploy 2>&1 | tee ../deploy.log
+          adresse=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' ../deploy.log | head -1)
+          echo "## Foot Scout est en ligne" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Le jeu : $adresse" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Statistiques : $adresse/admin" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Adresse de retour à donner à Google : $adresse/api/auth/callback/google" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Secrets du serveur
+        if: steps.compte.outputs.pret == 'oui'
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          ADMINS: ${{ secrets.ADMINS }}
+        run: |
+          existants=$(npx wrangler secret list --format json 2>/dev/null || echo '[]')
+          node -e "
+            const ex = JSON.parse(process.argv[1]).map(s => s.name);
+            const crypto = require('crypto');
+            const s = {};
+            // tiré une seule fois : le changer déconnecterait tout le monde
+            if (!ex.includes('BETTER_AUTH_SECRET')) s.BETTER_AUTH_SECRET = crypto.randomBytes(32).toString('base64url');
+            for (const k of ['GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'ADMINS']) if (process.env[k]) s[k] = process.env[k];
+            require('fs').writeFileSync('/tmp/secrets.json', JSON.stringify(s));
+            console.log('Secrets envoyés :', Object.keys(s).join(', ') || 'aucun');
+          " "$existants"
+          npx wrangler secret bulk /tmp/secrets.json
+          rm -f /tmp/secrets.json

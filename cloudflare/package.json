@@ -1,0 +1,23 @@
+{
+  "name": "footscout-cloudflare",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Foot Scout sur Cloudflare : le site (fichiers du jeu), la connexion Google facultative, les sauvegardes en ligne et les statistiques (base D1).",
+  "type": "module",
+  "scripts": {
+    "preparer": "node scripts/preparer.mjs",
+    "types": "tsc -p tsconfig.json",
+    "tester": "node scripts/tester.mjs"
+  },
+  "dependencies": {
+    "app-modules": "github:jayjayc501/app-modules#75be4e195576799f3bd218cc78dbb28f2bcf20a1",
+    "better-auth": "^1.7.27",
+    "@better-auth/expo": "^1.7.27"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261119.1",
+    "typescript": "~5.9.2",
+    "wrangler": "^4.0.0"
+  },
+  "engines": { "node": ">=22.18" }
+}

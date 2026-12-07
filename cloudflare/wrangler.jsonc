@@ -1,0 +1,26 @@
+// Foot Scout sur Cloudflare : un Worker qui sert le jeu (dossier public/) et répond à /api, /admin, /connexion.
+// Mis en ligne par GitHub Actions (.github/workflows/cloudflare.yml) : la base D1 « footscout » est créée
+// au premier passage et son identifiant est écrit ici à ce moment-là (le zéro ci-dessous ne sert qu'aux tests locaux).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "footscout",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "public",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // ces adresses passent d'abord par le Worker, tout le reste est servi directement (plus rapide, gratuit)
+    "run_worker_first": ["/api/*", "/admin", "/admin/*", "/connexion/*", "/test-connexion", "/test-connexion/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "footscout",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": { "enabled": true }
+}
