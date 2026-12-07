@@ -1,0 +1,120 @@
+// Test de bout en bout du Worker de Foot Scout, lancé avec `wrangler dev` (base D1 locale, mode test e-mail + mot de passe).
+// Lancement : node scripts/tester.mjs http://127.0.0.1:8787
+import assert from 'node:assert/strict';
+
+const base = (process.argv[2] ?? 'http://127.0.0.1:8787').replace(/\/$/, '');
+let echecs = 0;
+async function etape(nom, fn) {
+  try { await fn(); console.log(`OK    ${nom}`); }
+  catch (e) { echecs++; console.error(`ÉCHEC ${nom}\n      ${e instanceof Error ? e.message : String(e)}`); }
+}
+const json = { 'content-type': 'application/json', origin: base };
+let cookie = '';
+const avec = (h = {}) => ({ ...h, cookie });
+
+await etape('le jeu est servi (index.html, monde.js, portraits)', async () => {
+  const r = await fetch(`${base}/`);
+  assert.equal(r.status, 200);
+  assert.match(await r.text(), /Foot Scout/);
+  assert.equal((await fetch(`${base}/monde.js`)).status, 200);
+  assert.equal((await fetch(`${base}/icone/icone-192.png`)).status, 200);
+});
+
+await etape('sans compte : /api/etat dit « serveur, Google réglé, pas connecté »', async () => {
+  const r = await fetch(`${base}/api/etat`);
+  const d = await r.json();
+  assert.equal(d.serveur, true);
+  assert.equal(d.google, true);
+  assert.equal(d.connecte, null);
+  assert.equal(d.admin, false);
+});
+
+await etape('sans compte : pas de sauvegarde en ligne (401), mais les statistiques passent', async () => {
+  assert.equal((await fetch(`${base}/api/partie/ds`)).status, 401);
+  const s = await fetch(`${base}/api/stat`, { method: 'POST', headers: json, body: JSON.stringify({ appareil: 'appareil-de-test-1', role: 'ds', club: 'Stade de Reims', lab: 'Août · 3e' }) });
+  assert.equal(s.status, 200, await s.text());
+  const s2 = await fetch(`${base}/api/stat`, { method: 'POST', headers: json, body: JSON.stringify({ appareil: 'appareil-de-test-1', role: 'ds', club: 'Stade de Reims', lab: 'Septembre · 2e' }) });
+  assert.equal(s2.status, 200);
+  const mauvais = await fetch(`${base}/api/stat`, { method: 'POST', headers: json, body: JSON.stringify({ appareil: 'x', role: 'pirate' }) });
+  assert.equal(mauvais.status, 400);
+});
+
+await etape('une erreur vue par un joueur est enregistrée', async () => {
+  const r = await fetch(`${base}/api/erreur`, { method: 'POST', headers: json, body: JSON.stringify({ appareil: 'appareil-de-test-1', message: 'x is undefined (ligne 12)', ecran: 'Le club' }) });
+  assert.equal(r.status, 200);
+});
+
+await etape('un autre site ne peut pas écrire (origine refusée)', async () => {
+  const r = await fetch(`${base}/api/stat`, { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://pirate.example' }, body: '{}' });
+  assert.equal(r.status, 403);
+});
+
+await etape('« Se connecter avec Google » part vers Google avec le bon retour', async () => {
+  const r = await fetch(`${base}/connexion/google`, { redirect: 'manual' });
+  assert.equal(r.status, 302);
+  const g = new URL(r.headers.get('location'));
+  assert.equal(g.hostname, 'accounts.google.com');
+  assert.equal(g.searchParams.get('redirect_uri'), `${base}/api/auth/callback/google`);
+  assert.ok(r.headers.getSetCookie().length > 0, 'cookie d’état posé');
+});
+
+await etape('/admin sans être connecté renvoie vers la connexion', async () => {
+  const r = await fetch(`${base}/admin`, { redirect: 'manual' });
+  assert.equal(r.status, 302);
+  assert.match(r.headers.get('location'), /\/connexion\/google\?retour=\/admin$/);
+});
+
+await etape('connexion (mode test) puis /api/etat connecté et admin', async () => {
+  const r = await fetch(`${base}/api/auth/sign-up/email`, { method: 'POST', headers: json, body: JSON.stringify({ email: 'admin@test.fr', password: 'motdepasse-de-test', name: 'Admin Test' }) });
+  assert.equal(r.status, 200, await r.text());
+  cookie = r.headers.getSetCookie().map((c) => c.split(';')[0]).join('; ');
+  const d = await (await fetch(`${base}/api/etat`, { headers: avec() })).json();
+  assert.equal(d.connecte.email, 'admin@test.fr');
+  assert.equal(d.admin, true);
+});
+
+const grosse = 'x'.repeat(2_000_000); // plus grand qu'une ligne D1 : rangé en morceaux
+await etape('sauvegarde en ligne : écrire, relire (en morceaux), refuser une plus ancienne', async () => {
+  const w = await fetch(`${base}/api/partie/ds`, { method: 'PUT', headers: avec(json), body: JSON.stringify({ at: 2000, club: 'Stade de Reims', lab: 'Août · 3e', z: 0, s: grosse }) });
+  assert.equal(w.status, 200, await w.text());
+  const { partie } = await (await fetch(`${base}/api/partie/ds`, { headers: avec() })).json();
+  assert.equal(partie.at, 2000);
+  assert.equal(partie.club, 'Stade de Reims');
+  assert.equal(partie.s.length, grosse.length);
+  const vieille = await fetch(`${base}/api/partie/ds`, { method: 'PUT', headers: avec(json), body: JSON.stringify({ at: 1000, z: 0, s: 'ancienne' }) });
+  assert.equal(vieille.status, 409);
+  const neuve = await fetch(`${base}/api/partie/ds`, { method: 'PUT', headers: avec(json), body: JSON.stringify({ at: 3000, z: 0, s: 'petite' }) });
+  assert.equal(neuve.status, 200);
+  const relue = await (await fetch(`${base}/api/partie/ds`, { headers: avec() })).json();
+  assert.equal(relue.partie.s, 'petite');
+  assert.equal((await fetch(`${base}/api/partie/inconnue`, { headers: avec() })).status, 404);
+});
+
+await etape('effacer une partie en ligne', async () => {
+  await fetch(`${base}/api/partie/scout`, { method: 'PUT', headers: avec(json), body: JSON.stringify({ at: 1, z: 0, s: 'a' }) });
+  assert.equal((await fetch(`${base}/api/partie/scout`, { method: 'DELETE', headers: avec(json) })).status, 200);
+  const { partie } = await (await fetch(`${base}/api/partie/scout`, { headers: avec() })).json();
+  assert.equal(partie, null);
+});
+
+await etape('page /admin : chiffres, club, erreur', async () => {
+  const r = await fetch(`${base}/admin`, { headers: avec() });
+  assert.equal(r.status, 200);
+  const t = await r.text();
+  assert.match(t, /statistiques/);
+  assert.match(t, /Stade de Reims/);
+  assert.match(t, /x is undefined/);
+  assert.match(t, /comptes Google/);
+});
+
+await etape('un compte qui n’est pas admin n’entre pas sur /admin', async () => {
+  const r = await fetch(`${base}/api/auth/sign-up/email`, { method: 'POST', headers: json, body: JSON.stringify({ email: 'joueur@test.fr', password: 'motdepasse-de-test', name: 'Joueur' }) });
+  const c = r.headers.getSetCookie().map((x) => x.split(';')[0]).join('; ');
+  assert.equal((await fetch(`${base}/admin`, { headers: { cookie: c } })).status, 403);
+  // et il ne voit pas la partie d'un autre
+  const { partie } = await (await fetch(`${base}/api/partie/ds`, { headers: { cookie: c } })).json();
+  assert.equal(partie, null);
+});
+
+console.log(echecs ? `\n${echecs} échec(s)` : '\nTout est bon.');
+process.exit(echecs ? 1 : 0);
