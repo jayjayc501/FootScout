@@ -1,3 +1,4 @@
+// ATTENTION (08/12) : les icônes en place viennent maintenant de l’icône de référence validée (dossier ChatGPT, 02_icone_reference_validee.png), ballon blanc bien visible ; ce script (ancienne icône loupe) n’est plus utilisé.
 // Fabrique les icônes de Foot Scout à partir de icone.svg (Android : android-res/, site : icone-*.png).
 // Lancer : node icone/fabriquer.mjs /tmp/sortie  puis copier sortie/res vers icone/android-res et sortie/web/* vers icone/
 import { createRequire } from 'node:module';
