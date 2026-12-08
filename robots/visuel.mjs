@@ -179,6 +179,46 @@ function mesurer() {
     const L1 = lum(coul), L2 = lum(fond), ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
     if (ratio < 2.2) ajoute('texte peu lisible', [f.el], [f.r], `contraste ${ratio.toFixed(1)} : 1 entre le texte et son fond (lisible à partir de 3 : 1 environ)`);
   }
+  // 5) COHÉRENCE (08/12 nuit) : ce que l'œil voit tout de suite, même quand rien n'est « cassé »
+  //   a) dans une même liste, les cartes joueurs doivent avoir la même hauteur (même carte partout) ;
+  //   b) un portrait ne doit jamais être déformé (proportions de l'image ≠ proportions affichées sans recadrage),
+  //      ni trop recadré (cadre beaucoup plus haut ou plus large que l'image), et dans une liste tous les portraits ont la même taille ;
+  //   c) des étoiles ne sortent jamais de leur case (ex. une fourchette min–max sur le terrain qui déborde sur le voisin).
+  {
+    const etat = /^(on|hot|sel|off|rec|nu|pulse)$/;
+    const cartes = racines.flatMap(r => [...r.querySelectorAll('.cj')]).filter(c => { const r = c.getBoundingClientRect(); return r.height > 10 && visible(c) && dansVue(r); });
+    // la liste d'une carte : le premier parent qui contient au moins deux cartes de la même sorte
+    const sorte = c => [...c.classList].filter(k => !etat.test(k)).sort().join('.');
+    const groupes = new Map();
+    for (const c of cartes) {
+      let a = c.parentElement; while (a && a !== document.body && a.querySelectorAll(':scope .cj').length < 2) a = a.parentElement;
+      if (!a || a === document.body) continue;
+      const k = a; if (!groupes.has(k)) groupes.set(k, new Map()); const g = groupes.get(k), so = sorte(c); if (!g.has(so)) g.set(so, []); g.get(so).push(c);
+    }
+    for (const g of groupes.values()) for (const [so, L] of g) {
+      if (L.length < 2 || !/\bstd\b/.test(so)) continue;
+      const hs = L.map(c => c.getBoundingClientRect().height), mi = Math.min(...hs), ma = Math.max(...hs);
+      if (ma - mi > 4) { const a = L[hs.indexOf(ma)], b = L[hs.indexOf(mi)]; ajoute('cartes de hauteurs différentes', [a, b], [a.getBoundingClientRect(), b.getBoundingClientRect()], `dans la même liste, une carte fait ${Math.round(ma)} px de haut et une autre ${Math.round(mi)} px : la carte joueur doit être la même partout`); }
+      const ps = L.map(c => c.querySelector('img.ph')).filter(Boolean).map(i => i.getBoundingClientRect()).filter(r => r.width > 2);
+      if (ps.length >= 2) { const ws = ps.map(r => Math.round(r.width)), hh = ps.map(r => Math.round(r.height)); if (Math.max(...ws) - Math.min(...ws) > 2 || Math.max(...hh) - Math.min(...hh) > 2) { const k1 = hh.indexOf(Math.max(...hh)), k2 = hh.indexOf(Math.min(...hh)); ajoute('portraits de tailles différentes', [L[k1], L[k2]], [ps[k1], ps[k2]], `dans la même liste, un portrait fait ${ws[k1]} × ${hh[k1]} px et un autre ${ws[k2]} × ${hh[k2]} px`); } }
+    }
+    for (const r0 of racines) for (const im of r0.querySelectorAll('img.ph')) {
+      if (!im.complete || !im.naturalWidth || !visible(im)) continue;
+      const r = im.getBoundingClientRect(); if (r.width < 8 || r.height < 8 || !dansVue(r)) continue;
+      const nat = im.naturalHeight / im.naturalWidth, aff = r.height / r.width, fit = st(im).objectFit;
+      if (!/cover|contain/.test(fit) && Math.abs(aff / nat - 1) > 0.06) ajoute('portrait déformé', [im], [r], `l'image est étirée : proportions ${aff.toFixed(2)} affichées pour ${nat.toFixed(2)} à l'origine`);
+      else if (fit === 'cover' && (aff / nat > 1.45 || aff / nat < 0.69)) ajoute('portrait déformé', [im], [r], `le visage est trop recadré (cadre ${Math.round(r.width)} × ${Math.round(r.height)} px pour une image carrée) : il paraît étiré ou zoomé`);
+    }
+    const grs = racines.flatMap(r => [...r.querySelectorAll('.stmm, .st')]).filter(e => !e.parentElement.closest('.stmm, .st') && visible(e));
+    for (const e of grs) {
+      const svgs = [...e.querySelectorAll('svg')].map(x => x.getBoundingClientRect()).filter(x => x.width > 1); if (!svgs.length) continue;
+      const u = union(svgs); if (!dansVue(u)) continue;
+      let c = e.parentElement; while (c && c !== document.body && /^inline/.test(st(c).display)) c = c.parentElement;
+      if (!c || c === document.body) continue;
+      const rc = c.getBoundingClientRect();
+      if (u.left < rc.left - 3 || u.right > rc.right + 3) ajoute('étoiles hors de leur case', [e, c], [u, rc], `les étoiles vont de ${Math.round(u.left)} à ${Math.round(u.right)} px, leur case de ${Math.round(rc.left)} à ${Math.round(rc.right)} px`);
+    }
+  }
   const se = document.scrollingElement; if (se.scrollWidth > W + 1) out.push({ type: 'page trop large', quoi: ['page'], textes: [''], rects: [], detail: `la page fait ${se.scrollWidth} px de large pour ${W} px d'écran : elle défile de côté` });
   const ph = document.getElementById('phone'); if (ph && ph.scrollWidth > ph.clientWidth + 1) out.push({ type: 'page trop large', quoi: ['#phone'], textes: [''], rects: [], detail: `le contenu fait ${ph.scrollWidth} px pour ${ph.clientWidth} px` });
 
@@ -314,7 +354,7 @@ function rapport(trouve, journal, connus, sec) {
   const nouveaux = tous.filter(p => !connus.has(p.cle));
   L.push(`# Rapport du robot visuel`, '', `${journal.ecrans.size} écrans différents vus en ${LARGEURS.join(' et ')} px, en ${Math.round(sec)} s.`, '');
   L.push(nouveaux.length ? `**${nouveaux.length} nouveau(x) problème(s) d'affichage : le test échoue.**` : `Aucun nouveau problème d'affichage (${tous.length} déjà connu(s), listés dans robots/visuel-connus.txt).`, '');
-  const types = ['chevauchement', 'texte écrasé', 'texte peu lisible', 'texte coupé (…)', 'texte coupé (lignes)', 'texte rogné', 'texte qui déborde', 'hors écran', 'page trop large'];
+  const types = ['cartes de hauteurs différentes', 'portraits de tailles différentes', 'portrait déformé', 'étoiles hors de leur case', 'chevauchement', 'texte écrasé', 'texte peu lisible', 'texte coupé (…)', 'texte coupé (lignes)', 'texte rogné', 'texte qui déborde', 'hors écran', 'page trop large'];
   L.push('| Problème | Nombre |', '|---|---|', ...types.map(t => `| ${t} | ${tous.filter(p => p.type === t).length} |`), '');
   const parEcran = new Map(); for (const p of tous) { const k = p.ecranCourt; if (!parEcran.has(k)) parEcran.set(k, []); parEcran.get(k).push(p); }
   for (const [ec, ps] of [...parEcran].sort((a, b) => a[0].localeCompare(b[0]))) {

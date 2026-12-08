@@ -50,7 +50,7 @@ jobs:
           cd ../app
           npm init -y > /dev/null
           npm install --no-audit --no-fund @capacitor/core@9 @capacitor/cli@9 @capacitor/android@9 @capacitor/browser@9 @capacitor/app@9
-          npx cap init "ClubMercato" "$APP_ID" --web-dir www
+          npx cap init "Club Mercato" "$APP_ID" --web-dir www
           # zone sûre : Capacitor donne la vraie hauteur de la barre d'état (heure, icônes) à la page,
           # dans --safe-area-inset-top ; l'en-tête du jeu se place dessous
           node -e "const f='capacitor.config.json',c=JSON.parse(require('fs').readFileSync(f));c.plugins=Object.assign(c.plugins||{},{SystemBars:{insetsHandling:'css',style:'DARK'}});c.server={url:process.env.URL_JEU};require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
@@ -59,6 +59,10 @@ jobs:
           # retour de la connexion Google : le navigateur du téléphone rouvre l'appli par clubmercato://connecte
           node -e "const f='android/app/src/main/AndroidManifest.xml';let m=require('fs').readFileSync(f,'utf8');const i='<intent-filter><action android:name=\"android.intent.action.VIEW\" /><category android:name=\"android.intent.category.DEFAULT\" /><category android:name=\"android.intent.category.BROWSABLE\" /><data android:scheme=\"clubmercato\" /></intent-filter>';const k=m.indexOf('</intent-filter>');if(k<0)process.exit(1);m=m.slice(0,k+16)+i+m.slice(k+16);require('fs').writeFileSync(f,m)"
           grep -c 'android:scheme="clubmercato"' android/app/src/main/AndroidManifest.xml
+          # le nom affiché sous l'icône du téléphone : « Club Mercato » (avec espace)
+          f=android/app/src/main/res/values/strings.xml
+          sed -i 's|<string name="app_name">[^<]*</string>|<string name="app_name">Club Mercato</string>|; s|<string name="title_activity_main">[^<]*</string>|<string name="title_activity_main">Club Mercato</string>|' "$f"
+          grep -q '<string name="app_name">Club Mercato</string>' "$f" || { echo "::error::nom de l'appli pas changé"; cat "$f"; exit 1; }
           # l'icône de Foot Scout (loupe, ballon, étoile) à la place de celle de Capacitor : icone/fabriquer.mjs la refait depuis icone/icone.svg
           cp -r "$GITHUB_WORKSPACE/icone/android-res/." android/app/src/main/res/
           npx cap sync android
