@@ -313,13 +313,95 @@ window.FS_TEXTES.fr = {
  "commun.tuiles.centres": "Centres",
  "commun.tuiles.dribbles": "Dribbles",
  "commun.tuiles.duels": "Duels",
- "commun.tuiles.encaisses": "Encaissés",
+ "commun.tuiles.encaisses": "Encaiss.",
  "commun.tuiles.matchs": "Matchs",
  "commun.tuiles.passes": "Passes",
  "commun.tuiles.passes_d": "P. déc.",
  "commun.tuiles.sorties": "Sorties",
- "commun.tuiles.tirs": "Tirs cadrés",
+ "commun.tuiles.tirs": "Cadrés",
  "commun.tuiles.vitesse": "Vitesse",
+ "dec.m.cher_agent": [
+  "L'agent a démonté ton argument : il n'est pas descendu sous {prix}. Notre plafond, c'était {plafond}.",
+  "On savait peu de choses sur l'agent. Il a tenu bon à {prix}, on ne pouvait pas suivre.",
+  "À {prix}, on sortait du budget. Avec plus d'infos sur l'agent, on l'aurait peut-être eu."
+ ],
+ "dec.m.cher_info": [
+  "Même avec ton prix de départ, on n'a pas pu descendre sous {prix}. Trop cher pour nous.",
+  "Tes infos nous ont aidés à négocier, mais {prix}, c'était encore au-dessus de {plafond}."
+ ],
+ "dec.m.cher_mieux": [
+  "Il est meilleur que ton rapport : son agent l'a vendu comme tel, et il vaut plus cher. À {prix}, c'est trop pour nous.",
+  "Tu l'as sous-estimé. L'agent avait des arguments, le prix est monté à {prix}. On a lâché."
+ ],
+ "dec.m.course": [
+  "Trop tard : {club} l'a fait signer avant qu'on se décide.",
+  "On a traîné, {club} non. Il a signé là-bas.",
+  "Le temps de lire ton rapport, {club} avait déjà bouclé l'affaire."
+ ],
+ "dec.m.faux_bluff": [
+  "Tu nous avais dit que l'agent bluffait sur les autres clubs. C'était faux : {rival} était bien là.",
+  "Ton point sur la concurrence était faux. {rival} avait une vraie offre, on s'est fait doubler."
+ ],
+ "dec.m.inconnu": [
+  "Personne ne lui avait parlé : son agent nous a fermé la porte. Il signe à {rival}.",
+  "On arrivait en inconnus. {rival} connaissait la famille, nous non.",
+  "Sans un seul entretien, on ne savait rien de lui. On a perdu la main."
+ ],
+ "dec.m.non": [
+  "Tu nous as conseillé de ne pas y aller : on t'a écouté. Il signe à {rival}.",
+  "Ton rapport était clair, on passe notre tour. {rival} l'a pris.",
+  "Pas convaincu, pas de signature. C'est {rival} qui l'a."
+ ],
+ "dec.m.pasvu": [
+  "Tu ne l'as jamais vu jouer. Je ne peux pas défendre un dossier pareil devant le président.",
+  "Un rapport sans un seul match vu, c'est non. {rival} a signé.",
+  "Sur la foi d'un montage vidéo ? Personne ici n'a voulu prendre le risque."
+ ],
+ "dec.m.perdu": [
+  "On a fait une vraie offre, mais il a choisi {rival}. Ça se joue à peu de chose.",
+  "Le projet de {rival} lui a plu davantage. On a perdu de peu."
+ ],
+ "dec.m.perdu_exig": [
+  "On ne savait pas ce qu'il voulait vraiment. {rival} a su lui parler, pas nous.",
+  "Il nous manquait sa vraie exigence. {rival} l'avait, lui."
+ ],
+ "dec.m.perdu_famille": [
+  "Sa famille ne nous faisait pas confiance. Il part à {rival}.",
+  "La famille a tranché pour {rival}. On n'avait pas su la rassurer."
+ ],
+ "dec.m.range": [
+  "Ton rapport est arrivé, mais en interne on n'y a pas cru. Il faudra regagner notre confiance.",
+  "J'ai défendu ton dossier, le président n'a pas suivi. Ta parole ne pèse pas encore assez ici.",
+  "Honnêtement ? Tes derniers rapports nous ont refroidis. On a laissé filer."
+ ],
+ "dec.m.rupture": [
+  "La négociation avec {agent} a cassé. Il signe à {rival}.",
+  "{agent} a coupé court. Sans tes infos sur lui, on était à l'aveugle."
+ ],
+ "dec.m.signe": [
+  "Ton rapport a convaincu. {prenom} signe pour {prix}.",
+  "Dossier solide, on a suivi. Accord à {prix}.",
+  "Le président a validé ton rapport : {prenom} arrive, pour {prix}."
+ ],
+ "dec.m.signe_affaire": [
+  "Bonne affaire : {prix}, en dessous de sa cote. Beau travail.",
+  "Ton rapport a convaincu tout le monde, et à {prix}, c'est une affaire."
+ ],
+ "dec.m.signe_agent": [
+  "Tes infos sur l'agent nous ont aidés : on a signé à {prix}.",
+  "Grâce à ce que tu savais de l'agent, on a fait baisser le prix. Signé à {prix}.",
+  "L'agent pensait nous bluffer. Avec tes infos, on a tenu bon : {prix}."
+ ],
+ "dec.m.signe_secret": [
+  "Ta confidence a fait la différence : on savait quoi lui proposer. Il signe.",
+  "Ce que la famille t'a dit nous a ouvert la porte. Signé à {prix}."
+ ],
+ "dec.non": "On ne recrute pas {prenom}",
+ "dec.non_retenus": "{n} {n|joueur non retenu|joueurs non retenus}",
+ "dec.perdu": "{prenom} part chez {club}",
+ "dec.signe": "{prenom} signe chez nous",
+ "dec.signe_prix": "Accord à {prix}",
+ "dec.titre": "Message du directeur sportif",
  "ds.BIAIS_ind.se_laisse_seduire_par": "se laisse séduire par le physique",
  "ds.BIAIS_ind.surevalue_compatriotes": "surévalue ses compatriotes",
  "ds.BIAIS_ind.surevalue_jeunes": "surévalue les jeunes",
@@ -744,13 +826,13 @@ window.FS_TEXTES.fr = {
  "ds.draw_html.depasses_retire_academie_renforcee": "Tu dépasses : retire l'académie renforcée ou le chantier.",
  "ds.draw_html.dessus_plafond_president_verra": "{mv} au-dessus du plafond</b> : le président le verra chaque mois. Allège le staff, ou prévois de vendre.",
  "ds.draw_html.deux_budgets": "Tes deux budgets",
- "ds.draw_html.deux_objectifs_plus_bas": "{txt}{x2} Les deux objectifs plus bas en découlent.",
+ "ds.draw_html.deux_objectifs_plus_bas": "{txt}{x2}",
  "ds.draw_html.deux_objectifs_tires_priorite": "Deux objectifs tirés de sa priorité. Ils dépendent de tes décisions : recrutement, ventes, contrats.",
  "ds.draw_html.donne_par_president": "Donné par le président",
  "ds.draw_html.entraineur": "Entraîneur ({nom})",
  "ds.draw_html.entre": "Entre {ord} et {ord2}",
  "ds.draw_html.entretiens": "Entretiens",
- "ds.draw_html.finir_dessus_fourchette_rapporte": "{x3} Finir au-dessus de la fourchette rapporte un bonus, en dessous coûte cher.",
+ "ds.draw_html.finir_dessus_fourchette_rapporte": "{x3}",
  "ds.draw_html.fixe_par_president": "Fixé par le président",
  "ds.draw_html.fixee_par_president": "Fixée par le président",
  "ds.draw_html.fourchette_peux_discuter_plus": "Sa fourchette. Tu peux la discuter : plus d'ambition contre plus d'argent, ou l'inverse.",
@@ -835,7 +917,7 @@ window.FS_TEXTES.fr = {
  "ds.etatDesLieux_html.point_faible": "point faible :",
  "ds.etatDesLieux_html.president_propose_te_donner": "Ce que le président propose de te donner pour acheter, payer le staff et les chantiers. Il bouge avec les objectifs.",
  "ds.etatDesLieux_html.remplacants": "{pal}<small>Remplaçants {pal2}{x}</small>",
- "ds.etatDesLieux_html.revenus_club_par_an": "Revenus du club : {mv} par an. Le budget salaires en vaut 70 %, la règle de l'UEFA.",
+ "ds.etatDesLieux_html.revenus_club_par_an": "Revenus du club : {mv} par an.",
  "ds.etatDesLieux_html.staff_nous_voit_entre": "Ton staff</small><b>« On nous voit entre {ord} et {ord2}. »</b>",
  "ds.etatDesLieux_html.staff_voit_effectif_ou": "Ce que ton staff voit de l'effectif, où il situe le club, et l'argent disponible. Ce sont des estimations : les vrais niveaux restent cachés.",
  "ds.etatDesLieux_html.valeur_effectif": "Valeur de l'effectif : {mv2}.",
@@ -1218,7 +1300,7 @@ window.FS_TEXTES.fr = {
  "ds.ficheScout.estimee_sur_cv": "(estimée sur son CV)",
  "ds.ficheScout.precision": "Précision{x}",
  "ds.ficheScout.rapports_verifies": "Rapports vérifiés",
- "ds.ficheScout.rien_visible_pour_instant": "Rien de visible pour l'instant. Chaque recrue vérifiée par le staff te dira s'il se trompe, et dans quel sens.",
+ "ds.ficheScout.rien_visible_pour_instant": "Rien de visible pour l’instant.",
  "ds.ficheScout.soupconne": "? soupçonné",
  "ds.ficheScout.zone_cette_saison": "Sa zone : {nom}. {rps} {rps|rapport|rapports} {rps|rendu|rendus} cette saison{x2}",
  "ds.finir_innerHTML.retient": "Ce que {pn} en retient</b>",
@@ -1275,7 +1357,7 @@ window.FS_TEXTES.fr = {
  "ds.listeCoach.rien_pressant": "Rien de pressant.",
  "ds.listeCoach.sans_recherche_touche_ligne": "{manque} {manque|profil|profils} sans recherche : touche la ligne pour la lancer.",
  "ds.mercatoHtml.arrivees": "Arrivées</b>",
- "ds.mercatoHtml.aucun_mouvement_pour_instant": "Aucun mouvement pour l'instant. Les arrivées et les départs de la saison s'afficheront ici, avec leurs montants.",
+ "ds.mercatoHtml.aucun_mouvement_pour_instant": "Aucun mouvement pour l’instant.",
  "ds.mercatoHtml.departs": "Départs</b>",
  "ds.mercatoHtml.depense": "Dépensé · {plurDS}",
  "ds.mercatoHtml.encaisse": "Encaissé · {plurDS2}",
@@ -1334,7 +1416,7 @@ window.FS_TEXTES.fr = {
  "ds.ongletClub.partie_sauvegardee_chaque_etape": "Ta partie est sauvegardée à chaque étape : tu la retrouves en revenant.",
  "ds.ongletClub.philosophie": "Philosophie : <i>{nom}</i>",
  "ds.ongletClub.pour_chacun_place_poste": "Pour chacun : sa place à son poste, et qui le remplacerait.",
- "ds.ongletClub.priorite_fixee_par_president": "Priorité fixée par le président : <b>{nom2}</b>. Ses deux objectifs en découlent.",
+ "ds.ongletClub.priorite_fixee_par_president": "Priorité fixée par le président : <b>{nom2}</b>.",
  "ds.ongletClub.rapports_scouts": "Rapports des scouts{x}",
  "ds.ongletClub.saison": "La saison",
  "ds.ongletClub.salaires_marge": "Salaires (marge)",
@@ -1495,6 +1577,326 @@ window.FS_TEXTES.fr = {
  "ds.voirVerdict.apres_mois_entrainement_staff": "Après un mois d'entraînement, ton staff connaît son niveau. Son intégration, elle, continue de bouger. Voici ce que valaient les rapports.",
  "ds.voirVerdict.avait_dit": "{lienS} avait dit <b>{pal}</b>",
  "ds.voirVerdict.ecart_dans_meme_sens": "Un écart dans le même sens, sur le même genre de joueur, fait apparaître un biais soupçonné (« ? ») ; au deuxième signe, il est confirmé (✓).",
+ "ent.acc.agent.direct": [
+  "Je viens pour {prenom}. Mon club est intéressé.",
+  "Droit au but : à quelles conditions ?",
+  "Je suis là pour {prenom}. Parlons chiffres."
+ ],
+ "ent.acc.agent.foot": [
+  "Vous l'avez vu samedi ? Il a fait un sacré match.",
+  "Le championnat, vous le suivez de près ?",
+  "Il joue bien en ce moment, votre protégé."
+ ],
+ "ent.acc.agent.perso": [
+  "Vous le suivez depuis longtemps ?",
+  "Toujours entre deux avions ?",
+  "Vous connaissez tout le monde ici, on dirait."
+ ],
+ "ent.acc.famille.direct": [
+  "Je viens vous présenter ce que mon club propose.",
+  "Parlons franchement : on aimerait le recruter.",
+  "Je suis recruteur pour {nous}, et {prenom} nous intéresse."
+ ],
+ "ent.acc.famille.foot": [
+  "Vous l'avez vu jouer samedi ?",
+  "Il a toujours joué à ce poste ?",
+  "Vous suivez tous ses matchs ?"
+ ],
+ "ent.acc.famille.perso": [
+  "Il était comment, petit ?",
+  "Vous devez être fiers de lui.",
+  "Ça doit être une sacrée aventure pour toute la famille."
+ ],
+ "ent.acc.foot.direct": [
+  "Je viens pour {prenom}. Vous avez cinq minutes ?",
+  "Je suis recruteur pour {nous}. Parlez-moi de {prenom}.",
+  "J'irai droit au but : {prenom}, il vaut quoi ?"
+ ],
+ "ent.acc.foot.foot": [
+  "Cet exercice, c'est pour travailler quoi ?",
+  "Le dernier match a basculé sur quoi, selon vous ?",
+  "Votre équipe joue bien en ce moment."
+ ],
+ "ent.acc.foot.perso": [
+  "Ça fait longtemps que vous êtes dans ce club ?",
+  "Vous le connaissez depuis quand, {prenom} ?",
+  "Prenez votre temps, je ne suis pas pressé."
+ ],
+ "ent.acc.joueur.direct": [
+  "Je ne vais pas tourner autour du pot : mon club s'intéresse à toi.",
+  "Je travaille pour {nous}. On te suit de près.",
+  "Je suis là pour toi. Mon club veut savoir si tu es prêt."
+ ],
+ "ent.acc.joueur.foot": [
+  "Ton match de samedi, tu l'as vécu comment ?",
+  "Le championnat est serré cette année, non ?",
+  "J'ai vu la fin de séance : ça bosse dur ici."
+ ],
+ "ent.acc.joueur.perso": [
+  "Ça va, la famille ? Tu te plais ici ?",
+  "En dehors du foot, qu'est-ce qui te plaît ?",
+  "Tu as trouvé tes marques dans la ville ?"
+ ],
+ "ent.appris": "Ce que j'apprends",
+ "ent.caractere": "Caractère : {x}",
+ "ent.confie": "Une confidence",
+ "ent.deja": "Déjà vu",
+ "ent.fin.froid": [
+  "« Je crois qu'on s'est tout dit. »",
+  "« On va s'arrêter là, si vous voulez bien. »",
+  "Un regard vers la porte : c'est fini."
+ ],
+ "ent.fin.presse": [
+  "« Désolé, je dois filer. »",
+  "« Bon, on m'attend. On en reste là. »",
+  "Les clés à la main : « Il faut que j'y aille. »"
+ ],
+ "ent.garde": "Contact gardé",
+ "ent.garder": "Garder le contact",
+ "ent.indice.bavard": [
+  "La conversation démarre avant même que tu t'assoies.",
+  "Déjà trois anecdotes en attendant le café.",
+  "Un grand sourire et mille questions sur ton voyage.",
+  "Ça parle vite, et de tout."
+ ],
+ "ent.indice.cash": [
+  "« On ne va pas y passer la journée : vous voulez quoi ? »",
+  "Une poignée de main ferme, et tout de suite : « Alors ? »",
+  "Pas de café, pas de détour : le regard droit dans les yeux.",
+  "« Je préfère qu'on se dise les choses en face. »"
+ ],
+ "ent.indice.chaleureux": [
+  "Un café servi avant même que tu le demandes.",
+  "Une accolade au lieu d'une poignée de main.",
+  "Une chaise déjà tirée pour toi, et un grand sourire.",
+  "« Asseyez-vous, faites comme chez vous. »"
+ ],
+ "ent.indice.fier": [
+  "Le menton levé, une tenue impeccable.",
+  "Une poignée de main appuyée, un regard droit.",
+  "Les médailles et les photos bien en vue sur le mur.",
+  "Un article de journal encadré, bien en évidence."
+ ],
+ "ent.indice.mefiant": [
+  "Bras croisés avant même la première question.",
+  "Un regard qui te jauge de haut en bas.",
+  "Le téléphone posé à l'envers, la chaise un peu reculée.",
+  "Une poignée de main brève, sans un sourire."
+ ],
+ "ent.indice.presse": [
+  "Un coup d'œil à la montre dès que tu t'assois.",
+  "Le manteau gardé sur le dos, les clés à la main.",
+  "« J'ai dix minutes. »",
+  "Le moteur de la voiture tourne encore dehors."
+ ],
+ "ent.indice.protecteur": [
+  "Un regard inquiet vers la porte, comme pour vérifier qui écoute.",
+  "« On veut surtout savoir à qui on a affaire. »",
+  "Les bras qui se serrent dès que tu sors ton carnet.",
+  "Une première question pour toi : « Vous êtes qui, exactement ? »"
+ ],
+ "ent.nom.agent": "Agent",
+ "ent.nom.agente": "Agente",
+ "ent.nom.capitaine": "Capitaine",
+ "ent.nom.coach": "Entraîneur",
+ "ent.nom.coequipier": "Ancien coéquipier",
+ "ent.nom.epouse": "Compagne",
+ "ent.nom.formateur": "Formateur",
+ "ent.nom.frere": "Frère",
+ "ent.nom.kine": "Kiné",
+ "ent.nom.mere": "Mère",
+ "ent.nom.pere": "Père",
+ "ent.nom.soeur": "Sœur",
+ "ent.perso.bavard": "aime parler",
+ "ent.perso.cash": "va droit au but",
+ "ent.perso.chaleureux": "accueil chaleureux",
+ "ent.perso.fier": "susceptible, fierté",
+ "ent.perso.mefiant": "sur ses gardes",
+ "ent.perso.presse": "pas de temps à perdre",
+ "ent.perso.protecteur": "protège les siens",
+ "ent.q.capitaine": [
+  "Il écoute les anciens ?",
+  "Il pourrait porter le brassard un jour ?"
+ ],
+ "ent.q.coequipier": [
+  "Dans le vestiaire, il est comment ?",
+  "Il bossait vraiment, à l'entraînement ?"
+ ],
+ "ent.q.epouse": [
+  "Vous seriez prête à déménager ?",
+  "Il supporte bien la pression ?"
+ ],
+ "ent.q.formateur": [
+  "Il était comment au centre de formation ?",
+  "Qu'est-ce qui le rendait différent, déjà petit ?"
+ ],
+ "ent.q.frere": [
+  "Il vous parle de son avenir ?",
+  "Il sort beaucoup, le soir ?"
+ ],
+ "ent.q.kine": [
+  "Il passe souvent en salle de soins ?",
+  "Il récupère bien après les matchs ?"
+ ],
+ "ent.q.mere": [
+  "Il mange bien, il dort bien ?",
+  "Il vous appelle souvent ?"
+ ],
+ "ent.q.pere": [
+  "C'est vous qui gérez sa carrière ?",
+  "Il vous écoute encore, à son âge ?"
+ ],
+ "ent.q.soeur": [
+  "Il vous parle de son avenir ?",
+  "Il est comment, à la maison ?"
+ ],
+ "ent.rea.bavard.b": [
+  "Pour une fois, un silence.",
+  "La conversation retombe d'un coup.",
+  "Un « bon… » un peu déçu."
+ ],
+ "ent.rea.bavard.g": [
+  "Ça repart pour cinq minutes, avec des détails.",
+  "Un rire, puis une anecdote de plus.",
+  "Ravi qu'on s'intéresse enfin à ça."
+ ],
+ "ent.rea.bavard.m": [
+  "La réponse part un peu dans tous les sens.",
+  "Ça parle, mais ça ne dit pas grand-chose.",
+  "Une digression, puis retour au sujet."
+ ],
+ "ent.rea.cash.b": [
+  "« Arrêtez de tourner autour, dites ce que vous voulez. »",
+  "Un regard agacé par les détours.",
+  "« C'est du blabla, ça. »"
+ ],
+ "ent.rea.cash.g": [
+  "« Voilà. Là, on se parle. »",
+  "Une tape sur la table : bonne question.",
+  "Un regard franc, approbateur."
+ ],
+ "ent.rea.cash.m": [
+  "Une réponse nette, sans fioritures.",
+  "« Ça dépend. Question suivante. »",
+  "Un haussement d'épaules."
+ ],
+ "ent.rea.chaleureux.b": [
+  "Le sourire se fige un instant.",
+  "Un petit malaise passe.",
+  "« Ah… vous allez vite, vous. »"
+ ],
+ "ent.rea.chaleureux.g": [
+  "Un grand sourire, la conversation coule.",
+  "« Ah, ça fait plaisir ! »",
+  "Une main amicale sur ton épaule."
+ ],
+ "ent.rea.chaleureux.m": [
+  "Toujours aimable, sans plus.",
+  "Un sourire poli.",
+  "Une réponse gentille, mais vague."
+ ],
+ "ent.rea.fier.b": [
+  "Piqué au vif : la mâchoire se serre.",
+  "« Vous êtes venu pour critiquer ? »",
+  "Un rire sec, vexé."
+ ],
+ "ent.rea.fier.g": [
+  "Le torse se gonfle : tu as touché juste.",
+  "Un sourire satisfait.",
+  "« Enfin quelqu'un qui a vu. »"
+ ],
+ "ent.rea.fier.m": [
+  "Un hochement de tête poli.",
+  "Une réponse sobre, un peu distante.",
+  "Un regard qui attendait mieux."
+ ],
+ "ent.rea.mefiant.b": [
+  "Le regard se ferme : trop direct.",
+  "« Pourquoi vous voulez savoir ça ? »",
+  "Les bras se recroisent aussitôt."
+ ],
+ "ent.rea.mefiant.g": [
+  "Les bras se décroisent enfin.",
+  "Un premier sourire, prudent.",
+  "La chaise se rapproche un peu."
+ ],
+ "ent.rea.mefiant.m": [
+  "Toujours sur la défensive.",
+  "Une réponse courte, sans plus.",
+  "Un regard qui hésite encore."
+ ],
+ "ent.rea.presse.b": [
+  "Un soupir : tu tournes autour du pot.",
+  "« On peut accélérer ? »",
+  "Les clés de voiture tapotent la table."
+ ],
+ "ent.rea.presse.g": [
+  "Un hochement de tête : enfin du concret.",
+  "« Bien. Ça, c'est une vraie question. »",
+  "Le téléphone reste dans la poche."
+ ],
+ "ent.rea.presse.m": [
+  "Un coup d'œil à la montre.",
+  "Une réponse rapide, déjà ailleurs.",
+  "« Oui, et ? »"
+ ],
+ "ent.rea.protecteur.b": [
+  "« On ne parle pas de ça avec un inconnu. »",
+  "Le ton se durcit : on touche à la famille.",
+  "Un regard noir, la conversation se refroidit."
+ ],
+ "ent.rea.protecteur.g": [
+  "Les épaules se relâchent : tu as rassuré.",
+  "« Vous, vous avez l'air sérieux. »",
+  "Un regard plus doux, enfin."
+ ],
+ "ent.rea.protecteur.m": [
+  "Une réponse prudente, mesurée.",
+  "Un silence, puis une réponse polie.",
+  "Toujours sur la réserve."
+ ],
+ "ent.rea.sens": [
+  "Un silence gêné : sujet sensible.",
+  "Le regard fuit : tu as touché un point sensible.",
+  "La réponse se fait attendre. Sujet délicat."
+ ],
+ "ent.remarque": "Tu remarques {x}.",
+ "ent.rien": "Rien de neuf cette fois.",
+ "ent.role.agent": "Son agent",
+ "ent.role.agente": "Son agente",
+ "ent.role.capitaine": "Le capitaine",
+ "ent.role.coach": "Son entraîneur",
+ "ent.role.coequipier": "Ancien coéquipier",
+ "ent.role.epouse": "Sa compagne",
+ "ent.role.formateur": "Son formateur",
+ "ent.role.frere": "Son frère",
+ "ent.role.joueur": "Le joueur",
+ "ent.role.kine": "Le kiné du club",
+ "ent.role.mere": "Sa mère",
+ "ent.role.pere": "Son père",
+ "ent.role.soeur": "Sa sœur",
+ "ent.titre": "Entretiens",
+ "res.agent_de": "Agent de joueurs",
+ "res.ajoute_suivis": "Ajouté à Mes suivis",
+ "res.appel_cours": "Appel en cours",
+ "res.appel_fait": "Déjà appelé cette semaine",
+ "res.appeler": "Appeler",
+ "res.aucun": "Aucun pour l'instant.",
+ "res.connait": "Connaît {nom}",
+ "res.demander": "Lui demander des joueurs",
+ "res.dit_postes": [
+  "J'ai quelques noms pour toi. Note bien.",
+  "Attends, je regarde mes notes… Voilà ce que j'ai.",
+  "Pour ces postes ? J'en ai vu passer, oui."
+ ],
+ "res.fiabilite": "Fiabilité",
+ "res.fin_appel": "Raccrocher",
+ "res.lancer": "Appeler ({n} {n|poste|postes})",
+ "res.le_connait": "{nom} le connaît",
+ "res.noms_saison": "Noms proposés cette saison",
+ "res.postes": "Quels postes ?",
+ "res.relation": "Relation",
+ "res.role_de": "{role} de {prenom}",
  "scout.ARGT_Fbrile.dans_gros_matchs_disparait": "Dans les gros matchs, il disparaît.",
  "scout.ARGT_Fragile.se_blesse_trop_ischios": "Il se blesse trop. Les ischios, plusieurs fois cette saison.",
  "scout.ARGT_Irrgulier.bon_match_puis_trois": "Un bon match, puis trois matchs fantômes.",
@@ -1921,7 +2323,7 @@ window.FS_TEXTES.fr = {
  "scout.SCENES_acc.se_debrouille_bien_joue": "Il se débrouille bien, {{frere}} ! Il joue à quel poste ?",
  "scout.SCENES_acc.suis_parce_mon_club": "Je suis là parce que mon club pense à toi pour la saison prochaine.",
  "scout.SCENES_acc.suis_recruteur_pour_voici": "Je suis recruteur pour {{nous}}. Voici ma carte.",
- "scout.SCENES_acc.sur_photo_avait_deja": "C'est {{prenom}}, sur la photo ? Il avait déjà le maillot de {{sel}} !",
+ "scout.SCENES_acc.sur_photo_avait_deja": "C'est {{prenom}}, sur la photo ? Il avait déjà le maillot {{desel}} !",
  "scout.SCENES_acc.vais_tourner_autour_pot": "Je ne vais pas tourner autour du pot : {{nous}} s'intéresse à toi.",
  "scout.SCENES_acc.viens_pour_vous_avez": "Je viens pour {{prenom}}. Vous avez cinq minutes ?",
  "scout.SCENES_acc.viens_vous_presenter_propose": "Je viens vous présenter ce que {{nous}} propose à {{prenom}}.",
@@ -1983,9 +2385,9 @@ window.FS_TEXTES.fr = {
  "scout.SECRETS_txt.entre_nous_appele_mais": "« Entre nous : {{rival}} m'a appelé. Mais leur projet ne me plaît pas. »",
  "scout.SECRETS_txt.entre_nous_doit_vendre": "« Entre nous : {{club}} doit vendre avant l'hiver. Le prix va baisser. »",
  "scout.SECRETS_txt.entre_nous_ete_opere": "« Entre nous : il a été opéré du genou à 16 ans. Le club ne le dit pas. »",
- "scout.SECRETS_txt.partant_ajoute_voix_basse": "En partant, il ajoute à voix basse : « Ma copine vit près de {{notreVille}}. Ce serait plus simple pour nous. »",
- "scout.SECRETS_txt.sur_porte_mere_avoue": "Sur le pas de la porte, la mère avoue : « {{rival}} nous a reçus. Ils promettent beaucoup. »",
- "scout.SECRETS_txt.te_raccompagnant_glisse_entre": "En te raccompagnant, il glisse : « Entre nous, {{club}} doit vendre avant l'hiver. Ils accepteront moins. »",
+ "scout.SECRETS_txt.partant_ajoute_voix_basse": "« Ma copine vit près de {{notreVille}}. Ce serait plus simple pour nous. »",
+ "scout.SECRETS_txt.sur_porte_mere_avoue": "« {{rival}} nous a reçus. Ils promettent beaucoup. »",
+ "scout.SECRETS_txt.te_raccompagnant_glisse_entre": "« Entre nous, {{club}} doit vendre avant l'hiver. Ils accepteront moins. »",
  "scout.SECRETS_txt.vais_etre_franc_votre": "« Je vais être franc : votre projet me plaît plus que celui de {{rival}}. Je pousserai {{prenom}} chez vous. »",
  "scout.SECRETS_txt.veut_reste_serieux_si": "« Ce qu'on veut, c'est qu'il reste sérieux. Si votre club l'encadre bien, on dira oui. »",
  "scout.TELL_ada.long_regard_vers_photo": "un long regard vers une photo de {{ville}}",
@@ -2366,7 +2768,7 @@ window.FS_TEXTES.fr = {
  "scout.VUES_HOR.pari_sur_avenir": "Pari sur l'avenir",
  "scout.VUES_autour.agent": "{agent}, son agent",
  "scout.VUES_autour.entraineur": "{coach}, son entraîneur",
- "scout.VUES_bloc.rien_encore_verdicts_arrivent": "Rien encore : les verdicts arrivent avec le temps (six mois, un an, deux ans).",
+ "scout.VUES_bloc.rien_encore_verdicts_arrivent": "Rien encore.",
  "scout.VUES_carte.encore_supervise": "pas encore supervisé",
  "scout.VUES_carte.horizon_recrutement": "{picto3} Horizon de recrutement",
  "scout.VUES_carte.jamais_vu_jouer_club": "Jamais vu jouer : le club ne le signera pas.",
@@ -2447,7 +2849,7 @@ window.FS_TEXTES.fr = {
  "scout.VUES_innerHTML.aucune_demande_cours": "Aucune demande en cours",
  "scout.VUES_innerHTML.aucune_demande_cours_2": "Aucune demande en cours.",
  "scout.VUES_innerHTML.aucune_pour_instant": "Aucune pour l'instant",
- "scout.VUES_innerHTML.aucune_rumeur_pour_instant": "Aucune rumeur pour l'instant : tes contacts parlent quand tu les appelles ou les rencontres.",
+ "scout.VUES_innerHTML.aucune_rumeur_pour_instant": "Aucune rumeur pour l’instant.",
  "scout.VUES_innerHTML.avais_vu_juste": "Tu avais vu juste.",
  "scout.VUES_innerHTML.avis": "Ton avis : « {x} »",
  "scout.VUES_innerHTML.bureau_carriere": "Bureau · carrière",
@@ -2629,7 +3031,7 @@ window.FS_TEXTES.fr = {
  "scout.VUES_innerHTML.reputation": "Réputation {x}{rep}.",
  "scout.VUES_innerHTML.resume_video": "Résumé vidéo",
  "scout.VUES_innerHTML.reussites_regrets": "Réussites et regrets",
- "scout.VUES_innerHTML.rien_encore_match_resume": "Rien encore : un match, un résumé ou un entretien rempliront ce carnet.",
+ "scout.VUES_innerHTML.rien_encore_match_resume": "Rien encore.",
  "scout.VUES_innerHTML.rien_pour_instant": "Rien pour l'instant",
  "scout.VUES_innerHTML.rumeurs": "Rumeurs{x}",
  "scout.VUES_innerHTML.sais": "Ce que tu sais",
