@@ -1037,14 +1037,15 @@ button.supl{display:block;width:100%;text-align:left;font:inherit;color:inherit;
 .rechm{font-size:14px;color:var(--soft);margin:5px 0 8px}.rechb{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font:600 14px var(--cm-ttl)}.rechbt{display:flex;gap:8px;margin-left:auto}.rechbt .btn{min-width:0;padding:6px 14px}
 .ngbud2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}.ngbud2>span{display:flex;flex-direction:column;padding:6px 10px;border-radius:12px;background:rgba(6,30,30,.7);border:1px solid rgba(125,235,174,.3)}.ngbud2 small{font-size:12px;color:var(--soft)}.ngbud2 b{font:700 19px var(--cm-ttl);color:#C9FFE0}.ngbud2 i{font-style:normal;font-size:12.5px;color:var(--soft)}
 .evcartes{margin:4px 0 12px}.evsup{display:inline-flex;align-items:center;gap:5px;font:600 13px var(--cm-ttl);color:#FFD976}
+.lcell>.evsup{display:flex;margin:-6px 6px 4px}
 .fnl .stmm{flex-wrap:wrap;min-width:0}.fnl .stmm .s{width:17px!important;height:17px!important}.fnl{flex-wrap:wrap}
 /* menu du DS à 5 onglets (Réseau ajouté) ; boutons du bas d'une fiche sur toute la largeur quand il n'y en a qu'un */
 .nav.n5{grid-template-columns:repeat(5,minmax(0,1fr))}.nav.n5 button{font-size:12.5px;padding:0 2px}.nav.n5 button svg{width:24px;height:24px}
 .modal .stick>.btn:only-child{width:100%}
 /* liste de la cellule data : la carte commune, puis les actions dessous, sans double cadre */
 .lcell{margin-bottom:14px}.lcell>.mini,.lcell>.row,.lcell>.conn{margin-left:4px;margin-right:4px}.lcb{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
-/* carte commune : le statut passe à la ligne plutôt que de couper le profil ; le prix passe sous les étoiles s'il manque de place */
-.cj.std .cjm{flex-wrap:wrap}.cje{flex-wrap:wrap}
+/* carte commune : tout tient sur une ligne (même hauteur partout) ; le profil se raccourcit si un statut est à droite ; le prix passe sous les étoiles s il manque de place */
+.cj.std .cjm{flex-wrap:nowrap}.cje{flex-wrap:wrap}
 .row.duo{gap:10px;flex:1;display:flex}.row.duo>.btn{flex:1;min-width:0}
 .fnew{font:700 12px var(--cm-ttl,inherit);color:#8fe3b8;background:rgba(125,235,174,.12);border:1px solid rgba(125,235,174,.4);border-radius:8px;padding:1px 6px;vertical-align:2px}
 .cjx2 .cjst{white-space:normal;text-align:left;line-height:1.25}
@@ -1080,6 +1081,7 @@ button.rum{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 @media(max-width:380px){.cje .stmm .s,.cje .st.p .s{width:12px!important;height:12px!important}.cje .stmm{gap:3px}}
 .stmm{flex-wrap:wrap;max-width:100%}.cje{flex-wrap:nowrap!important}.cjt{padding:2px 1px 3px}.cjt>span{font-size:10px;letter-spacing:-.1px}
 @media(max-width:380px){.cj.std.l .cjt>span,.fhead .cj.std .cjt>span{font-size:8.5px;letter-spacing:-.2px}.cj.std.l .cjt b,.fhead .cj.std .cjt b{font-size:13px}}
+@media(max-width:380px){.cj.std .cjt>span{font-size:9px;letter-spacing:-.25px}}
 .bvsc{display:grid;gap:6px;margin-top:8px}.bvs{display:grid;grid-template-columns:34px minmax(0,1fr) auto;grid-template-areas:'a n v' 'a e e';align-items:center;gap:3px 10px;padding:7px 10px;border-radius:12px;background:rgba(6,30,30,.6);border:1px solid rgba(125,235,174,.15)}
 .bvs .vsa{grid-area:a;width:34px;height:34px;border-radius:50%}.bvs b{grid-area:n;font-size:15px;overflow-wrap:anywhere}.bvs .bve{grid-area:e}.bvs .bve .stmm{flex-wrap:nowrap}
 .bvv{grid-area:v;font:700 13px/22px var(--cm-ttl);padding:0 8px;border-radius:8px;white-space:nowrap}.bvv.ok{background:rgba(86,207,102,.18);color:#9ff0b2}.bvv.z{background:rgba(246,195,94,.16);color:#FFE2A8}.bvv.ko{background:rgba(230,90,80,.18);color:#FFC2BA}
@@ -3776,7 +3778,7 @@ const VUES = {
     const R2 = L.filter(x => groupe(x) === ON).sort((a, b) => a.J.nom.localeCompare(b.J.nom));
     $('main').innerHTML = `<div class="supt"><span><h1>${tt('scout.VUES_innerHTML.historique_joueurs')}</h1><span class="sw"></span></span></div>
     <div class="ftabs t2 t3" role="tablist">${[['m', tt('scout.VUES_innerHTML.mes_joueurs')], ['s', tt('scout.VUES_innerHTML.suivis')], ['a', tt('scout.VUES_innerHTML.anciens')]].map(([k, t]) => `<button class="${ON === k ? 'on' : ''}" data-ho="${k}" role="tab" aria-selected="${ON === k}">${t}${N[k] ? ` <small>${N[k]}</small>` : ''}</button>`).join('')}</div>
-    ${R2.map(x => FS_COM.carteJoueur(x.J, { cl: 'hist', attrs: `data-ar="${x.D.id}:${x.J.uid}"`, nom: FS_COM.nomCourt(x.J), meta: tt('scout.innerHTML_meta.saison', { join: x.saisons.join(', ') }), chev: 1,
+    ${R2.map(x => FS_COM.carteJoueur(x.J, { cl: 'hist', profil: null, attrs: `data-ar="${x.D.id}:${x.J.uid}"`, nom: FS_COM.nomCourt(x.J), meta: tt('scout.innerHTML_meta.saison', { join: x.saisons.join(', ') }), chev: 1,
       est: x.est ? [x.est[0], x.est[1]] : null, droite: FS_COM.statut(esc(x.st), TONS[x.st] || 'gr') })).join('') || `<p class="mini" style="margin:8px 2px">${ON === 'm' ? tt('scout.VUES_innerHTML.aucun_joueur_recommande_ou') : ON === 's' ? tt('scout.VUES_innerHTML.aucun_joueur_suivi_cette') : tt('scout.VUES_innerHTML.personne_ici_pour_instant')}</p>`}`;
     on('[data-ho]', d => { VUES.suivis.o = d.ho; VUES.suivis(); });
     on('[data-ar]', d => { const [di, u] = d.ar.split(':').map(Number); aller('archive', { D: DS[di], u }); });
@@ -3879,7 +3881,7 @@ const VUES = {
     const props = (c.props || []).filter(u => ALLP[u] && (G.propS || {})[u] === G.saison).map(u => ALLP[u]);
     $('main').innerHTML = `${FS_COM.enteteContact(c)}
     ${kn.length ? SH(tt('scout.VUES_innerHTML.joueurs_lies')) + kn.map(J => { const x = ouverts().find(D => D.actifs.includes(J.uid)), fait = (G.appels || {})[c.id + ':' + J.uid] === sem(G.d);
-      return FS_COM.carteJoueur(J, { cl: 'hot', bas: `<div class="ctga"><button class="btn sec" data-tel="${J.uid}" ${!x || fait ? 'disabled' : ''} type="button">${FS_COM.picto('message', 18)} ${fait ? tt('res.appel_fait') : tt('res.appeler')}</button></div>` }); }).join('') : ''}
+      return `<div class="lcell">${FS_COM.carteJoueur(J, { cl: 'hot' })}<div class="ctga"><button class="btn sec" data-tel="${J.uid}" ${!x || fait ? 'disabled' : ''} type="button">${FS_COM.picto('message', 18)} ${fait ? tt('res.appel_fait') : tt('res.appeler')}</button></div></div>`; }).join('') : ''}
     ${SH(tt('res.noms_saison'))}${props.map(J => FS_COM.carteJoueur(J, { attrs: `data-lj="${J.uid}"`, chev: 1 })).join('') || `<p class="mini">${tt('res.aucun')}</p>`}`;
     on('[data-tel]', d => appeler(c, +d.tel));
     on('[data-lj]', d => { const x = carnet().joueurs.find(y => y.J.uid === +d.lj) || suivisListe().find(y => y.J.uid === +d.lj); if (x) aller(lire(x.D, x.J.uid) ? 'fiche' : 'archive', { D: x.D, u: x.J.uid }); });
@@ -5964,8 +5966,8 @@ function ficheContact(id) {
   const props = (G.propDS || []).filter(J => J.propS === G.saison && J.propDe === c.id);
   modal(`<button class="mx" id="mx" aria-label="${tt('commun.debug_innerHTML.fermer')}">×</button>${FS_COM.enteteContact(c)}
     ${kn.length ? `<div class="sh"><h2 class="h2">${tt('scout.VUES_innerHTML.joueurs_lies')}</h2></div>` + kn.map(J => { const fait = appele(c, J);
-      return FS_COM.carteJoueur(J, { cl: fait ? '' : 'hot', nom: esc(nomc(J)), meta: tt('commun.innerHTML_meta.ans', { age: J.age, club: esc(J.club), nom: esc(LIGUES[J.lg].nom) }), bas: `<div class="ctga"><button class="btn sec" data-tel="${J.id}" ${sem || fait ? 'disabled' : ''} type="button">${FS_COM.picto('message', 18)} ${fait ? tt('ds.res.deja_appele') : sem ? tt('res.appel_fait') : tt('res.appeler')}</button></div>` }); }).join('') : ''}
-    <div class="sh"><h2 class="h2">${tt('res.noms_saison')}</h2></div>${props.map(J => FS_COM.carteJoueur(J, { attrs: `data-j="${J.id}"`, nom: esc(nomc(J)), chev: 1 })).join('') || `<p class="mini">${tt('res.aucun')}</p>`}
+      return `<div class="lcell">` + FS_COM.carteJoueur(J, { cl: fait ? '' : 'hot', meta: tt('commun.innerHTML_meta.ans', { age: J.age, club: esc(J.club), nom: esc(LIGUES[J.lg].nom) }), }) + `<div class="ctga"><button class="btn sec" data-tel="${J.id}" ${sem || fait ? 'disabled' : ''} type="button">${FS_COM.picto('message', 18)} ${fait ? tt('ds.res.deja_appele') : sem ? tt('res.appel_fait') : tt('res.appeler')}</button></div></div>`; }).join('') : ''}
+    <div class="sh"><h2 class="h2">${tt('res.noms_saison')}</h2></div>${props.map(J => FS_COM.carteJoueur(J, { attrs: `data-j="${J.id}"`, chev: 1 })).join('') || `<p class="mini">${tt('res.aucun')}</p>`}
     <div class="stick"><button class="btn" id="dem" ${sem ? 'disabled' : ''} type="button">${sem ? tt('res.appel_fait') : tt('res.demander')}</button></div>`);
   $('mx').onclick = fermer;
   on('#ov [data-tel]', d => appelDS(c, trouverJ(+d.tel)));
@@ -6679,7 +6681,7 @@ function ecranEvent(E) {
     ${E.decor ? FS_COM.decor(E.decor) : ''}<h1 class="hd">${esc(E.titre)}</h1>
     ${E.qui ? `<div class="besoin"><small>${esc(E.qui[0])}</small><b>« ${esc(E.qui[1])} »</b></div>` : ''}
     <p>${lierH(E.texte)}</p>
-    ${(E.cartes || []).length ? `<div class="evcartes">${E.cartes.map((c, i) => FS_COM.carteJoueur(c.J, { attrs: `data-pj="${i}"`, est: [c.lo, c.hi], chev: 1, cl: c.sup ? 'on' : '', sous: c.sup ? `<span class="evsup">${FS_COM.picto('jumelles', 15)} ${tt('ds.ev.supervise_par', { nom: esc(c.sup) })}</span>` : '' })).join('')}</div>` : ''}
+    ${(E.cartes || []).length ? `<div class="evcartes">${E.cartes.map((c, i) => `<div class="lcell">${FS_COM.carteJoueur(c.J, { attrs: `data-pj="${i}"`, est: [c.lo, c.hi], chev: 1, cl: c.sup ? 'on' : '' })}${c.sup ? `<p class="mini evsup">${FS_COM.picto('jumelles', 15)} ${tt('ds.ev.supervise_par', { nom: esc(c.sup) })}</p>` : ''}</div>`).join('')}</div>` : ''}
     ${E.choix.map((c, i) => `<button class="choice" data-ch="${i}"><span class="grow"><span class="nm">${esc(c.l)}</span>${c.s ? `<span class="dt">${esc(c.s)}</span>` : ''}</span><span class="chev">›</span></button>`).join('')}
     ${js.map(ctxEvent).join('')}` });
   document.body.dataset.ecran = 'event';
