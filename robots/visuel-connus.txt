@@ -1,0 +1,24 @@
+# Problèmes d'affichage déjà connus (le robot visuel ne fait échouer le test que pour les NOUVEAUX).
+# Une ligne = type | écran | élément(s). Pour remettre à jour : node robots/visuel.mjs --maj-connus
+texte qui déborde | DS › Bureau › fenêtre .modal « … » | #ovb > div.modal > p.hand | #ovb > div.modal
+texte qui déborde | DS › Club › Besoins › fenêtre .modal « … » | div.modal > div.sh > h#.h# | #ovb > div.modal
+texte qui déborde | DS › Club › Effectif › fenêtre .modal « … » | #ovb > div.modal > p.mini | #ovb > div.modal
+texte qui déborde | DS › Club › Effectif › fenêtre .modal « … » | div.modal > div.sh > h#.h# | #ovb > div.modal
+texte qui déborde | DS › Club › fenêtre .modal « … » | #ovb > div.modal > p.mini | #ovb > div.modal
+texte qui déborde | DS › Club › fenêtre .modal « … » | div.modal > div.sh > h#.h# | #ovb > div.modal
+texte qui déborde | DS › Club › fenêtre .modal « … » | div.modal > p.mini > b | #ovb > div.modal
+texte qui déborde | DS › Mercato • › Rapports/Nouveaux › fenêtre .modal « … » | #ovb > div.modal > p.mini | #ovb > div.modal
+texte qui déborde | DS › Mercato • › Rapports/Nouveaux › fenêtre .modal « … » | div.modal > p.mini > b | #ovb > div.modal
+texte qui déborde | DS › Mercato • › Recherches › fenêtre .modal « … » | #ovb > div.modal > p.mini | #ovb > div.modal
+texte qui déborde | DS › Mercato › Recherches › fenêtre .modal « … » | #ovb > div.modal > p.mini | #ovb > div.modal
+texte qui déborde | DS › Mercato › Recherches › fenêtre .modal « … » | div.modal > div.lcell > p.mini | #ovb > div.modal
+texte qui déborde | DS › Mercato › Recherches › fenêtre .modal « … » | div.modal > div.sh > h#.h# | #ovb > div.modal
+texte qui déborde | DS › Mercato › Recherches › fenêtre .modal « … » | div.modal > div.sh > span.mini | #ovb > div.modal
+texte qui déborde | DS › Mercato › fenêtre .modal « … » | #ovb > div.modal > p.mini | #ovb > div.modal
+texte qui déborde | DS › Mercato › fenêtre .modal « … » | div.modal > div.sh > h#.h# | #ovb > div.modal
+texte qui déborde | DS › Mercato › fenêtre .modal « … » | div.modal > div.sh > span.mini | #ovb > div.modal
+texte qui déborde | DS › Mercato › fenêtre .modal « … » | div.modal > p.mini > b.amb | #ovb > div.modal
+texte qui déborde | DS › Réseau › fenêtre .modal « … » | #ovb > div.modal > p.mini | #ovb > div.modal
+texte qui déborde | DS › Réseau › fenêtre .modal « … » | div.modal > p.mini > b | #ovb > div.modal
+texte qui déborde | DS › Saison › fenêtre .modal « … » | #ovb > div.modal > p.mini | #ovb > div.modal
+texte qui déborde | DS › Saison › fenêtre .modal « … » | div.modal > div.sh > h#.h# | #ovb > div.modal
