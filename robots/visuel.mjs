@@ -145,7 +145,8 @@ function mesurer() {
         if ((dx || dy) && a.id !== 'phone' && !a.matches('.main,#main')) { ajoute('texte rogné', [el, a], [r, ra], `le texte dépasse ${dx ? 'sur le côté' : 'en hauteur'} d'un cadre qui le cache`); break; }
       }
       // déborde visiblement de son bouton, de sa pastille ou de sa tuile (cadre = l'élément ou un parent proche qui a un fond ou une bordure)
-      let cadre = null; for (let a = el, k = 0; a && k < 4 && !/^(phone|main|ov)$/.test(a.id); a = a.parentElement, k++) { if (aCadre(a)) { cadre = a; break; } if (/(hidden|clip)/.test(st(a).overflowX)) break; }
+      let cadre = null; for (let a = el, k = 0; a && k < 4 && !/^(phone|main|ov)$/.test(a.id); a = a.parentElement, k++) { const sa = st(a); if (/(auto|scroll)/.test(sa.overflowY + sa.overflowX)) break; if (aCadre(a)) { cadre = a; break; } if (/(hidden|clip)/.test(sa.overflowX)) break; }
+      // un cadre qui défile (fiche, fenêtre) : ce qui dépasse se voit en faisant défiler, ce n'est pas un débordement
       if (cadre) {
         const b0 = cadre.getBoundingClientRect();
         if ((u.right > b0.right + 3 || u.left < b0.left - 3 || u.bottom > b0.bottom + 4) && !/(hidden|clip)/.test(st(cadre).overflowX)) ajoute('texte qui déborde', cadre === el ? [el] : [el, cadre], cadre === el ? [r] : [u, b0], 'le texte sort de son bouton, de sa pastille ou de sa tuile');
