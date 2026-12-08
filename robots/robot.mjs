@@ -116,6 +116,10 @@ function verifierEtat(role) {
     else if (G.budget < 0) pb.push(`à regarder : budget négatif (${Math.round(G.budget * 100) / 100} M€)`);
     if (G.squad && G.squad.length < 11) pb.push(`moins de 11 joueurs dans l'effectif : ${G.squad.length}`);
     if (G.squad) { const ids = G.squad.map(J => J.id); if (new Set(ids).size !== ids.length) pb.push('un joueur en double dans l\'effectif'); }
+    // 08/12 nuit : des scores réalistes (pas de 11-0), un effectif pro (au moins 18 joueurs), des salaires cohérents avec la valeur
+    if (G.resultats) for (const r of G.resultats) if (r.bp > 8 || r.bc > 8) { pb.push(`score irréaliste : ${r.bp}-${r.bc} contre ${r.adv}`); break; }
+    if (G.resultats && G.resultats.length >= 10) { const moy = G.resultats.reduce((s, r) => s + r.bp + r.bc, 0) / G.resultats.length; if (moy > 5) pb.push(`à regarder : ${moy.toFixed(1)} buts par match en moyenne`); }
+    if (G.squad && G.phase === 'jeu' && G.squad.length < 18) pb.push(`à regarder : effectif court (${G.squad.length} joueurs)`);
     Object.assign(m, { budget: G.budget, pres: G.pres, step: G.step, rang: G.resultats ? G.resultats.length : 0, achats: G.achats, phase: G.phase });
   }
   if (G && role === 'scout') {

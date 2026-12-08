@@ -159,7 +159,9 @@
   // les pays, dans l'ordre du choix du club, et leurs divisions de haut en bas
   const PAYS = [['fr', 'France'], ['en', 'Angleterre'], ['es', 'Espagne'], ['de', 'Allemagne'], ['it', 'Italie'], ['pt', 'Portugal'], ['nl', 'Pays-Bas'], ['be', 'Belgique']];
   const POSTES = ['G', 'G', 'DD', 'DD', 'DC', 'DC', 'DC', 'DG', 'DG', 'MC', 'MC', 'MC', 'MOC', 'MOC', 'AD', 'AD', 'AG', 'AG', 'BU', 'BU', 'MC', 'DC'];
-  const K = 3.8; // un club qui gagne e fois plus que le club médian de sa division vaut 3,8 points de plus
+  // un club qui gagne e fois plus que le club médian de sa division vaut 7 points de plus en première division (08/12 nuit : 3,8 écrasait les géants,
+  // le PSG partait à ~1 étoile d'or). Pas de plafond par division : seul un plancher, et le maximum absolu de l'échelle (95 = 5 étoiles d'or).
+  const K = 7;
 
   /* ---------- hasard à soi, sauvegardé avec le monde : la même graine refait le même monde ---------- */
   const alea = W => { W.r = (Math.imul(W.r ^ (W.r >>> 15), 2246822519) + 0x6D2B79F5) | 0; return ((W.r >>> 0) % 1000000) / 1000000; };
@@ -172,7 +174,9 @@
   /* ---------- le niveau qu'un club peut tenir, avec son argent, dans sa division ---------- */
   const medRev = {};
   for (const k of ORDRE) medRev[k] = mediane(LIGUES[k].clubs.map(c => c[1]));
-  const cible = (rev, lg) => { const L = LIGUES[lg]; return clamp(L.niv + K * Math.log(rev / medRev[lg]), L.niv - 7, L.niv + 10); };
+  // en première division, au-dessus du club médian : 7 points par facteur e (les géants se détachent : PSG, Real…) ;
+  // ailleurs 3,8 comme avant (les divisions inférieures restent stables sur 10 saisons, vérifié par robots/monde.mjs)
+  const cible = (rev, lg) => { const L = LIGUES[lg], x = Math.log(rev / medRev[lg]); return clamp(L.niv + (x > 0 && !L.haut ? K : 3.8) * x, L.niv - 7, 95); };
   // l'argent qu'apporte une saison : droits TV de la division, et le classement
   // chaque club a une « taille » (public, ville, histoire) : c.b ; dans une division plus riche, il gagne plus, mais pas autant que les habitués
   const revenuDe = (c, lg, rang, n) => c.b * Math.pow(medRev[lg], 0.4) * rangF(rang, n);
@@ -237,7 +241,9 @@
   // le même modèle de match que celui du directeur sportif : écart de force, avantage du terrain
   function match(W, fa, fb) {
     const d = fa + gauss(W) * 1.5 - (fb + gauss(W) * 1.5) + 1.2;
-    return [poisson(W, 1.3 * Math.exp(d / 13)), poisson(W, 1.3 * Math.exp(-d / 13))];
+    // buts attendus plafonnés en douceur (~3 au plus en moyenne) : jamais de 11-0 réguliers
+    const lam = x => 3.2 * Math.tanh(1.3 * Math.exp(x / 13) / 3.2);
+    return [poisson(W, lam(d)), poisson(W, lam(-d))];
   }
   function jouerJournee(W, lg) {
     const S = W.saisons[lg]; if (S.j >= S.nbJ) return;
