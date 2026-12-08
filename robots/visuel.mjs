@@ -24,6 +24,8 @@ const HAUTEUR = { 360: 780, 412: 915 };
 const PARTIES = +arg('parties', 2), ACTIONS = +arg('actions', 350), GRAINE = +arg('graine', 7);
 const MAJ = process.argv.includes('--maj-connus');
 const PARA = +arg('paralleles', 4);
+const MINUTES = +arg('minutes', 8); // au-delà, chaque parcours s'arrête et le rapport est écrit
+const T0 = Date.now(), tropTard = () => (Date.now() - T0) / 60000 > MINUTES;
 const SORTIE = join(ICI, 'visuel');
 const CONNUS = join(ICI, 'visuel-connus.txt');
 const PAGE = pathToFileURL(arg('page', join(ICI, '..', 'index.html'))).href + '#rapide';
@@ -184,7 +186,10 @@ function mesurer() {
   const boites = f => f.graphique ? f.rt : f.rt.length && !f.commande && !f.cadre ? f.rt : [f.r];
   const dedans = (a, b) => a.contains(b) || b.contains(a);
   const pres = feuilles.concat(graphiques).filter(f => dansVue(f.r));
-  for (let i = 0; i < pres.length; i++) for (let j = i + 1; j < pres.length; j++) {
+  // balayage de haut en bas : on ne compare que les éléments qui se recouvrent en hauteur (rapide même sur une longue liste)
+  const haut = f => Math.max(f.r.top, f.pv.top), bas = f => Math.min(f.r.bottom, f.pv.bottom);
+  pres.sort((a, b) => haut(a) - haut(b));
+  for (let i = 0; i < pres.length; i++) for (let j = i + 1; j < pres.length && haut(pres[j]) < bas(pres[i]); j++) {
     const A = pres[i], B = pres[j];
     if ((A.graphique && B.graphique) || dedans(A.el, B.el) || calque(A.el) !== calque(B.el)) continue;
     // un bouton qui contient l'autre élément visuellement (ex. étiquette posée dans une carte cliquable) : seulement si l'un est une commande et l'autre un texte hors de lui
@@ -241,7 +246,7 @@ async function parcourir(browser, role, largeur, graine, trouve, journal) {
   await page.clock.runFor(800);
   const r = prng(graine * 31 + largeur), dejaClique = new Map(), mesures = new Map();
   let derniere = '';
-  for (let n = 0; n < ACTIONS; n++) {
+  for (let n = 0; n < ACTIONS && !tropTard(); n++) {
     const v = await page.evaluate(lireCibles);
     if (v.erreur) await page.evaluate(() => document.getElementById('fserr').remove());
     const ecran = (role === 'ds' ? 'DS' : 'Scout') + ' › ' + v.ecran;
@@ -332,11 +337,18 @@ async function main() {
   const trouve = new Map(), journal = { ecrans: new Set(), erreurs: new Set(), manque: new Set(), captures: 0 };
   const taches = [];
   for (const l of LARGEURS) for (const role of ['scout', 'ds']) for (let p = 0; p < PARTIES; p++) taches.push([role, l, GRAINE + p]);
-  let k = 0;
+  let k = 0, fini = false;
+  // filet de sécurité : si un parcours reste bloqué, on écrit quand même le rapport
+  const garde = setTimeout(() => { if (!fini) { journal.erreurs.add(`parcours arrêtés au bout de ${MINUTES + 2} minutes`); finir(trouve, journal, t0); } }, (MINUTES + 2) * 60000);
   await Promise.all(Array.from({ length: PARA }, async () => {
     for (let t; (t = taches[k++]);) { await parcourir(browser, ...t, trouve, journal).catch(e => journal.erreurs.add(`robot (${t.join(' ')}) : ${String(e.message || e).slice(0, 160)}`)); console.log(`${t[0].padEnd(5)} ${t[1]} px graine ${t[2]} : fini (${trouve.size} problème(s) au total)`); }
   }));
+  fini = true; clearTimeout(garde);
   await browser.close();
+  finir(trouve, journal, t0);
+}
+
+function finir(trouve, journal, t0) {
   const connus = new Set(existsSync(CONNUS) ? readFileSync(CONNUS, 'utf8').split('\n').map(x => x.trim()).filter(x => x && !x.startsWith('#')) : []);
   if (MAJ) {
     writeFileSync(CONNUS, '# Problèmes d\'affichage déjà connus (le robot visuel ne fait échouer le test que pour les NOUVEAUX).\n# Une ligne = type | écran | élément(s). Pour remettre à jour : node robots/visuel.mjs --maj-connus\n' + [...trouve.keys()].sort().join('\n') + '\n');

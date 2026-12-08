@@ -76,7 +76,7 @@ jobs:
 
       - name: Parcourir les écrans en 360 et 412 px
         working-directory: robots
-        run: node visuel.mjs --parties 1 --actions 350
+        run: node visuel.mjs --parties 1 --actions 350 --paralleles 2 --minutes 6
 
       - name: Rapport dans le résumé du run
         if: always()
