@@ -53,7 +53,9 @@ function lirePage() {
   const etoiles = e => { let n = 0; e.querySelectorAll('[data-et]').forEach(x => { const [a, b] = x.dataset.et.split(',').map(Number); n = Math.max(n, (a + b) / 2); }); return n; };
   window.__robot = els;
   const texte = ((main && main.innerText) || '') + '\n' + ((ov && ov.innerText) || '') + '\n' + ((foot && foot.innerText) || '');
-  const fin = !!(document.getElementById('re') && /Rejouer/.test(foot.innerText)) || /Nouvelle carrière/.test(foot ? foot.innerText : '');
+  // le directeur sportif enchaîne les saisons : le robot en joue deux (le passage d'une saison à l'autre est testé), puis s'arrête au deuxième bilan
+  const ns = document.getElementById('ns');
+  const fin = !!(document.getElementById('re') && /Rejouer/.test(foot.innerText)) || /Nouvelle carrière/.test(foot ? foot.innerText : '') || !!(ns && +ns.dataset.saison >= 2);
   return {
     cibles: els.map((e, i) => ({ i, tag: e.tagName.toLowerCase(), type: e.type || '', bas: !!(foot && foot.contains(e)), ov: racine === ov,
       txt: (e.textContent || e.value || e.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 70), prix: prix(e.textContent || ''), et: etoiles(e) })),
