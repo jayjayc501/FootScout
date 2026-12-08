@@ -54,3 +54,37 @@ jobs:
             robots/rapport-monde.md
             robots/resultats.json
           retention-days: 14
+
+  # Robot VISUEL : parcourt les écrans scout et DS en 360 et 412 px et signale chevauchements, textes coupés,
+  # textes qui débordent, textes illisibles. Échoue seulement pour les problèmes absents de robots/visuel-connus.txt.
+  # Le rapport (avec les captures entourées en rouge) est dans l'artefact « rapport-visuel ».
+  visuel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Installer le navigateur
+        working-directory: robots
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Parcourir les écrans en 360 et 412 px
+        working-directory: robots
+        run: node visuel.mjs --parties 1 --actions 350 --paralleles 2 --minutes 6
+
+      - name: Rapport dans le résumé du run
+        if: always()
+        run: cat robots/visuel/rapport-visuel.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rapport-visuel
+          path: robots/visuel/
+          retention-days: 14
