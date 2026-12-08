@@ -1,5 +1,7 @@
+// ATTENTION (08/12) : les icônes en place viennent maintenant de l’icône de référence validée (dossier ChatGPT, 02_icone_reference_validee.png), ballon blanc bien visible ; ce script (ancienne icône loupe) n’est plus utilisé.
 // Fabrique les icônes de Foot Scout à partir de icone.svg (Android : android-res/, site : icone-*.png).
 // Lancer : node icone/fabriquer.mjs /tmp/sortie  puis copier sortie/res vers icone/android-res et sortie/web/* vers icone/
+// Choix de Jérome (08/12) : icône RONDE partout. Android : ic_launcher = ic_launcher_round, pas d'icône adaptative (mipmap-anydpi-v26 supprimé) ; icone-512/192 rognées en rond (coins transparents).
 import { createRequire } from 'node:module';
 import { readFileSync, mkdirSync } from 'node:fs';
 const { chromium } = createRequire(new URL('../robots/', import.meta.url))('playwright');
