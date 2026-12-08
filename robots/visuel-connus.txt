@@ -1,0 +1,3 @@
+# Problèmes d'affichage déjà connus (le robot visuel ne fait échouer le test que pour les NOUVEAUX).
+# Une ligne = type | écran | élément(s). Pour remettre à jour : node robots/visuel.mjs --maj-connus
+

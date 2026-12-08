@@ -722,16 +722,14 @@ window.FS_TEXTES.fr = {
  "ds.blocPoste.sans_lui_personne_poste": "Sans lui, personne à ce poste.",
  "ds.blocPoste.titulaire_serait": "le titulaire serait",
  "ds.blocPoste.veut": "{pop} veut : {role}",
- "ds.blocReseau.carriere_scout": "· de ta carrière de scout",
- "ds.blocReseau.ils_envoient_tuyaux_sur": "Ils t'envoient des tuyaux sur tes demandes ouvertes. Un tuyau n'est pas une preuve : envoie un scout.",
- "ds.blocReseau.personne_pour_instant": "Personne pour l'instant.",
- "ds.blocReseau.reseau": "Ton réseau ({L} {L|contact|contacts})",
+ "ds.blocVu.a_verifier": "Pas sûr : vu une seule fois",
  "ds.blocVu.ambition": "Ambition<b>{ambTxt}</b>",
+ "ds.blocVu.ambition_t": "Ambition",
  "ds.blocVu.caractere": "Caractère<b>{x2}{x3}</b>",
+ "ds.blocVu.caractere_t": "Caractère",
  "ds.blocVu.pied_faible": "Pied faible<b>{x4}</b>",
  "ds.blocVu.pied_fort": "pied fort : {x5}",
  "ds.blocVu.profil": "Profil<b>{x}</b>",
- "ds.blocVu.vu_vu_seule_fois": "Ce qu'il a vu</b> · ? : vu une seule fois, ou pas toujours pareil",
  "ds.bougerInteg.accrochage_entrainement_entre": "Accrochage à l'entraînement entre {nomc} et {nomc2}.",
  "ds.bougerInteg.entend_tres_bien_avec": "{nomc} s'entend très bien avec {nomc2}.",
  "ds.boutons_innerHTML.retour_rapport": "Retour au rapport",
@@ -750,6 +748,10 @@ window.FS_TEXTES.fr = {
  "ds.budgetsHtml.somme_depenser_fois_achats": "Une somme à dépenser une fois : achats de joueurs (et chantier s'il y en a un). Les ventes le rechargent. Les salaires n'y touchent pas.",
  "ds.budgetsHtml.staff": "Staff",
  "ds.budgetsHtml.transferts_payes_plusieurs_fois": "Transferts payés en plusieurs fois",
+ "ds.bureau.historique": "Historique",
+ "ds.bureau.president": "Président",
+ "ds.bureau.rien_encore": "Rien pour l'instant : la saison commence.",
+ "ds.bureau.supporters": "Supporters",
  "ds.cadre_innerHTML.mercato": "Mercato",
  "ds.cadre_innerHTML.nouveaux_rapports": "nouveaux rapports",
  "ds.cadre_innerHTML.saison": "Saison",
@@ -772,6 +774,7 @@ window.FS_TEXTES.fr = {
  "ds.climatHtml_place.menacee": "Menacée",
  "ds.climatHtml_place.sous_surveillance": "Sous surveillance",
  "ds.climatHtml_place.tres_solide": "Très solide",
+ "ds.coach.son_onze": "Son onze type · {n} profils sur 10 déjà chez toi",
  "ds.confirmerRecommencer.partie_avec_sera_effacee": "Ta partie avec {nom} sera effacée. Tu repars du choix du club.",
  "ds.contratSigne_role.agent": "Agent de {nomc}",
  "ds.court.ete": "Été S{i}",
@@ -922,6 +925,10 @@ window.FS_TEXTES.fr = {
  "ds.etatDesLieux_html.staff_voit_effectif_ou": "Ce que ton staff voit de l'effectif, où il situe le club, et l'argent disponible. Ce sont des estimations : les vrais niveaux restent cachés.",
  "ds.etatDesLieux_html.valeur_effectif": "Valeur de l'effectif : {mv2}.",
  "ds.etatDesLieux_sous.juin_etat_lieux": "Juin · état des lieux",
+ "ds.ev.envoyer_superviser": "Envoyer {nom} le superviser",
+ "ds.ev.pas_encore_vu": "Personne ne l'a encore vu jouer de près : ce n'est qu'une première impression.",
+ "ds.ev.supervise_par": "Vu par {nom}",
+ "ds.ev.un_seul": "Un seul déplacement possible : choisis lequel aller voir.",
  "ds.evBlessure.blessure_longue_titulaire": "Blessure longue d'un titulaire",
  "ds.evBlessure.gagne_temps_sur_reeducation": "On a gagné du temps sur la rééducation.",
  "ds.evBlessure.medecin": "Le médecin",
@@ -1126,7 +1133,6 @@ window.FS_TEXTES.fr = {
  "ds.evTournoi_s.ans": "{x}, {age} ans",
  "ds.evTournoi_s.ramenera_deux_ou_trois": "Il ramènera deux ou trois noms.",
  "ds.evTournoi_s.scouts_restent_sur_demandes": "Tes scouts restent sur tes demandes.",
- "ds.evTournoi_texte.ans_sommet_peut_etre": "{nomc}</b>, {age} ans, {x} : {vu} · à son sommet peut-être {palR}",
  "ds.evTournoi_texte.faire_venir_centre_formation": "Le faire venir au centre de formation : un contrat aspirant, presque rien en salaire.",
  "ds.evTournoi_titre.repere": "Ce qu'il a repéré",
  "ds.evVenteCoach.ans_staff_voit_cote": "{nomc}, {age} ans, {x}. Ton staff le voit {pal}. Cote {mv}, salaire {mv2} par an.",
@@ -1271,7 +1277,6 @@ window.FS_TEXTES.fr = {
  "ds.ficheRapport_draw.negociation_possible": "✓ Négociation possible",
  "ds.ficheRapport_draw.negociee": "{mv} · négociée",
  "ds.ficheRapport_draw.negocier": "Négocier",
- "ds.ficheRapport_draw.niveau_selon_lui_pleines": "niveau selon lui (pleines : au moins, contour : possible){x}",
  "ds.ficheRapport_draw.parle_aucun_autre_club": "Il ne parle d'aucun autre club.",
  "ds.ficheRapport_draw.place_titulaire_promise": "{x3}Place de titulaire<small>promise</small>",
  "ds.ficheRapport_draw.position_club": "{picto} Position du club</b>",
@@ -1284,7 +1289,6 @@ window.FS_TEXTES.fr = {
  "ds.ficheRapport_draw.salaires_apres": "Salaires après",
  "ds.ficheRapport_draw.scout_croit": "Ton scout le croit.",
  "ds.ficheRapport_draw.scout_pense_bluffe": "Ton scout pense qu'il bluffe.",
- "ds.ficheRapport_draw.sommet": "· à son sommet : <b>{palR}</b>",
  "ds.ficheRapport_draw.sur_coup": "« {dit} est sur le coup. » {x}",
  "ds.ficheRapport_draw.te_reste": "Il te reste",
  "ds.ficheRapport_draw.transfert": "Transfert",
@@ -1371,6 +1375,10 @@ window.FS_TEXTES.fr = {
  "ds.mots_direct.veux_gagner_duels_deuxiemes": "Je veux gagner les duels et les deuxièmes ballons. Le reste, c'est de la littérature.",
  "ds.mots_possession.ballon_notre_me_faut": "Le ballon, c'est le nôtre. Il me faut des joueurs qui n'ont pas peur de le demander.",
  "ds.mots_pressing.veux_joueurs_courent_pour": "Je veux des joueurs qui courent pour les autres. Celui qui ne presse pas, il ne joue pas.",
+ "ds.nego.apres": "après lui : {mv}",
+ "ds.nego.cette_offre": "cette offre : {mv}",
+ "ds.nego.salaires_marge": "Salaires : marge / an",
+ "ds.nego.transferts_restants": "Transferts : il te reste",
  "ds.niveauConnu_txt.apres_scouts_coach_donnera": "D'après tes scouts. Le coach donnera son avis après une semaine.",
  "ds.niveauConnu_txt.premier_avis_coach_niveau": "Premier avis du coach. Le niveau sera net après un mois.",
  "ds.nouvelleRecherche_draw.aucun_joue_avec_poste": "aucun, il ne joue pas avec ce poste",
@@ -1426,7 +1434,7 @@ window.FS_TEXTES.fr = {
  "ds.ongletClub_offres.offre_cote": "{club} offre <b>{mv}</b> · cote {mv2}",
  "ds.ongletEffectif.besoins": "Besoins",
  "ds.ongletEffectif.effectif": "Effectif",
- "ds.ongletEffectif.equilibre": "Équilibre",
+ "ds.ongletEffectif.equilibre": "Tactique",
  "ds.ongletEffectif.joueurs": "{liste} joueurs",
  "ds.ongletEffectif_equil.adequation_jeu_cohesion_moral": "Adéquation au jeu {pct} · cohésion {pct2} · moral {pct3}",
  "ds.ongletEffectif_equil.ans_prete": "{age} ans · {poste} · prêté à {pretClub}",
@@ -1453,7 +1461,6 @@ window.FS_TEXTES.fr = {
  "ds.ongletRecrut.liste": "Liste",
  "ds.ongletRecrut.nouvelle_demande": "Nouvelle demande",
  "ds.ongletRecrut.precision": "Précision {txt}{x}",
- "ds.ongletRecrut.rapport": "{rechTete}<small>{x}{fourch} · {n} rapport(s){x2}</small>",
  "ds.ongletRecrut.recherches_cours": "Tes recherches en cours",
  "ds.ongletRecrut.sans_demande": "Sans demande",
  "ds.ongletRecrut.scouts": "Tes scouts",
@@ -1527,10 +1534,77 @@ window.FS_TEXTES.fr = {
  "ds.quandRapport.rapport_dans_semaines": "rapport dans {x} semaines",
  "ds.quandRapport.rapport_semaine_prochaine": "rapport la semaine prochaine",
  "ds.quandRapport.rapport_vers": "rapport vers {court}",
- "ds.reseau_nom.ancien_coequipier_devenu_agent": "Un ancien coéquipier, devenu agent",
- "ds.reseau_nom.recruteur_ami": "Un recruteur ami, en {nom}",
- "ds.reseau_role.agent": "Agent",
- "ds.reseau_role.recruteur_autre_club": "Recruteur d'un autre club",
+ "ds.rech.aucun_rapport": "Pas encore de rapport",
+ "ds.rech.nouveaux": "{n} {n|nouveau|nouveaux}",
+ "ds.rech.prioritaire": "prioritaire",
+ "ds.rech.rapports": "{n} {n|rapport|rapports}",
+ "ds.res.aucun_joueur": "Personne cette saison. Demande des noms à un contact.",
+ "ds.res.aucune_rumeur": "Aucun tuyau pour l'instant. Tes contacts t'appellent quand une recherche est ouverte.",
+ "ds.res.car": [
+  "Dans le vestiaire, on le décrit comme {car}.",
+  "Un garçon {car}, d'après ce que j'en sais."
+ ],
+ "ds.res.dans_liste": "Dans ta liste « {poste} »",
+ "ds.res.deja_appele": "Déjà appelé pour lui",
+ "ds.res.dit": [
+  "J'ai un nom pour toi. Note-le.",
+  "Écoute, il y en a un que personne ne regarde encore.",
+  "J'ai ce qu'il te faut, je crois."
+ ],
+ "ds.res.fiable": "Fiable",
+ "ds.res.fin": [
+  "Tiens-moi au courant !",
+  "On en reparle si tu avances.",
+  "Allez, je te laisse, j'ai un match ce soir."
+ ],
+ "ds.res.mes_scouts": "Mes scouts",
+ "ds.res.niv.bas": [
+  "Honnêtement, il n'a pas ton niveau.",
+  "Je ne le vois pas jouer chez vous. Pas encore."
+ ],
+ "ds.res.niv.egal": [
+  "Il a ton niveau. Un bon titulaire, pas une star.",
+  "Il tiendrait sa place chez vous, oui."
+ ],
+ "ds.res.niv.haut": [
+  "Franchement ? Il est au-dessus de ce que tu as à ce poste.",
+  "Il serait titulaire chez vous dès la reprise, sans discuter."
+ ],
+ "ds.res.niv.juste": [
+  "Un cran en dessous pour l'instant. Bon remplaçant.",
+  "Il lui manque encore un petit quelque chose pour être titulaire chez vous."
+ ],
+ "ds.res.ouv": [
+  "Salut ! Tu m'appelles pour {prenom} ? Je le connais bien.",
+  "Ah, {prenom}… Oui, je l'ai vu souvent. Vas-y, demande.",
+  "{prenom} ? Je suis ses matchs depuis deux saisons. Qu'est-ce que tu veux savoir ?"
+ ],
+ "ds.res.ouv_agent": [
+  "{prenom} ? C'est mon joueur. Qu'est-ce que tu veux savoir ?",
+  "Tu as bon goût. {prenom}, c'est moi qui m'occupe de lui."
+ ],
+ "ds.res.prix_agent": [
+  "Il ne partira pas sous {p}. Et d'autres clubs appellent.",
+  "Pour moins de {p}, on n'en parle même pas."
+ ],
+ "ds.res.prix_club": [
+  "Son club en attend autour de {p}.",
+  "À mon avis, ça se fera vers {p}."
+ ],
+ "ds.res.propose_par": "Proposé par {nom}",
+ "ds.res.q.car": "C'est quel genre de garçon ?",
+ "ds.res.q.niv": "Il a le niveau pour nous ?",
+ "ds.res.q.prix": "Il coûtera combien, vraiment ?",
+ "ds.res.r_agent": "Agent de joueurs",
+ "ds.res.r_agent_ancien": "Agent, ton ancien coéquipier",
+ "ds.res.r_carriere": "{role} · de ta carrière de scout",
+ "ds.res.r_coach": "Entraîneur · {club}",
+ "ds.res.r_ds": "Directeur sportif · {club}",
+ "ds.res.r_monscout": "Ton scout · {zone}",
+ "ds.res.r_recruteur": "Recruteur · {club}",
+ "ds.res.raccrocher": "Raccrocher",
+ "ds.res.rumeur_appel": "{txt}",
+ "ds.res.sans_recherche": "Pas de recherche à ce poste : il y entrera dès que tu en ouvres une",
  "ds.resumeMois_html.classement_objectif": "Classement (objectif : {replace})",
  "ds.resumeMois_html.club": "Au club",
  "ds.resumeMois_html.mois_bref": "Le mois en bref",
@@ -1574,9 +1648,7 @@ window.FS_TEXTES.fr = {
  "ds.voirPourquoi.points_sur": "{pts} points sur {x}",
  "ds.voirPourquoi.pourquoi_ces_resultats": "Pourquoi ces résultats",
  "ds.voirPourquoi.reste_travail_entraineur_hasard": "Le reste, c'est le travail de l'entraîneur et le hasard des matchs.",
- "ds.voirVerdict.apres_mois_entrainement_staff": "Après un mois d'entraînement, ton staff connaît son niveau. Son intégration, elle, continue de bouger. Voici ce que valaient les rapports.",
- "ds.voirVerdict.avait_dit": "{lienS} avait dit <b>{pal}</b>",
- "ds.voirVerdict.ecart_dans_meme_sens": "Un écart dans le même sens, sur le même genre de joueur, fait apparaître un biais soupçonné (« ? ») ; au deuxième signe, il est confirmé (✓).",
+ "ds.voirVerdict.vrai_niveau": "Vrai niveau",
  "ent.acc.agent.direct": [
   "Je viens pour {prenom}. Mon club est intéressé.",
   "Droit au but : à quelles conditions ?",
@@ -1646,7 +1718,77 @@ window.FS_TEXTES.fr = {
   "« On va s'arrêter là, si vous voulez bien. »",
   "Un regard vers la porte : c'est fini."
  ],
+ "ent.fin.froid@coequipier": [
+  "« Bon, la séance m'attend. »",
+  "« On s'arrête là. »",
+  "Un regard vers le vestiaire : c'est fini."
+ ],
+ "ent.fin.froid@epouse": [
+  "« Je crois qu'on s'est tout dit. »",
+  "« On va s'arrêter là, si vous voulez bien. »",
+  "Un regard vers la porte : c'est fini."
+ ],
+ "ent.fin.froid@formateur": [
+  "« Je crois qu'on s'est tout dit. »",
+  "« Mes jeunes m'attendent. »",
+  "Un regard vers le terrain : c'est fini."
+ ],
+ "ent.fin.froid@fratrie": [
+  "« Bon, je crois qu'on s'est tout dit. »",
+  "« On s'arrête là, OK ? »",
+  "Un regard vers la porte : c'est fini."
+ ],
+ "ent.fin.froid@kine": [
+  "« J'ai un joueur sur la table. On s'arrête là. »",
+  "« Je crois qu'on s'est tout dit. »",
+  "Un regard vers la salle de soins : c'est fini."
+ ],
+ "ent.fin.froid@mere": [
+  "« Je crois qu'on s'est tout dit. »",
+  "« On va s'arrêter là, si vous voulez bien. »",
+  "Un regard vers la porte : c'est fini."
+ ],
+ "ent.fin.froid@pere": [
+  "« Je crois qu'on s'est tout dit. »",
+  "« On va s'arrêter là. »",
+  "Un regard vers la porte : c'est fini."
+ ],
  "ent.fin.presse": [
+  "« Désolé, je dois filer. »",
+  "« Bon, on m'attend. On en reste là. »",
+  "Les clés à la main : « Il faut que j'y aille. »"
+ ],
+ "ent.fin.presse@coequipier": [
+  "« Désolé, la séance commence. »",
+  "« On m'attend au vestiaire. »",
+  "Le sac sur l'épaule : « Il faut que j'y aille. »"
+ ],
+ "ent.fin.presse@epouse": [
+  "« Désolée, je dois filer. »",
+  "« Bon, on m'attend. On en reste là. »",
+  "Les clés à la main : « Il faut que j'y aille. »"
+ ],
+ "ent.fin.presse@formateur": [
+  "« Désolé, mes U17 m'attendent. »",
+  "« Bon, l'entraînement commence. On en reste là. »",
+  "Le sifflet autour du cou : « Il faut que j'y aille. »"
+ ],
+ "ent.fin.presse@fratrie": [
+  "« Désolé, je dois filer. »",
+  "« Bon, on m'attend. »",
+  "Les clés à la main : « Faut que j'y aille. »"
+ ],
+ "ent.fin.presse@kine": [
+  "« Désolé, j'ai un joueur en soins. »",
+  "« Bon, on m'attend. On en reste là. »",
+  "La serviette sur l'épaule : « Il faut que j'y aille. »"
+ ],
+ "ent.fin.presse@mere": [
+  "« Désolée, je dois filer. »",
+  "« Bon, on m'attend. On en reste là. »",
+  "Les clés à la main : « Il faut que j'y aille. »"
+ ],
+ "ent.fin.presse@pere": [
   "« Désolé, je dois filer. »",
   "« Bon, on m'attend. On en reste là. »",
   "Les clés à la main : « Il faut que j'y aille. »"
@@ -1918,6 +2060,18 @@ window.FS_TEXTES.fr = {
   "Écoutez, je préfère ne pas juger un joueur devant un recruteur.",
   "Revenez me voir dans un mois, je vous dirai."
  ],
+ "scout.ESQUIVE_c.ecoutez_prefere_juger_joueur@coequipier": [
+  "Écoute, je ne juge pas un coéquipier.",
+  "Demande au coach."
+ ],
+ "scout.ESQUIVE_c.ecoutez_prefere_juger_joueur@formateur": [
+  "Je préfère ne pas juger un ancien de chez nous.",
+  "Ça fait longtemps, vous savez."
+ ],
+ "scout.ESQUIVE_c.ecoutez_prefere_juger_joueur@kine": [
+  "Ce n'est pas mon rôle de le juger.",
+  "Moi, je soigne. Le reste…"
+ ],
  "scout.ESQUIVE_k.hmm_sais_trop_pourquoi": [
   "Hmm… je ne sais pas trop. Pourquoi ?",
   "Faudrait demander au coach."
@@ -1925,6 +2079,22 @@ window.FS_TEXTES.fr = {
  "scout.ESQUIVE_p.difficile_dire_vous_savez": [
   "C'est difficile à dire, vous savez.",
   "Le père regarde la mère, qui répond à sa place : « Ça va. »"
+ ],
+ "scout.ESQUIVE_p.difficile_dire_vous_savez@epouse": [
+  "C'est difficile à dire.",
+  "Je ne parle pas de ça à sa place."
+ ],
+ "scout.ESQUIVE_p.difficile_dire_vous_savez@fratrie": [
+  "Franchement ? Aucune idée.",
+  "Demande aux parents, moi je ne m'en mêle pas."
+ ],
+ "scout.ESQUIVE_p.difficile_dire_vous_savez@mere": [
+  "C'est difficile à dire, vous savez.",
+  "Demandez à son père, c'est lui qui suit tout ça."
+ ],
+ "scout.ESQUIVE_p.difficile_dire_vous_savez@pere": [
+  "C'est difficile à dire, vous savez.",
+  "Je préfère que vous voyiez ça avec lui."
  ],
  "scout.ETAT.poste2su": "poste2Su",
  "scout.EVTS.dehors_pleut_cordes_tout": "Dehors, il pleut des cordes. Tout le monde est un peu grognon.",
@@ -1940,7 +2110,77 @@ window.FS_TEXTES.fr = {
   "Je ne vais pas mentir : le salaire compte. Ma famille compte sur moi.",
   "L'argent compte, on ne va pas vous mentir."
  ],
+ "scout.EXIGS.bon_salaire@coequipier": [
+  "un bon salaire",
+  "Je ne vais pas mentir : le salaire compte. Ma famille compte sur moi.",
+  "Il parle beaucoup de salaire, ces temps-ci."
+ ],
+ "scout.EXIGS.bon_salaire@epouse": [
+  "un bon salaire",
+  "Je ne vais pas mentir : le salaire compte. Ma famille compte sur moi.",
+  "L'argent compte. On veut acheter une maison."
+ ],
+ "scout.EXIGS.bon_salaire@formateur": [
+  "un bon salaire",
+  "Je ne vais pas mentir : le salaire compte. Ma famille compte sur moi.",
+  "L'argent compte pour lui, je le sais."
+ ],
+ "scout.EXIGS.bon_salaire@fratrie": [
+  "un bon salaire",
+  "Je ne vais pas mentir : le salaire compte. Ma famille compte sur moi.",
+  "L'argent compte. Toute la famille compte sur lui."
+ ],
+ "scout.EXIGS.bon_salaire@kine": [
+  "un bon salaire",
+  "Je ne vais pas mentir : le salaire compte. Ma famille compte sur moi.",
+  "Il compare souvent les salaires des autres."
+ ],
+ "scout.EXIGS.bon_salaire@mere": [
+  "un bon salaire",
+  "Je ne vais pas mentir : le salaire compte. Ma famille compte sur moi.",
+  "L'argent compte, on ne va pas vous mentir."
+ ],
+ "scout.EXIGS.bon_salaire@pere": [
+  "un bon salaire",
+  "Je ne vais pas mentir : le salaire compte. Ma famille compte sur moi.",
+  "L'argent compte, je ne vais pas vous mentir."
+ ],
  "scout.EXIGS.club_proche_siens": [
+  "un club proche des siens",
+  "Rester pas trop loin de ma famille, c'est important.",
+  "Un club pas trop loin de nous."
+ ],
+ "scout.EXIGS.club_proche_siens@coequipier": [
+  "un club proche des siens",
+  "Rester pas trop loin de ma famille, c'est important.",
+  "Il veut rester près de sa famille."
+ ],
+ "scout.EXIGS.club_proche_siens@epouse": [
+  "un club proche des siens",
+  "Rester pas trop loin de ma famille, c'est important.",
+  "Un club pas trop loin de nos familles."
+ ],
+ "scout.EXIGS.club_proche_siens@formateur": [
+  "un club proche des siens",
+  "Rester pas trop loin de ma famille, c'est important.",
+  "Il a toujours voulu rester près des siens."
+ ],
+ "scout.EXIGS.club_proche_siens@fratrie": [
+  "un club proche des siens",
+  "Rester pas trop loin de ma famille, c'est important.",
+  "Un club pas trop loin de la famille."
+ ],
+ "scout.EXIGS.club_proche_siens@kine": [
+  "un club proche des siens",
+  "Rester pas trop loin de ma famille, c'est important.",
+  "Il rentre chez ses parents à chaque jour de repos."
+ ],
+ "scout.EXIGS.club_proche_siens@mere": [
+  "un club proche des siens",
+  "Rester pas trop loin de ma famille, c'est important.",
+  "Un club pas trop loin de nous."
+ ],
+ "scout.EXIGS.club_proche_siens@pere": [
   "un club proche des siens",
   "Rester pas trop loin de ma famille, c'est important.",
   "Un club pas trop loin de nous."
@@ -1950,10 +2190,80 @@ window.FS_TEXTES.fr = {
   "Je veux jouer. Pas le banc, pas la réserve. Jouer.",
   "Qu'il joue. Le banc, ça le tuerait."
  ],
+ "scout.EXIGS.temps_jeu@coequipier": [
+  "du temps de jeu",
+  "Je veux jouer. Pas le banc, pas la réserve. Jouer.",
+  "Il veut jouer. Le banc, il ne le supporte pas."
+ ],
+ "scout.EXIGS.temps_jeu@epouse": [
+  "du temps de jeu",
+  "Je veux jouer. Pas le banc, pas la réserve. Jouer.",
+  "Qu'il joue. Sur le banc, il devient invivable."
+ ],
+ "scout.EXIGS.temps_jeu@formateur": [
+  "du temps de jeu",
+  "Je veux jouer. Pas le banc, pas la réserve. Jouer.",
+  "Il a besoin de jouer pour progresser."
+ ],
+ "scout.EXIGS.temps_jeu@fratrie": [
+  "du temps de jeu",
+  "Je veux jouer. Pas le banc, pas la réserve. Jouer.",
+  "Qu'il joue. Le banc, il ne le supporterait pas."
+ ],
+ "scout.EXIGS.temps_jeu@kine": [
+  "du temps de jeu",
+  "Je veux jouer. Pas le banc, pas la réserve. Jouer.",
+  "Il veut jouer, même à moitié blessé."
+ ],
+ "scout.EXIGS.temps_jeu@mere": [
+  "du temps de jeu",
+  "Je veux jouer. Pas le banc, pas la réserve. Jouer.",
+  "Qu'il joue. Le banc, ça le tuerait."
+ ],
+ "scout.EXIGS.temps_jeu@pere": [
+  "du temps de jeu",
+  "Je veux jouer. Pas le banc, pas la réserve. Jouer.",
+  "Qu'il joue. Le banc, ça le tuerait."
+ ],
  "scout.EXIGS.vrai_projet_jeu": [
   "un vrai projet de jeu",
   "Je veux un coach qui me fait confiance, un vrai projet.",
   "Un entraîneur qui croit en lui, c'est tout ce qu'on demande."
+ ],
+ "scout.EXIGS.vrai_projet_jeu@coequipier": [
+  "un vrai projet de jeu",
+  "Je veux un coach qui me fait confiance, un vrai projet.",
+  "Un coach qui croit en lui. Ici, ce n'est pas le cas."
+ ],
+ "scout.EXIGS.vrai_projet_jeu@epouse": [
+  "un vrai projet de jeu",
+  "Je veux un coach qui me fait confiance, un vrai projet.",
+  "Un entraîneur qui croit en lui. Le reste, on s'adaptera."
+ ],
+ "scout.EXIGS.vrai_projet_jeu@formateur": [
+  "un vrai projet de jeu",
+  "Je veux un coach qui me fait confiance, un vrai projet.",
+  "Un entraîneur qui croit en lui. Il a besoin de confiance."
+ ],
+ "scout.EXIGS.vrai_projet_jeu@fratrie": [
+  "un vrai projet de jeu",
+  "Je veux un coach qui me fait confiance, un vrai projet.",
+  "Un coach qui croit en lui. Il en a besoin."
+ ],
+ "scout.EXIGS.vrai_projet_jeu@kine": [
+  "un vrai projet de jeu",
+  "Je veux un coach qui me fait confiance, un vrai projet.",
+  "Un projet où il se sent important."
+ ],
+ "scout.EXIGS.vrai_projet_jeu@mere": [
+  "un vrai projet de jeu",
+  "Je veux un coach qui me fait confiance, un vrai projet.",
+  "Un entraîneur qui croit en lui, c'est tout ce qu'on demande."
+ ],
+ "scout.EXIGS.vrai_projet_jeu@pere": [
+  "un vrai projet de jeu",
+  "Je veux un coach qui me fait confiance, un vrai projet.",
+  "Un entraîneur qui croit en lui, c'est tout ce que je demande."
  ],
  "scout.FENETRES_nom.mercato_ete": "Mercato d'été",
  "scout.FENETRES_nom.mercato_hiver": "Mercato d'hiver",
@@ -2091,73 +2401,289 @@ window.FS_TEXTES.fr = {
   "Il s'est adapté tout de suite, il fait rire tout le vestiaire.",
   "C'est lui qui accueille les nouveaux étrangers. Il connaît tout le monde."
  ],
+ "scout.REP2_c.adapte_tout_suite_fait@coequipier": [
+  "Il s'est adapté tout de suite, il fait rire tout le vestiaire.",
+  "C'est lui qui accueille les nouveaux."
+ ],
+ "scout.REP2_c.adapte_tout_suite_fait@formateur": [
+  "Il s'adapte partout. Déjà chez nous, c'était le plus à l'aise.",
+  "Il connaît tout le monde."
+ ],
+ "scout.REP2_c.adapte_tout_suite_fait@kine": [
+  "Il s'est adapté tout de suite. Il plaisante avec tout le staff.",
+  "Il connaît tout le monde ici."
+ ],
  "scout.REP2_c.agent_appelle_tout_monde": [
   "Son agent, {agent}, appelle tout le monde. Même moi.",
   "Autour de lui, ça parle trop d'argent. Ça m'inquiète."
+ ],
+ "scout.REP2_c.agent_appelle_tout_monde@coequipier": [
+  "Son agent, {agent}, appelle tout le monde. Même nous.",
+  "Autour de lui, ça parle trop d'argent."
+ ],
+ "scout.REP2_c.agent_appelle_tout_monde@formateur": [
+  "Son agent, {agent}, m'a même appelé, moi.",
+  "Autour de lui, ça parle trop d'argent. Ça m'inquiète."
+ ],
+ "scout.REP2_c.agent_appelle_tout_monde@kine": [
+  "Son agent, {agent}, a voulu connaître son dossier médical. Il n'a pas eu de réponse.",
+  "Autour de lui, ça parle beaucoup d'argent."
  ],
  "scout.REP2_c.depuis_signe_pro_se": [
   "Depuis qu'il a signé pro, il se voit déjà en haut. Il n'écoute plus les anciens.",
   "Il corrige ses coéquipiers alors qu'il rate ses centres. Ça agace le vestiaire."
  ],
+ "scout.REP2_c.depuis_signe_pro_se@coequipier": [
+  "Depuis qu'il a signé pro, il se voit déjà en haut. Il n'écoute plus les anciens.",
+  "Il corrige les autres alors qu'il rate ses centres. Ça agace le vestiaire."
+ ],
+ "scout.REP2_c.depuis_signe_pro_se@formateur": [
+  "Depuis qu'il a signé pro, il ne m'appelle plus. Il se voit déjà en haut.",
+  "Il a vite oublié d'où il vient."
+ ],
+ "scout.REP2_c.depuis_signe_pro_se@kine": [
+  "Depuis qu'il a signé pro, il veut son propre préparateur. Le nôtre ne lui suffit plus.",
+  "Il se voit déjà en haut. Ça se sent."
+ ],
  "scout.REP2_c.entraine_comme_joue_quand": [
   "Il s'entraîne comme il joue : quand ça l'amuse.",
   "Les jours de pluie, je ne le vois pas beaucoup. Il trouve toujours un petit bobo."
+ ],
+ "scout.REP2_c.entraine_comme_joue_quand@coequipier": [
+  "Il s'entraîne comme il joue : quand ça l'amuse.",
+  "Les jours de pluie, on ne le voit pas beaucoup."
+ ],
+ "scout.REP2_c.entraine_comme_joue_quand@formateur": [
+  "Déjà chez nous, il s'entraînait quand ça l'amusait.",
+  "Les jours de pluie, il trouvait toujours une excuse."
+ ],
+ "scout.REP2_c.entraine_comme_joue_quand@kine": [
+  "Les jours de pluie, il passe me voir pour un petit bobo. Bizarrement.",
+  "Il s'entraîne quand ça l'amuse. Je le vois arriver le dernier."
  ],
  "scout.REP2_c.fait_quelques_amis_ca": [
   "Il s'est fait quelques amis, ça va.",
   "Il progresse en {langue}. Lentement."
  ],
+ "scout.REP2_c.fait_quelques_amis_ca@coequipier": [
+  "Il s'est fait quelques amis, ça va.",
+  "Il progresse en {langue}. Lentement."
+ ],
+ "scout.REP2_c.fait_quelques_amis_ca@formateur": [
+  "Il s'est fait des amis, d'après ce qu'on m'a dit.",
+  "Il progresse en {langue}."
+ ],
+ "scout.REP2_c.fait_quelques_amis_ca@kine": [
+  "Il s'est fait quelques amis, ça va.",
+  "Il progresse en {langue}, on se comprend mieux."
+ ],
  "scout.REP2_c.fait_travail_ai_rien": [
   "Il fait son travail. Je n'ai rien à lui reprocher, rien à vanter non plus.",
   "Correct. Il pourrait faire plus, il ne fait pas moins."
+ ],
+ "scout.REP2_c.fait_travail_ai_rien@coequipier": [
+  "Il fait son boulot. Ni plus ni moins.",
+  "Correct. Il pourrait faire plus."
+ ],
+ "scout.REP2_c.fait_travail_ai_rien@formateur": [
+  "Il faisait son travail. Rien à vanter, rien à reprocher.",
+  "Correct. Il aurait pu faire plus."
+ ],
+ "scout.REP2_c.fait_travail_ai_rien@kine": [
+  "Il fait ses soins quand il faut. Sans plus.",
+  "Correct. Il fait ce qu'on lui demande."
  ],
  "scout.REP2_c.famille_presente_agent_fait": [
   "Une famille présente, un agent qui fait son métier.",
   "Rien d'anormal. L'agent est dur en affaires, c'est tout."
  ],
+ "scout.REP2_c.famille_presente_agent_fait@coequipier": [
+  "Une famille présente, un agent qui fait son métier.",
+  "Rien d'anormal."
+ ],
+ "scout.REP2_c.famille_presente_agent_fait@formateur": [
+  "Une famille présente, un agent qui fait son métier.",
+  "Rien d'anormal. L'agent est dur en affaires, c'est tout."
+ ],
+ "scout.REP2_c.famille_presente_agent_fait@kine": [
+  "Une famille présente, rien d'anormal.",
+  "Je ne vois rien de bizarre autour de lui."
+ ],
  "scout.REP2_c.famille_saine_protege": [
   "Une famille saine, qui le protège.",
   "Ses parents viennent à tous les matchs, même à l'extérieur. Ils ne parlent jamais d'argent."
+ ],
+ "scout.REP2_c.famille_saine_protege@coequipier": [
+  "Une famille saine, qui le protège.",
+  "Ses parents viennent à tous les matchs, même à l'extérieur."
+ ],
+ "scout.REP2_c.famille_saine_protege@formateur": [
+  "Une famille saine. Ils ne parlaient jamais d'argent.",
+  "Ses parents venaient à tous les matchs des jeunes."
+ ],
+ "scout.REP2_c.famille_saine_protege@kine": [
+  "Une famille saine. Sa mère m'appelle après chaque pépin.",
+  "Ils le protègent bien."
  ],
  "scout.REP2_c.irreprochable_jamais_probleme_trois": [
   "Irréprochable. Jamais un problème en trois ans.",
   "Les arbitres le connaissent : le gamin qui dit merci après un coup de sifflet."
  ],
+ "scout.REP2_c.irreprochable_jamais_probleme_trois@coequipier": [
+  "Irréprochable. Jamais un problème.",
+  "Le genre qui dit merci à l'arbitre après un coup de sifflet."
+ ],
+ "scout.REP2_c.irreprochable_jamais_probleme_trois@formateur": [
+  "Irréprochable. Jamais un problème en trois ans chez nous.",
+  "Les arbitres le connaissaient : le gamin qui dit merci."
+ ],
+ "scout.REP2_c.irreprochable_jamais_probleme_trois@kine": [
+  "Irréprochable. Il est poli avec tout le monde, même avec le jardinier.",
+  "Jamais un problème avec lui."
+ ],
  "scout.REP2_c.jouerait_ici_toute_carriere": [
   "Il jouerait ici toute sa carrière sans se poser de questions.",
   "Il manque de faim. Il est content d'être pro, et c'est tout."
+ ],
+ "scout.REP2_c.jouerait_ici_toute_carriere@coequipier": [
+  "Il jouerait ici toute sa carrière sans se poser de questions.",
+  "Il est content d'être pro, et c'est tout."
+ ],
+ "scout.REP2_c.jouerait_ici_toute_carriere@formateur": [
+  "Il a toujours manqué un peu de faim.",
+  "Il serait resté chez nous toute sa vie."
+ ],
+ "scout.REP2_c.jouerait_ici_toute_carriere@kine": [
+  "Il est bien ici. Je ne l'ai jamais entendu parler de partir.",
+  "Pas un rêveur. Il est content comme ça."
  ],
  "scout.REP2_c.parle_ligue_champions": [
   "Il ne parle que de la Ligue des champions.",
   "Il me demande sans arrêt ce qu'il faut pour jouer à l'étranger."
  ],
+ "scout.REP2_c.parle_ligue_champions@coequipier": [
+  "Il ne parle que de la Ligue des champions.",
+  "Il nous demande sans arrêt comment c'est, l'étranger."
+ ],
+ "scout.REP2_c.parle_ligue_champions@formateur": [
+  "Déjà petit, il ne parlait que de la Ligue des champions.",
+  "Il me demandait ce qu'il fallait pour jouer à l'étranger."
+ ],
+ "scout.REP2_c.parle_ligue_champions@kine": [
+  "Il me parle de la Ligue des champions pendant les massages.",
+  "Il veut savoir comment récupèrent les joueurs des grands clubs."
+ ],
  "scout.REP2_c.peu_ego_comme_beaucoup": [
   "Un peu d'ego, comme beaucoup. Rien d'anormal.",
   "Il a la tête à peu près sur les épaules."
+ ],
+ "scout.REP2_c.peu_ego_comme_beaucoup@coequipier": [
+  "Un peu d'ego, comme nous tous.",
+  "Il a la tête à peu près sur les épaules."
+ ],
+ "scout.REP2_c.peu_ego_comme_beaucoup@formateur": [
+  "Un peu d'ego, comme beaucoup de jeunes.",
+  "Il a la tête à peu près sur les épaules."
+ ],
+ "scout.REP2_c.peu_ego_comme_beaucoup@kine": [
+  "Un peu d'ego, comme beaucoup.",
+  "Rien d'anormal."
  ],
  "scout.REP2_c.premier_arrive_dernier_parti": [
   "Premier arrivé, dernier parti. Je dois parfois éteindre les lumières pour qu'il rentre.",
   "Il me demande des exercices en plus. À son âge, c'est rare."
  ],
+ "scout.REP2_c.premier_arrive_dernier_parti@coequipier": [
+  "Premier arrivé, dernier parti. Il nous fait passer pour des fainéants.",
+  "Il reste après la séance pour tirer des coups francs. Tous les jours."
+ ],
+ "scout.REP2_c.premier_arrive_dernier_parti@formateur": [
+  "Premier arrivé, dernier parti. Je devais éteindre les lumières pour qu'il rentre.",
+  "Il me demandait des exercices en plus. À son âge, c'était rare."
+ ],
+ "scout.REP2_c.premier_arrive_dernier_parti@kine": [
+  "Il vient faire ses étirements avant tout le monde. Tous les jours.",
+  "Il prend soin de son corps comme personne ici."
+ ],
  "scout.REP2_c.quelques_cartons_rien_inquietant": [
   "Quelques cartons, rien d'inquiétant.",
   "Il discute un peu trop avec l'arbitre. Ça se corrige."
+ ],
+ "scout.REP2_c.quelques_cartons_rien_inquietant@coequipier": [
+  "Quelques cartons, rien d'inquiétant.",
+  "Il discute trop avec l'arbitre. Comme nous tous."
+ ],
+ "scout.REP2_c.quelques_cartons_rien_inquietant@formateur": [
+  "Quelques cartons chez les jeunes, rien d'inquiétant.",
+  "Il discutait un peu trop avec l'arbitre. Ça se corrige."
+ ],
+ "scout.REP2_c.quelques_cartons_rien_inquietant@kine": [
+  "Rien de méchant. Il a son caractère, c'est tout.",
+  "Il râle un peu, mais il est réglo."
  ],
  "scout.REP2_c.reste_dans_coin_vestiaire": [
   "Il reste dans son coin au vestiaire. La langue, sans doute.",
   "Il a eu un gros coup de mou l'hiver dernier. Le froid, le pays…"
  ],
+ "scout.REP2_c.reste_dans_coin_vestiaire@coequipier": [
+  "Il reste dans son coin au vestiaire. La langue, sans doute.",
+  "Il a eu un gros coup de mou l'hiver dernier."
+ ],
+ "scout.REP2_c.reste_dans_coin_vestiaire@formateur": [
+  "Il a du mal loin de chez lui, d'après ce qu'on m'a dit.",
+  "Déjà chez nous, il était dans son coin."
+ ],
+ "scout.REP2_c.reste_dans_coin_vestiaire@kine": [
+  "Il est seul en salle de soins, il ne parle à personne.",
+  "L'hiver a été dur pour lui."
+ ],
  "scout.REP2_c.retards_clash_avec_mon": [
   "Retards, un clash avec mon adjoint… il a eu des histoires.",
   "Trois rouges chez les jeunes. Pour des mots, pas pour des fautes."
+ ],
+ "scout.REP2_c.retards_clash_avec_mon@coequipier": [
+  "Des retards, un clash avec l'adjoint… il a eu des histoires.",
+  "Il a déjà pris des rouges pour des mots."
+ ],
+ "scout.REP2_c.retards_clash_avec_mon@formateur": [
+  "Des retards, des histoires… chez nous, ça n'a pas été simple.",
+  "Trois rouges chez les jeunes. Pour des mots, pas pour des fautes."
+ ],
+ "scout.REP2_c.retards_clash_avec_mon@kine": [
+  "Il s'est déjà accroché avec le staff. Je l'ai vu.",
+  "Il n'aime pas qu'on lui dise quoi faire."
  ],
  "scout.REP2_c.tres_humble_ecoute_tout": [
   "Très humble. Il écoute tout le monde, même les U17.",
   "Il porte encore les sacs de ballons avec les jeunes. Personne ne le lui demande."
  ],
+ "scout.REP2_c.tres_humble_ecoute_tout@coequipier": [
+  "Très humble. Il écoute tout le monde, même les jeunes.",
+  "Il porte les sacs de ballons. Personne ne le lui demande."
+ ],
+ "scout.REP2_c.tres_humble_ecoute_tout@formateur": [
+  "Très humble. Il revient voir les U17 dès qu'il peut.",
+  "Il m'appelle encore pour me demander conseil."
+ ],
+ "scout.REP2_c.tres_humble_ecoute_tout@kine": [
+  "Très humble. Il dit merci après chaque soin.",
+  "Il ne demande jamais de passer avant les autres."
+ ],
  "scout.REP2_c.veut_monter_sans_bruler": [
   "Il veut monter, sans brûler les étapes.",
   "Ambitieux comme il faut, pas plus."
+ ],
+ "scout.REP2_c.veut_monter_sans_bruler@coequipier": [
+  "Il veut monter, sans brûler les étapes.",
+  "Ambitieux comme il faut, pas plus."
+ ],
+ "scout.REP2_c.veut_monter_sans_bruler@formateur": [
+  "Il veut monter, sans brûler les étapes. C'est ce qu'on lui a appris.",
+  "Ambitieux comme il faut, pas plus."
+ ],
+ "scout.REP2_c.veut_monter_sans_bruler@kine": [
+  "Il veut monter. Il me demande ce que font les joueurs du haut.",
+  "Ambitieux, mais raisonnable."
  ],
  "scout.REP2_k.ai_encore_choses_apprendre": [
   "J'ai encore des choses à apprendre. Le pied droit, surtout.",
@@ -2235,23 +2761,119 @@ window.FS_TEXTES.fr = {
   "Il s'est adapté tout de suite. Il traduit pour nous à la mairie !",
   "Il a plus d'amis ici que nous."
  ],
+ "scout.REP2_p.adapte_tout_suite_traduit@epouse": [
+  "Il s'est adapté tout de suite. C'est moi qui ai eu plus de mal !",
+  "Il a déjà plein d'amis ici. On sort beaucoup."
+ ],
+ "scout.REP2_p.adapte_tout_suite_traduit@fratrie": [
+  "Il s'est adapté tout de suite. Il parle déjà la langue mieux que moi.",
+  "Il connaît tout le monde en ville. On ne peut pas faire dix mètres sans qu'on l'arrête."
+ ],
+ "scout.REP2_p.adapte_tout_suite_traduit@mere": [
+  "Il s'est adapté tout de suite. Il traduit pour nous à la mairie !",
+  "Il a plus d'amis ici que nous."
+ ],
+ "scout.REP2_p.adapte_tout_suite_traduit@pere": [
+  "Il s'est adapté tout de suite. Il traduit pour nous à la mairie !",
+  "Il a plus d'amis ici que nous."
+ ],
  "scout.REP2_p.agent_negocie_dur_mais": [
   "L'agent négocie dur, mais il nous tient au courant.",
+  "{agent} est exigeant. C'est son métier."
+ ],
+ "scout.REP2_p.agent_negocie_dur_mais@epouse": [
+  "L'agent négocie dur, mais il nous tient au courant.",
+  "{agent} est exigeant. Il défend nos intérêts."
+ ],
+ "scout.REP2_p.agent_negocie_dur_mais@fratrie": [
+  "L'agent est dur en affaires, mais il explique tout aux parents.",
+  "{agent} est exigeant. C'est son métier, non ?"
+ ],
+ "scout.REP2_p.agent_negocie_dur_mais@mere": [
+  "L'agent négocie dur, mais il nous tient au courant.",
+  "{agent} est exigeant. C'est son métier."
+ ],
+ "scout.REP2_p.agent_negocie_dur_mais@pere": [
+  "L'agent négocie dur, mais il me tient au courant.",
   "{agent} est exigeant. C'est son métier."
  ],
  "scout.REP2_p.appelle_tous_jours_veut": [
   "{agent} appelle tous les jours. Il veut plus d'argent, toujours plus.",
   "L'agent nous a fait signer des papiers qu'on n'a pas compris."
  ],
+ "scout.REP2_p.appelle_tous_jours_veut@epouse": [
+  "{agent} appelle même le dimanche. Toujours pour l'argent.",
+  "L'agent décide de tout. Ça ne me plaît pas."
+ ],
+ "scout.REP2_p.appelle_tous_jours_veut@fratrie": [
+  "{agent} appelle tout le temps. Il ne parle que d'argent.",
+  "L'agent a fait signer des papiers aux parents. Personne n'a compris."
+ ],
+ "scout.REP2_p.appelle_tous_jours_veut@mere": [
+  "{agent} appelle tous les jours. Il veut plus d'argent, toujours plus.",
+  "L'agent nous a fait signer des papiers qu'on n'a pas compris."
+ ],
+ "scout.REP2_p.appelle_tous_jours_veut@pere": [
+  "{agent} appelle tous les jours. Il veut plus d'argent, toujours plus.",
+  "L'agent m'a fait signer des papiers que je n'ai pas compris."
+ ],
  "scout.REP2_p.depuis_premier_contrat_change": [
   "Depuis son premier contrat, il a changé. Il a acheté une voiture qu'il ne sait pas conduire.",
   "Il parle beaucoup de lui, ces temps-ci. Trop."
+ ],
+ "scout.REP2_p.depuis_premier_contrat_change@epouse": [
+  "Depuis son contrat, il a changé. Il veut tout, tout de suite.",
+  "Il passe plus de temps sur ses réseaux qu'avec nous. Ça me pèse."
+ ],
+ "scout.REP2_p.depuis_premier_contrat_change@fratrie": [
+  "Depuis qu'il a signé, il a la grosse tête. Il ne m'appelle plus que pour se vanter.",
+  "Il a changé. Les vêtements, la voiture… et il le fait savoir."
+ ],
+ "scout.REP2_p.depuis_premier_contrat_change@mere": [
+  "Depuis son premier contrat, il a changé. Il a acheté une voiture qu'il ne sait pas conduire.",
+  "Il parle beaucoup de lui, ces temps-ci. Trop."
+ ],
+ "scout.REP2_p.depuis_premier_contrat_change@pere": [
+  "Depuis son premier contrat, il a changé. Il a acheté une voiture qu'il ne sait pas conduire.",
+  "Il parle beaucoup de lui, ces temps-ci. Trop. Je le lui ai dit."
  ],
  "scout.REP2_p.donne_partie_salaire_ur": [
   "Il donne une partie de son salaire à sa sœur {soeur} pour ses études.",
   "Il nous dit toujours : rien n'est fait, maman."
  ],
+ "scout.REP2_p.donne_partie_salaire_ur@epouse": [
+  "Il aide toute sa famille sans le dire. Je le sais parce que je fais les comptes.",
+  "Il dit toujours : rien n'est fait. Il ne s'emballe jamais."
+ ],
+ "scout.REP2_p.donne_partie_salaire_ur@fratrie": [
+  "C'est lui qui paie les études de {soeur}. Il ne s'en vante jamais.",
+  "Il me répète tout le temps : rien n'est fait."
+ ],
+ "scout.REP2_p.donne_partie_salaire_ur@mere": [
+  "Il donne une partie de son salaire à sa sœur {soeur} pour ses études.",
+  "Il nous dit toujours : rien n'est fait, maman."
+ ],
+ "scout.REP2_p.donne_partie_salaire_ur@pere": [
+  "Il donne une partie de son salaire à sa sœur {soeur} pour ses études.",
+  "Il nous dit toujours : rien n'est fait, papa."
+ ],
  "scout.REP2_p.fait_quelques_amis_ca": [
+  "Il s'est fait quelques amis, ça va.",
+  "Ça va mieux depuis qu'on est venus le rejoindre."
+ ],
+ "scout.REP2_p.fait_quelques_amis_ca@epouse": [
+  "Il s'est fait quelques amis. On dîne parfois avec un coéquipier et sa femme.",
+  "Ça va mieux depuis que je l'ai rejoint."
+ ],
+ "scout.REP2_p.fait_quelques_amis_ca@fratrie": [
+  "Il s'est fait quelques amis, ça va.",
+  "Ça va mieux depuis que je suis venu passer quelques semaines."
+ ],
+ "scout.REP2_p.fait_quelques_amis_ca@mere": [
+  "Il s'est fait quelques amis, ça va.",
+  "Ça va mieux depuis qu'on est venus le rejoindre."
+ ],
+ "scout.REP2_p.fait_quelques_amis_ca@pere": [
   "Il s'est fait quelques amis, ça va.",
   "Ça va mieux depuis qu'on est venus le rejoindre."
  ],
@@ -2259,39 +2881,199 @@ window.FS_TEXTES.fr = {
   "Jamais un mot plus haut que l'autre. Ses professeurs l'adoraient.",
   "Il est trop gentil, même. Il laisse les autres lui marcher dessus."
  ],
+ "scout.REP2_p.jamais_mot_plus_haut@epouse": [
+  "Jamais un mot plus haut que l'autre. C'est ce qui m'a plu chez lui.",
+  "Il est trop gentil, parfois. Il ne sait pas dire non."
+ ],
+ "scout.REP2_p.jamais_mot_plus_haut@fratrie": [
+  "Lui, s'énerver ? Jamais. Même quand je le cherche.",
+  "Il est trop gentil. Moi, je lui dis de se défendre."
+ ],
+ "scout.REP2_p.jamais_mot_plus_haut@mere": [
+  "Jamais un mot plus haut que l'autre. Ses professeurs l'adoraient.",
+  "Il est trop gentil, même. Il laisse les autres lui marcher dessus."
+ ],
+ "scout.REP2_p.jamais_mot_plus_haut@pere": [
+  "Jamais un mot plus haut que l'autre. Ses professeurs l'adoraient.",
+  "Il est trop gentil, même. Je lui dis de s'affirmer."
+ ],
  "scout.REP2_p.mal_loin_appelle_grand": [
   "Il a du mal loin de {ville}. Il appelle sa grand-mère tous les soirs.",
   "Il mange seul, il sort peu. On s'inquiète."
+ ],
+ "scout.REP2_p.mal_loin_appelle_grand@epouse": [
+  "Loin de {ville}, il a du mal. Moi aussi, d'ailleurs.",
+  "Il ne sort presque pas. On reste entre nous, tous les deux."
+ ],
+ "scout.REP2_p.mal_loin_appelle_grand@fratrie": [
+  "Il a du mal loin de {ville}. Il m'appelle tous les soirs.",
+  "Il mange seul, il sort peu. Ça m'inquiète."
+ ],
+ "scout.REP2_p.mal_loin_appelle_grand@mere": [
+  "Il a du mal loin de {ville}. Il appelle sa grand-mère tous les soirs.",
+  "Il mange seul, il sort peu. Je m'inquiète."
+ ],
+ "scout.REP2_p.mal_loin_appelle_grand@pere": [
+  "Il a du mal loin de {ville}. Il appelle sa grand-mère tous les soirs.",
+  "Il mange seul, il sort peu. Je m'inquiète."
  ],
  "scout.REP2_p.matin_faut_tirer_lit": [
   "Le matin, il faut le tirer du lit. Son père s'énerve tous les jours.",
   "Il préfère sa console aux séances, on ne va pas vous mentir."
  ],
+ "scout.REP2_p.matin_faut_tirer_lit@epouse": [
+  "Le matin, je dois le pousser hors du lit pour qu'il parte à l'heure.",
+  "Il rentre de séance et file sur sa console. Le travail en plus, ce n'est pas son truc."
+ ],
+ "scout.REP2_p.matin_faut_tirer_lit@fratrie": [
+  "Le matin ? Il faut le tirer du lit. Les parents s'énervent tous les jours.",
+  "Il passe plus de temps sur sa console qu'à l'entraînement, crois-moi."
+ ],
+ "scout.REP2_p.matin_faut_tirer_lit@mere": [
+  "Le matin, il faut le tirer du lit. Son père s'énerve tous les jours.",
+  "Il préfère sa console aux séances, je ne vais pas vous mentir."
+ ],
+ "scout.REP2_p.matin_faut_tirer_lit@pere": [
+  "Le matin, il faut le tirer du lit. Je m'énerve tous les jours.",
+  "Il préfère sa console aux séances. Je ne vais pas vous mentir."
+ ],
  "scout.REP2_p.meme_dimanche_va_courir": [
   "Même le dimanche, il va courir sur la plage avant que la ville se réveille.",
   "Il a demandé à son cousin de le filmer à l'entraînement pour se revoir le soir."
  ],
+ "scout.REP2_p.meme_dimanche_va_courir@epouse": [
+  "Même en vacances, il court tous les matins. Je me suis habituée.",
+  "Le soir, il revoit ses matchs sur la tablette. Je m'endors avant lui."
+ ],
+ "scout.REP2_p.meme_dimanche_va_courir@fratrie": [
+  "Même le dimanche, il part courir avant que tout le monde se lève. Ça me fatigue rien que d'y penser.",
+  "Il me demande de le filmer pour revoir ses gestes. Tous les week-ends."
+ ],
+ "scout.REP2_p.meme_dimanche_va_courir@mere": [
+  "Même le dimanche, il va courir avant que la ville se réveille.",
+  "Il a demandé à son cousin de le filmer à l'entraînement pour se revoir le soir."
+ ],
+ "scout.REP2_p.meme_dimanche_va_courir@pere": [
+  "Même le dimanche, il va courir avant que la ville se réveille. Je l'accompagnais à vélo, petit.",
+  "Il demande qu'on le filme à l'entraînement pour se revoir le soir."
+ ],
  "scout.REP2_p.nous_voulons_soit_heureux": [
   "Nous voulons qu'il soit heureux et qu'il finisse ses études. L'argent vient après.",
+  "On a changé d'agent l'an dernier : le premier voulait le vendre trop vite."
+ ],
+ "scout.REP2_p.nous_voulons_soit_heureux@epouse": [
+  "On veut une vie stable, un club où il joue. L'argent vient après.",
+  "On a changé d'agent l'an dernier : le premier voulait le vendre trop vite."
+ ],
+ "scout.REP2_p.nous_voulons_soit_heureux@fratrie": [
+  "Les parents veulent juste qu'il soit heureux. L'argent, ils s'en fichent.",
+  "Ils ont changé d'agent l'an dernier : le premier voulait le vendre trop vite."
+ ],
+ "scout.REP2_p.nous_voulons_soit_heureux@mere": [
+  "Nous voulons qu'il soit heureux et qu'il finisse ses études. L'argent vient après.",
+  "On a changé d'agent l'an dernier : le premier voulait le vendre trop vite."
+ ],
+ "scout.REP2_p.nous_voulons_soit_heureux@pere": [
+  "Je veux qu'il soit heureux et qu'il finisse ses études. L'argent vient après.",
   "On a changé d'agent l'an dernier : le premier voulait le vendre trop vite."
  ],
  "scout.REP2_p.parle_ligue_champions_poster": [
   "Il ne parle que de la Ligue des champions. Il a un poster au-dessus de son lit.",
   "Il veut jouer pour {pays}. Son grand-père était gardien à {ville}."
  ],
+ "scout.REP2_p.parle_ligue_champions_poster@epouse": [
+  "La Ligue des champions, c'est son rêve. On est prêts à partir n'importe où pour ça.",
+  "Il veut jouer pour {pays}. Il ne parle que de ça."
+ ],
+ "scout.REP2_p.parle_ligue_champions_poster@fratrie": [
+  "La Ligue des champions, il n'a que ça en tête. Depuis qu'on est petits.",
+  "Il veut jouer pour {pays}. Il me l'a dit à dix ans, il n'a jamais changé d'avis."
+ ],
+ "scout.REP2_p.parle_ligue_champions_poster@mere": [
+  "Il ne parle que de la Ligue des champions. Il a un poster au-dessus de son lit.",
+  "Il veut jouer pour {pays}. Son grand-père était gardien à {ville}."
+ ],
+ "scout.REP2_p.parle_ligue_champions_poster@pere": [
+  "Il ne parle que de la Ligue des champions. Petit, il avait un poster au-dessus de son lit.",
+  "Il veut jouer pour {pays}. Son grand-père était gardien à {ville}."
+ ],
  "scout.REP2_p.rale_peu_mais_respecte": [
   "Il râle un peu, mais il respecte les adultes.",
+  "Il a pris quelques cartons. Il dit que c'est pour défendre ses copains."
+ ],
+ "scout.REP2_p.rale_peu_mais_respecte@epouse": [
+  "Il râle un peu après les matchs, puis ça passe.",
+  "Quelques cartons, oui. Il défend toujours ses coéquipiers."
+ ],
+ "scout.REP2_p.rale_peu_mais_respecte@fratrie": [
+  "Il râle, comme tout le monde. Mais il ne manque de respect à personne.",
+  "Quelques cartons, oui. Toujours pour défendre un copain."
+ ],
+ "scout.REP2_p.rale_peu_mais_respecte@mere": [
+  "Il râle un peu, mais il respecte les adultes.",
+  "Il a pris quelques cartons. Il dit que c'est pour défendre ses copains."
+ ],
+ "scout.REP2_p.rale_peu_mais_respecte@pere": [
+  "Il râle un peu, mais il respecte les adultes. Je l'ai élevé comme ça.",
   "Il a pris quelques cartons. Il dit que c'est pour défendre ses copains."
  ],
  "scout.REP2_p.sang_chaud_comme_pere": [
   "Il a le sang chaud, comme son père. On a reçu une lettre du club l'an dernier.",
   "Il s'est battu au collège. On espérait que le foot le calmerait."
  ],
+ "scout.REP2_p.sang_chaud_comme_pere@epouse": [
+  "Il démarre au quart de tour. Je le calme comme je peux.",
+  "Après un carton, il ne dort pas. Il rumine toute la nuit."
+ ],
+ "scout.REP2_p.sang_chaud_comme_pere@fratrie": [
+  "Il démarre au quart de tour. À la maison aussi, crois-moi.",
+  "Il s'est déjà fait virer d'un tournoi pour une bagarre. Les parents s'en souviennent encore."
+ ],
+ "scout.REP2_p.sang_chaud_comme_pere@mere": [
+  "Il a le sang chaud, comme son père. On a reçu une lettre du club l'an dernier.",
+  "Il s'est battu au collège. On espérait que le foot le calmerait."
+ ],
+ "scout.REP2_p.sang_chaud_comme_pere@pere": [
+  "Il a le sang chaud. Comme moi, je l'avoue. On a reçu une lettre du club l'an dernier.",
+  "Il s'est battu au collège. J'espérais que le foot le calmerait."
+ ],
  "scout.REP2_p.serait_bien_ici_toute": [
   "Il serait bien ici toute sa vie, à côté de nous.",
   "Il n'a pas de grands rêves. Ce qui compte, c'est qu'il soit heureux."
  ],
+ "scout.REP2_p.serait_bien_ici_toute@epouse": [
+  "On est bien ici. Je ne suis pas sûre qu'il ait envie de partir.",
+  "Il n'a jamais parlé de jouer plus haut. Il est heureux comme ça."
+ ],
+ "scout.REP2_p.serait_bien_ici_toute@fratrie": [
+  "Partir ? Lui ? Il ne quitterait jamais le quartier.",
+  "Il n'a pas de grands rêves. Il est bien ici, avec nous."
+ ],
+ "scout.REP2_p.serait_bien_ici_toute@mere": [
+  "Il serait bien ici toute sa vie, à côté de nous.",
+  "Il n'a pas de grands rêves. Ce qui compte, c'est qu'il soit heureux."
+ ],
+ "scout.REP2_p.serait_bien_ici_toute@pere": [
+  "Il serait bien ici toute sa vie, à côté de nous.",
+  "Il n'a pas de grands rêves. Moi, j'aurais aimé qu'il en ait plus."
+ ],
  "scout.REP2_p.serieux_enfin_comme_garcon": [
+  "Il est sérieux, enfin, comme un garçon de {age} ans.",
+  "Il va à l'entraînement, il rentre, il mange. Normal."
+ ],
+ "scout.REP2_p.serieux_enfin_comme_garcon@epouse": [
+  "Il fait ses séances, il rentre, on dîne. Rien de spécial.",
+  "Sérieux, oui. Pas un acharné non plus."
+ ],
+ "scout.REP2_p.serieux_enfin_comme_garcon@fratrie": [
+  "Sérieux ? Comme n'importe qui à {age} ans.",
+  "Il fait ce qu'on lui demande. Pas plus, pas moins."
+ ],
+ "scout.REP2_p.serieux_enfin_comme_garcon@mere": [
+  "Il est sérieux, enfin, comme un garçon de {age} ans.",
+  "Il part à l'entraînement, il rentre, il mange. Normal."
+ ],
+ "scout.REP2_p.serieux_enfin_comme_garcon@pere": [
   "Il est sérieux, enfin, comme un garçon de {age} ans.",
   "Il va à l'entraînement, il rentre, il mange. Normal."
  ],
@@ -2299,8 +3081,40 @@ window.FS_TEXTES.fr = {
   "Il a la tête à peu près sur les épaules.",
   "Il est fier, mais il nous écoute encore."
  ],
+ "scout.REP2_p.tete_peu_pres_sur@epouse": [
+  "Il a la tête sur les épaules. Je veille au reste.",
+  "Un peu fier, comme tous les joueurs. Rien de grave."
+ ],
+ "scout.REP2_p.tete_peu_pres_sur@fratrie": [
+  "Il a la tête sur les épaules. À peu près.",
+  "Il se la raconte un peu, mais il reste mon frère."
+ ],
+ "scout.REP2_p.tete_peu_pres_sur@mere": [
+  "Il a la tête à peu près sur les épaules.",
+  "Il est fier, mais il nous écoute encore."
+ ],
+ "scout.REP2_p.tete_peu_pres_sur@pere": [
+  "Il a la tête à peu près sur les épaules.",
+  "Il est fier, mais il m'écoute encore."
+ ],
  "scout.REP2_p.veut_monter_sans_bruler": [
   "Il veut monter, sans brûler les étapes.",
+  "La première division, oui. Il en parle souvent."
+ ],
+ "scout.REP2_p.veut_monter_sans_bruler@epouse": [
+  "Il veut monter, mais on veut un projet sérieux, pas un saut dans le vide.",
+  "La première division, oui. On en parle le soir."
+ ],
+ "scout.REP2_p.veut_monter_sans_bruler@fratrie": [
+  "Il veut monter, mais pas n'importe comment.",
+  "La première division, il en parle tout le temps."
+ ],
+ "scout.REP2_p.veut_monter_sans_bruler@mere": [
+  "Il veut monter, sans brûler les étapes.",
+  "La première division, oui. Il en parle souvent."
+ ],
+ "scout.REP2_p.veut_monter_sans_bruler@pere": [
+  "Il veut monter, sans brûler les étapes. C'est ce que je lui conseille.",
   "La première division, oui. Il en parle souvent."
  ],
  "scout.SCENES_acc.ai_vu_fin_seance": "J'ai vu la fin de la séance. Ça tournait bien, non ?",
@@ -2384,12 +3198,26 @@ window.FS_TEXTES.fr = {
  "scout.SECRETS_info.trait_confirme_fragile": "Trait confirmé : Fragile.",
  "scout.SECRETS_txt.entre_nous_appele_mais": "« Entre nous : {{rival}} m'a appelé. Mais leur projet ne me plaît pas. »",
  "scout.SECRETS_txt.entre_nous_doit_vendre": "« Entre nous : {{club}} doit vendre avant l'hiver. Le prix va baisser. »",
+ "scout.SECRETS_txt.entre_nous_doit_vendre@coequipier": "« Entre nous : {{club}} doit vendre avant l'hiver. Tout le vestiaire le sait. »",
+ "scout.SECRETS_txt.entre_nous_doit_vendre@formateur": "« Entre nous : {{club}} doit vendre avant l'hiver. Le prix va baisser. »",
+ "scout.SECRETS_txt.entre_nous_doit_vendre@kine": "« Entre nous : {{club}} doit vendre avant l'hiver. On l'entend dans les couloirs. »",
  "scout.SECRETS_txt.entre_nous_ete_opere": "« Entre nous : il a été opéré du genou à 16 ans. Le club ne le dit pas. »",
+ "scout.SECRETS_txt.entre_nous_ete_opere@coequipier": "« Entre nous : il a été opéré du genou à 16 ans. Il ne le dit à personne. »",
+ "scout.SECRETS_txt.entre_nous_ete_opere@formateur": "« Entre nous : il a été opéré du genou à 16 ans, chez nous. Le club ne le dit pas. »",
+ "scout.SECRETS_txt.entre_nous_ete_opere@kine": "« Entre nous : il a été opéré du genou à 16 ans. Je l'ai vu sur son dossier. »",
  "scout.SECRETS_txt.partant_ajoute_voix_basse": "« Ma copine vit près de {{notreVille}}. Ce serait plus simple pour nous. »",
  "scout.SECRETS_txt.sur_porte_mere_avoue": "« {{rival}} nous a reçus. Ils promettent beaucoup. »",
+ "scout.SECRETS_txt.sur_porte_mere_avoue@epouse": "« {{rival}} nous a reçus tous les deux. Ils promettent beaucoup. »",
+ "scout.SECRETS_txt.sur_porte_mere_avoue@fratrie": "« {{rival}} a reçu les parents. Ils promettent beaucoup. »",
+ "scout.SECRETS_txt.sur_porte_mere_avoue@mere": "« {{rival}} nous a reçus. Ils promettent beaucoup. »",
+ "scout.SECRETS_txt.sur_porte_mere_avoue@pere": "« {{rival}} nous a reçus. Ils promettent beaucoup. »",
  "scout.SECRETS_txt.te_raccompagnant_glisse_entre": "« Entre nous, {{club}} doit vendre avant l'hiver. Ils accepteront moins. »",
  "scout.SECRETS_txt.vais_etre_franc_votre": "« Je vais être franc : votre projet me plaît plus que celui de {{rival}}. Je pousserai {{prenom}} chez vous. »",
  "scout.SECRETS_txt.veut_reste_serieux_si": "« Ce qu'on veut, c'est qu'il reste sérieux. Si votre club l'encadre bien, on dira oui. »",
+ "scout.SECRETS_txt.veut_reste_serieux_si@epouse": "« Ce qu'on veut, c'est de la stabilité. Si votre club nous aide à nous installer, on dira oui. »",
+ "scout.SECRETS_txt.veut_reste_serieux_si@fratrie": "« Les parents veulent qu'il soit bien encadré. Si c'est le cas chez vous, ils diront oui. »",
+ "scout.SECRETS_txt.veut_reste_serieux_si@mere": "« Ce qu'on veut, c'est qu'il reste sérieux. Si votre club l'encadre bien, on dira oui. »",
+ "scout.SECRETS_txt.veut_reste_serieux_si@pere": "« Ce que je veux, c'est qu'il reste sérieux. Si votre club l'encadre bien, je dirai oui. »",
  "scout.TELL_ada.long_regard_vers_photo": "un long regard vers une photo de {{ville}}",
  "scout.TELL_agcache.reponse_peu_trop_rapide": "une réponse un peu trop rapide quand tu parles de son passé médical",
  "scout.TELL_amb.regard_echange_quand_dis": "un regard échangé quand tu dis le mot « avenir »",
@@ -2652,13 +3480,41 @@ window.FS_TEXTES.fr = {
  "scout.T_Setranscende.plus_match_gros_meilleur": "Plus le match est gros, meilleur il est.",
  "scout.T_Violent.nerfs_prend_cartons_betes": "Ses nerfs. Il prend des cartons bêtes.",
  "scout.T_contexte.equipe_perd_tout_temps": "Son équipe perd tout le temps. Il rentre fatigué de courir pour rien.",
+ "scout.T_contexte.equipe_perd_tout_temps@epouse": "Son équipe perd tout le temps. Il rentre épuisé.",
+ "scout.T_contexte.equipe_perd_tout_temps@fratrie": "Son équipe perd tout le temps. Il en a marre.",
+ "scout.T_contexte.equipe_perd_tout_temps@mere": "Son équipe perd tout le temps. Il rentre fatigué de courir pour rien.",
+ "scout.T_contexte.equipe_perd_tout_temps@pere": "Son équipe perd tout le temps. Il rentre fatigué de courir pour rien.",
  "scout.T_contexte.personne_vient_jamais_nous": "Personne ne vient jamais nous voir ici. Avec de vrais joueurs autour de lui…",
+ "scout.T_contexte.personne_vient_jamais_nous@coequipier": "Personne ne vient jamais nous voir ici. Avec de vrais joueurs autour de lui…",
+ "scout.T_contexte.personne_vient_jamais_nous@formateur": "Dans une meilleure équipe, il serait un autre joueur.",
+ "scout.T_contexte.personne_vient_jamais_nous@kine": "Il court pour toute l'équipe. Je le vois à la récupération.",
  "scout.T_corps.encore_tout_petit_attendez": "Il est encore tout petit. Attendez qu'il grandisse.",
+ "scout.T_corps.encore_tout_petit_attendez@coequipier": "Il est encore frêle. Attendez qu'il s'étoffe.",
+ "scout.T_corps.encore_tout_petit_attendez@formateur": "Il est encore tout petit. Attendez qu'il grandisse.",
+ "scout.T_corps.encore_tout_petit_attendez@kine": "Il n'a pas fini sa croissance. Attendez un an ou deux.",
  "scout.T_corps.pris_huit_centimetres_cette": "Il a pris huit centimètres cette année. Son père fait 1,90 m.",
+ "scout.T_corps.pris_huit_centimetres_cette@epouse": "Il a encore grandi, vous savez. Ses pantalons sont tous trop courts.",
+ "scout.T_corps.pris_huit_centimetres_cette@fratrie": "Il a pris huit centimètres cette année. Il me dépasse maintenant.",
+ "scout.T_corps.pris_huit_centimetres_cette@mere": "Il a pris huit centimètres cette année. Son père fait 1,90 m.",
+ "scout.T_corps.pris_huit_centimetres_cette@pere": "Il a pris huit centimètres cette année. Je fais 1,90 m.",
  "scout.T_moral.depuis_depart_grand_pere": "Depuis le départ de son grand-père, il n'est plus le même. Avant, c'était le meilleur de tous.",
+ "scout.T_moral.depuis_depart_grand_pere@epouse": "Depuis le départ de son grand-père, il n'est plus le même.",
+ "scout.T_moral.depuis_depart_grand_pere@fratrie": "Depuis la mort de papy, il n'est plus le même.",
+ "scout.T_moral.depuis_depart_grand_pere@mere": "Depuis le départ de son grand-père, il n'est plus le même. Avant, c'était le meilleur de tous.",
+ "scout.T_moral.depuis_depart_grand_pere@pere": "Depuis le départ de mon père, il n'est plus le même. Avant, c'était le meilleur de tous.",
  "scout.T_moral.etait_meilleur_mes_jeunes": "C'était le meilleur de mes jeunes. Depuis quelques mois, il s'est éteint.",
+ "scout.T_moral.etait_meilleur_mes_jeunes@coequipier": "C'était le meilleur d'entre nous. Depuis quelques mois, il s'est éteint.",
+ "scout.T_moral.etait_meilleur_mes_jeunes@formateur": "C'était le meilleur de mes jeunes. Depuis quelques mois, il s'est éteint.",
+ "scout.T_moral.etait_meilleur_mes_jeunes@kine": "Il s'est éteint ces derniers mois. Le corps va bien, c'est la tête.",
  "scout.T_poste.chez_nous_depanne_lui": "Chez nous, il dépanne. Lui veut jouer plus haut… et là-haut, c'est un autre joueur.",
+ "scout.T_poste.chez_nous_depanne_lui@coequipier": "Chez nous, il dépanne. Lui veut jouer plus haut… et là-haut, c'est un autre joueur.",
+ "scout.T_poste.chez_nous_depanne_lui@formateur": "Chez nous, il jouait plus haut. Là-bas, on le fait dépanner.",
+ "scout.T_poste.chez_nous_depanne_lui@kine": "Il se plaint qu'on le fasse jouer à un poste qui n'est pas le sien.",
  "scout.T_poste.petit_jouait_devant_ici": "Petit, il jouait devant. Ici, on le fait défendre.",
+ "scout.T_poste.petit_jouait_devant_ici@epouse": "Avant, il jouait devant. Ici, on le fait défendre. Ça le frustre.",
+ "scout.T_poste.petit_jouait_devant_ici@fratrie": "Au quartier, il jouait devant. Ici, on le fait défendre.",
+ "scout.T_poste.petit_jouait_devant_ici@mere": "Petit, il jouait devant. Ici, on le fait défendre.",
+ "scout.T_poste.petit_jouait_devant_ici@pere": "Petit, il jouait devant. Ici, on le fait défendre.",
  "scout.VUES.1_journee_fois_par": "1 journée · une fois par semaine",
  "scout.VUES.3_confiance_deja_comptes": "−3 de confiance déjà comptés à l'envoi",
  "scout.VUES.accord_cote": "Accord à {mv}, {R} % de sa cote.{x}{x2}",
@@ -3226,6 +4082,7 @@ window.FS_TEXTES.fr = {
  "scout.carteFamilles.encore_vu": "Pas encore vu",
  "scout.carteFamilles.notais": "tu notais {etH}",
  "scout.carteFamilles.tout_vu": "tout vu",
+ "scout.carteFamilles.vu_ce_match": "vu ce match",
  "scout.cartePiste.ajouter_candidats": "Ajouter aux candidats",
  "scout.cartePiste.reactiver": "Réactiver",
  "scout.cartePiste.revoir": "✓ À revoir",
@@ -3536,6 +4393,41 @@ window.FS_TEXTES.fr = {
   "Pourquoi vous me demandez ça ?",
   "On en reparlera une autre fois."
  ],
+ "scout.r_a.prefere_parler_ca@coequipier": [
+  "Ça, ce n'est pas à moi d'en parler.",
+  "Ce qui se passe au vestiaire reste au vestiaire.",
+  "Demandez au coach."
+ ],
+ "scout.r_a.prefere_parler_ca@epouse": [
+  "Je préfère ne pas parler de ça.",
+  "Ça ne regarde que nous.",
+  "Pourquoi vous me demandez ça ?"
+ ],
+ "scout.r_a.prefere_parler_ca@formateur": [
+  "Je préfère ne pas parler de ça.",
+  "C'est de l'histoire ancienne.",
+  "Demandez à son club actuel."
+ ],
+ "scout.r_a.prefere_parler_ca@fratrie": [
+  "Ça, je ne peux pas te le dire.",
+  "Demande-lui directement.",
+  "Pourquoi tu veux savoir ça ?"
+ ],
+ "scout.r_a.prefere_parler_ca@kine": [
+  "Secret médical.",
+  "Je ne peux pas vous en parler.",
+  "Voyez ça avec le médecin du club."
+ ],
+ "scout.r_a.prefere_parler_ca@mere": [
+  "Je préfère ne pas parler de ça.",
+  "Ça, c'est notre affaire.",
+  "Pourquoi vous me demandez ça ?"
+ ],
+ "scout.r_a.prefere_parler_ca@pere": [
+  "Je préfère ne pas parler de ça.",
+  "Ça, c'est notre affaire.",
+  "Pourquoi vous me demandez ça ?"
+ ],
  "scout.r_info.rien_appris_sujet_sensible": "Rien appris : sujet sensible.",
  "scout.raison_cher.faudrait_club_depasse": "Il faudrait {mv} : le club ne dépasse pas {mv2}.",
  "scout.raison_cher.trop_cher_pour_nous": "Trop cher pour nous",
@@ -3583,8 +4475,22 @@ window.FS_TEXTES.fr = {
   "Ce match-là ? Une exception. C'est un de ses points forts."
  ],
  "scout.reponse_a.ai_remarque": "Je n'ai pas remarqué.",
+ "scout.reponse_a.ai_remarque@coequipier": "Je n'ai pas remarqué.",
+ "scout.reponse_a.ai_remarque@epouse": "Je n'ai pas remarqué.",
+ "scout.reponse_a.ai_remarque@formateur": "Je n'ai pas remarqué.",
+ "scout.reponse_a.ai_remarque@fratrie": "Je n'ai pas fait attention.",
+ "scout.reponse_a.ai_remarque@kine": "Je n'ai pas remarqué.",
+ "scout.reponse_a.ai_remarque@mere": "Je n'ai pas remarqué.",
+ "scout.reponse_a.ai_remarque@pere": "Je n'ai pas remarqué.",
  "scout.reponse_a.aise_ai_deja_fait": "{x} ? Il y est à l'aise, je l'y ai déjà fait jouer.",
+ "scout.reponse_a.aise_ai_deja_fait@coequipier": "{x} ? Il y est à l'aise, il y a déjà joué avec nous.",
+ "scout.reponse_a.aise_ai_deja_fait@formateur": "{x} ? Il y jouait déjà chez les jeunes.",
+ "scout.reponse_a.aise_ai_deja_fait@kine": "{x} ? Je l'y ai déjà vu jouer, oui.",
  "scout.reponse_a.ait_soit_tenus_courant": "Qu'il ait {x}. Et qu'on soit tenus au courant de tout.",
+ "scout.reponse_a.ait_soit_tenus_courant@epouse": "Qu'il ait {x}. Et qu'on nous dise les choses franchement.",
+ "scout.reponse_a.ait_soit_tenus_courant@fratrie": "Qu'il ait {x}. Les parents veulent être tenus au courant de tout.",
+ "scout.reponse_a.ait_soit_tenus_courant@mere": "Qu'il ait {x}. Et qu'on soit tenus au courant de tout.",
+ "scout.reponse_a.ait_soit_tenus_courant@pere": "Qu'il ait {x}. Et que je sois tenu au courant de tout.",
  "scout.reponse_a.arrive_retard_boude_quand": [
   "Il arrive en retard, il boude quand il ne joue pas. Le talent, oui. Le reste…",
   "Il a son caractère. On fait avec.",
@@ -3602,17 +4508,37 @@ window.FS_TEXTES.fr = {
  "scout.reponse_a.fais_encore_meilleurs_chiffres": "Je fais encore les meilleurs chiffres de courses de l'équipe.",
  "scout.reponse_a.fait_jeu_rien_plus": "Un fait de jeu, rien de plus.",
  "scout.reponse_a.fait_mal_cuisse_plusieurs": "Il s'est fait mal à la cuisse plusieurs fois, ça nous inquiète.",
+ "scout.reponse_a.fait_mal_cuisse_plusieurs@epouse": "La cuisse, plusieurs fois. Je le vois boiter en rentrant.",
+ "scout.reponse_a.fait_mal_cuisse_plusieurs@fratrie": "La cuisse, plusieurs fois. Il ne veut pas en parler.",
+ "scout.reponse_a.fait_mal_cuisse_plusieurs@mere": "Il s'est fait mal à la cuisse plusieurs fois, ça nous inquiète.",
+ "scout.reponse_a.fait_mal_cuisse_plusieurs@pere": "Il s'est fait mal à la cuisse plusieurs fois, ça m'inquiète.",
  "scout.reponse_a.gere_sors_souvent_heure": "Il gère. Je le sors souvent à l'heure de jeu.",
+ "scout.reponse_a.gere_sors_souvent_heure@coequipier": "Il gère. Le coach le sort souvent à l'heure de jeu.",
+ "scout.reponse_a.gere_sors_souvent_heure@formateur": "Il gère ses efforts, d'après ce que je vois.",
+ "scout.reponse_a.gere_sors_souvent_heure@kine": "Il gère. À l'heure de jeu, ses données baissent.",
  "scout.reponse_a.gros_salaire_merite_etre": "Un gros salaire. Il mérite d'être payé à sa valeur.",
  "scout.reponse_a.hausse_epaules_pere_repond": "Il hausse les épaules. Son père répond à sa place : « Il est content, c'est tout. »",
  "scout.reponse_a.honnetement_gere_mes_efforts": "Honnêtement ? Je gère mes efforts. À 70 minutes, je sens que ça tire.",
  "scout.reponse_a.ischios_trois_fois_cette": "Les ischios… trois fois cette saison.",
  "scout.reponse_a.jamais_blesse_touche_bois": "Jamais blessé, touche du bois.",
  "scout.reponse_a.jamais_solide_comme_roc": "Jamais. Il est solide comme un roc.",
+ "scout.reponse_a.jamais_solide_comme_roc@coequipier": "Jamais. Il est solide comme un roc.",
+ "scout.reponse_a.jamais_solide_comme_roc@formateur": "Jamais, même chez les jeunes. Un roc.",
+ "scout.reponse_a.jamais_solide_comme_roc@kine": "Jamais. Il n'a pas de dossier chez moi.",
  "scout.reponse_a.jeu_sans_ballon_doit": "Le jeu sans ballon, il doit défendre davantage.",
+ "scout.reponse_a.jeu_sans_ballon_doit@coequipier": "Le jeu sans ballon. Il doit défendre davantage, on le lui dit.",
+ "scout.reponse_a.jeu_sans_ballon_doit@formateur": "Le jeu sans ballon. Déjà chez nous, il ne défendait pas assez.",
+ "scout.reponse_a.jeu_sans_ballon_doit@kine": "Il évite les duels. Je le vois aux bleus qu'il n'a pas.",
  "scout.reponse_a.joue_finisse_etudes_reste": "Qu'il joue, et qu'il finisse ses études. Le reste viendra.",
+ "scout.reponse_a.joue_finisse_etudes_reste@epouse": "Qu'il joue. Et qu'on se pose enfin quelque part.",
+ "scout.reponse_a.joue_finisse_etudes_reste@fratrie": "Qu'il joue. Et qu'il passe son bac, sinon les parents vont le tuer.",
+ "scout.reponse_a.joue_finisse_etudes_reste@mere": "Qu'il joue, et qu'il finisse ses études. Le reste viendra.",
+ "scout.reponse_a.joue_finisse_etudes_reste@pere": "Qu'il joue, et qu'il finisse ses études. Le reste viendra.",
  "scout.reponse_a.joue_joueur_joue_prend": "Qu'il joue. Un joueur qui joue prend de la valeur. Moi, je suis patient.",
  "scout.reponse_a.lui_non_jour_etait": "Lui ? Non. Ce jour-là, c'était un hasard.",
+ "scout.reponse_a.lui_non_jour_etait@coequipier": "Lui ? Non. Ce jour-là, c'était un hasard.",
+ "scout.reponse_a.lui_non_jour_etait@formateur": "Lui ? Non. Un hasard.",
+ "scout.reponse_a.lui_non_jour_etait@kine": "Je ne crois pas. Un hasard.",
  "scout.reponse_a.ma_commission_regarde_mon": "Ma commission ne regarde que mon joueur et moi.",
  "scout.reponse_a.ma_mere_cuisine_mais": "Ma mère, sa cuisine. Mais ici, je me sens bien.",
  "scout.reponse_a.meilleur_contrat_possible_pour": "Le meilleur contrat possible. Pour lui… et pour tout le monde autour de la table.",
@@ -3624,32 +4550,104 @@ window.FS_TEXTES.fr = {
  ],
  "scout.reponse_a.mon_agent_gere_ca": "C'est mon agent qui gère ça.",
  "scout.reponse_a.non_comme_avant": "Non, il est comme avant.",
+ "scout.reponse_a.non_comme_avant@epouse": "Non, il est comme quand je l'ai connu.",
+ "scout.reponse_a.non_comme_avant@fratrie": "Non, toujours le même.",
+ "scout.reponse_a.non_comme_avant@mere": "Non, il est comme avant.",
+ "scout.reponse_a.non_comme_avant@pere": "Non, il est comme avant.",
  "scout.reponse_a.non_non_va_bien": "Non, non, il va bien.",
+ "scout.reponse_a.non_non_va_bien@coequipier": "Non, non, il va bien.",
+ "scout.reponse_a.non_non_va_bien@formateur": "Non, non, il va bien.",
+ "scout.reponse_a.non_non_va_bien@kine": "Non, non. Il va bien.",
  "scout.reponse_a.non_poste_tout": "Non. Son poste, et c'est tout.",
+ "scout.reponse_a.non_poste_tout@coequipier": "Non. Son poste, et c'est tout.",
+ "scout.reponse_a.non_poste_tout@formateur": "Non. Il a toujours joué là.",
+ "scout.reponse_a.non_poste_tout@kine": "Ça, je ne sais pas. Demandez au coach.",
  "scout.reponse_a.non_solide": "Non, il est solide.",
+ "scout.reponse_a.non_solide@coequipier": "Non, il est solide. Il ne rate jamais une séance.",
+ "scout.reponse_a.non_solide@epouse": "Non, il est solide.",
+ "scout.reponse_a.non_solide@formateur": "Non, il a toujours été solide.",
+ "scout.reponse_a.non_solide@fratrie": "Lui ? Solide comme un roc.",
+ "scout.reponse_a.non_solide@kine": "Non. Je ne le vois presque jamais en salle de soins.",
+ "scout.reponse_a.non_solide@mere": "Non, il est solide.",
+ "scout.reponse_a.non_solide@pere": "Non, il est solide.",
  "scout.reponse_a.oui_fait_offre_ferme": "Oui. {club} a fait une offre ferme. Je ne vous mens pas : il faut aller vite.",
  "scout.reponse_a.plus_jeunes_court_comme": "Plus que les jeunes. Il court comme à 22 ans.",
+ "scout.reponse_a.plus_jeunes_court_comme@coequipier": "Plus que les jeunes. Il court comme à 22 ans.",
+ "scout.reponse_a.plus_jeunes_court_comme@formateur": "Il court encore comme quand il avait 20 ans.",
+ "scout.reponse_a.plus_jeunes_court_comme@kine": "Ses données sont meilleures que celles des jeunes.",
  "scout.reponse_a.pour_etre_honnete_coups": "Pour être honnête ? Des coups de fil. Rien de ferme pour l'instant.",
  "scout.reponse_a.prefere_vous_appreniez_par": "Je préfère que vous l'appreniez par moi : {x}",
  "scout.reponse_a.prime_signature_pour_famille": "Une prime à la signature pour la famille. Sinon, on ira voir ailleurs.",
+ "scout.reponse_a.prime_signature_pour_famille@epouse": "Une prime à la signature. On a un projet de maison.",
+ "scout.reponse_a.prime_signature_pour_famille@fratrie": "Les parents parlent d'une prime à la signature. Sinon, ils iront voir ailleurs.",
+ "scout.reponse_a.prime_signature_pour_famille@mere": "Une prime à la signature. On ne demande pas la lune, mais il faut penser à la famille.",
+ "scout.reponse_a.prime_signature_pour_famille@pere": "Une prime à la signature pour la famille. Sinon, on ira voir ailleurs.",
  "scout.reponse_a.quand_sort_telephoner_se": "Quand {agent} sort téléphoner, il se penche vers toi : « {x} »",
  "scout.reponse_a.repond_parce_plusieurs_clubs": "{agent} répond : « Parce que plusieurs clubs anglais nous appellent. » {prenom} lève les yeux, surpris.",
  "scout.reponse_a.rien_ai_habitude_mentir": "Rien. Et je n'ai pas l'habitude de mentir aux gens avec qui je travaille.",
  "scout.reponse_a.rien_grave_quelques_petits": "Rien de grave, quelques petits pépins.",
+ "scout.reponse_a.rien_grave_quelques_petits@epouse": "Rien de grave, quelques petits pépins.",
+ "scout.reponse_a.rien_grave_quelques_petits@fratrie": "Rien de grave. Des petits pépins.",
+ "scout.reponse_a.rien_grave_quelques_petits@mere": "Rien de grave, quelques petits pépins.",
+ "scout.reponse_a.rien_grave_quelques_petits@pere": "Rien de grave, quelques petits pépins.",
  "scout.reponse_a.rien_special": "Rien de spécial.",
+ "scout.reponse_a.rien_special@coequipier": "Rien de spécial.",
+ "scout.reponse_a.rien_special@epouse": "Rien de spécial.",
+ "scout.reponse_a.rien_special@formateur": "Rien de spécial.",
+ "scout.reponse_a.rien_special@fratrie": "Rien de spécial.",
+ "scout.reponse_a.rien_special@kine": "Rien de spécial.",
+ "scout.reponse_a.rien_special@mere": "Rien de spécial.",
+ "scout.reponse_a.rien_special@pere": "Rien de spécial.",
  "scout.reponse_a.rien_special_vous_voyez": [
   "Rien de spécial. Ce que vous voyez, c'est ce qu'il est.",
   "Il est comme ça depuis toujours : régulier."
  ],
+ "scout.reponse_a.rien_special_vous_voyez@coequipier": [
+  "Rien de spécial. Ce que tu vois, c'est ce qu'il est.",
+  "Il est comme ça depuis toujours : régulier."
+ ],
+ "scout.reponse_a.rien_special_vous_voyez@formateur": [
+  "Rien de spécial. Il était déjà comme ça petit.",
+  "Régulier, depuis toujours."
+ ],
+ "scout.reponse_a.rien_special_vous_voyez@kine": [
+  "Rien de spécial. Il est régulier.",
+  "Rien à signaler."
+ ],
  "scout.reponse_a.rien_tout_garcon_or": "Rien du tout. C'est un garçon en or, irréprochable.",
  "scout.reponse_a.tous_mois_heureux_bas": "Tous les mois. Il est heureux là-bas, on le sent.",
+ "scout.reponse_a.tous_mois_heureux_bas@epouse": "On vit ensemble là-bas, et il y est heureux.",
+ "scout.reponse_a.tous_mois_heureux_bas@fratrie": "Je vais le voir dès que je peux. Il est bien là-bas.",
+ "scout.reponse_a.tous_mois_heureux_bas@mere": "On va le voir tous les mois. Il est heureux là-bas, on le sent.",
+ "scout.reponse_a.tous_mois_heureux_bas@pere": "On va le voir tous les mois. Il est heureux là-bas, on le sent.",
  "scout.reponse_a.tout_dors_plus_tres": "Tout. Je ne dors plus très bien. Je compte les jours avant les vacances.",
  "scout.reponse_a.trois_clubs_dont_anglais": "Trois clubs. Dont un anglais. Je ne peux pas vous en dire plus.",
  "scout.reponse_a.trois_fois_cette_saison": "Trois fois cette saison. Les ischios. Je préfère vous le dire.",
+ "scout.reponse_a.trois_fois_cette_saison@coequipier": "Trois fois cette saison. Les ischios. Il en a marre.",
+ "scout.reponse_a.trois_fois_cette_saison@formateur": "Trois fois cette saison, d'après ce qu'on m'a dit. Les ischios.",
+ "scout.reponse_a.trois_fois_cette_saison@kine": "Trois fois cette saison. Les ischios. Je préfère vous le dire.",
  "scout.reponse_a.va_bien_merci": "Il va bien, merci.",
+ "scout.reponse_a.va_bien_merci@epouse": "Il va bien, merci.",
+ "scout.reponse_a.va_bien_merci@fratrie": "Il va bien, t'inquiète.",
+ "scout.reponse_a.va_bien_merci@mere": "Il va bien, merci.",
+ "scout.reponse_a.va_bien_merci@pere": "Il va bien, merci.",
  "scout.reponse_a.vitesse_surtout_va_vite": "Sa vitesse, surtout. Il va vite, très vite.",
+ "scout.reponse_a.vitesse_surtout_va_vite@coequipier": "Sa vitesse. À l'entraînement, personne ne le rattrape.",
+ "scout.reponse_a.vitesse_surtout_va_vite@formateur": "Sa vitesse, surtout. Déjà petit, il allait très vite.",
+ "scout.reponse_a.vitesse_surtout_va_vite@kine": "Sa vitesse. Ses tests sont les meilleurs du groupe.",
  "scout.reponse_a.voit_presque_plus_telephone": "On ne le voit presque plus. Au téléphone, il ne parle pas beaucoup.",
+ "scout.reponse_a.voit_presque_plus_telephone@epouse": "Il rentre tard, il parle peu. Je le sens loin.",
+ "scout.reponse_a.voit_presque_plus_telephone@fratrie": "Il ne répond presque plus à mes messages. Ça ne lui ressemble pas.",
+ "scout.reponse_a.voit_presque_plus_telephone@mere": "On ne le voit presque plus. Au téléphone, il ne parle pas beaucoup.",
+ "scout.reponse_a.voit_presque_plus_telephone@pere": "On ne le voit presque plus. Au téléphone, il ne parle pas beaucoup.",
  "scout.reponse_a.vous_avez_bien_vu": "Vous avez bien vu. C'est lui, ça.",
+ "scout.reponse_a.vous_avez_bien_vu@coequipier": "Bien vu. À l'entraînement, c'est pareil.",
+ "scout.reponse_a.vous_avez_bien_vu@epouse": "Vous avez bien vu. C'est lui, ça.",
+ "scout.reponse_a.vous_avez_bien_vu@formateur": "Bien vu. Il était déjà comme ça chez nous.",
+ "scout.reponse_a.vous_avez_bien_vu@fratrie": "Bien vu. C'est tout lui.",
+ "scout.reponse_a.vous_avez_bien_vu@kine": "Vous avez bien vu. Je le vois aussi.",
+ "scout.reponse_a.vous_avez_bien_vu@mere": "Vous avez bien vu. C'est lui, ça.",
+ "scout.reponse_a.vous_avez_bien_vu@pere": "Vous avez bien vu. C'est lui, ça.",
  "scout.reponse_info.agent_gourmand_prime_pour": "Agent gourmand : une prime pour lui peut faire baisser le prix.",
  "scout.reponse_info.agent_parle_autres_offres": "L'agent parle d'autres offres. Son joueur a l'air surpris : sans doute du bluff.",
  "scout.reponse_info.agent_parle_salaire_vraiment": "L'agent parle salaire. Est-ce vraiment ce que veut le joueur ?",
@@ -3893,12 +4891,40 @@ window.FS_TEXTES.fr = {
  "scout.suivisListe_s.signale": "Signalé",
  "scout.t_confiance.ai_jamais_ete_aussi": "Je n'ai jamais été aussi bien, tout me réussit !",
  "scout.t_confiance.sur_nuage_moment": "Il est sur un nuage en ce moment !",
+ "scout.t_confiance.sur_nuage_moment@coequipier": "Il est sur un nuage. Tout lui réussit.",
+ "scout.t_confiance.sur_nuage_moment@epouse": "Il est sur un nuage en ce moment.",
+ "scout.t_confiance.sur_nuage_moment@formateur": "Il est sur un nuage, je l'ai eu au téléphone.",
+ "scout.t_confiance.sur_nuage_moment@fratrie": "Il est sur un nuage ! On ne peut plus lui parler.",
+ "scout.t_confiance.sur_nuage_moment@kine": "Il est sur un nuage. Il ne sent même plus les coups.",
+ "scout.t_confiance.sur_nuage_moment@mere": "Il est sur un nuage en ce moment !",
+ "scout.t_confiance.sur_nuage_moment@pere": "Il est sur un nuage en ce moment !",
  "scout.t_deprime.honnetement_dors_plus_ma": "Honnêtement ? Je ne dors plus. Ma mère est malade, je suis loin.",
  "scout.t_deprime.tres_mal_grand_mere": "Il est très mal. Sa grand-mère est malade, il ne dort plus.",
+ "scout.t_deprime.tres_mal_grand_mere@coequipier": "Il n'est pas bien. Un souci dans sa famille, il ne dort plus.",
+ "scout.t_deprime.tres_mal_grand_mere@epouse": "Il est très mal. Sa grand-mère est malade, il ne dort plus.",
+ "scout.t_deprime.tres_mal_grand_mere@formateur": "Il n'est pas bien. Sa grand-mère est malade, m'a-t-on dit.",
+ "scout.t_deprime.tres_mal_grand_mere@fratrie": "Il est très mal. Mamie est malade, il ne dort plus.",
+ "scout.t_deprime.tres_mal_grand_mere@kine": "Il dort mal, ça se voit sur la récupération. Un souci familial.",
+ "scout.t_deprime.tres_mal_grand_mere@mere": "Il est très mal. Ma mère est malade, et il ne dort plus.",
+ "scout.t_deprime.tres_mal_grand_mere@pere": "Il est très mal. Sa grand-mère est malade, il ne dort plus.",
  "scout.t_doute.doute_moment_joue_comme": "Il doute en ce moment, il ne joue pas comme il voudrait.",
+ "scout.t_doute.doute_moment_joue_comme@coequipier": "Il doute un peu. Ça arrive à tout le monde.",
+ "scout.t_doute.doute_moment_joue_comme@epouse": "Il doute. Il rentre des matchs sans dire un mot.",
+ "scout.t_doute.doute_moment_joue_comme@formateur": "Il doute, il m'a appelé l'autre soir.",
+ "scout.t_doute.doute_moment_joue_comme@fratrie": "Il doute. Il ne joue pas comme il voudrait et ça le ronge.",
+ "scout.t_doute.doute_moment_joue_comme@kine": "Il doute. Il me demande sans arrêt si son corps va suivre.",
+ "scout.t_doute.doute_moment_joue_comme@mere": "Il doute en ce moment, il ne joue pas comme il voudrait.",
+ "scout.t_doute.doute_moment_joue_comme@pere": "Il doute en ce moment, il ne joue pas comme il voudrait.",
  "scout.t_doute.mois_ci_dur_doute": "Ce mois-ci, c'est dur. Je doute un peu de moi.",
  "scout.t_ok.me_sens_bien_vraiment": "Je me sens bien, vraiment.",
  "scout.t_ok.va_bien_heureux_ici": "Il va bien, il est heureux ici.",
+ "scout.t_ok.va_bien_heureux_ici@coequipier": "Il va bien. Il rigole tout le temps au vestiaire.",
+ "scout.t_ok.va_bien_heureux_ici@epouse": "Il va bien. On est heureux ici.",
+ "scout.t_ok.va_bien_heureux_ici@formateur": "D'après ce que j'entends, il va bien.",
+ "scout.t_ok.va_bien_heureux_ici@fratrie": "Il va bien. Il est heureux ici, ça se voit.",
+ "scout.t_ok.va_bien_heureux_ici@kine": "Il va bien. Le moral est bon, ça aide à récupérer.",
+ "scout.t_ok.va_bien_heureux_ici@mere": "Il va bien, il est heureux ici.",
+ "scout.t_ok.va_bien_heureux_ici@pere": "Il va bien, il est heureux ici.",
  "scout.tick_textContent.sequence": "séquence {max}/{notes}",
  "scout.tick_txt.but_adverse": "but adverse",
  "scout.tick_txt.but_dans_action": "but de {club}, {prenom} n'est pas dans l'action",
