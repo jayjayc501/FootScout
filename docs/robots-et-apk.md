@@ -32,7 +32,7 @@ Le site tel quel, emballé avec Capacitor et fabriqué par GitHub Actions (pas E
 
 1. Sur GitHub, onglet **Actions**, à gauche **apk**, puis **Run workflow** (branche `main`), et encore **Run workflow**.
 2. Attendre environ 10 minutes que la ligne passe au vert.
-3. Sur le téléphone Android, ouvrir : https://github.com/jayjayc501/FootScout/releases/latest/download/FootScout.apk
+3. Sur le téléphone Android, ouvrir : https://github.com/jayjayc501/FootScout/releases/latest/download/ClubMercato.apk
 4. Ouvrir le fichier téléchargé. La première fois, Android demande d'autoriser l'installation depuis Chrome : accepter, puis **Installer**.
 
 Chaque nouvel APK s'installe par-dessus le précédent (même signature, clé d'essai `apk/debug.keystore`), et la partie en cours reste.

@@ -3,7 +3,7 @@
 # Pas d'Expo (son offre gratuite limite le nombre de fabrications par mois) : ici, rien d'autre que des minutes d'Actions,
 # gratuites pour un dépôt public.
 # Le résultat est publié comme « release » du dépôt ; le lien fixe vers le dernier APK :
-#   https://github.com/jayjayc501/FootScout/releases/latest/download/FootScout.apk
+#   https://github.com/jayjayc501/FootScout/releases/latest/download/ClubMercato.apk
 # Il est signé toujours avec la même clé (apk/debug.keystore, clé d'essai) : un nouvel APK s'installe par-dessus
 # l'ancien. La partie est sauvegardée automatiquement sur le compte Google (connexion obligatoire, internet nécessaire).
 # Compte environ 5 à 10 minutes.
@@ -74,19 +74,19 @@ jobs:
         run: |
           mkdir -p ~/.android && cp "$GITHUB_WORKSPACE/apk/debug.keystore" ~/.android/debug.keystore
           ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/FootScout.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/ClubMercato.apk"
 
       - name: Vérifier l'APK
         run: |
-          taille=$(stat -c %s FootScout.apk)
+          taille=$(stat -c %s ClubMercato.apk)
           echo "APK : $((taille / 1024)) Ko"
           [ "$taille" -gt 500000 ] || { echo "::error::Fichier trop petit pour un APK ($taille octets)"; exit 1; }
-          unzip -l FootScout.apk AndroidManifest.xml > /dev/null || { echo "::error::Ce fichier n'est pas un APK"; exit 1; }
+          unzip -l ClubMercato.apk AndroidManifest.xml > /dev/null || { echo "::error::Ce fichier n'est pas un APK"; exit 1; }
 
       - uses: actions/upload-artifact@v4
         with:
-          name: FootScout-apk
-          path: FootScout.apk
+          name: ClubMercato-apk
+          path: ClubMercato.apk
           retention-days: 30
 
       - name: Publier l'APK (release du dépôt)
@@ -94,7 +94,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="apk-${{ github.run_number }}"
-          gh release create "$tag" FootScout.apk --target "$GITHUB_SHA" --title "ClubMercato · APK ${{ github.run_number }}" \
-            --notes "APK Android fabriqué le $(date -u +'%d/%m/%Y'). Sur le téléphone : télécharger FootScout.apk, l'ouvrir, autoriser l'installation."
+          gh release create "$tag" ClubMercato.apk --target "$GITHUB_SHA" --title "ClubMercato · APK ${{ github.run_number }}" \
+            --notes "APK Android fabriqué le $(date -u +'%d/%m/%Y'). Sur le téléphone : télécharger ClubMercato.apk, l'ouvrir, autoriser l'installation."
           echo "### APK prêt" >> "$GITHUB_STEP_SUMMARY"
-          echo "https://github.com/${{ github.repository }}/releases/latest/download/FootScout.apk" >> "$GITHUB_STEP_SUMMARY"
+          echo "https://github.com/${{ github.repository }}/releases/latest/download/ClubMercato.apk" >> "$GITHUB_STEP_SUMMARY"

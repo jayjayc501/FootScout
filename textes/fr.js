@@ -722,10 +722,6 @@ window.FS_TEXTES.fr = {
  "ds.blocPoste.sans_lui_personne_poste": "Sans lui, personne à ce poste.",
  "ds.blocPoste.titulaire_serait": "le titulaire serait",
  "ds.blocPoste.veut": "{pop} veut : {role}",
- "ds.blocReseau.carriere_scout": "· de ta carrière de scout",
- "ds.blocReseau.ils_envoient_tuyaux_sur": "Ils t'envoient des tuyaux sur tes demandes ouvertes. Un tuyau n'est pas une preuve : envoie un scout.",
- "ds.blocReseau.personne_pour_instant": "Personne pour l'instant.",
- "ds.blocReseau.reseau": "Ton réseau ({L} {L|contact|contacts})",
  "ds.blocVu.a_verifier": "Pas sûr : vu une seule fois",
  "ds.blocVu.ambition": "Ambition<b>{ambTxt}</b>",
  "ds.blocVu.ambition_t": "Ambition",
@@ -1542,10 +1538,73 @@ window.FS_TEXTES.fr = {
  "ds.rech.nouveaux": "{n} {n|nouveau|nouveaux}",
  "ds.rech.prioritaire": "prioritaire",
  "ds.rech.rapports": "{n} {n|rapport|rapports}",
- "ds.reseau_nom.ancien_coequipier_devenu_agent": "Un ancien coéquipier, devenu agent",
- "ds.reseau_nom.recruteur_ami": "Un recruteur ami, en {nom}",
- "ds.reseau_role.agent": "Agent",
- "ds.reseau_role.recruteur_autre_club": "Recruteur d'un autre club",
+ "ds.res.aucun_joueur": "Personne cette saison. Demande des noms à un contact.",
+ "ds.res.aucune_rumeur": "Aucun tuyau pour l'instant. Tes contacts t'appellent quand une recherche est ouverte.",
+ "ds.res.car": [
+  "Dans le vestiaire, on le décrit comme {car}.",
+  "Un garçon {car}, d'après ce que j'en sais."
+ ],
+ "ds.res.dans_liste": "Dans ta liste « {poste} »",
+ "ds.res.deja_appele": "Déjà appelé pour lui",
+ "ds.res.dit": [
+  "J'ai un nom pour toi. Note-le.",
+  "Écoute, il y en a un que personne ne regarde encore.",
+  "J'ai ce qu'il te faut, je crois."
+ ],
+ "ds.res.fiable": "Fiable",
+ "ds.res.fin": [
+  "Tiens-moi au courant !",
+  "On en reparle si tu avances.",
+  "Allez, je te laisse, j'ai un match ce soir."
+ ],
+ "ds.res.mes_scouts": "Mes scouts",
+ "ds.res.niv.bas": [
+  "Honnêtement, il n'a pas ton niveau.",
+  "Je ne le vois pas jouer chez vous. Pas encore."
+ ],
+ "ds.res.niv.egal": [
+  "Il a ton niveau. Un bon titulaire, pas une star.",
+  "Il tiendrait sa place chez vous, oui."
+ ],
+ "ds.res.niv.haut": [
+  "Franchement ? Il est au-dessus de ce que tu as à ce poste.",
+  "Il serait titulaire chez vous dès la reprise, sans discuter."
+ ],
+ "ds.res.niv.juste": [
+  "Un cran en dessous pour l'instant. Bon remplaçant.",
+  "Il lui manque encore un petit quelque chose pour être titulaire chez vous."
+ ],
+ "ds.res.ouv": [
+  "Salut ! Tu m'appelles pour {prenom} ? Je le connais bien.",
+  "Ah, {prenom}… Oui, je l'ai vu souvent. Vas-y, demande.",
+  "{prenom} ? Je suis ses matchs depuis deux saisons. Qu'est-ce que tu veux savoir ?"
+ ],
+ "ds.res.ouv_agent": [
+  "{prenom} ? C'est mon joueur. Qu'est-ce que tu veux savoir ?",
+  "Tu as bon goût. {prenom}, c'est moi qui m'occupe de lui."
+ ],
+ "ds.res.prix_agent": [
+  "Il ne partira pas sous {p}. Et d'autres clubs appellent.",
+  "Pour moins de {p}, on n'en parle même pas."
+ ],
+ "ds.res.prix_club": [
+  "Son club en attend autour de {p}.",
+  "À mon avis, ça se fera vers {p}."
+ ],
+ "ds.res.propose_par": "Proposé par {nom}",
+ "ds.res.q.car": "C'est quel genre de garçon ?",
+ "ds.res.q.niv": "Il a le niveau pour nous ?",
+ "ds.res.q.prix": "Il coûtera combien, vraiment ?",
+ "ds.res.r_agent": "Agent de joueurs",
+ "ds.res.r_agent_ancien": "Agent, ton ancien coéquipier",
+ "ds.res.r_carriere": "{role} · de ta carrière de scout",
+ "ds.res.r_coach": "Entraîneur · {club}",
+ "ds.res.r_ds": "Directeur sportif · {club}",
+ "ds.res.r_monscout": "Ton scout · {zone}",
+ "ds.res.r_recruteur": "Recruteur · {club}",
+ "ds.res.raccrocher": "Raccrocher",
+ "ds.res.rumeur_appel": "{txt}",
+ "ds.res.sans_recherche": "Pas de recherche à ce poste : il y entrera dès que tu en ouvres une",
  "ds.resumeMois_html.classement_objectif": "Classement (objectif : {replace})",
  "ds.resumeMois_html.club": "Au club",
  "ds.resumeMois_html.mois_bref": "Le mois en bref",
@@ -1589,9 +1648,7 @@ window.FS_TEXTES.fr = {
  "ds.voirPourquoi.points_sur": "{pts} points sur {x}",
  "ds.voirPourquoi.pourquoi_ces_resultats": "Pourquoi ces résultats",
  "ds.voirPourquoi.reste_travail_entraineur_hasard": "Le reste, c'est le travail de l'entraîneur et le hasard des matchs.",
- "ds.voirVerdict.apres_mois_entrainement_staff": "Après un mois d'entraînement, ton staff connaît son niveau. Son intégration, elle, continue de bouger. Voici ce que valaient les rapports.",
- "ds.voirVerdict.avait_dit": "{lienS} avait dit <b>{pal}</b>",
- "ds.voirVerdict.ecart_dans_meme_sens": "Un écart dans le même sens, sur le même genre de joueur, fait apparaître un biais soupçonné (« ? ») ; au deuxième signe, il est confirmé (✓).",
+ "ds.voirVerdict.vrai_niveau": "Vrai niveau",
  "ent.acc.agent.direct": [
   "Je viens pour {prenom}. Mon club est intéressé.",
   "Droit au but : à quelles conditions ?",
@@ -4025,6 +4082,7 @@ window.FS_TEXTES.fr = {
  "scout.carteFamilles.encore_vu": "Pas encore vu",
  "scout.carteFamilles.notais": "tu notais {etH}",
  "scout.carteFamilles.tout_vu": "tout vu",
+ "scout.carteFamilles.vu_ce_match": "vu ce match",
  "scout.cartePiste.ajouter_candidats": "Ajouter aux candidats",
  "scout.cartePiste.reactiver": "Réactiver",
  "scout.cartePiste.revoir": "✓ À revoir",
