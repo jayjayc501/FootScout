@@ -41,13 +41,17 @@ jobs:
         working-directory: robots
         run: node voix.mjs --entretiens 400
 
+      - name: Parcours complets (carrière, sauvegarde, boutique, suivis, été/hiver, saisons)
+        working-directory: robots
+        run: node parcours.mjs
+
       - name: Faire jouer les robots
         working-directory: robots
         run: node robot.mjs --minutes "${{ inputs.minutes || '5' }}" --paralleles 4 --graine "${{ github.run_number }}"
 
       - name: Rapport dans le résumé du run
         if: always()
-        run: cat robots/rapport-monde.md robots/rapport.md >> "$GITHUB_STEP_SUMMARY" || true
+        run: cat robots/rapport-monde.md robots/rapport-parcours.md robots/rapport.md >> "$GITHUB_STEP_SUMMARY" || true
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -56,6 +60,7 @@ jobs:
           path: |
             robots/rapport.md
             robots/rapport-monde.md
+            robots/rapport-parcours.md
             robots/resultats.json
           retention-days: 14
 

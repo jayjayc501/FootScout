@@ -322,8 +322,8 @@ window.FS_TEXTES.fr = {
  "commun.tuiles.vitesse": "Vitesse",
  "dec.m.cher_agent": [
   "L'agent a démonté ton argument : il n'est pas descendu sous {prix}. Notre plafond, c'était {plafond}.",
-  "On savait peu de choses sur l'agent. Il a tenu bon à {prix}, on ne pouvait pas suivre.",
-  "À {prix}, on sortait du budget. Avec plus d'infos sur l'agent, on l'aurait peut-être eu."
+  "L'agent a tenu bon à {prix}. On ne pouvait pas suivre.",
+  "À {prix}, on sortait du budget. On s'est retirés."
  ],
  "dec.m.cher_info": [
   "Même avec ton prix de départ, on n'a pas pu descendre sous {prix}. Trop cher pour nous.",
@@ -343,9 +343,8 @@ window.FS_TEXTES.fr = {
   "Ton point sur la concurrence était faux. {rival} avait une vraie offre, on s'est fait doubler."
  ],
  "dec.m.inconnu": [
-  "Personne ne lui avait parlé : son agent nous a fermé la porte. Il signe à {rival}.",
-  "On arrivait en inconnus. {rival} connaissait la famille, nous non.",
-  "Sans un seul entretien, on ne savait rien de lui. On a perdu la main."
+  "{rival} est allé plus vite que nous. Il signe là-bas.",
+  "Son agent a conclu avec {rival} avant notre offre."
  ],
  "dec.m.non": [
   "Tu nous as conseillé de ne pas y aller : on t'a écouté. Il signe à {rival}.",
@@ -358,16 +357,19 @@ window.FS_TEXTES.fr = {
   "Sur la foi d'un montage vidéo ? Personne ici n'a voulu prendre le risque."
  ],
  "dec.m.perdu": [
-  "On a fait une vraie offre, mais il a choisi {rival}. Ça se joue à peu de chose.",
-  "Le projet de {rival} lui a plu davantage. On a perdu de peu."
+  "On a fait une vraie offre, mais il a choisi {rival}.",
+  "{rival} a proposé un peu plus. Il signe là-bas.",
+  "Il a choisi {rival} et son projet. Ça se joue à peu de chose."
  ],
  "dec.m.perdu_exig": [
-  "On ne savait pas ce qu'il voulait vraiment. {rival} a su lui parler, pas nous.",
-  "Il nous manquait sa vraie exigence. {rival} l'avait, lui."
+  "{rival} a mis un meilleur salaire sur la table. Il signe là-bas.",
+  "Le projet sportif de {rival} lui parlait davantage. Il part là-bas.",
+  "Il voulait des garanties de temps de jeu que {rival} pouvait offrir. Il signe là-bas."
  ],
  "dec.m.perdu_famille": [
-  "Sa famille ne nous faisait pas confiance. Il part à {rival}.",
-  "La famille a tranché pour {rival}. On n'avait pas su la rassurer."
+  "Il a préféré rester proche des siens : il signe à {rival}.",
+  "Le choix de vie a pesé : {rival} l'emporte.",
+  "Il signe à {rival}, un choix d'abord familial."
  ],
  "dec.m.range": [
   "Ton rapport est arrivé, mais en interne on n'y a pas cru. Il faudra regagner notre confiance.",
@@ -375,8 +377,8 @@ window.FS_TEXTES.fr = {
   "Honnêtement ? Tes derniers rapports nous ont refroidis. On a laissé filer."
  ],
  "dec.m.rupture": [
-  "La négociation avec {agent} a cassé. Il signe à {rival}.",
-  "{agent} a coupé court. Sans tes infos sur lui, on était à l'aveugle."
+  "La négociation avec {agent} n'a pas abouti. Il signe à {rival}.",
+  "{agent} a choisi l'offre de {rival}. On en reste là."
  ],
  "dec.m.signe": [
   "Ton rapport a convaincu. {prenom} signe pour {prix}.",
@@ -1376,6 +1378,13 @@ window.FS_TEXTES.fr = {
  "carr.rester": "rester",
  "carr.parcours": "Ton parcours",
  "btq.titre": "Boutique",
+ "btq.fait": "Ajouté ✓",
+ "btq.oeil": "Œil d'expert",
+ "btq.oeil_sous": "Recruteur : tes estimations sont plus précises",
+ "btq.conf": "Coup de pouce confiance",
+ "btq.conf_sous": "Recruteur : +10 de confiance du club, tout de suite",
+ "btq.pres": "Soutien du président",
+ "btq.pres_sous": "Directeur sportif : +10 de confiance du président, tout de suite",
  "btq.test": "Test gratuit : aucun paiement, tout est offert pendant les essais.",
  "btq.obtenir": "Obtenir",
  "btq.retirer": "Retirer",
@@ -1944,6 +1953,33 @@ window.FS_TEXTES.fr = {
   "Il attend que tu parles en premier.",
   "Les mains croisées, le dos droit, silencieux."
  ],
+ "ent.acc_rep.bavard.g": ["Ah, ça fait plaisir ! Installez-vous, on a le temps.", "Oh, vous tombez bien, j'adore parler foot. Je vous écoute !", "Volontiers ! Vous savez, on me pose rarement la question."],
+ "ent.acc_rep.bavard.m": ["Oui, oui… enfin, ça dépend de quoi on parle.", "Bon, allez-y, je vous écoute.", "D'accord. On peut discuter un peu."],
+ "ent.acc_rep.bavard.b": ["Euh… je ne m'attendais pas à ça pour commencer.", "Bon. Si vous le dites…", "Mouais. On verra bien."],
+ "ent.acc_rep.blagueur.g": ["Ha ! Vous, au moins, vous savez briser la glace.", "Si vous payez le café, je vous dis tout. Ou presque !", "Joli. On va bien s'entendre, je le sens."],
+ "ent.acc_rep.blagueur.m": ["Pas mal. Je vous mets un sept sur dix.", "Bon, on attaque. Mais doucement.", "Ça va, ça va. Allez-y."],
+ "ent.acc_rep.blagueur.b": ["Elle était meilleure dans votre tête, celle-là.", "Aïe. On repart de zéro ?", "Bon… on fait comme si je n'avais rien entendu."],
+ "ent.acc_rep.cash.g": ["Bien. Allez droit au but, j'aime ça.", "D'accord. Qu'est-ce que vous voulez savoir ?", "Ça me va. On y va."],
+ "ent.acc_rep.cash.m": ["Allez-y.", "On a dix minutes.", "Je vous écoute."],
+ "ent.acc_rep.cash.b": ["Pas de baratin, s'il vous plaît.", "Venez-en au fait.", "On n'est pas là pour ça."],
+ "ent.acc_rep.chaleureux.g": ["Avec grand plaisir ! Asseyez-vous, je vous en prie.", "Merci d'être venu jusqu'ici, ça compte.", "Quel plaisir ! Vous voulez boire quelque chose ?"],
+ "ent.acc_rep.chaleureux.m": ["Bienvenue. On va prendre le temps.", "Bonjour. Mettez-vous à l'aise.", "Volontiers, on discute."],
+ "ent.acc_rep.chaleureux.b": ["Bon… on va faire au mieux.", "Je vous écoute, même si je suis un peu surpris.", "D'accord. Commençons."],
+ "ent.acc_rep.fier.g": ["Enfin quelqu'un qui sait de quoi il parle.", "Vous avez fait vos devoirs, c'est bien.", "Bon début. Continuez comme ça."],
+ "ent.acc_rep.fier.m": ["On verra si vous êtes sérieux.", "Bien. Je vous écoute.", "D'accord. Mais je ne perds pas mon temps."],
+ "ent.acc_rep.fier.b": ["Vous croyez vraiment que ça m'impressionne ?", "Je m'attendais à mieux.", "Commençons, puisqu'il le faut."],
+ "ent.acc_rep.mefiant.g": ["Bon… vous avez l'air correct. On peut parler.", "D'accord. Mais tout ça reste entre nous.", "Ça va. Je vous écoute."],
+ "ent.acc_rep.mefiant.m": ["Vous êtes envoyé par qui, exactement ?", "On verra. Posez vos questions.", "Hm. Je vous écoute, sans plus."],
+ "ent.acc_rep.mefiant.b": ["Je ne sais pas ce que vous cherchez.", "Pourquoi vous me demandez ça ?", "Je préfère rester prudent."],
+ "ent.acc_rep.presse.g": ["Parfait, on gagne du temps. Allez-y.", "Bien, efficace. Je vous écoute.", "D'accord, mais vite."],
+ "ent.acc_rep.presse.m": ["J'ai cinq minutes.", "Allez-y, je dois filer après.", "On fait court ?"],
+ "ent.acc_rep.presse.b": ["On peut accélérer ?", "Je n'ai vraiment pas le temps pour ça.", "Venez-en au fait, s'il vous plaît."],
+ "ent.acc_rep.protecteur.g": ["Merci de le prendre comme ça. On peut parler.", "Ça me rassure. Allez-y.", "Vous avez l'air sérieux. Je vous écoute."],
+ "ent.acc_rep.protecteur.m": ["Je vous écoute, mais je reste vigilant.", "D'accord. Avec respect, alors.", "On verra où vous voulez en venir."],
+ "ent.acc_rep.protecteur.b": ["Doucement. On parle d'un être humain.", "Je n'aime pas trop cette approche.", "Si c'est pour le juger, ce n'est pas la peine."],
+ "ent.acc_rep.reserve.g": ["… Merci. Oui, on peut parler.", "D'accord. Je veux bien.", "Oui. Allez-y."],
+ "ent.acc_rep.reserve.m": ["Oui.", "… D'accord.", "Si vous voulez."],
+ "ent.acc_rep.reserve.b": ["…", "Hm.", "Je préfère que vous posiez vos questions."],
  "ent.rea.blagueur.g": [
   "Il éclate de rire.",
   "« Elle est bonne, celle-là ! »",
@@ -4396,6 +4432,37 @@ window.FS_TEXTES.fr = {
  "carr.of.top": "Top {n}",
  "carr.of.maintien": "Le maintien",
  "carr.of.finir": "Finir {n}e",
+ "scout.mes_joueurs_suivis": "Mes joueurs suivis",
+ "scout.perso.retirer": "Retirer",
+ "scout.perso.aucun": "Aucun joueur suivi pour l'instant.",
+ "scout.rum.course": "{club} veut le signer avant le {jour}.",
+ "scout.rum.tag_course": "Course",
+ "scout.rum.attire": "Il rêve de jouer à {club}.",
+ "scout.rum.tag_attire": "Atout",
+ "scout.fiche.indices": "Indices",
+ "scout.match.nul": "Nul",
+ "scout.match.change_cote": "On change de côté : ton équipe attaque maintenant vers la gauche.",
+ "scout.match.corner": "Corner",
+ "scout.match.coup_franc": "Coup franc",
+ "scout.nv.revelation": ["« Il a explosé. Personne ne l'attendait à ce niveau. »", "« Le meilleur coup de la saison. »", "« Il porte l'équipe en ce moment. »", "« Les supporters chantent déjà son nom. »", "« Il a mis tout le monde d'accord. »", "« Une révélation, tout simplement. »"],
+ "scout.nv.titulaire": ["« Il a pris sa place et il ne la lâche plus. »", "« Un titulaire, sans discussion. »", "« Fiable, régulier. Exactement ce qu'on cherchait. »", "« Il joue tout, et il le mérite. »", "« Solide. On ne se pose plus de questions. »", "« Il s'est installé très vite. »"],
+ "scout.nv.rotation": ["« Utile. Il tourne avec les autres. »", "« Il joue un match sur deux, et il le joue bien. »", "« Un bon joueur de rotation. »", "« Il pousse le titulaire, c'est sain. »", "« Pas encore indiscutable, mais il compte. »", "« Il fait le job quand on l'appelle. »"],
+ "scout.nv.remplacant": ["« Il entre en fin de match. Pour l'instant. »", "« Remplaçant, mais il bosse. »", "« Il doit encore gagner sa place. »", "« Quelques bouts de match, pas plus. »", "« Il attend son tour. »", "« Derrière dans la hiérarchie. »"],
+ "scout.nv.adaptation": ["« Il découvre nos principes. Ça prendra du temps. »", "« Le rythme est dur pour lui. »", "« Il apprend. Patience. »", "« Nouveau pays, nouvelle langue : il s'accroche. »", "« Pas encore prêt. On ne le brusque pas. »", "« Il cherche ses marques. »"],
+ "scout.nv.flop": ["« Ça ne prend pas. »", "« Franchement, on attendait plus. »", "« Il est loin du niveau. »", "« Il n'arrive pas à s'imposer. »", "« Une déception, pour l'instant. »", "« Il ne joue presque plus. »"],
+ "scout.nv.blesse": ["Blessé aux ischios, plusieurs semaines d'arrêt.", "Entorse de la cheville : un mois sans jouer.", "Rechute musculaire, il est à l'infirmerie.", "Touché au genou, retour prévu dans six semaines.", "Petite fracture du pied, il manque la fin d'année."],
+ "scout.nv.suspendu": ["Exclu pour un tacle dangereux : deux matchs de suspension.", "Trop de cartons : il purge une suspension.", "Carton rouge sur un geste d'humeur. Le coach n'a pas aimé."],
+ "scout.nv.ecarte": ["Écarté du groupe. Le club pense déjà à un prêt.", "Il ne figure plus dans le groupe.", "Mis de côté : un départ cet hiver est probable."],
+ "scout.nv.tag.revelation": "Révélation",
+ "scout.nv.tag.titulaire": "Titulaire",
+ "scout.nv.tag.rotation": "Rotation",
+ "scout.nv.tag.remplacant": "Remplaçant",
+ "scout.nv.tag.adaptation": "Adaptation",
+ "scout.nv.tag.flop": "Flop",
+ "scout.nv.tag.blesse": "Blessé",
+ "scout.nv.tag.suspendu": "Suspendu",
+ "scout.nv.tag.ecarte": "Écarté",
+ "scout.nv.temps": "{nb} m · {min}'",
  "scout.perso.titre": "{x} repéré par moi",
  "scout.perso.role": "Mon repérage",
  "scout.perso.suivre_moi": "Suivre pour moi",
@@ -5173,6 +5240,6 @@ window.FS_TEXTES.fr = {
  "scout.tranche_quand.quand_aura_fini_progresser": "quand il aura fini de progresser (4 à 6 ans)",
  "scout.tranche_quand.sur_trois_saisons_declin": "sur trois saisons, déclin compris",
  "scout.x_ta.achete": "· acheté {mv}",
- "scout.x_ta.rapport": "Ton rapport : « {x} », {etT}{x2}",
+ "scout.x_ta.rapport": "Ton rapport : « {x} » {etT}{x2}",
  "scout.y_ta.plan": "Ton plan B"
 };
