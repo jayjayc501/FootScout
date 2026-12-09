@@ -1286,6 +1286,16 @@ window.FS_TEXTES.fr = {
  "ds.ficheRapport_draw.rapport_2": "Rapport de {lienS}</b>",
  "ds.ficheRapport_draw.retirer_revoir": "Retirer de « À revoir »",
  "ds.ficheRapport_draw.risque_refuser": "Il risque de refuser",
+ "ds.nego.il_demande": "Ce qu'il demande",
+ "ds.nego.demande_temps": "Avant tout du temps de jeu : une place de titulaire compte plus que l'argent.",
+ "ds.nego.demande_duree": "De la sécurité : un long contrat, cinq ans si possible.",
+ "ds.nego.demande_salaire": "Un meilleur salaire que ce qu'il touche aujourd'hui.",
+ "ds.nego.contre": "Contre-offre de l'agent ({n}/3)",
+ "ds.nego.contre_det": "{mv} · salaire {mv2} · {ans} ans",
+ "ds.nego.titulaire": "titulaire promis",
+ "ds.nego.bonus": "bonus",
+ "ds.nego.accepter_contre": "Accepter sa contre-offre",
+ "ds.nego.derniere": "Dernier aller-retour : ta prochaine offre part telle quelle.",
  "ds.ficheRapport_draw.salaire_annuel": "Salaire annuel",
  "ds.ficheRapport_draw.salaires_apres": "Salaires après",
  "ds.ficheRapport_draw.scout_croit": "Ton scout le croit.",
@@ -1742,7 +1752,9 @@ window.FS_TEXTES.fr = {
  "ent.acc.famille.perso": [
   "Il était comment, petit ?",
   "Vous devez être fiers de lui.",
-  "Ça doit être une sacrée aventure pour toute la famille."
+  "Ça doit être une sacrée aventure pour toute la famille.",
+  "Comment il vit tout ça, loin de vous ?",
+  "Il vous appelle souvent ?"
  ],
  "ent.acc.foot.direct": [
   "Je viens pour {prenom}. Vous avez cinq minutes ?",
@@ -1918,6 +1930,51 @@ window.FS_TEXTES.fr = {
  "ent.perso.cash": "va droit au but",
  "ent.perso.chaleureux": "accueil chaleureux",
  "ent.perso.fier": "susceptible, fierté",
+ "ent.perso.blagueur": "blagueur, détendu",
+ "ent.perso.reserve": "réservé, timide",
+ "ent.indice.blagueur": [
+  "Une blague avant même de te saluer.",
+  "Il imite le coach en t'accueillant.",
+  "Un éclat de rire dans le couloir avant ton arrivée.",
+  "Un tee-shirt avec un jeu de mots douteux."
+ ],
+ "ent.indice.reserve": [
+  "Une voix basse, des réponses courtes.",
+  "Il évite ton regard au début.",
+  "Il attend que tu parles en premier.",
+  "Les mains croisées, le dos droit, silencieux."
+ ],
+ "ent.rea.blagueur.g": [
+  "Il éclate de rire.",
+  "« Elle est bonne, celle-là ! »",
+  "Il te tape sur l'épaule, ravi.",
+  "Une blague de plus, mais il répond vraiment."
+ ],
+ "ent.rea.blagueur.m": [
+  "Une pirouette, puis une vraie réponse.",
+  "Il sourit, sans plus.",
+  "Un jeu de mots, puis il redevient sérieux."
+ ],
+ "ent.rea.blagueur.b": [
+  "Pour une fois, il ne rit pas.",
+  "« Ah, on est là pour ça… »",
+  "Un silence inhabituel chez lui."
+ ],
+ "ent.rea.reserve.g": [
+  "Il se livre un peu plus.",
+  "Un vrai sourire, enfin.",
+  "Il en dit plus que prévu."
+ ],
+ "ent.rea.reserve.m": [
+  "Une réponse en quelques mots.",
+  "Il hoche la tête, sans développer.",
+  "Un « oui » timide."
+ ],
+ "ent.rea.reserve.b": [
+  "Il se referme complètement.",
+  "Les yeux baissés, plus un mot.",
+  "Un « je ne sais pas » à peine audible."
+ ],
  "ent.perso.mefiant": "sur ses gardes",
  "ent.perso.presse": "pas de temps à perdre",
  "ent.perso.protecteur": "protège les siens",
@@ -1960,52 +2017,72 @@ window.FS_TEXTES.fr = {
  "ent.rea.bavard.b": [
   "Pour une fois, un silence.",
   "La conversation retombe d'un coup.",
-  "Un « bon… » un peu déçu."
+  "Un « bon… » un peu déçu.",
+  "Il regarde son téléphone.",
+  "Le ton se refroidit d'un coup."
  ],
  "ent.rea.bavard.g": [
   "Ça repart pour cinq minutes, avec des détails.",
   "Un rire, puis une anecdote de plus.",
-  "Ravi qu'on s'intéresse enfin à ça."
+  "Ravi qu'on s'intéresse enfin à ça.",
+  "Et c'est reparti pour une anecdote.",
+  "Il rit fort, ravi de la question."
  ],
  "ent.rea.bavard.m": [
   "La réponse part un peu dans tous les sens.",
   "Ça parle, mais ça ne dit pas grand-chose.",
-  "Une digression, puis retour au sujet."
+  "Une digression, puis retour au sujet.",
+  "Il enchaîne sur un tout autre sujet.",
+  "Une longue réponse, pas toujours utile."
  ],
  "ent.rea.cash.b": [
   "« Arrêtez de tourner autour, dites ce que vous voulez. »",
   "Un regard agacé par les détours.",
-  "« C'est du blabla, ça. »"
+  "« C'est du blabla, ça. »",
+  "« Arrêtez de tourner autour du pot. »",
+  "Il hausse les épaules, agacé."
  ],
  "ent.rea.cash.g": [
   "« Voilà. Là, on se parle. »",
   "Une tape sur la table : bonne question.",
-  "Un regard franc, approbateur."
+  "Un regard franc, approbateur.",
+  "« Voilà une vraie question. »",
+  "Il répond sans détour, satisfait."
  ],
  "ent.rea.cash.m": [
   "Une réponse nette, sans fioritures.",
   "« Ça dépend. Question suivante. »",
-  "Un haussement d'épaules."
+  "Un haussement d'épaules.",
+  "Réponse sèche, droit au but.",
+  "« C'est tout ? »"
  ],
  "ent.rea.chaleureux.b": [
   "Le sourire se fige un instant.",
   "Un petit malaise passe.",
-  "« Ah… vous allez vite, vous. »"
+  "« Ah… vous allez vite, vous. »",
+  "Le sourire se fige un instant.",
+  "Il semble un peu blessé par la question."
  ],
  "ent.rea.chaleureux.g": [
   "Un grand sourire, la conversation coule.",
   "« Ah, ça fait plaisir ! »",
-  "Une main amicale sur ton épaule."
+  "Une main amicale sur ton épaule.",
+  "Il te ressert un café sans demander.",
+  "Un grand sourire franc."
  ],
  "ent.rea.chaleureux.m": [
   "Toujours aimable, sans plus.",
   "Un sourire poli.",
-  "Une réponse gentille, mais vague."
+  "Une réponse gentille, mais vague.",
+  "Il reste aimable, sans plus.",
+  "Une réponse gentille, un peu vague."
  ],
  "ent.rea.fier.b": [
   "Piqué au vif : la mâchoire se serre.",
   "« Vous êtes venu pour critiquer ? »",
-  "Un rire sec, vexé."
+  "Un rire sec, vexé.",
+  "Il se redresse, vexé.",
+  "« Vous ne savez pas de quoi vous parlez. »"
  ],
  "ent.rea.fier.g": [
   "Le torse se gonfle : tu as touché juste.",
@@ -2015,57 +2092,79 @@ window.FS_TEXTES.fr = {
  "ent.rea.fier.m": [
   "Un hochement de tête poli.",
   "Une réponse sobre, un peu distante.",
-  "Un regard qui attendait mieux."
+  "Un regard qui attendait mieux.",
+  "Il attend visiblement un compliment.",
+  "Une réponse courte, presque distante."
  ],
  "ent.rea.mefiant.b": [
   "Le regard se ferme : trop direct.",
   "« Pourquoi vous voulez savoir ça ? »",
-  "Les bras se recroisent aussitôt."
+  "Les bras se recroisent aussitôt.",
+  "Les bras se recroisent aussitôt.",
+  "« Pourquoi vous voulez savoir ça ? »"
  ],
  "ent.rea.mefiant.g": [
   "Les bras se décroisent enfin.",
   "Un premier sourire, prudent.",
-  "La chaise se rapproche un peu."
+  "La chaise se rapproche un peu.",
+  "Il se détend un peu, sans le dire.",
+  "« Bon. Vous avez l'air sérieux. »"
  ],
  "ent.rea.mefiant.m": [
   "Toujours sur la défensive.",
   "Une réponse courte, sans plus.",
-  "Un regard qui hésite encore."
+  "Un regard qui hésite encore.",
+  "Un regard qui te jauge encore.",
+  "Il pèse chaque mot avant de répondre."
  ],
  "ent.rea.presse.b": [
   "Un soupir : tu tournes autour du pot.",
   "« On peut accélérer ? »",
-  "Les clés de voiture tapotent la table."
+  "Les clés de voiture tapotent la table.",
+  "Il soupire bruyamment.",
+  "« Je n'ai pas toute la journée. »"
  ],
  "ent.rea.presse.g": [
   "Un hochement de tête : enfin du concret.",
   "« Bien. Ça, c'est une vraie question. »",
-  "Le téléphone reste dans la poche."
+  "Le téléphone reste dans la poche.",
+  "« Bien. On avance. »",
+  "Il hoche la tête, pressé mais content."
  ],
  "ent.rea.presse.m": [
   "Un coup d'œil à la montre.",
   "Une réponse rapide, déjà ailleurs.",
-  "« Oui, et ? »"
+  "« Oui, et ? »",
+  "Un coup d'œil à la montre.",
+  "« Et donc ? »"
  ],
  "ent.rea.protecteur.b": [
   "« On ne parle pas de ça avec un inconnu. »",
   "Le ton se durcit : on touche à la famille.",
-  "Un regard noir, la conversation se refroidit."
+  "Un regard noir, la conversation se refroidit.",
+  "« On ne parle pas de ça. »",
+  "Le regard se durcit."
  ],
  "ent.rea.protecteur.g": [
   "Les épaules se relâchent : tu as rassuré.",
   "« Vous, vous avez l'air sérieux. »",
-  "Un regard plus doux, enfin."
+  "Un regard plus doux, enfin.",
+  "Le ton s'adoucit : tu as gagné un peu de confiance.",
+  "« Vous avez l'air de vous soucier de lui. »"
  ],
  "ent.rea.protecteur.m": [
   "Une réponse prudente, mesurée.",
   "Un silence, puis une réponse polie.",
-  "Toujours sur la réserve."
+  "Toujours sur la réserve.",
+  "Une réponse prudente, polie.",
+  "Il garde ses distances."
  ],
  "ent.rea.sens": [
   "Un silence gêné : sujet sensible.",
   "Le regard fuit : tu as touché un point sensible.",
-  "La réponse se fait attendre. Sujet délicat."
+  "La réponse se fait attendre. Sujet délicat.",
+  "Il change de sujet un peu trop vite.",
+  "Un rire nerveux, puis rien."
  ],
  "ent.remarque": "Tu remarques {x}.",
  "ent.rien": "Rien de neuf cette fois.",
@@ -4262,6 +4361,61 @@ window.FS_TEXTES.fr = {
  "scout.fiche.potentiel": "Potentiel",
  "scout.fiche.qualites": "Qualités estimées",
  "scout.fiche.suivre": "Suivre",
+ "ds.coupe.log": "{coupe}, {tour} contre {adv} : {bp}-{bc}{x}. {y}",
+ "ds.coupe.tab": " aux tirs au but",
+ "ds.coupe.qualifie": "Qualifiés pour le tour suivant.",
+ "ds.coupe.gagnee": "Coupe gagnée !",
+ "ds.coupe.elimine": "Éliminés.",
+ "ds.coupe.vainqueur": "Vainqueur",
+ "ds.coupe.eliminee": "Éliminés",
+ "ds.coupe.en_course": "En course",
+ "ds.coupe.a_venir": "À venir",
+ "ds.quota.atteint": "Quota hors UE atteint ({n}/{q}) : il faut libérer une place avant de le signer.",
+ "ds.quota.info": "Joueur hors UE : {n}/{q} places utilisées.",
+ "ds.deficit.titre": "Les comptes sont dans le rouge",
+ "ds.deficit.dit": "On est à −{mv}. Je l'accepte cette fois, mais ça ne doit pas durer.",
+ "ds.deficit.texte": "Un petit déficit est toléré. S'il se creuse, le président te le fera payer.",
+ "ds.deficit.vendre": "Promettre de vendre",
+ "ds.deficit.vendre_s": "Un départ au prochain mercato pour rééquilibrer",
+ "ds.deficit.vendre_f": "Le président note ta promesse.",
+ "ds.deficit.assumer": "Assumer l'investissement",
+ "ds.deficit.assumer_s": "Les résultats paieront la note",
+ "ds.deficit.assumer_f": "Il hoche la tête, sans sourire.",
+ "ds.libre.club": "Libre",
+ "ds.libre.txt": "Libre : pas d'indemnité de transfert, juste une prime à la signature.",
+ "ds.libre.fin_contrat": "En fin de contrat : son club le cède à prix cassé.",
+ "carr.of.classement": "Classement prévu",
+ "carr.of.rang": "{r}e sur {n}",
+ "carr.of.budget": "Enveloppe",
+ "carr.of.transferts": "Transferts",
+ "carr.of.salaire": "Ton salaire",
+ "carr.of.par_an": "{mv} / an",
+ "carr.of.objectif": "Objectif",
+ "carr.of.cote": "Cote du pays",
+ "carr.of.titre": "Le titre",
+ "carr.of.top": "Top {n}",
+ "carr.of.maintien": "Le maintien",
+ "carr.of.finir": "Finir {n}e",
+ "scout.perso.titre": "{x} repéré par moi",
+ "scout.perso.role": "Mon repérage",
+ "scout.perso.suivre_moi": "Suivre pour moi",
+ "scout.perso.deja": "Dans mes suivis",
+ "scout.perso.remettre": "Remettre dans mes suivis",
+ "scout.perso.preparer": "Préparer le prochain mercato",
+ "scout.perso.de_cote": "Mis de côté ({n}) :",
+ "scout.perso.adversaire": "Prochain adversaire : {club}",
+ "scout.perso.mettre_de_cote": "Mettre de côté",
+ "scout.perso.mis_de_cote": "Mis de côté",
+ "scout.bilan.meilleurs": "Tes meilleurs avis",
+ "scout.bilan.erreurs": "Tes erreurs",
+ "scout.bilan.detail": "Tout le détail",
+ "scout.histo.onglet": "Historique",
+ "scout.histo.signe": "Signé",
+ "scout.histo.parti": "Parti à {club}",
+ "scout.histo.pas_signe": "Pas signé",
+ "scout.histo.ecarte": "Écarté",
+ "scout.histo.a_revoir": "À revoir",
+ "scout.histo.ligne": "Saison {sn} · {poste}",
  "scout.fiche.video": "Vidéo",
  "scout.ficheClassement_innerHTM.saison": "Saison {x}",
  "scout.ficheLegere_innerHTML.cote": "Cote",
