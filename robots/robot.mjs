@@ -113,7 +113,7 @@ function verifierEtat(role) {
   if (G && role === 'ds') {
     for (const k of ['pres', 'vest', 'supp', 'rel']) if (!(G[k] >= 0 && G[k] <= 100)) pb.push(`jauge ${k} hors de 0 à 100 : ${G[k]}`);
     if (!isFinite(G.budget)) pb.push(`budget invalide : ${G.budget}`);
-    else if (G.budget < 0) pb.push(`à regarder : budget négatif (${Math.round(G.budget * 100) / 100} M€)`);
+    else if (G.budget < -0.08 * (G.rev || 1)) pb.push(`à regarder : déficit au-delà du toléré (${Math.round(G.budget * 100) / 100} M€)`); // un petit déficit est permis (09/12)
     if (G.squad && G.squad.length < 11) pb.push(`moins de 11 joueurs dans l'effectif : ${G.squad.length}`);
     if (G.squad) { const ids = G.squad.map(J => J.id); if (new Set(ids).size !== ids.length) pb.push('un joueur en double dans l\'effectif'); }
     // 08/12 nuit : des scores réalistes (pas de 11-0), un effectif pro (au moins 18 joueurs), des salaires cohérents avec la valeur
