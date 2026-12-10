@@ -127,6 +127,76 @@ async function carriere() {
   }
 }
 
+/* ---------- 2b. carrière : UNE seule sauvegarde, même après changement de club ou de métier ---------- */
+async function carriereUneSauvegarde() {
+  // 10/12 (Jérome) : chaque partie lancée a un IDENTIFIANT UNIQUE qui relie toutes ses sauvegardes, quoi qu'il arrive
+  const P = 'carrière · un identifiant par partie';
+  const { ctx, page, erreurs } = await nouvellePage(23);
+  const cles = () => page.evaluate(() => Object.keys(localStorage).map(k => (/^footscout-((scout|ds)(-[a-z0-9]+)?)-partie$/.exec(k) || [])[1]).filter(Boolean).sort());
+  const pas = async n => { for (let i = 0; i < n; i++) { await page.evaluate(unPas); await page.waitForTimeout(20); } await page.evaluate(() => { if (document.body.classList.contains('ds')) window.FS_DS_DBG && window.FS_DS_DBG.hub && window.FS_DS_DBG.hub(); else window.FS_SCOUT_DBG.ecran('aujourdhui'); }); await page.waitForTimeout(250); };
+  const nouvelleCarriere = async () => {
+    await page.evaluate(() => window.FS_CHOIX()); await page.waitForTimeout(150);
+    if (await page.$('#np')) { await page.click('#np'); await page.waitForTimeout(80); }
+    await page.click('[data-carr]'); await page.waitForTimeout(80); await page.click('#cgo'); await page.waitForTimeout(100);
+    await page.click('[data-of]'); await page.waitForTimeout(150);
+    return page.evaluate(() => JSON.parse(localStorage.getItem('cm-carriere')).pid);
+  };
+  // 1. une carrière lancée comme un joueur : 3 saisons, changement de club ET de métier → toujours UNE sauvegarde, au même identifiant
+  const pid = await nouvelleCarriere();
+  if (!pid) pb(P, 'la carrière n\'a pas d\'identifiant au lancement');
+  for (let saison = 1; saison <= 3 && pid; saison++) {
+    await pas(25);
+    const k = await cles(), C = await page.evaluate(() => JSON.parse(localStorage.getItem('cm-carriere')));
+    if (k.length !== 1) { pb(P, `saison ${saison} : ${k.length} sauvegardes pour la même partie (${k.join(', ')})`); break; }
+    if (!k[0].endsWith('-' + pid) || C.pid !== pid) { pb(P, `saison ${saison} : l'identifiant a changé (${k[0]}, carrière ${C.pid}, départ ${pid})`); break; }
+    await page.evaluate(() => { const C = JSON.parse(localStorage.getItem('cm-carriere')); window.FS_CARR.finSaison({ role: C.poste.role, club: C.poste.nom, div: '', lg: null, rep: 50, bilan: 'robot', continuer: null }); });
+    await page.waitForTimeout(100);
+    const choisi = await page.evaluate(s => { const b = [...document.querySelectorAll('[data-of]')]; const x = b[s % b.length]; if (!x) return false; x.click(); return true; }, saison);
+    if (!choisi) { pb(P, 'pas d\'offre en fin de saison'); break; }
+    await page.waitForTimeout(150);
+  }
+  const roles = await page.evaluate(() => JSON.parse(localStorage.getItem('cm-carriere')).hist.map(x => x.role).join(','));
+  if (!problemes.some(p => p.parcours === P)) ok(P, `3 changements de club (${roles}), 1 sauvegarde, même identifiant`);
+  // 2. une NOUVELLE carrière = une nouvelle partie : nouvel identifiant, l'ancienne partie reste
+  const pid2 = await nouvelleCarriere(); await pas(20);
+  const k2 = await cles();
+  if (!pid2 || pid2 === pid) pb(P, 'une nouvelle carrière reprend l\'identifiant de l\'ancienne');
+  else if (k2.length !== 2 || !k2.some(k => k.endsWith('-' + pid)) || !k2.some(k => k.endsWith('-' + pid2))) pb(P, `nouvelle carrière : sauvegardes ${k2.join(', ')} (attendu une par partie)`);
+  else ok(P, 'nouvelle carrière = nouvel identifiant, l\'ancienne partie est gardée');
+  // reprendre l'ancienne partie rend son parcours (la carrière liée à son identifiant)
+  await page.evaluate(() => window.FS_CHOIX()); await page.waitForTimeout(200);
+  const nomA = k2.find(k => k.endsWith('-' + pid));
+  if (nomA && await page.$(`[data-rep="${nomA}"]`)) {
+    await page.click(`[data-rep="${nomA}"]`); await page.waitForTimeout(400);
+    const Ca = await page.evaluate(() => JSON.parse(localStorage.getItem('cm-carriere')));
+    if (Ca.pid !== pid || Ca.hist.length !== 3) pb(P, `reprise de l'ancienne partie : la carrière en cours n'est pas la sienne (${Ca.pid}, ${Ca.hist.length} saison(s))`);
+    else ok(P, 'reprise d\'une ancienne partie : son parcours revient');
+  } else pb(P, 'l\'ancienne partie n\'apparaît pas à l\'accueil');
+  for (const e of erreurs) pb(P, 'erreur : ' + e);
+  await ctx.close();
+  // 3. migration des sauvegardes d'avant l'identifiant (APK n°16) : doublons de carrière fusionnés, partie hors carrière gardée
+  const M = 'sauvegardes · migration APK n°16';
+  const n = await nouvellePage(24);
+  await n.page.evaluate(() => {
+    localStorage.clear();
+    const club1 = 'Stade Lavallois', club2 = 'US Concarneau';
+    localStorage.setItem('cm-carriere', JSON.stringify({ nom: 'Robot', nat: 'fr', ph: 'staff-1', pays: 'fr', rep: 40, hist: [{ role: 'scout', club: club1, div: '', bilan: 'x' }], poste: { role: 'ds', nom: club2 } }));
+    const mettre = (nom, club, at, carr) => { localStorage.setItem(`footscout-${nom}-partie`, JSON.stringify({ s: JSON.stringify({ G: { carriere: carr } }), at, club, lab: 'x' })); localStorage.setItem(`footscout-${nom}-meta`, JSON.stringify({ at, club, lab: 'x' })); };
+    mettre('scout-ancien1', club1, 1000, true); // carrière, saison 1
+    mettre('ds-ancien2', club2, 2000, true); // carrière, saison 2 (la plus récente)
+    mettre('scout-libre1', club1, 3000, false); // une autre partie, hors carrière, dans un club du parcours
+  });
+  await n.page.reload(); await n.page.waitForTimeout(400);
+  const r = await n.page.evaluate(() => { const C = JSON.parse(localStorage.getItem('cm-carriere')); return { pid: C.pid, slot: C.slot, lie: !!localStorage.getItem('cm-carr-' + C.pid), cartes: [...document.querySelectorAll('[data-rep]')].map(b => b.dataset.rep).sort(), cles: Object.keys(localStorage).map(k => (/^footscout-(.+)-partie$/.exec(k) || [])[1]).filter(Boolean).sort(), at: (JSON.parse(localStorage.getItem('footscout-ds-' + C.pid + '-meta')) || {}).at }; });
+  if (!r.pid) pb(M, 'la carrière n\'a pas reçu d\'identifiant');
+  else if (r.cles.length !== 2 || !r.cles.includes('ds-' + r.pid) || !r.cles.includes('scout-libre1')) pb(M, `sauvegardes après migration : ${r.cles.join(', ')} (attendu ds-${r.pid} + scout-libre1)`);
+  else if (r.cartes.length !== 2) pb(M, `${r.cartes.length} carte(s) à l'accueil (attendu 2)`);
+  else if (r.at !== 2000 || r.slot !== 'ds-' + r.pid || !r.lie) pb(M, 'la partie gardée n\'est pas la plus récente, ou la carrière n\'y est pas liée');
+  else ok(M, 'doublons de carrière fusionnés sous un identifiant, partie hors carrière gardée');
+  for (const e of n.erreurs) pb(M, 'erreur : ' + e);
+  await n.ctx.close();
+}
+
 /* ---------- 3. sauvegarde : relancer le jeu ---------- */
 async function sauvegarde() {
   for (const role of ['scout', 'ds']) {
@@ -201,7 +271,8 @@ async function suivisRumeurs() {
   const P = 'suivis et rumeurs · recruteur';
   const { ctx, page, erreurs } = await nouvellePage(51);
   await debutScout(page);
-  await avancerJusqua(page, P, () => !!document.querySelector('.ajd') && window.FS_SCOUT_DBG.G.dossiers.length > 0, 120, '(Aujourd\'hui)');
+  // il faut au moins un joueur connu qui n'est pas déjà dans une recherche (selon le tirage, il en faut parfois quelques jours)
+  if (!await avancerJusqua(page, P, () => { const D0 = window.FS_SCOUT_DBG; if (!document.querySelector('.ajd') || !D0.G.dossiers.length) return false; const pris = new Set(D0.G.dossiers.flatMap(D => D.actifs)); return Object.keys(D0.ALLP).some(x => !pris.has(+x) && D0.ALLP[x].poste); }, 200, '(Aujourd\'hui, un joueur libre à suivre)')) { await ctx.close(); return; }
   const r = await page.evaluate(async () => {
     const D0 = window.FS_SCOUT_DBG, sl = ms => new Promise(ok => setTimeout(ok, ms));
     const pris = new Set(D0.G.dossiers.flatMap(D => D.actifs)), u = +Object.keys(D0.ALLP).find(x => !pris.has(+x) && D0.ALLP[x].poste);
@@ -244,7 +315,7 @@ async function bureauDS() {
 }
 
 const t0 = Date.now();
-for (const f of [saisonScout, carriere, sauvegarde, boutique, suivisRumeurs, bureauDS]) {
+for (const f of [saisonScout, carriere, carriereUneSauvegarde, sauvegarde, boutique, suivisRumeurs, bureauDS]) {
   try { await f(); } catch (e) { pb(f.name, 'le parcours a planté : ' + String(e.message || e).split('\n')[0]); }
 }
 await browser.close();

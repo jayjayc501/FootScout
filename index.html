@@ -2912,7 +2912,7 @@ function sauverScout() {
   catch (e) { console.warn('sauvegarde impossible', e); return; }
   finally { G.monde = W; delete G.mondeS; }
   const F = fenetre(G.d);
-  window.FS_SAVE.sauver('scout', { s: txt, club: G.club.nom, lab: tt('scout.sauverScout_lab.saison', { saison: G.saison, x: F ? F.nom : tt('scout.sauverScout_lab.accelere') }) });
+  window.FS_SAVE.sauver('scout', { s: txt, club: G.club.nom, carr: G.carriere ? 1 : 0, lab: tt('scout.sauverScout_lab.saison', { saison: G.saison, x: F ? F.nom : tt('scout.sauverScout_lab.accelere') }) });
   try { const { contacts } = reseauDonnees(); if (contacts.length) window.FS_SAVE.sauver('reseau', { s: JSON.stringify(contacts.slice(0, 12).map(c => ({ nom: c.nom, role: c.role, fiab: c.fiab }))), club: G.club.nom, lab: tt('scout.sauverScout_lab.reseau') }); } catch (e) { /* le réseau attendra */ }
 }
 function confirmerRecommencerScout() {
@@ -6505,8 +6505,11 @@ const FS_SAVE = (() => {
   const slots = { scout: 'scout', ds: 'ds' };
   const slot = role => slots[role] || role;
   const cible = nom => (nom === 'scout' || nom === 'ds') ? slot(nom) : nom;
-  // nouvelle carrière : un emplacement neuf, l'ancienne partie reste dans « Mes sauvegardes »
-  const nouveau = role => (slots[role] = role + '-' + (Date.now().toString(36) + Math.random().toString(36).slice(2, 5)).slice(-12));
+  // 10/12 : chaque partie lancée a un IDENTIFIANT UNIQUE (pid), créé au départ et gardé quoi qu'il arrive (changement de club, de métier…).
+  // L'emplacement d'une partie = « métier-pid » : un changement de club réécrit au même endroit, un changement de métier efface l'autre métier du même pid.
+  const idPartie = () => (Date.now().toString(36) + Math.random().toString(36).slice(2, 7)).slice(-12);
+  const pidDe = nom => { const r = RX.exec(nom || ''); return r ? (r[2] ? r[2].slice(1) : nom) : null; };
+  const nouveau = (role, pid) => (slots[role] = role + '-' + (pid || idPartie()));
   const choisir = (role, nom) => { if (roleDe(nom) === role) slots[role] = nom; };
   // serveur Cloudflare du jeu (s'il existe à cette adresse) : connexion Google facultative, sauvegarde en ligne, statistiques.
   // Sur GitHub Pages, dans l'APK ou en fichier local, /api/etat n'existe pas : rien ne change, tout reste sur l'appareil.
@@ -6566,7 +6569,7 @@ const FS_SAVE = (() => {
   function sauver(nom, pk) {
     nom = cible(nom);
     pk.at = Date.now();
-    try { localStorage.setItem('footscout-' + nom + '-partie', JSON.stringify(pk)); localStorage.setItem('footscout-' + nom + '-meta', JSON.stringify({ at: pk.at, club: pk.club, lab: pk.lab })); } catch (e) { /* pas de stockage local ici */ }
+    try { localStorage.setItem('footscout-' + nom + '-partie', JSON.stringify(pk)); localStorage.setItem('footscout-' + nom + '-meta', JSON.stringify({ at: pk.at, club: pk.club, lab: pk.lab, carr: pk.carr || 0, pid: pidDe(nom) })); } catch (e) { /* pas de stockage local ici */ }
     stat(nom, pk);
     const f = file[nom] || (file[nom] = { en: null, suiv: null });
     f.suiv = pk;
@@ -6615,14 +6618,14 @@ const FS_SAVE = (() => {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i), r = /^footscout-(.+)-partie$/.exec(k || ''); if (!r || !roleDe(r[1])) continue;
         let m = null; try { m = JSON.parse(localStorage.getItem('footscout-' + r[1] + '-meta')); } catch (e) { m = null; }
-        if (m) vu.set(r[1], { nom: r[1], role: roleDe(r[1]), at: m.at, club: m.club, lab: m.lab });
+        if (m) vu.set(r[1], { nom: r[1], role: roleDe(r[1]), pid: pidDe(r[1]), at: m.at, club: m.club, lab: m.lab, carr: m.carr || 0 });
       }
     } catch (e) { /* pas de stockage local */ }
     return [...vu.values()].sort((a, b) => b.at - a.at);
   }
   async function liste() {
     const vu = new Map();
-    const ajoute = (nom, m) => { if (!m || !roleDe(nom)) return; const x = vu.get(nom); if (!x || m.at > x.at) vu.set(nom, { nom, role: roleDe(nom), at: m.at, club: m.club, lab: m.lab }); };
+    const ajoute = (nom, m) => { if (!m || !roleDe(nom)) return; const x = vu.get(nom); if (!x || m.at > x.at) vu.set(nom, { nom, role: roleDe(nom), pid: pidDe(nom), at: m.at, club: m.club, lab: m.lab, carr: m.carr || (x && x.carr) || 0 }); };
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i), r = /^footscout-(.+)-partie$/.exec(k || ''); if (!r || !roleDe(r[1])) continue;
@@ -6647,7 +6650,17 @@ const FS_SAVE = (() => {
     etat0 = null;
   }
   const quand = at => new Date(at).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-  return { pack, unpack, sauver, lire, effacer, liste, listeLocale, slot, nouveau, choisir, quand, etat, erreur, deconnecter };
+  // migration (sauvegardes de cet appareil) : contenu brut d'une partie, et déplacement vers un autre emplacement
+  const brut = nom => { try { return localStorage.getItem('footscout-' + nom + '-partie'); } catch (e) { return null; } };
+  function deplacer(de, vers) {
+    if (de === vers) return;
+    let pk = null; try { pk = JSON.parse(brut(de)); } catch (e) { pk = null; }
+    if (!pk) return;
+    const at = pk.at; sauver(vers, pk);
+    try { pk.at = at; localStorage.setItem('footscout-' + vers + '-partie', JSON.stringify(pk)); const m = JSON.parse(localStorage.getItem('footscout-' + vers + '-meta')); m.at = at; localStorage.setItem('footscout-' + vers + '-meta', JSON.stringify(m)); } catch (e) { /* rien */ }
+    effacer(de);
+  }
+  return { pack, unpack, sauver, lire, effacer, liste, listeLocale, slot, nouveau, choisir, quand, etat, erreur, deconnecter, idPartie, pidDe, roleDe, brut, deplacer };
 })();
 window.FS_SAVE = FS_SAVE;
 // si le prototype plante, on le dit à l'écran au lieu de rester bloqué sans rien voir
@@ -6711,7 +6724,7 @@ function sauver() {
   if (!G || QUEUE.length || G.phase === 'debut') return;
   let s; try { s = packG(); } catch (e) { console.warn('sauvegarde impossible', e); return; }
   const st = STEPS[G.step];
-  FS_SAVE.sauver('ds', { s, club: G.club.nom, lab: `${(G.saison || 1) > 1 ? anneeDS() + ' · ' : ''}${G.phase === 'fin' ? tt('ds.sauver_lab.bilan_saison') : `${st.lab} · ${rang()}e`}` });
+  FS_SAVE.sauver('ds', { s, club: G.club.nom, carr: G.carriere ? 1 : 0, lab: `${(G.saison || 1) > 1 ? anneeDS() + ' · ' : ''}${G.phase === 'fin' ? tt('ds.sauver_lab.bilan_saison') : `${st.lab} · ${rang()}e`}` });
 }
 const lireSauvegarde = () => FS_SAVE.lire('ds');
 const effacerSauvegarde = () => FS_SAVE.effacer('ds');
@@ -7459,8 +7472,12 @@ function infoOffre(o, p) {
     [tt('carr.of.objectif'), obj <= 1 ? tt('carr.of.titre') : obj <= 4 ? tt('carr.of.top', { n: obj }) : obj >= n - 4 ? tt('carr.of.maintien') : tt('carr.of.finir', { n: obj })]];
 }
 const carr = () => lireJ(CARR_K, null);
+// 10/12 : chaque carrière est rangée sous l'identifiant de sa partie (cm-carr-<pid>) ; cm-carriere = celle en cours
+const ecrireC = C => { ecrireJ(CARR_K, C); if (C && C.pid) ecrireJ('cm-carr-' + C.pid, C); };
 function carrPerso(retour) {
-  const C = carr() || { nom: '', nat: 'fr', ph: PORTRAITS_PERSO[0], pays: 'fr', rep: 10, hist: [] };
+  // une nouvelle carrière = une NOUVELLE partie (nouvel identifiant) ; on reprend juste le personnage de la précédente
+  const P = carr() || {};
+  const C = { nom: P.nom || '', nat: P.nat || 'fr', ph: P.ph || PORTRAITS_PERSO[0], pays: P.pays || 'fr', rep: 10, hist: [], pid: window.FS_SAVE ? window.FS_SAVE.idPartie() : null, migre: 1 };
   const draw = () => {
     $('top').innerHTML = `<button class="back" id="bk">${tt('commun.haut.retour')}</button><div class="tmain"><b>${tt('carr.carte')}</b></div>`;
     $('bk').onclick = retour;
@@ -7482,7 +7499,7 @@ function carrPerso(retour) {
     $('cgo').onclick = () => {
       C.nom = (C.nom || '').trim() || tt('carr.nom_ex');
       const B = btq(); if (!C.hist.length) C.rep = 10 + (B.rep ? 10 : 0) + (B.d1 ? 45 : B.d2 ? 20 : 0);
-      ecrireJ(CARR_K, C); offres(C, null, retour);
+      ecrireC(C); offres(C, null, retour);
     };
   };
   draw();
@@ -7503,8 +7520,13 @@ function offres(C, garde, retour) {
   document.querySelectorAll('[data-of]').forEach(b => b.onclick = () => {
     const o = O[+b.dataset.of];
     if (o.reste && o.continuer) { o.continuer(); return; }
-    C.poste = { role: o.role, nom: o.nom }; ecrireJ(CARR_K, C);
-    if (window.FS_SAVE && window.FS_SAVE.nouveau) window.FS_SAVE.nouveau(o.role);
+    // une carrière = UNE partie = UN identifiant (C.pid) : nouveau club → même emplacement ; nouveau métier → l'emplacement de l'autre métier est effacé
+    const S = window.FS_SAVE, ancien = C.slot;
+    if (!C.pid) C.pid = (ancien && S.pidDe(ancien)) || S.idPartie();
+    C.poste = { role: o.role, nom: o.nom };
+    C.slot = S.nouveau(o.role, C.pid);
+    ecrireC(C);
+    if (ancien && ancien !== C.slot) S.effacer(ancien);
     (o.role === 'ds' ? window.FS_DS_CLUB : window.FS_SCOUT_CLUB)(o.nom, { carriere: true });
   });
 }
@@ -7513,7 +7535,7 @@ function finSaison(x) {
   const C = carr(); if (!C) return;
   C.rep = Math.max(0, Math.min(100, x.rep));
   C.hist.push({ role: x.role, club: x.club, div: x.div, bilan: x.bilan });
-  ecrireJ(CARR_K, C);
+  ecrireC(C);
   // un DS renvoyé (ou un club sorti du monde suivi) ne peut pas rester
   offres(C, x.lg && (x.continuer || x.role === 'scout') ? { role: x.role, nom: x.club, lg: x.lg, continuer: x.continuer } : null, null);
 }
@@ -7542,10 +7564,38 @@ function boutique(retour, role) {
 window.FS_CARR = { carr, finSaison, offres, boutique, btq, bonusBudget: () => (btq().budget ? 1.15 : 1) };
 // « Mon compte / Mes sauvegardes » : toutes les carrières en cours (plusieurs par métier), à reprendre d'un toucher ; un seul bouton « Nouvelle partie »
 let CHOIX_T = 0;
+// 10/12 : chaque partie a un identifiant unique (pid) qui relie ses sauvegardes, quoi qu'il arrive.
+// Migration des anciennes sauvegardes (avant l'identifiant, APK n°16) : les parties « carrière » de cet appareil jouées dans un club du parcours
+// sont la MÊME partie → elles prennent l'identifiant de la carrière ; on garde la plus récente. Les autres parties gardent leur propre identifiant.
+function migrerCarriere() {
+  const S = window.FS_SAVE, C = window.FS_CARR && window.FS_CARR.carr();
+  if (!S || !S.deplacer || !C || !C.poste || C.migre) return;
+  const L = S.listeLocale();
+  if (!C.pid) C.pid = (C.slot && S.pidDe(C.slot)) || S.idPartie();
+  const clubs = new Set([...(C.hist || []).map(x => x.club), C.poste.nom]);
+  const enCarr = x => x.pid === C.pid || x.nom === C.slot || (clubs.has(x.club) && (x.carr || /\\"carriere\\":true/.test(S.brut(x.nom) || '')));
+  const cand = L.filter(enCarr);
+  if (cand.length) {
+    const garde = cand[0]; // la plus récente (liste triée)
+    const vers = garde.role + '-' + C.pid;
+    cand.slice(1).forEach(x => { if (x.nom !== vers) S.effacer(x.nom); });
+    S.deplacer(garde.nom, vers);
+    C.slot = vers;
+  }
+  C.migre = 1; ecrireC(C);
+}
+// une partie = une seule carte : si deux emplacements portent le même identifiant (ex. changement de métier interrompu), on garde le plus récent
+function unique(L) {
+  const vu = new Set(), trop = [];
+  for (const x of L) { const k = x.pid || x.nom; if (vu.has(k)) trop.push(x); else vu.add(k); }
+  trop.forEach(x => window.FS_SAVE.effacer(x.nom));
+  return L.filter(x => !trop.includes(x));
+}
 function choix() {
   if (!window.FS_SAVE) return choixRole(false);
   const tok = ++CHOIX_T, ici = () => tok === CHOIX_T && $('main').querySelector('.choixk');
   const METIER = { ds: tt('accueil.choixRole_innerHTML.directeur_sportif'), scout: tt('accueil.choixRole_innerHTML.recruteur') };
+  try { migrerCarriere(); } catch (e) { console.warn('migration des sauvegardes', e); }
   const loc = window.FS_SAVE.listeLocale ? window.FS_SAVE.listeLocale() : [];
   // l'accueil s'affiche tout de suite avec les sauvegardes de l'appareil ; le compte en ligne complète ensuite
   if (loc.length) montrer(loc, null);
@@ -7557,6 +7607,7 @@ function choix() {
     montrer(L, e);
   });
   function montrer(L, e) {
+    L = unique(L);
     const parts = L.map(pk => ({ n: pk.nom, r: pk.role, m: METIER[pk.role], pk }));
     document.body.classList.remove('ds'); $('phone').classList.add('nonav'); $('nav').hidden = true; $('ov').innerHTML = '';
     $('top').innerHTML = `<span class="cmmini">${LOGO('')}</span>`;
@@ -7579,6 +7630,8 @@ function choix() {
         const l = b.querySelector('.lit'); if (l) l.remove(); delete b.dataset.lit;
         if (!pk) return illisible(b);
         window.FS_SAVE.choisir(x.r, x.n);
+        // une partie carrière reprise redevient la carrière en cours (son parcours, sa réputation)
+        const Cp = x.pk.pid && lireJ('cm-carr-' + x.pk.pid, null); if (Cp) ecrireJ(CARR_K, Cp);
         const ok = x.r === 'ds' ? window.FS_DS_REPRENDRE(pk) : window.FS_SCOUT_REPRENDRE(pk);
         if (!ok) illisible(b);
       }, () => { delete b.dataset.lit; illisible(b); });
@@ -7589,7 +7642,7 @@ function choix() {
       $('mno').onclick = () => { $('ov').innerHTML = ''; };
       $('msup').onclick = () => { $('ov').querySelector('.modal').innerHTML = `<h2>${tt('accueil.onclick_innerHTML.supprimer_cette_carriere')}</h2><p>${tt('accueil.onclick_innerHTML.sera_effacee_pourra_recuperer', { h: h(x.pk.club || ''), m: x.m, x: e && e.connecte ? ` ${tt('accueil.onclick_innerHTML.compte')}` : ` ${tt('accueil.onclick_innerHTML.cet_appareil')}` })}</p><div class="row"><button class="btn sec" id="mno2">${tt('commun.confirmerRecommencerScou.annuler')}</button><button class="btn danger" id="mok">${tt('accueil.onclick_innerHTML.supprimer_2')}</button></div>`;
         $('mno2').onclick = () => { $('ov').innerHTML = ''; };
-        $('mok').onclick = () => { Promise.resolve(window.FS_SAVE.effacer(x.n)).catch(() => null).then(() => { $('ov').innerHTML = ''; choix(); }); }; };
+        $('mok').onclick = () => { try { if (x.pk.pid) { localStorage.removeItem('cm-carr-' + x.pk.pid); const Ca = carr(); if (Ca && Ca.pid === x.pk.pid) localStorage.removeItem(CARR_K); } } catch (e2) { /* rien */ } Promise.resolve(window.FS_SAVE.effacer(x.n)).catch(() => null).then(() => { $('ov').innerHTML = ''; choix(); }); }; };
     });
   }
 }
