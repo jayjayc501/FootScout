@@ -2912,7 +2912,7 @@ function sauverScout() {
   catch (e) { console.warn('sauvegarde impossible', e); return; }
   finally { G.monde = W; delete G.mondeS; }
   const F = fenetre(G.d);
-  window.FS_SAVE.sauver('scout', { s: txt, club: G.club.nom, lab: tt('scout.sauverScout_lab.saison', { saison: G.saison, x: F ? F.nom : tt('scout.sauverScout_lab.accelere') }) });
+  window.FS_SAVE.sauver('scout', { s: txt, club: G.club.nom, carr: G.carriere ? 1 : 0, lab: tt('scout.sauverScout_lab.saison', { saison: G.saison, x: F ? F.nom : tt('scout.sauverScout_lab.accelere') }) });
   try { const { contacts } = reseauDonnees(); if (contacts.length) window.FS_SAVE.sauver('reseau', { s: JSON.stringify(contacts.slice(0, 12).map(c => ({ nom: c.nom, role: c.role, fiab: c.fiab }))), club: G.club.nom, lab: tt('scout.sauverScout_lab.reseau') }); } catch (e) { /* le réseau attendra */ }
 }
 function confirmerRecommencerScout() {
@@ -6566,7 +6566,7 @@ const FS_SAVE = (() => {
   function sauver(nom, pk) {
     nom = cible(nom);
     pk.at = Date.now();
-    try { localStorage.setItem('footscout-' + nom + '-partie', JSON.stringify(pk)); localStorage.setItem('footscout-' + nom + '-meta', JSON.stringify({ at: pk.at, club: pk.club, lab: pk.lab })); } catch (e) { /* pas de stockage local ici */ }
+    try { localStorage.setItem('footscout-' + nom + '-partie', JSON.stringify(pk)); localStorage.setItem('footscout-' + nom + '-meta', JSON.stringify({ at: pk.at, club: pk.club, lab: pk.lab, carr: pk.carr || 0 })); } catch (e) { /* pas de stockage local ici */ }
     stat(nom, pk);
     const f = file[nom] || (file[nom] = { en: null, suiv: null });
     f.suiv = pk;
@@ -6615,14 +6615,14 @@ const FS_SAVE = (() => {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i), r = /^footscout-(.+)-partie$/.exec(k || ''); if (!r || !roleDe(r[1])) continue;
         let m = null; try { m = JSON.parse(localStorage.getItem('footscout-' + r[1] + '-meta')); } catch (e) { m = null; }
-        if (m) vu.set(r[1], { nom: r[1], role: roleDe(r[1]), at: m.at, club: m.club, lab: m.lab });
+        if (m) vu.set(r[1], { nom: r[1], role: roleDe(r[1]), at: m.at, club: m.club, lab: m.lab, carr: m.carr || 0 });
       }
     } catch (e) { /* pas de stockage local */ }
     return [...vu.values()].sort((a, b) => b.at - a.at);
   }
   async function liste() {
     const vu = new Map();
-    const ajoute = (nom, m) => { if (!m || !roleDe(nom)) return; const x = vu.get(nom); if (!x || m.at > x.at) vu.set(nom, { nom, role: roleDe(nom), at: m.at, club: m.club, lab: m.lab }); };
+    const ajoute = (nom, m) => { if (!m || !roleDe(nom)) return; const x = vu.get(nom); if (!x || m.at > x.at) vu.set(nom, { nom, role: roleDe(nom), at: m.at, club: m.club, lab: m.lab, carr: m.carr || (x && x.carr) || 0 }); };
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i), r = /^footscout-(.+)-partie$/.exec(k || ''); if (!r || !roleDe(r[1])) continue;
@@ -6711,7 +6711,7 @@ function sauver() {
   if (!G || QUEUE.length || G.phase === 'debut') return;
   let s; try { s = packG(); } catch (e) { console.warn('sauvegarde impossible', e); return; }
   const st = STEPS[G.step];
-  FS_SAVE.sauver('ds', { s, club: G.club.nom, lab: `${(G.saison || 1) > 1 ? anneeDS() + ' · ' : ''}${G.phase === 'fin' ? tt('ds.sauver_lab.bilan_saison') : `${st.lab} · ${rang()}e`}` });
+  FS_SAVE.sauver('ds', { s, club: G.club.nom, carr: G.carriere ? 1 : 0, lab: `${(G.saison || 1) > 1 ? anneeDS() + ' · ' : ''}${G.phase === 'fin' ? tt('ds.sauver_lab.bilan_saison') : `${st.lab} · ${rang()}e`}` });
 }
 const lireSauvegarde = () => FS_SAVE.lire('ds');
 const effacerSauvegarde = () => FS_SAVE.effacer('ds');
@@ -7503,8 +7503,12 @@ function offres(C, garde, retour) {
   document.querySelectorAll('[data-of]').forEach(b => b.onclick = () => {
     const o = O[+b.dataset.of];
     if (o.reste && o.continuer) { o.continuer(); return; }
-    C.poste = { role: o.role, nom: o.nom }; ecrireJ(CARR_K, C);
-    if (window.FS_SAVE && window.FS_SAVE.nouveau) window.FS_SAVE.nouveau(o.role);
+    // une carrière = UNE sauvegarde : le nouveau poste remplace l'ancienne partie (même après un changement de club ou de métier)
+    const ancien = C.slot;
+    C.poste = { role: o.role, nom: o.nom };
+    if (window.FS_SAVE && window.FS_SAVE.nouveau) C.slot = window.FS_SAVE.nouveau(o.role);
+    ecrireJ(CARR_K, C);
+    if (ancien && ancien !== C.slot && window.FS_SAVE.effacer) window.FS_SAVE.effacer(ancien);
     (o.role === 'ds' ? window.FS_DS_CLUB : window.FS_SCOUT_CLUB)(o.nom, { carriere: true });
   });
 }
@@ -7542,6 +7546,19 @@ function boutique(retour, role) {
 window.FS_CARR = { carr, finSaison, offres, boutique, btq, bonusBudget: () => (btq().budget ? 1.15 : 1) };
 // « Mon compte / Mes sauvegardes » : toutes les carrières en cours (plusieurs par métier), à reprendre d'un toucher ; un seul bouton « Nouvelle partie »
 let CHOIX_T = 0;
+// 10/12 : une carrière ne garde qu'une sauvegarde ; les doublons laissés par un changement de club (APK n°16) sont fusionnés
+function unique(L) {
+  const C = window.FS_CARR && window.FS_CARR.carr();
+  if (!C || !C.poste) return L;
+  const clubs = new Set([...(C.hist || []).map(x => x.club), C.poste.nom]);
+  const cand = L.filter(x => x.carr || clubs.has(x.club));
+  if (cand.length < 2) { if (cand.length && !C.slot) { C.slot = cand[0].nom; ecrireJ(CARR_K, C); } return L; }
+  const garde = cand.find(x => x.nom === C.slot) || cand[0]; // la plus récente (liste triée)
+  if (C.slot !== garde.nom) { C.slot = garde.nom; ecrireJ(CARR_K, C); }
+  const trop = cand.filter(x => x !== garde);
+  trop.forEach(x => window.FS_SAVE.effacer(x.nom));
+  return L.filter(x => !trop.includes(x));
+}
 function choix() {
   if (!window.FS_SAVE) return choixRole(false);
   const tok = ++CHOIX_T, ici = () => tok === CHOIX_T && $('main').querySelector('.choixk');
@@ -7557,6 +7574,7 @@ function choix() {
     montrer(L, e);
   });
   function montrer(L, e) {
+    L = unique(L);
     const parts = L.map(pk => ({ n: pk.nom, r: pk.role, m: METIER[pk.role], pk }));
     document.body.classList.remove('ds'); $('phone').classList.add('nonav'); $('nav').hidden = true; $('ov').innerHTML = '';
     $('top').innerHTML = `<span class="cmmini">${LOGO('')}</span>`;

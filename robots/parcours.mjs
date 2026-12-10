@@ -127,6 +127,39 @@ async function carriere() {
   }
 }
 
+/* ---------- 2b. carrière : UNE seule sauvegarde, même après changement de club ou de métier ---------- */
+async function carriereUneSauvegarde() {
+  const P = 'carrière · une seule sauvegarde';
+  const { ctx, page, erreurs } = await nouvellePage(23);
+  const nb = () => page.evaluate(() => Object.keys(localStorage).filter(k => /^footscout-(scout|ds)(-[a-z0-9]+)?-partie$/.test(k)).length);
+  // départ par l'écran des offres, comme un joueur
+  await page.evaluate(() => { const C = { nom: 'Robot', nat: 'fr', ph: 'staff-1', pays: 'fr', rep: 40, hist: [] }; localStorage.setItem('cm-carriere', JSON.stringify(C)); window.FS_CARR.offres(C, null, null); });
+  await page.waitForTimeout(100); await page.click('[data-of]'); await page.waitForTimeout(150);
+  for (let saison = 1; saison <= 3; saison++) {
+    for (let i = 0; i < 25; i++) { await page.evaluate(unPas); await page.waitForTimeout(20); }
+    await page.evaluate(() => { const ds = document.body.classList.contains('ds'); if (ds) window.FS_DS_DBG && window.FS_DS_DBG.hub && window.FS_DS_DBG.hub(); else window.FS_SCOUT_DBG.ecran('aujourdhui'); });
+    await page.waitForTimeout(250);
+    const n = await nb();
+    if (n !== 1) { pb(P, `saison ${saison} : ${n} sauvegardes pour la même carrière`); break; }
+    // fin de saison : une offre d'un autre club (en alternant recruteur / DS)
+    await page.evaluate(() => { const C = JSON.parse(localStorage.getItem('cm-carriere')); window.FS_CARR.finSaison({ role: C.poste.role, club: C.poste.nom, div: '', lg: null, rep: 50, bilan: 'robot', continuer: null }); });
+    await page.waitForTimeout(100);
+    const choisi = await page.evaluate(s => { const b = [...document.querySelectorAll('[data-of]')]; const x = b[s % b.length]; if (!x) return false; x.click(); return true; }, saison);
+    if (!choisi) { pb(P, 'pas d\'offre en fin de saison'); break; }
+    await page.waitForTimeout(150);
+  }
+  if (!problemes.some(p => p.parcours === P)) ok(P, '3 changements de club/métier, toujours 1 sauvegarde');
+  // les doublons d'avant la correction sont fusionnés à l'accueil
+  await page.evaluate(() => { const C = JSON.parse(localStorage.getItem('cm-carriere')), m = (club, at) => JSON.stringify({ at, club, lab: 'x' });
+    localStorage.setItem('footscout-scout-ancien1-partie', JSON.stringify({ s: '{}', at: 1, club: C.hist[0].club })); localStorage.setItem('footscout-scout-ancien1-meta', m(C.hist[0].club, 1)); });
+  await page.reload(); await page.waitForTimeout(300);
+  const r = await page.evaluate(() => ({ cartes: document.querySelectorAll('[data-rep]').length, cles: Object.keys(localStorage).filter(k => /^footscout-(scout|ds)(-[a-z0-9]+)?-partie$/.test(k)).length }));
+  if (r.cartes !== 1 || r.cles !== 1) pb(P, `doublon d'une ancienne version non fusionné (${r.cartes} carte(s) à l'accueil, ${r.cles} sauvegarde(s))`);
+  else ok(P, 'doublon d\'une ancienne version fusionné à l\'accueil');
+  for (const e of erreurs) pb(P, 'erreur : ' + e);
+  await ctx.close();
+}
+
 /* ---------- 3. sauvegarde : relancer le jeu ---------- */
 async function sauvegarde() {
   for (const role of ['scout', 'ds']) {
@@ -244,7 +277,7 @@ async function bureauDS() {
 }
 
 const t0 = Date.now();
-for (const f of [saisonScout, carriere, sauvegarde, boutique, suivisRumeurs, bureauDS]) {
+for (const f of [saisonScout, carriere, carriereUneSauvegarde, sauvegarde, boutique, suivisRumeurs, bureauDS]) {
   try { await f(); } catch (e) { pb(f.name, 'le parcours a planté : ' + String(e.message || e).split('\n')[0]); }
 }
 await browser.close();
