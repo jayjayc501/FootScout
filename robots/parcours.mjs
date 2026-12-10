@@ -271,7 +271,8 @@ async function suivisRumeurs() {
   const P = 'suivis et rumeurs · recruteur';
   const { ctx, page, erreurs } = await nouvellePage(51);
   await debutScout(page);
-  await avancerJusqua(page, P, () => !!document.querySelector('.ajd') && window.FS_SCOUT_DBG.G.dossiers.length > 0, 120, '(Aujourd\'hui)');
+  // il faut au moins un joueur connu qui n'est pas déjà dans une recherche (selon le tirage, il en faut parfois quelques jours)
+  if (!await avancerJusqua(page, P, () => { const D0 = window.FS_SCOUT_DBG; if (!document.querySelector('.ajd') || !D0.G.dossiers.length) return false; const pris = new Set(D0.G.dossiers.flatMap(D => D.actifs)); return Object.keys(D0.ALLP).some(x => !pris.has(+x) && D0.ALLP[x].poste); }, 200, '(Aujourd\'hui, un joueur libre à suivre)')) { await ctx.close(); return; }
   const r = await page.evaluate(async () => {
     const D0 = window.FS_SCOUT_DBG, sl = ms => new Promise(ok => setTimeout(ok, ms));
     const pris = new Set(D0.G.dossiers.flatMap(D => D.actifs)), u = +Object.keys(D0.ALLP).find(x => !pris.has(+x) && D0.ALLP[x].poste);
