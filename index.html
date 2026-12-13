@@ -924,12 +924,12 @@ button.supl{display:block;width:100%;text-align:left;font:inherit;color:inherit;
 .cpg{display:grid;grid-template-columns:repeat(var(--n),minmax(150px,1fr));gap:8px;min-width:100%}
 .cpc{display:flex;flex-direction:column;gap:0;border-radius:18px;padding:8px;background:var(--v3bg) padding-box,var(--v3bd) border-box;border:1.5px solid transparent}
 .cpt0{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:inherit;font:inherit;padding:0 0 6px;cursor:pointer;border-bottom:1px solid rgba(163,247,201,.18)}
-.ava.cpp{width:76px;height:88px;border-radius:14px;display:grid;place-items:center;font-size:22px}.ava.cpp img.ph{object-position:50% 14%;transform:scale(1.1)}
+.ava.cpp{width:64px;height:74px;border-radius:14px;display:grid;place-items:center;font-size:22px}.ava.cpp img.ph{object-position:50% 14%;transform:scale(1.1)}
 .cpt0 b{font:700 17px var(--cm-ttl);white-space:nowrap}.cpf{font-size:13px;color:var(--soft)}
-.cpr{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-bottom:1px solid rgba(163,247,201,.12);text-align:center;min-height:40px;justify-content:center}
+.cpr{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0;border-bottom:1px solid rgba(163,247,201,.12);text-align:center;min-height:34px;justify-content:center}
 .cpl{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#8fb8aa}.cpv{font:700 14.5px var(--cm-ttl)}.cps{font-size:12.5px;color:var(--soft);line-height:1.25}
 .cpr .stmm{flex-wrap:wrap;justify-content:center;gap:2px 4px}.cpr .prix{font:700 14px var(--cm-ttl)}
-.btn.cpb{margin-top:8px;min-height:42px;font-size:15px;padding:4px 6px}
+.btn.cpb{margin:8px 0 4px;min-height:42px;font-size:15px;padding:4px 6px}
 
 /* supervision : division à côté de l'écusson, type de match dans le bloc score, diamant */
 .supc .supd{display:block;font-size:12.5px;color:var(--soft);white-space:nowrap}
@@ -3363,13 +3363,14 @@ const VUES = {
       const px = FS_COM.carteJoueur.scout.prix(J);
       return `<div class="cpc">
         <button class="cpt0" data-fiche="${u}" type="button"><span class="ava cpp">${FS_COM.iniJ(J)}${FS_IMG(J)}</span><b>${FS_COM.nomCourt(J)}</b><span class="cpf">${FS_COM.drapeau(J.nk)} ${tt('commun.carte.age', { age: J.age })}</span></button>
+        <!-- 13/12 : bouton en haut de la colonne, toujours visible sans défiler -->
+        <button class="btn ${r && r.ecrit ? 'sec' : ''} cpb" data-ecr="${u}" type="button">${r && r.ecrit ? tt('scout.compare.revoir_rapport') : tt('scout.VUES.ecrire_rapport')}</button>
         <div class="cpr"><span class="cpl">${tt('scout.fiche.niveau_actuel')}</span>${nf ? FS_COM.etoiles(nf[0], nf[1], { taille: 'p', deux: 1 }) : FS_COM.etoiles(null, null, { inconnu: 1, taille: 'p' })}</div>
         <div class="cpr"><span class="cpl">${tt('scout.compare.potentiel_max')}</span>${nf && g ? FS_COM.etoiles(nf[1] + g, null, { taille: 'p' }) : '<span class="muted">–</span>'}</div>
         <div class="cpr"><span class="cpl">${tt('scout.compare.prix')}</span><span class="prix ${px.cls}">${mv(J.val)}</span></div>
         <div class="cpr"><span class="cpl">${tt('scout.compare.profil')}</span><b class="cpv">${esc(J.dataProf || '–')}</b></div>
-        <div class="cpr"><span class="cpl">${tt('scout.compare.club')}</span><b class="cpv">${esc(FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(J.club) : J.club)}</b><span class="cps">${esc(LIGUES[J.lg] ? LIGUES[J.lg].nom : '')}</span></div>
-        <div class="cpr"><span class="cpl">${tt('scout.compare.suivi')}</span><span class="cps">${tt('scout.cand.supervisions', { n: (lire(D, u) || { vus: [] }).vus.length })}<br>${tt('scout.cand.entretiens', { n: (lire(D, u) || { entretiens: [] }).entretiens.length })}</span></div>
-        <button class="btn ${r && r.ecrit ? 'sec' : ''} cpb" data-ecr="${u}" type="button">${r && r.ecrit ? tt('scout.compare.revoir_rapport') : tt('scout.VUES.ecrire_rapport')}</button>
+        <div class="cpr"><span class="cpl">${tt('scout.compare.club')}</span><span class="cps"><b class="cpv">${esc(FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(J.club) : J.club)}</b>${LIGUES[J.lg] ? ' · ' + esc(LIGUES[J.lg].nom) : ''}</span></div>
+        <div class="cpr"><span class="cpl">${tt('scout.compare.suivi')}</span><span class="cps">${tt('scout.cand.supervisions', { n: (lire(D, u) || { vus: [] }).vus.length })} · ${tt('scout.cand.entretiens', { n: (lire(D, u) || { entretiens: [] }).entretiens.length })}</span></div>
       </div>`;
     };
     $('main').innerHTML = `${besoin(D)}<div class="cpw"><div class="cpg" style="--n:${A.length}">${A.map(col).join('')}</div></div>`;
