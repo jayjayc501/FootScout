@@ -3417,6 +3417,8 @@ window.FS_TEXTES.fr = {
  "scout.SECRETS_txt.c_president@formateur": "« Entre nous : le président veut des liquidités. Même nos jeunes sont à vendre. »",
  "scout.SECRETS_txt.c_president@kine": "« Entre nous : le président veut des liquidités. On l'entend dans les couloirs. »",
  "scout.SECRETS_txt.c_president@coequipier": "« Entre nous : le président veut des liquidités. Tout le vestiaire le sait. »",
+ "scout.urg.interesse": "⚠ {club} s'y intéresse",
+ "scout.urg.entretien": "Entretien d'urgence",
  "ent.vocal": "Message vocal de {nom}",
  "scout.SECRETS_info.atout_agent_penche_pour": "Atout : l'agent penche pour {{nous}}.",
  "scout.SECRETS_info.atout_besoin_argent": "Atout : {{club}} a besoin d'argent.",
