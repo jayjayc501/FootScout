@@ -1677,17 +1677,25 @@ function calendrier(lg) {
 function matchDe(J, d) {
   const s = sem(d), jd = d % 7;
   if (TREVES.includes(s) || d >= FIN) return null;
-  const L = LIGUES[J.lg];
+  const L = LIGUES[J.lg], mk = (dom, ext, adv, jour, comp, gros) => jour !== jd ? null : { id: d, d, dom, ext, adv, comp, gros, cout: DIST[J.dist][1], lieu: DIST[J.dist][0], jours: 1 };
+  let joue = false;
   for (const t of calendrier(J.lg)) {
     if (t.s !== s) continue;
     const x = t.m[J.club]; if (!x) continue;
+    joue = true;
     const dom = x.dom ? J.club : x.adv, ext = x.dom ? x.adv : J.club, h = hs(dom + ext + s);
     const jour = t.jour != null ? t.jour : h % 2 ? 5 : 6; // samedi ou dimanche, le même pour les deux clubs
-    if (jour !== jd) continue;
-    const comp = s <= 3 ? 'match amical' : tt('scout.matchDe_comp.journee', { nom: L.nom, j: t.j, x: t.sem ? ` ${tt('scout.matchDe_comp.semaine')}` : '' });
-    return { id: d, d, dom, ext, adv: x.adv, comp, gros: s > 3 && (h >>> 9) % 7 === 0, cout: DIST[J.dist][1], lieu: DIST[J.dist][0], jours: 1 };
+    const m = mk(dom, ext, x.adv, jour, s <= 3 ? 'match amical' : tt('scout.matchDe_comp.journee', { nom: L.nom, j: t.j, x: t.sem ? ` ${tt('scout.matchDe_comp.semaine')}` : '' }), s > 3 && (h >>> 9) % 7 === 0);
+    if (m) return m;
   }
-  return null;
+  if (joue) return null;
+  // 13/12 : pas de match officiel cette semaine (club au repos, ou absent du calendrier après une montée/un transfert).
+  // Règle de Jérome : une semaine sans match de temps en temps, jamais deux de suite → sinon un match amical.
+  const officiel = x => x >= 1 && !TREVES.includes(x) && calendrier(J.lg).some(t => t.s === x && t.m[J.club]);
+  if (s > 3 && officiel(s - 1) && officiel(s + 1)) return null;
+  const autres = L.clubs.filter(c => c !== J.club); if (!autres.length) return null;
+  const h = hs(J.club + s), adv = autres[h % autres.length], dom = h % 3 ? J.club : adv;
+  return mk(dom, dom === J.club ? adv : J.club, adv, (h >>> 4) % 2 ? 5 : 6, 'match amical', false);
 }
 
 /* ---------- les demandes du club : beaucoup au mercato, peu mais longues en saison ---------- */
@@ -2940,7 +2948,7 @@ function reprendreScout(pk) {
     CARRIERE.length = 0; CARRIERE.push(...d.CARRIERE);
     G = d.G; S = d.S; UID = Math.max(UID, x.uid); seed = x.seed || seed; M = null;
     if (G.club && G.club.bl) BLASON[G.club.id] = G.club.bl;
-    if (G.mondeS) { G.monde = JSON.parse(G.mondeS); delete G.mondeS; if (window.FS_MONDE) for (const k in LIGUES) if (FS_MONDE.LIGUES[k]) LIGUES[k].clubs = FS_MONDE.clubsDe(G.monde, k).filter(c => !c.B).map(c => c.nom); }
+    if (G.mondeS) { G.monde = JSON.parse(G.mondeS); delete G.mondeS; if (window.FS_MONDE) for (const k in LIGUES) if (FS_MONDE.LIGUES[k]) LIGUES[k].clubs = FS_MONDE.clubsDe(G.monde, k).filter(c => !c.B).map(c => c.nom); for (const k in CAL) delete CAL[k]; }
     ecran(POSE.includes(x.ecr) && x.ecr !== 'bureau' ? x.ecr : 'aujourdhui');
     return true;
   } catch (e) { console.warn('reprise impossible', e); return false; }
@@ -3837,11 +3845,12 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
   bilan() {
     const rendus = G.dossiers.filter(D => D.statut === 'rendu'), C = G.conf, Rp = G.rep;
     const justes = rendus.filter(D => D.verdict && D.verdict.L[0][1] > 0).length;
-    const offres = Rp >= 70 ? tt('scout.VUES_offres.grands_clubs_appellent') : Rp >= 45 ? tt('scout.VUES_offres.clubs_niveau_dessus_te') : Rp >= 25 ? tt('scout.VUES_offres.clubs_meme_niveau_te') : tt('scout.VUES_offres.encore_offre_faut_25');
+    // 13/12 : joueurs réellement signés par le club sur mes rapports (G.sig = signalements, pas des signatures)
+    const signes = rendus.filter(D => D.signe === 'nous').length;
     const poste = C >= 75 && Rp >= 30 ? tt('scout.VUES_poste.club_te_propose_poste') : C < 35 ? tt('scout.VUES_poste.club_renouvelle_contrat') : C >= 65 ? tt('scout.VUES_poste.club_augmente_budget_25') : tt('scout.VUES_poste.club_te_garde_saison');
-    if (!G.carr) { G.carr = 1; CARRIERE.unshift({ club: G.club.nom, conf: C, rep: Rp, n: rendus.length, justes, poste, offres }); }
+    if (!G.carr) { G.carr = 1; CARRIERE.unshift({ club: G.club.nom, conf: C, rep: Rp, n: rendus.length, justes, poste }); }
     $('main').innerHTML = `${FS_COM.bilanHaut(G.saison, [['rapport', rendus.length, tt('scout.VUES_innerHTML.rapports')], ['pouceHaut', justes, tt('scout.VUES_innerHTML.justes')], ['poignee', `${C} %`, tt('scout.VUES_innerHTML.confiance')]])}
-    ${FS_COM.faits([[C >= 35, esc(poste)], [Rp >= 25 ? 'et' : false, esc(offres)], [C >= G.c0, tt('scout.VUES_innerHTML.confiance_club_2', { c0: G.c0, C })], [G.sig.length ? true : false, tt('scout.VUES_innerHTML.sur_rapports', { plur: tt('scout.VUES_innerHTML.texte_7', { sig: G.sig.length }), sig: G.sig.length })]])}
+    ${FS_COM.faits([[C >= 35, esc(poste)], [C >= G.c0, tt('scout.VUES_innerHTML.confiance_club_2', { c0: G.c0, C })], [signes > 0, tt('scout.VUES_innerHTML.sur_rapports', { plur: tt('scout.VUES_innerHTML.texte_7', { sig: signes }), sig: signes })]])}
     ${(() => { const sc = D => (D.six ? D.six.tot : 0) + (D.verdict ? D.verdict.tot : 0), T = rendus.slice().sort((a, b) => sc(b) - sc(a));
       const carte = D => FS_COM.carteJoueur(D.k, { attrs: `data-ver="${rendus.indexOf(D)}"`, chev: 1, est: D.verdict ? [D.verdict.v, D.verdict.v] : null, droite: dl(sc(D)), profil: null });
       const bons = T.filter(D => sc(D) >= 0).slice(0, 3), mauvais = T.filter(D => sc(D) < 0).reverse().slice(0, 3);
@@ -4227,7 +4236,7 @@ function ficheClassement(lg0) {
 function mondeFinScout() {
   if (!G.monde || G.mondeBilan) return G.mondeBilan || null;
   G.mondeBilan = FM().finSaison(G.monde);
-  for (const k in LIGUES) if (FM().LIGUES[k]) LIGUES[k].clubs = FM().clubsDe(G.monde, k).filter(c => !c.B).map(c => c.nom);
+  for (const k in LIGUES) if (FM().LIGUES[k]) LIGUES[k].clubs = FM().clubsDe(G.monde, k).filter(c => !c.B).map(c => c.nom); for (const k in CAL) delete CAL[k];
   return G.mondeBilan;
 }
 function blocMondeScout() {
