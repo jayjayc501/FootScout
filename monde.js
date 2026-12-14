@@ -148,16 +148,67 @@
     LP3B: { nom: 'Liga 3 · série B', pays: 'pt', niv: 55, haut: 'LP2', desc: 2, nats: ['pt', 'pt', 'pt', 'br', 'br'], clubs: [
       ['CF Os Belenenses', 0], ['UD Oliveirense', 0], ['Atlético CP', 0], ['Caldas SC', 0], ['CD Mafra', 0], ['Louletano DC', 0], ['Lusitano GC', 0], ['SC Covilhã', 0],
       ['União de Santarém', 0], ['Vitória de Sernache', 0]],
-      reservoir: ['Benfica Castelo Branco', 'SU Sintrense', 'Real SC', 'Oriental Lisboa'] }
+      reservoir: ['Benfica Castelo Branco', 'SU Sintrense', 'Real SC', 'Oriental Lisboa'] },
+    // Brésil (saison sur l'année civile en vrai ; ici calée sur le calendrier du jeu)
+    BR: { nom: 'Brasileirão', pays: 'br', niv: 74, bas: 'BR2', desc: 4, nats: ['br', 'br', 'br', 'br', 'br', 'ar'], clubs: [
+      ['Flamengo', 220], ['Palmeiras', 190], ['Corinthians', 120], ['São Paulo', 110], ['Atlético Mineiro', 100], ['Botafogo', 90], ['Cruzeiro', 75],
+      ['Fluminense', 70], ['Grêmio', 70], ['Internacional', 70], ['Bahia', 60], ['Vasco da Gama', 60], ['Santos', 55], ['Red Bull Bragantino', 50],
+      ['Athletico Paranaense', 50], ['Coritiba', 30], ['Vitória', 30], ['Mirassol', 20], ['Remo', 18], ['Chapecoense', 15]] },
+    BR2: { nom: 'Série B', pays: 'br', niv: 65, haut: 'BR', bas: 'BR3', desc: 4, nats: ['br', 'br', 'br', 'br', 'br', 'ar'], clubs: [
+      ['Fortaleza', 35], ['Ceará', 25], ['Sport Recife', 25], ['Juventude', 18], ['Goiás', 10], ['América Mineiro', 9], ['Criciúma', 9], ['Cuiabá', 8],
+      ['Atlético Goianiense', 8], ['Avaí', 7], ['Novorizontino', 6], ['CRB', 6], ['Ponte Preta', 6], ['Operário Ferroviário', 5], ['Vila Nova', 5],
+      ['Náutico', 5], ['Londrina', 4], ['Athletic Club (MG)', 4], ['Botafogo-SP', 4], ['São Bernardo', 3]] },
+    BR3: { nom: 'Série C', pays: 'br', niv: 58, haut: 'BR2', desc: 2, nats: ['br', 'br', 'br', 'br', 'br'], clubs: [
+      ['Paysandu', 0], ['Guarani', 0], ['Santa Cruz', 0], ['Figueirense', 0], ['Amazonas', 0], ['Volta Redonda', 0], ['Ferroviária', 0], ['Ituano', 0],
+      ['Botafogo-PB', 0], ['Caxias', 0], ['Brusque', 0], ['Ypiranga-RS', 0], ['Confiança', 0], ['Maringá', 0], ['Floresta', 0], ['Anápolis', 0],
+      ['Itabaiana', 0], ['Inter de Limeira', 0], ['Maranhão', 0], ['Barra-SC', 0]],
+      reservoir: ['ABC', 'Sampaio Corrêa', 'Treze', 'América-RN', 'Tombense', 'São José-RS', 'Manaus', 'CSA'] },
+    // Argentine : Liga Profesional (30 clubs), Primera Nacional en deux zones, Primera B Metropolitana (reconstituée)
+    AR: { nom: 'Liga Profesional', pays: 'ar', niv: 71, bas: ['AR2A', 'AR2B'], desc: 2, nats: ['ar', 'ar', 'ar', 'ar', 'ar', 'br'], clubs: [
+      ['River Plate', 90], ['Boca Juniors', 85], ['Racing Club', 35], ['Independiente', 30], ['San Lorenzo', 22], ['Estudiantes de La Plata', 22],
+      ['Vélez Sarsfield', 20], ['Talleres de Córdoba', 20], ['Rosario Central', 18], ["Newell's Old Boys", 15], ['Lanús', 15], ['Huracán', 12],
+      ['Argentinos Juniors', 12], ['Belgrano', 12], ['Defensa y Justicia', 10], ['Gimnasia y Esgrima La Plata', 10], ['Tigre', 9], ['Banfield', 9],
+      ['Unión de Santa Fe', 8], ['Platense', 8], ['Instituto', 8], ['Independiente Rivadavia', 7], ['Atlético Tucumán', 7], ['Barracas Central', 6],
+      ['Central Córdoba', 6], ['Sarmiento', 6], ['Aldosivi', 6], ['Deportivo Riestra', 5], ['Gimnasia de Mendoza', 5], ['Estudiantes de Río Cuarto', 5]] },
+    AR2A: { nom: 'Primera Nacional · zona A', pays: 'ar', niv: 61, haut: 'AR', bas: 'AR3', desc: 2, nats: ['ar', 'ar', 'ar', 'ar', 'br'], clubs: [
+      ['Godoy Cruz', 0], ['Colón', 0], ['Ferro Carril Oeste', 0], ['All Boys', 0], ['Estudiantes de Buenos Aires', 0], ['Almirante Brown', 0],
+      ['Los Andes', 0], ['Deportivo Morón', 0], ['Chaco For Ever', 0], ['Deportivo Madryn', 0], ['Racing de Córdoba', 0], ['Mitre', 0],
+      ['Ciudad de Bolívar', 0], ['Central Norte', 0], ['San Telmo', 0], ['San Miguel', 0], ['Defensores de Belgrano', 0], ['Acassuso', 0]] },
+    AR2B: { nom: 'Primera Nacional · zona B', pays: 'ar', niv: 61, haut: 'AR', desc: 2, nats: ['ar', 'ar', 'ar', 'ar', 'br'], clubs: [
+      ['San Martín de San Juan', 0], ['San Martín de Tucumán', 0], ['Quilmes', 0], ['Chacarita Juniors', 0], ['Atlanta', 0], ['Nueva Chicago', 0],
+      ['Gimnasia de Jujuy', 0], ['Almagro', 0], ['Temperley', 0], ['Patronato', 0], ['Atlético de Rafaela', 0], ['Agropecuario', 0],
+      ['Güemes', 0], ['Gimnasia y Tiro', 0], ['Tristán Suárez', 0], ['Deportivo Maipú', 0], ['Colegiales', 0], ['Midland', 0]],
+      reservoir: ['Olimpo', 'Sportivo Belgrano', 'Crucero del Norte', 'Douglas Haig', 'Defensores de Pronunciamiento', 'Sarmiento de La Banda'] },
+    AR3: { nom: 'Primera B Metropolitana', pays: 'ar', niv: 54, haut: 'AR2A', desc: 2, nats: ['ar', 'ar', 'ar', 'ar'], clubs: [
+      ['Brown de Adrogué', 0], ['Talleres de Remedios de Escalada', 0], ['Villa Dálmine', 0], ['Flandria', 0], ['Deportivo Armenio', 0], ['Argentino de Quilmes', 0],
+      ['Comunicaciones', 0], ['Dock Sud', 0], ['Excursionistas', 0], ['Fénix', 0], ['J. J. Urquiza', 0], ['UAI Urquiza', 0], ['Sacachispas', 0],
+      ['Villa San Carlos', 0], ['Deportivo Merlo', 0], ['Real Pilar', 0], ['Liniers', 0], ['Ituzaingó', 0], ['Sportivo Italiano', 0], ['Argentino de Merlo', 0]],
+      reservoir: ['Laferrere', 'Cañuelas', 'Victoriano Arenas', 'Deportivo Español', 'Defensores Unidos', 'Leandro N. Alem'] },
+    // Japon : première saison d'août à mai (2026-27)
+    J1: { nom: 'J1 League', pays: 'jp', niv: 70, bas: 'J2', desc: 3, nats: ['jp', 'jp', 'jp', 'jp', 'jp', 'jp', 'br'], clubs: [
+      ['Urawa Red Diamonds', 60], ['Vissel Kobe', 50], ['Kawasaki Frontale', 45], ['Yokohama F. Marinos', 45], ['Kashima Antlers', 45], ['Sanfrecce Hiroshima', 40],
+      ['Nagoya Grampus', 40], ['Gamba Osaka', 40], ['FC Tokyo', 40], ['Cerezo Osaka', 35], ['Kashiwa Reysol', 35], ['FC Machida Zelvia', 35],
+      ['Kyoto Sanga', 25], ['Shimizu S-Pulse', 25], ['JEF United Chiba', 20], ['V-Varen Nagasaki', 20], ['Avispa Fukuoka', 20], ['Tokyo Verdy', 18],
+      ['Fagiano Okayama', 15], ['Mito HollyHock', 12]] },
+    J2: { nom: 'J2 League', pays: 'jp', niv: 63, haut: 'J1', bas: 'J3', desc: 3, nats: ['jp', 'jp', 'jp', 'jp', 'jp', 'br'], clubs: [
+      ['Hokkaido Consadole Sapporo', 20], ['Shonan Bellmare', 18], ['Albirex Niigata', 18], ['Júbilo Iwata', 18], ['Yokohama FC', 15], ['RB Omiya Ardija', 15],
+      ['Sagan Tosu', 15], ['Vegalta Sendai', 12], ['Oita Trinita', 10], ['Ventforet Kofu', 10], ['Montedio Yamagata', 10], ['Tokushima Vortis', 8],
+      ['Blaublitz Akita', 6], ['Kataller Toyama', 6], ['Iwaki FC', 6], ['FC Imabari', 6], ['Fujieda MYFC', 5], ['Tochigi City', 5],
+      ['Vanraure Hachinohe', 4], ['Tegevajaro Miyazaki', 4]] },
+    J3: { nom: 'J3 League', pays: 'jp', niv: 56, haut: 'J2', desc: 2, nats: ['jp', 'jp', 'jp', 'jp', 'jp'], clubs: [
+      ['Renofa Yamaguchi', 0], ['Roasso Kumamoto', 0], ['Ehime FC', 0], ['Matsumoto Yamaga', 0], ['Tochigi SC', 0], ['Thespa Gunma', 0], ['Kagoshima United', 0],
+      ['Giravanz Kitakyushu', 0], ['Zweigen Kanazawa', 0], ['FC Gifu', 0], ['FC Osaka', 0], ['Nara Club', 0], ['AC Nagano Parceiro', 0], ['SC Sagamihara', 0],
+      ['Fukushima United', 0], ['Azul Claro Numazu', 0], ['Gainare Tottori', 0], ['Kamatamare Sanuki', 0], ['FC Ryukyu', 0], ['Kochi United', 0]],
+      reservoir: ['Reilac Shiga', 'Honda FC', 'Veertien Mie', 'Iwate Grulla Morioka', 'Verspah Oita', 'Criacao Shinjuku', 'Briobecca Urayasu'] }
   };
   // revenus des divisions semi-pro : du plus gros au plus petit, entre deux bornes (ordre de grandeur)
-  const PALIERS = { PF1: [7, 1.5], PF2: [7, 1.5], SC1: [6, 1.5], SC2: [6, 1.5], SC3: [6, 1.5], NL3: [1.5, 0.4], BE3V: [1.2, 0.3], BE3F: [1.2, 0.3], LP3A: [3, 0.6], LP3B: [3, 0.6] };
+  const PALIERS = { PF1: [7, 1.5], PF2: [7, 1.5], SC1: [6, 1.5], SC2: [6, 1.5], SC3: [6, 1.5], NL3: [1.5, 0.4], BE3V: [1.2, 0.3], BE3F: [1.2, 0.4], LP3A: [3, 0.6], LP3B: [3, 0.6], BR3: [3, 0.6], AR2A: [4, 0.8], AR2B: [4, 0.8], AR3: [1.2, 0.3], J3: [5, 1.5] };
   for (const [k, [hi, lo]] of Object.entries(PALIERS)) { const cs = LIGUES[k].clubs, n = cs.length; cs.forEach((c, i) => { c[1] = Math.round((hi * Math.pow(lo / hi, i / Math.max(1, n - 1))) * 10) / 10; if (c[2] === 'B') c[1] = lo; }); }
   // les groupes d'une même division (Primera Federación, Serie C, Liga 3, Nationale 1) : les champions montent d'abord
   const groupes = L => L.bas ? [].concat(L.bas) : [];
-  const ORDRE = ['L1', 'L2', 'N', 'PL', 'E2', 'E3', 'LL', 'LL2', 'PF1', 'PF2', 'BL', 'BL2', 'BL3', 'SA', 'SB', 'SC1', 'SC2', 'SC3', 'LP', 'LP2', 'LP3A', 'LP3B', 'NL', 'NL2', 'NL3', 'BE', 'BE2', 'BE3V', 'BE3F'];
+  const ORDRE = ['L1', 'L2', 'N', 'PL', 'E2', 'E3', 'LL', 'LL2', 'PF1', 'PF2', 'BL', 'BL2', 'BL3', 'SA', 'SB', 'SC1', 'SC2', 'SC3', 'LP', 'LP2', 'LP3A', 'LP3B', 'NL', 'NL2', 'NL3', 'BE', 'BE2', 'BE3V', 'BE3F', 'BR', 'BR2', 'BR3', 'AR', 'AR2A', 'AR2B', 'AR3', 'J1', 'J2', 'J3'];
   // les pays, dans l'ordre du choix du club, et leurs divisions de haut en bas
-  const PAYS = [['fr', 'France'], ['en', 'Angleterre'], ['es', 'Espagne'], ['de', 'Allemagne'], ['it', 'Italie'], ['pt', 'Portugal'], ['nl', 'Pays-Bas'], ['be', 'Belgique']];
+  const PAYS = [['fr', 'France'], ['en', 'Angleterre'], ['es', 'Espagne'], ['de', 'Allemagne'], ['it', 'Italie'], ['pt', 'Portugal'], ['nl', 'Pays-Bas'], ['be', 'Belgique'], ['br', 'Brésil'], ['ar', 'Argentine'], ['jp', 'Japon']];
   const POSTES = ['G', 'G', 'DD', 'DD', 'DC', 'DC', 'DC', 'DG', 'DG', 'MC', 'MC', 'MC', 'MOC', 'MOC', 'AD', 'AD', 'AG', 'AG', 'BU', 'BU', 'MC', 'DC'];
   // un club qui gagne e fois plus que le club médian de sa division vaut 7 points de plus en première division (08/12 nuit : 3,8 écrasait les géants,
   // le PSG partait à ~1 étoile d'or). Pas de plafond par division : seul un plancher, et le maximum absolu de l'échelle (95 = 5 étoiles d'or).
@@ -220,6 +271,7 @@
       for (const nom of L.reservoir || []) { const rev = r1(medRev[lg] * (0.45 + alea(W) * 0.25)); W.clubs.push({ nom, lg: 'res-' + lg, rev, b: r1(tailleDe(rev, lg, 13, 18)), b0: r1(tailleDe(rev, lg, 13, 18)), f: r1(L.niv - 3.5 + gauss(W) * 1.5), t: 0 }); }
     }
     for (const lg of ORDRE) nouvelleSaisonLigue(W, lg);
+    coupesSaison(W, null); W.compl = 3;
     return W;
   }
 
@@ -257,7 +309,9 @@
   }
   // jouer toutes les divisions jusqu'à une part de la saison (0 à 1), sauf celle que le joueur joue lui-même
   function jouer(W, part, sauf) {
+    completer(W);
     for (const lg of ORDRE) { if (lg === sauf) continue; const S = W.saisons[lg], cible_ = Math.round(clamp(part, 0, 1) * S.nbJ); while (S.j < cible_) jouerJournee(W, lg); }
+    jouerCoupes(W, clamp(part, 0, 1) * FIN_J, { attendre: true });
     delete W.cache;
   }
   const trier = t => [...t].sort((a, b) => b.pts - a.pts || (b.bp - b.bc) - (a.bp - a.bc) || b.bp - a.bp || a.nom.localeCompare(b.nom));
@@ -272,6 +326,8 @@
   /* ---------- fin de saison : montées, descentes, argent, joueurs, marché ---------- */
   function finSaison(W, opts = {}) {
     jouer(W, 1, null);
+    jouerCoupes(W, 999, null); // ce qui reste (un match du joueur jamais joué) : le moteur du monde tranche
+
     const an = W.annee, bilan = { annee: an, lab: `${an}-${String((an + 1) % 100).padStart(2, '0')}`, champions: {}, montees: [], descentes: [], barrages: [], classements: {} };
     const tables = {};
     for (const lg of ORDRE) { tables[lg] = classement(W, lg); bilan.champions[lg] = tables[lg][0].nom; bilan.classements[lg] = tables[lg].map(x => [x.nom, x.pts, x.bp - x.bc]); }
@@ -321,8 +377,10 @@
     for (const c of W.clubs) if (c.E) c.f = force(c);
     if (opts.nous) { const c = club(W, opts.nous.nom); if (c && opts.nous.f) c.f = r1(opts.nous.f); }
     W.hist.push(bilan); if (W.hist.length > 30) W.hist.shift();
+    bilan.coupes = W.coupes.L.map(C => ({ id: C.id, nom: C.nom, v: C.v || null }));
     W.annee++;
     for (const lg of ORDRE) nouvelleSaisonLigue(W, lg);
+    coupesSaison(W, tables);
     delete W.cache;
     return bilan;
   }
@@ -395,6 +453,199 @@
     bilan.nbTransferts = lst.length; bilan.depenses = r1(lst.reduce((s, x) => s + x.prix, 0));
   }
 
+
+  /* ---------- 14/12 : le calendrier de chaque pays : fenêtres de mercato, coupes, quota d'étrangers ----------
+     Les jours comptent depuis le 1er juillet (jour 0) ; la saison du jeu finit le jour FIN_J (mi-mai).
+     Fenêtres réelles 2026-27 (a = premier jour fermé) : France et Allemagne ferment le 31 août, Angleterre, Espagne, Italie et Portugal le 1er septembre,
+     Pays-Bas le 2, Belgique le 8 ; l'hiver du 1er janvier au 2 février. Brésil : 20 juillet - 11 septembre puis 5 janvier - 27 mars.
+     Argentine : juillet, puis janvier-février. Japon (première saison août-mai) : juillet-août, puis janvier-mars. */
+  const FIN_J = 322;
+  const CAL = {
+    fr: { ete: [0, 62], hiver: [184, 217] }, de: { ete: [0, 62], hiver: [184, 217] },
+    en: { ete: [0, 63], hiver: [184, 217] }, es: { ete: [0, 63], hiver: [184, 217] }, it: { ete: [0, 63], hiver: [184, 217] }, pt: { ete: [0, 63], hiver: [184, 217] },
+    nl: { ete: [0, 64], hiver: [184, 217] }, be: { ete: [0, 70], hiver: [184, 217] },
+    br: { ete: [19, 73], hiver: [188, 270] }, ar: { ete: [0, 35], hiver: [184, 245] }, jp: { ete: [0, 56], hiver: [184, 262] }
+  };
+  // un jour du jeu → sa date (« 31 août ») ; MOIS_J = premier jour de chaque mois depuis juillet
+  const MOIS_J = [0, 31, 62, 92, 123, 153, 184, 215, 243, 274, 304, 335], MOIS_N = ['juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre', 'janvier', 'février', 'mars', 'avril', 'mai', 'juin'];
+  const dateJ = j => { let m = 0; while (m < 11 && MOIS_J[m + 1] <= j) m++; const d = j - MOIS_J[m] + 1; return `${d === 1 ? '1er' : d} ${MOIS_N[m]}`; };
+  // les deux fenêtres d'un pays, avec la date du dernier jour ouvert
+  const fenetres = pays => { const C = CAL[pays] || CAL.fr; return [{ k: 'ete', de: C.ete[0], a: C.ete[1], fin: dateJ(C.ete[1] - 1), debut: dateJ(C.ete[0]) }, { k: 'hiver', de: C.hiver[0], a: C.hiver[1], fin: dateJ(C.hiver[1] - 1), debut: dateJ(C.hiver[0]) }]; };
+  const ouvert = (pays, j) => fenetres(pays).find(f => j >= f.de && j < f.a) || null;
+
+  // coupes nationales, places en coupe continentale (championnat), quota d'étrangers ; type 'ue' = hors UE, 'etr' = non-nationaux
+  const PAYS_C = {
+    en: { cote: 5, coupe: 'FA Cup', zone: 'eu', c1: 4, c2: 2, c3: 1, quota: null }, es: { cote: 5, coupe: 'Copa del Rey', zone: 'eu', c1: 4, c2: 2, c3: 1, quota: 3, qt: 'ue' },
+    de: { cote: 4.5, coupe: 'DFB-Pokal', zone: 'eu', c1: 4, c2: 2, c3: 1, quota: null }, it: { cote: 4.5, coupe: 'Coppa Italia', zone: 'eu', c1: 4, c2: 2, c3: 1, quota: 3, qt: 'ue' },
+    fr: { cote: 4, coupe: 'Coupe de France', zone: 'eu', c1: 3, c2: 2, c3: 1, quota: 4, qt: 'ue' }, pt: { cote: 3.5, coupe: 'Taça de Portugal', zone: 'eu', c1: 2, c2: 2, c3: 1, quota: null },
+    nl: { cote: 3.5, coupe: 'KNVB Beker', zone: 'eu', c1: 2, c2: 1, c3: 1, quota: null }, be: { cote: 3, coupe: 'Coupe de Belgique', zone: 'eu', c1: 1, c2: 1, c3: 1, quota: null },
+    br: { cote: 3.5, coupe: 'Copa do Brasil', zone: 'sa', c1: 6, c2: 6, quota: 9, qt: 'etr' }, ar: { cote: 3, coupe: 'Copa Argentina', zone: 'sa', c1: 5, c2: 6, quota: 6, qt: 'etr' },
+    jp: { cote: 2.5, coupe: "Coupe de l'Empereur", zone: 'as', c1: 3, c2: 1, quota: 5, qt: 'etr' }
+  };
+  // UE ; en France, les pays de l'accord de Cotonou ne comptent pas dans le quota
+  const UE = ['fr', 'pt', 'it', 'es', 'nl', 'de', 'be'], COTONOU = ['sn', 'ci', 'gh'];
+  const etranger = (nat, pays) => { const P = PAYS_C[pays]; if (!P || !P.quota) return false; return P.qt === 'etr' ? nat !== pays : !UE.includes(nat) && !(pays === 'fr' && COTONOU.includes(nat)); };
+  const topDe = pays => ORDRE.find(k => LIGUES[k].pays === pays);
+  // les coupes continentales : chaque zone a ses compétitions (champ du pays : c1, c2, c3) ; des invités venus de pays qu'on ne simule pas
+  const CONT = {
+    C1: { nom: 'Ligue des champions', zone: 'eu', champ: 'c1', k: 3 }, C2: { nom: 'Ligue Europa', zone: 'eu', champ: 'c2', k: 1.6, coupe: true }, C3: { nom: 'Ligue Conférence', zone: 'eu', champ: 'c3', k: 1 },
+    LIB: { nom: 'Copa Libertadores', zone: 'sa', champ: 'c1', k: 2, inv: 5 }, SUD: { nom: 'Copa Sudamericana', zone: 'sa', champ: 'c2', k: 1, coupe: true, inv: 4 },
+    ACLE: { nom: 'Ligue des champions AFC', zone: 'as', champ: 'c1', k: 1.6, inv: 9 }, ACL2: { nom: 'Coupe AFC', zone: 'as', champ: 'c2', k: 0.8, coupe: true, inv: 7 }
+  };
+  const INVITES = {
+    sa: [['Peñarol', 68], ['Nacional', 67], ['Atlético Nacional', 67], ['Independiente del Valle', 68], ['LDU Quito', 67], ['Colo-Colo', 66], ['Universidad de Chile', 65], ['Olimpia', 65], ['Cerro Porteño', 65], ['Junior', 64], ['Universitario', 63], ['Bolívar', 62]],
+    as: [['Al-Hilal', 76], ['Al-Nassr', 75], ['Al-Ahli', 74], ['Al-Ittihad', 74], ['Al-Sadd', 70], ['Ulsan HD', 68], ['Jeonbuk Hyundai', 68], ['Shanghai Port', 67], ['Al-Wahda', 67], ['Pohang Steelers', 66], ['Shanghai Shenhua', 66], ['Buriram United', 64], ["Johor Darul Ta'zim", 64], ['Melbourne City', 63]]
+  };
+  // les dates : coupe nationale (de la finale vers le premier tour), phase de ligue continentale (8 journées), puis élimination directe
+  const JOURS_N = [315, 270, 232, 205, 120, 85, 70], JOURS_PH = [77, 92, 112, 126, 147, 161, 203, 211], JOURS_KO = [318, 301, 280, 252];
+  const NOM_TOUR = { 2: 'Finale', 4: 'Demi-finales', 8: 'Quarts de finale', 16: 'Huitièmes de finale', 32: '1/16 de finale', 64: '1/32 de finale', 128: '1/64 de finale' };
+  const forceDe = (W, nom) => { const c = club(W, nom); if (c) return c.f; const inv = Object.values(INVITES).flat().find(x => x[0] === nom); return inv ? inv[1] : 60; };
+  const lgDe = (W, nom) => { const c = club(W, nom); return c ? c.lg : null; };
+  // un match de coupe : sur un seul match, prolongation puis tirs au but si égalité
+  function matchCoupe(W, a, b, neutre) {
+    const fa = forceDe(W, a), fb = forceDe(W, b);
+    let [ga, gb] = match(W, fa - (neutre ? 1.2 : 0), fb); let tab = false;
+    if (ga === gb) { tab = true; if (alea(W) < 0.5 + (fa - fb) / 50) ga++; else gb++; }
+    return [ga, gb, tab];
+  }
+  // tirer au sort un tour : on mélange, l'équipe de la plus petite division reçoit
+  function tirage(W, noms) {
+    const t = noms.slice(); for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(alea(W) * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; }
+    const m = []; for (let i = 0; i + 1 < t.length; i += 2) { let a = t[i], b = t[i + 1]; const la = lgDe(W, a), lb = lgDe(W, b); if (la && lb && ORDRE.indexOf(lb) > ORDRE.indexOf(la)) [a, b] = [b, a]; m.push([a, b]); }
+    return m;
+  }
+  const p2 = n => { let p = 1; while (p * 2 <= n) p *= 2; return p; };
+  // la coupe nationale : tous les clubs du pays (sans les équipes réserves) ; tour préliminaire pour les plus petits si besoin
+  function coupeNat(W, pays) {
+    const P = PAYS_C[pays]; if (!P) return null;
+    const noms = ORDRE.filter(k => LIGUES[k].pays === pays).flatMap(k => clubsDe(W, k).filter(c => !c.B).sort((a, b) => b.f - a.f).map(c => c.nom)).slice(0, 128);
+    const N = noms.length, P2 = p2(N), tours = [];
+    let taille = P2; const prelim = N > P2 ? (N - P2) * 2 : 0;
+    if (prelim) tours.push({ nom: 'Tour préliminaire', n: prelim });
+    while (taille >= 2) { tours.push({ nom: NOM_TOUR[taille] || `1/${taille / 2} de finale`, n: taille }); taille /= 2; }
+    const jours = JOURS_N.slice(0, tours.length).reverse();
+    tours.forEach((t, i) => { t.j = jours[i]; });
+    const C = { id: 'N-' + pays, nom: P.coupe, type: 'nat', pays, tours, i: 0, attente: noms.slice(0, N - prelim), en: [] };
+    // premier tour tiré tout de suite
+    const premiers = prelim ? noms.slice(N - prelim) : noms; if (!prelim) C.attente = [];
+    tours[0].m = tirage(W, premiers).map(([a, b]) => ({ a, b }));
+    return C;
+  }
+  // une coupe continentale : phase de ligue (8 journées, un classement), puis les meilleurs en élimination directe
+  function coupeCont(W, id, qualifies) {
+    const D = CONT[id]; let noms = qualifies.slice();
+    const inv = (INVITES[D.zone] || []).filter(x => !noms.includes(x[0]));
+    for (let i = 0; i < (D.inv || 0) && inv.length; i++) noms.push(inv.splice(id === 'ACL2' || id === 'SUD' ? inv.length - 1 : 0, 1)[0][0]);
+    if (noms.length < 4) return null;
+    if (noms.length % 2) noms.push(inv.length ? inv.pop()[0] : noms[0]);
+    noms = [...new Set(noms)]; if (noms.length % 2) noms.pop();
+    const N = noms.length, K = N >= 20 ? 16 : N >= 12 ? 8 : 4, nj = Math.min(8, N - 1);
+    // 8 adversaires différents pour chacun : on reprend les tours d'un calendrier aller simple
+    const cal = calendrier(N).slice(0, nj).map(r => r.map(([a, b]) => ({ a: noms[a], b: noms[b] })));
+    const tours = [];
+    for (let i = 0; i < nj; i++) tours.push({ nom: `Phase de ligue · J${i + 1}`, j: JOURS_PH[i], m: cal[i], ph: true });
+    for (let t = K, i = 0; t >= 2; t /= 2, i++) tours.push({ nom: NOM_TOUR[t], j: JOURS_KO[JOURS_KO.length - 1 - Math.log2(K) + 1 + i] || 318, n: t });
+    tours.filter(t => !t.ph).forEach((t, i, a) => { t.j = JOURS_KO[a.length - 1 - i]; });
+    return { id, nom: D.nom, type: 'cont', zone: D.zone, k: D.k, tours, i: 0, K, table: noms.map(nom => ({ nom, pts: 0, j: 0, bp: 0, bc: 0 })), en: [] };
+  }
+  // qui va en coupe continentale : les premiers du championnat (et le vainqueur de la coupe en 2e compétition)
+  function qualifies(W, tables) {
+    const Q = {};
+    for (const id in CONT) Q[id] = [];
+    for (const [pays, P] of Object.entries(PAYS_C)) {
+      const top = topDe(pays), T = tables ? tables[top].map(x => x.nom) : LIGUES[top].clubs.map(c => c[0]);
+      const ids = Object.keys(CONT).filter(id => CONT[id].zone === P.zone);
+      let r = 0; const pris = new Set();
+      for (const id of ids) { const n = P[CONT[id].champ] || 0; for (let i = 0; i < n && r < T.length; i++, r++) { Q[id].push(T[r]); pris.add(T[r]); } }
+      const vc = W.palm && W.palm['N-' + pays] && W.palm['N-' + pays].length && tables ? W.palm['N-' + pays].slice(-1)[0].v : null, c2 = ids.find(id => CONT[id].coupe);
+      if (vc && c2 && !pris.has(vc) && club(W, vc)) Q[c2].push(vc);
+    }
+    return Q;
+  }
+  // les coupes de la saison qui commence
+  function coupesSaison(W, tables) {
+    const Q = qualifies(W, tables), L = [];
+    for (const pays of Object.keys(PAYS_C)) { const c = coupeNat(W, pays); if (c) L.push(c); }
+    for (const id in CONT) { const c = coupeCont(W, id, Q[id]); if (c) L.push(c); }
+    W.coupes = { an: W.annee, L };
+  }
+  // jouer un tour : les matchs du club du joueur (W.nous) passent par le jeu lui-même (o.joue), sinon le moteur du monde
+  function jouerTour(W, C, T, o) {
+    for (const m of T.m) {
+      if (m.ga != null) continue;
+      const nous = W.nous && (m.a === W.nous || m.b === W.nous);
+      const r = nous && o && o.joue ? o.joue(m, C, T) : nous && o && o.attendre ? null : matchCoupe(W, m.a, m.b, C.type === 'cont' && T.n === 2);
+      if (!r) return false;
+      [m.ga, m.gb, m.tab] = r;
+      if (T.ph) for (const [x, bp, bc] of [[m.a, m.ga, m.gb], [m.b, m.gb, m.ga]]) { const l = C.table.find(t => t.nom === x); l.j++; l.bp += bp; l.bc += bc; l.pts += bp > bc ? 3 : bp === bc ? 1 : 0; }
+    }
+    return true;
+  }
+  const vainqueurM = m => m.ga > m.gb ? m.a : m.b;
+  const tableTriee = C => [...C.table].sort((a, b) => b.pts - a.pts || (b.bp - b.bc) - (a.bp - a.bc) || b.bp - a.bp);
+  // préparer le tour suivant une fois le précédent fini (le tirage est connu dès ce moment)
+  function suivant(W, C) {
+    const T = C.tours[C.i];
+    C.i++;
+    if (C.i >= C.tours.length) { // finale jouée
+      const f = T.m[0], v = vainqueurM(f);
+      C.v = v; W.palm = W.palm || {}; (W.palm[C.id] = W.palm[C.id] || []).push({ an: `${W.annee}-${String((W.annee + 1) % 100).padStart(2, '0')}`, v, f: v === f.a ? f.b : f.a });
+      if (W.palm[C.id].length > 30) W.palm[C.id].shift();
+      const c = club(W, v); if (c) c.rev = r1(c.rev * (C.type === 'cont' ? 1 + 0.05 * C.k : 1.03));
+      return;
+    }
+    const N = C.tours[C.i];
+    if (N.ph) return;
+    let restants;
+    if (T.ph) restants = tableTriee(C).slice(0, C.K).map(x => x.nom);
+    else { restants = T.m.map(vainqueurM); if (C.attente && C.attente.length) { restants = C.attente.concat(restants); C.attente = []; } }
+    N.m = (T.ph ? (() => { const s = restants, m = []; for (let i = 0; i < s.length / 2; i++) m.push([s[i], s[s.length - 1 - i]]); return m; })() : tirage(W, restants)).map(([a, b]) => ({ a, b }));
+  }
+  // avancer toutes les coupes jusqu'au jour j ; o.joue(m, C, T) joue les matchs du club du joueur
+  function jouerCoupes(W, j, o) {
+    completer(W);
+    for (const C of W.coupes.L) {
+      while (C.i < C.tours.length && C.tours[C.i].j <= j && C.tours[C.i].m) {
+        const T = C.tours[C.i];
+        if (!jouerTour(W, C, T, o)) break;
+        suivant(W, C);
+      }
+    }
+  }
+  // où en est un club dans les coupes de la saison : en course, éliminé, prochain match
+  function parcours(W, nom) {
+    completer(W);
+    const out = [];
+    for (const C of W.coupes.L) {
+      const ms = C.tours.flatMap((T, i) => (T.m || []).filter(m => m.a === nom || m.b === nom).map(m => ({ T, i, m })));
+      const inscrit = ms.length || (C.attente || []).includes(nom) || (C.table || []).some(t => t.nom === nom);
+      if (!inscrit) continue;
+      const joues = ms.filter(x => x.m.ga != null), prochain = ms.find(x => x.m.ga == null);
+      const der = joues.slice(-1)[0], ph = C.tours[C.i] && C.tours[C.i].ph;
+      const elimine = !prochain && C.i < C.tours.length && !ph && !(C.attente || []).includes(nom) || (C.v && C.v !== nom) || (der && !der.T.ph && vainqueurM(der.m) !== nom);
+      out.push({ C, joues, prochain, elimine: !!elimine && C.v !== nom, gagne: C.v === nom });
+    }
+    return out;
+  }
+  // les matchs de coupe d'un club entre deux jours (pour le calendrier du recruteur et du DS)
+  const matchsCoupe = (W, nom, j0, j1) => { completer(W); return W.coupes.L.flatMap(C => C.tours.filter(T => T.j >= j0 && T.j < j1 && T.m).flatMap(T => T.m.filter(m => m.a === nom || m.b === nom).map(m => ({ C, T, m })))); };
+  // une sauvegarde d'avant : on ajoute les championnats manquants (Brésil, Argentine, Japon) et les coupes de la saison
+  function completer(W) {
+    if (W.compl === 3 && W.coupes) return W;
+    for (const lg of ORDRE) {
+      if (W.saisons[lg]) continue;
+      const L = LIGUES[lg];
+      L.clubs.forEach(([nom, rev, B], i) => { if (club(W, nom)) return; const c = { nom, lg, rev, b: r1(tailleDe(rev, lg, i + 1, L.clubs.length)), B: B === 'B' || undefined, t: 0 }; c.b0 = c.b; c.t = r1(cible(rev, lg)); c.E = effectifNeuf(W, c); c.f = force(c); W.clubs.push(c); });
+      for (const nom of L.reservoir || []) { if (club(W, nom)) continue; const rev = r1(medRev[lg] * (0.45 + alea(W) * 0.25)); W.clubs.push({ nom, lg: 'res-' + lg, rev, b: r1(tailleDe(rev, lg, 13, 18)), b0: r1(tailleDe(rev, lg, 13, 18)), f: r1(L.niv - 3.5 + gauss(W) * 1.5), t: 0 }); }
+      nouvelleSaisonLigue(W, lg);
+      // rattraper les journées déjà jouées ailleurs
+      const S0 = W.saisons[ORDRE[0]], part = S0 && S0.nbJ ? S0.j / S0.nbJ : 0, S = W.saisons[lg]; while (S.j < Math.round(part * S.nbJ)) jouerJournee(W, lg);
+    }
+    if (!W.coupes || W.coupes.an !== W.annee) { coupesSaison(W, null); }
+    W.compl = 3;
+    return W;
+  }
+
   /* ---------- ce que les jeux et les robots lisent ---------- */
   function etat(W) {
     const out = {};
@@ -408,7 +659,7 @@
   }
   const annee = W => `${W.annee}-${String((W.annee + 1) % 100).padStart(2, '0')}`;
 
-  const M = { LIGUES, ORDRE, PAYS, groupes, creer, clubsDe, club, jouer, jouerJournee, classement, imposer, finSaison, etat, annee, cible: (rev, lg) => cible(rev, lg), valeur, nomDiv, calendrier };
+  const M = { LIGUES, ORDRE, PAYS, groupes, FIN_J, CAL, fenetres, ouvert, dateJ, PAYS_C, UE, COTONOU, etranger, topDe, CONT, jouerCoupes, parcours, matchsCoupe, completer, tableTriee, forceDe, creer, clubsDe, club, jouer, jouerJournee, classement, imposer, finSaison, etat, annee, cible: (rev, lg) => cible(rev, lg), valeur, nomDiv, calendrier };
   racine.FS_MONDE = M;
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);

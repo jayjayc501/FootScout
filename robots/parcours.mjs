@@ -2,6 +2,7 @@
 // Chaque parcours part d'un appareil vierge, avance comme un joueur (boutons du bas, « Jour suivant »…) et vérifie
 // qu'il y a toujours quelque chose à faire : pas d'écran vide, pas de blocage, des missions là où il en faut.
 //   - recruteur : mercato d'été (missions), mercato d'hiver (nouvelles missions), fin de saison, saison 2 (missions)
+//   - recruteur hors mercato : mois par mois (4 actions), repérer et garder un joueur, ouverture du mercato (joueurs gardés)
 //   - carrière : fin de saison puis offre d'un AUTRE club, pour les 4 cas (recruteur/DS → recruteur/DS) : le nouveau poste a ses missions
 //   - sauvegarde : relancer le jeu → l'accueil montre la sauvegarde tout de suite (jamais « Quel métier ? »), un toucher la reprend
 //   - boutique : ouverte depuis le Bureau (recruteur et DS), puis retour au jeu
@@ -46,7 +47,8 @@ const unPas = () => {
   const f = [...document.querySelectorAll('#foot button')].filter(vis);
   const prio = f.find(b => /Valider|Continuer|Commencer|Suivant|Saison|Reprendre|Voir|Terminer|Accepter|Passer|Lancer|Nommer|Avancer/i.test(b.textContent)) || f[f.length - 1];
   if (prio) { prio.click(); return 'foot:' + prio.textContent.trim().slice(0, 30); }
-  const r = document.querySelector('[data-repos], [data-wait]'); if (vis(r)) { r.click(); return 'jour'; }
+  // hors mercato : « Mois suivant » d'abord (au mercato, il n'apparaît que seul)
+  const r = document.querySelector('[data-wait]') || document.querySelector('[data-repos]'); if (vis(r)) { r.click(); return 'jour'; }
   // un choix dans la page (ex. « Qui sur le banc ? ») quand le bas attend une sélection
   if (!window.__pc) window.__pc = 0;
   const m = [...document.querySelectorAll('#main button, #main .tile, #main [data-pick]')].filter(x => vis(x) && !x.matches('.back, .ghostlink, #dbg, #rz, [data-role-choice]'));
@@ -89,9 +91,9 @@ async function saisonScout() {
   const sup = await page.evaluate(() => { const G = window.FS_SCOUT_DBG.G, D = G.dossiers.find(x => x.statut === 'ouvert' && x.actifs.length && !x.dem.perso); return D ? { n: D.actifs.length, puces: document.querySelectorAll(`[data-sj^="${D.id}:"]`).length } : null; });
   if (sup && sup.n !== sup.puces) pb(P, `Supervisions en cours : ${sup.puces} joueur(s) affiché(s) sur ${sup.n} suivis`);
   // mercato d'hiver
-  await page.evaluate(() => { const D = window.FS_SCOUT_DBG; D.sauter(182, 'repos'); });
+  await page.evaluate(() => { const D = window.FS_SCOUT_DBG; D.sauter(D.hiv(), 'repos'); });
   await page.waitForTimeout(100);
-  if (await avancerJusqua(page, P, () => { const G = window.FS_SCOUT_DBG.G; return G.d >= 182 && G.dossiers.some(D => D.dem.s >= 27 && !D.dem.perso && D.statut !== 'nouveau') && !!document.querySelector('.ajd'); }, 300, '(missions du mercato d\'hiver)'))
+  if (await avancerJusqua(page, P, () => { const G = window.FS_SCOUT_DBG.G; return G.d >= window.FS_SCOUT_DBG.hiv() && G.dossiers.some(D => D.dem.s >= 27 && !D.dem.perso && D.statut !== 'nouveau') && !!document.querySelector('.ajd'); }, 300, '(missions du mercato d\'hiver)'))
     ok(P, 'mercato d\'hiver : nouvelles missions');
   // fin de saison puis saison 2
   await page.evaluate(() => { const D = window.FS_SCOUT_DBG; D.sauter(46 * 7, 'repos'); });
@@ -213,7 +215,8 @@ async function sauvegarde() {
     if (acc.metier) pb(P, 'au lancement, le jeu ouvre « Quel métier ? » au lieu de l\'accueil avec la sauvegarde');
     else if (!acc.rep) pb(P, 'au lancement, la sauvegarde n\'apparaît pas tout de suite');
     else {
-      const t0 = Date.now();
+      
+const t0 = Date.now();
       await page.click('[data-rep]');
       let pret = false;
       for (let i = 0; i < 60 && !pret; i++) { await page.waitForTimeout(50); pret = await page.evaluate(() => !document.querySelector('.choixk') && !document.querySelector('#nav').hidden); }
@@ -315,7 +318,68 @@ async function bureauDS() {
 }
 
 const t0 = Date.now();
-for (const f of [saisonScout, carriere, carriereUneSauvegarde, sauvegarde, boutique, suivisRumeurs, bureauDS]) {
+/* ---------- 1c. calendrier par pays (14/12) : fenêtres de mercato, coupes jouées, déficit du DS ---------- */
+async function calendrierPays() {
+  const P = 'calendrier par pays';
+  let { ctx, page, erreurs } = await nouvellePage(21);
+  await page.click('[data-role=scout]'); await page.waitForTimeout(120);
+  await page.click('[data-pays=br]'); await page.waitForTimeout(80); await page.click('[data-lgx=BR]'); await page.waitForTimeout(80);
+  await page.evaluate(() => [...document.querySelectorAll('#main [data-club]')].find(x => x.dataset.club === 'Flamengo').click()); await page.waitForTimeout(150);
+  const fb = await page.evaluate(() => window.FS_SCOUT_DBG.fenetres().map(f => [f.de, f.a]));
+  if (fb[0][0] !== 14 || fb[1][1] !== 265) pb(P, `recruteur au Brésil : fenêtres ${JSON.stringify(fb)} (attendu été du 20 juillet, hiver jusqu'au 27 mars)`); else ok(P, 'recruteur au Brésil : mercato d\'été du 20 juillet au 11 septembre, d\'hiver jusqu\'au 27 mars');
+  for (const e of erreurs) pb(P, 'erreur : ' + e);
+  await ctx.close();
+  ({ ctx, page, erreurs } = await nouvellePage(22));
+  await debutScout(page);
+  const ff = await page.evaluate(() => window.FS_SCOUT_DBG.fenetres().map(f => [f.de, f.a]));
+  if (ff[0][1] !== 57) pb(P, `recruteur en France : l'été ferme le jour ${ff[0][1]} (attendu 57 : 31 août)`); else ok(P, 'recruteur en France : le mercato d\'été ferme le 31 août');
+  for (const e of erreurs) pb(P, 'erreur : ' + e);
+  await ctx.close();
+  // DS au Brésil : 12 semaines de mercato d'hiver ; ses matchs de coupe sont joués par son équipe
+  ({ ctx, page, erreurs } = await nouvellePage(23));
+  await page.click('[data-role=ds]'); await page.waitForTimeout(120);
+  await page.click('[data-pays=br]'); await page.waitForTimeout(80); await page.click('[data-lgx=BR]'); await page.waitForTimeout(80);
+  await page.evaluate(() => [...document.querySelectorAll('#main [data-club]')].find(x => x.dataset.club === 'Flamengo').click()); await page.waitForTimeout(200);
+  if (await avancerJusqua(page, P, () => !!document.querySelector('#nx'), 60, '(hub du DS au Brésil)')) {
+    const nH = await page.evaluate(() => window.FS_DS_DBG.steps().filter(x => x.hiver).length);
+    if (nH !== 12) pb(P, `DS au Brésil : ${nH} semaines de mercato d'hiver (attendu 12)`); else ok(P, 'DS au Brésil : 12 semaines de mercato d\'hiver');
+    if (await avancerJusqua(page, P, () => { const G = window.FS_DS_DBG.G; return G.monde && window.FS_MONDE.parcours(G.monde, G.club.nom).some(p => p.joues.length); }, 500, '(un match de coupe du DS)')) {
+      const r = await page.evaluate(() => { const G = window.FS_DS_DBG.G; return { log: G.journal.some(x => /Copa|Coupe/.test(x.t || x.txt || JSON.stringify(x))), p: window.FS_MONDE.parcours(G.monde, G.club.nom).map(p => p.C.nom) }; });
+      ok(P, `DS au Brésil : matchs de coupe joués (${r.p.join(', ')})`);
+    }
+    // le déficit : au-delà du toléré, le président gèle les achats
+    const d = await page.evaluate(() => { const D = window.FS_DS_DBG; D.G.budget = -3 * D.deficitMax(); D.alerteDeficit('coach', { indem: '1 M€' }); return true; });
+    if (d && await avancerJusqua(page, P, () => /Achats gelés/.test(document.body.innerText), 20, '(message du président : achats gelés)')) ok(P, 'déficit au-delà du toléré : le président gèle les achats');
+  }
+  for (const e of erreurs) pb(P, 'erreur : ' + e);
+  await ctx.close();
+}
+
+/* ---------- 1b. recruteur hors mercato (14/12) : mois par mois, repérer, garder, adversaire, ouverture du mercato ---------- */
+async function horsMercatoScout() {
+  const P = 'recruteur · hors mercato';
+  const { ctx, page, erreurs } = await nouvellePage(13);
+  await debutScout(page);
+  // jusqu'à la fin du mercato d'été (le résumé), puis la saison
+  if (!(await avancerJusqua(page, P, () => { const D = window.FS_SCOUT_DBG; if (D.ECR === 'aujourdhui' && D.G.d < 63) D.sauter(63, 'repos'); return D.ECR === 'accelere'; }, 300, '(fin du mercato d\'été)'))) { await ctx.close(); return; }
+  await page.click('#foot button'); await page.waitForTimeout(100);
+  const aj = await page.evaluate(() => ({ ecr: window.FS_SCOUT_DBG.ECR, mois: !!document.querySelector('[data-wait]'), jour: !!document.querySelector('[data-repos]'), rep: !!document.querySelector('[data-rep]'), act: (document.querySelector('.ajact') || {}).textContent || '' }));
+  if (aj.ecr !== 'aujourdhui' || !aj.mois || !aj.jour || !aj.rep || !/4 actions/.test(aj.act)) pb(P, `Aujourd'hui hors mercato incomplet (${JSON.stringify(aj)})`); else ok(P, 'Aujourd\'hui : 4 actions ce mois, Repérer, Jour suivant et Mois suivant');
+  // repérer puis garder un joueur
+  await page.click('[data-rep]'); await page.waitForTimeout(100);
+  const n = await page.evaluate(() => document.querySelectorAll('[data-gd]').length);
+  await page.click('[data-gd]'); await page.waitForTimeout(100);
+  const g = await page.evaluate(() => window.FS_SCOUT_DBG.mesSuivis().length);
+  if (n < 3 || g !== 1) pb(P, `repérage : ${n} joueur(s) affiché(s), ${g} gardé(s)`); else ok(P, `repérage : ${n} joueurs, un gardé pour le mercato`);
+  // mois suivant jusqu'au mercato d'hiver : l'écran d'ouverture montre le joueur gardé
+  await page.click('#nav [data-tab=aujourdhui]'); await page.waitForTimeout(100);
+  const fin = await avancerJusqua(page, P, () => window.FS_SCOUT_DBG.ECR === 'ouverture', 160, '(ouverture du mercato d\'hiver)');
+  if (fin) { const [d, h] = await page.evaluate(() => [window.FS_SCOUT_DBG.G.d, window.FS_SCOUT_DBG.hiv()]); if (d !== h) pb(P, `ouverture le jour ${d} (attendu ${h}, ouverture du mercato d'hiver du championnat)`); else ok(P, 'mois par mois jusqu\'au 4 janvier, puis « Tes joueurs gardés »'); }
+  for (const e of erreurs) pb(P, 'erreur : ' + e);
+  await ctx.close();
+}
+
+for (const f of [saisonScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, suivisRumeurs, bureauDS]) {
   try { await f(); } catch (e) { pb(f.name, 'le parcours a planté : ' + String(e.message || e).split('\n')[0]); }
 }
 await browser.close();

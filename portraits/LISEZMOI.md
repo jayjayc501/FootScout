@@ -4,7 +4,7 @@ Visages réalistes de **personnes fictives**, générés avec Kling (IA) le 6 d�
 Aucun vrai joueur. Ne pas dessiner de visages à la main : on complète la banque avec de nouvelles générations.
 
 - Les noms de fichiers disent la catégorie de départ : `eu` (Europe du Nord et de l'Ouest), `med` (Portugal, Espagne),
-  `afr` (Afrique de l'Ouest), `mag` (Maghreb), `br` (Brésil) ; `y` jeune, `p` pleine carrière, `v` vétéran.
+  `afr` (Afrique de l'Ouest), `mag` (Maghreb), `br` (Brésil), `as` (Japon, 9 visages ajoutés le 14/12) ; `y` jeune, `p` pleine carrière, `v` vétéran.
 - La liste utilisée par le jeu est dans `index.html` (`window.FS_PORTRAITS`), rangée par origine puis par âge
   (jeune ≤ 21 ans, 22-29, 30 et plus).
 - Chaque joueur reçoit le visage le moins utilisé de sa catégorie, selon sa nationalité (un Français peut avoir
