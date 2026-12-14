@@ -44,7 +44,7 @@ for (const f of ORDRE) {
   L.forEach((l, i) => {
     const s = l.match(/^\s*\/\* -{5,} (.+?)(?: -{3,}|\*\/|$)/);
     if (s) secs.push([i + 1, coupe(s[1].replace(/\s*-+\s*\*\/\s*$/, '').trim(), 110)]);
-    const m = l.match(/^(?:async )?function (\w+)/) || l.match(/^  (\w+)\([\w, ={}.]*\) \{$/) || l.match(/^  (?:const|let) (\w+) = /) || l.match(/^const (\w+) = (?:\(|\w+ =>|async)/);
+    const m = l.match(/^(?:async )?function (\w+)/) || l.match(/^  (\w+)\([\w, ={}.]*\) \{$/) || l.match(/^const (\w+) = (?:\(|\w+ =>|async)/);
     if (m) fns.push(`${m[1]}:${i + 1}`);
   });
   if (secs.length) md += `Sections :\n${secs.map(([n, t]) => `- ${n} · ${t}`).join('\n')}\n\n`;
