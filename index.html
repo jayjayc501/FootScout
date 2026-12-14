@@ -2851,6 +2851,7 @@ function msgDS(D) {
 }
 
 function rapportAuto(D) {
+  if (!D.actifs.length && !(D.cands || []).length) { D.statut = 'abandon'; return; } // outil de test : plus aucun candidat
   if (D.statut === 'nouveau') ouvrirDossier(D, [D.cands[0].uid], D.cands[0].uid);
   if (D.star == null) { const u = D.actifs.length ? D.actifs[0] : D.cands[0].uid; if (!D.actifs.includes(u)) D.actifs.push(u); D.ecartes = D.ecartes.filter(x => x !== u); D.star = u; }
   focus(D, D.star); S = D;
