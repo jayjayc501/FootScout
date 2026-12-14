@@ -2,6 +2,7 @@
 // Chaque parcours part d'un appareil vierge, avance comme un joueur (boutons du bas, « Jour suivant »…) et vérifie
 // qu'il y a toujours quelque chose à faire : pas d'écran vide, pas de blocage, des missions là où il en faut.
 //   - recruteur : mercato d'été (missions), mercato d'hiver (nouvelles missions), fin de saison, saison 2 (missions)
+//   - recruteur hors mercato : mois par mois (4 actions), repérer et garder un joueur, ouverture du mercato (joueurs gardés)
 //   - carrière : fin de saison puis offre d'un AUTRE club, pour les 4 cas (recruteur/DS → recruteur/DS) : le nouveau poste a ses missions
 //   - sauvegarde : relancer le jeu → l'accueil montre la sauvegarde tout de suite (jamais « Quel métier ? »), un toucher la reprend
 //   - boutique : ouverte depuis le Bureau (recruteur et DS), puis retour au jeu
@@ -46,7 +47,8 @@ const unPas = () => {
   const f = [...document.querySelectorAll('#foot button')].filter(vis);
   const prio = f.find(b => /Valider|Continuer|Commencer|Suivant|Saison|Reprendre|Voir|Terminer|Accepter|Passer|Lancer|Nommer|Avancer/i.test(b.textContent)) || f[f.length - 1];
   if (prio) { prio.click(); return 'foot:' + prio.textContent.trim().slice(0, 30); }
-  const r = document.querySelector('[data-repos], [data-wait]'); if (vis(r)) { r.click(); return 'jour'; }
+  // hors mercato : « Mois suivant » d'abord (au mercato, il n'apparaît que seul)
+  const r = document.querySelector('[data-wait]') || document.querySelector('[data-repos]'); if (vis(r)) { r.click(); return 'jour'; }
   // un choix dans la page (ex. « Qui sur le banc ? ») quand le bas attend une sélection
   if (!window.__pc) window.__pc = 0;
   const m = [...document.querySelectorAll('#main button, #main .tile, #main [data-pick]')].filter(x => vis(x) && !x.matches('.back, .ghostlink, #dbg, #rz, [data-role-choice]'));
@@ -315,7 +317,31 @@ async function bureauDS() {
 }
 
 const t0 = Date.now();
-for (const f of [saisonScout, carriere, carriereUneSauvegarde, sauvegarde, boutique, suivisRumeurs, bureauDS]) {
+/* ---------- 1b. recruteur hors mercato (14/12) : mois par mois, repérer, garder, adversaire, ouverture du mercato ---------- */
+async function horsMercatoScout() {
+  const P = 'recruteur · hors mercato';
+  const { ctx, page, erreurs } = await nouvellePage(13);
+  await debutScout(page);
+  // jusqu'à la fin du mercato d'été (le résumé), puis la saison
+  if (!(await avancerJusqua(page, P, () => { const D = window.FS_SCOUT_DBG; if (D.ECR === 'aujourdhui' && D.G.d < 63) D.sauter(63, 'repos'); return D.ECR === 'accelere'; }, 300, '(fin du mercato d\'été)'))) { await ctx.close(); return; }
+  await page.click('#foot button'); await page.waitForTimeout(100);
+  const aj = await page.evaluate(() => ({ ecr: window.FS_SCOUT_DBG.ECR, mois: !!document.querySelector('[data-wait]'), jour: !!document.querySelector('[data-repos]'), rep: !!document.querySelector('[data-rep]'), act: (document.querySelector('.ajact') || {}).textContent || '' }));
+  if (aj.ecr !== 'aujourdhui' || !aj.mois || !aj.jour || !aj.rep || !/4 actions/.test(aj.act)) pb(P, `Aujourd'hui hors mercato incomplet (${JSON.stringify(aj)})`); else ok(P, 'Aujourd\'hui : 4 actions ce mois, Repérer, Jour suivant et Mois suivant');
+  // repérer puis garder un joueur
+  await page.click('[data-rep]'); await page.waitForTimeout(100);
+  const n = await page.evaluate(() => document.querySelectorAll('[data-gd]').length);
+  await page.click('[data-gd]'); await page.waitForTimeout(100);
+  const g = await page.evaluate(() => window.FS_SCOUT_DBG.mesSuivis().length);
+  if (n < 3 || g !== 1) pb(P, `repérage : ${n} joueur(s) affiché(s), ${g} gardé(s)`); else ok(P, `repérage : ${n} joueurs, un gardé pour le mercato`);
+  // mois suivant jusqu'au mercato d'hiver : l'écran d'ouverture montre le joueur gardé
+  await page.click('#nav [data-tab=aujourdhui]'); await page.waitForTimeout(100);
+  const fin = await avancerJusqua(page, P, () => window.FS_SCOUT_DBG.ECR === 'ouverture', 40, '(ouverture du mercato d\'hiver)');
+  if (fin) { const d = await page.evaluate(() => window.FS_SCOUT_DBG.G.d); if (d !== 182) pb(P, `ouverture le jour ${d} (attendu 182)`); else ok(P, 'mois par mois jusqu\'au 4 janvier, puis « Tes joueurs gardés »'); }
+  for (const e of erreurs) pb(P, 'erreur : ' + e);
+  await ctx.close();
+}
+
+for (const f of [saisonScout, horsMercatoScout, carriere, carriereUneSauvegarde, sauvegarde, boutique, suivisRumeurs, bureauDS]) {
   try { await f(); } catch (e) { pb(f.name, 'le parcours a planté : ' + String(e.message || e).split('\n')[0]); }
 }
 await browser.close();
