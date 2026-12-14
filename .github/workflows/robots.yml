@@ -34,6 +34,9 @@ jobs:
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
 
+      - name: La carte du code est à jour (docs/carte-du-code.md)
+        run: node outils/carte.mjs --verifier
+
       - name: Le monde sur 10 saisons (montées, descentes, budgets, niveaux)
         run: node robots/monde.mjs --graines 20 --saisons 10
 

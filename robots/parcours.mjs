@@ -6,7 +6,7 @@
 //   - carrière : fin de saison puis offre d'un AUTRE club, pour les 4 cas (recruteur/DS → recruteur/DS) : le nouveau poste a ses missions
 //   - sauvegarde : relancer le jeu → l'accueil montre la sauvegarde tout de suite (jamais « Quel métier ? »), un toucher la reprend
 //   - boutique : ouverte depuis le Bureau (recruteur et DS), puis retour au jeu
-//   - suivis et rumeurs : suivre un joueur pour moi, le voir dans « Mes joueurs suivis », le retirer ; rumeurs seulement si impact
+//   - suivis et bruits de couloir : suivre un joueur pour moi, le voir dans « Mes joueurs suivis », le retirer ; un contact doré donne son bruit de couloir
 //   - directeur sportif : le bureau, le mercato et le bouton « Avancer » sont là
 // Lancer : node robots/parcours.mjs   (rapport : robots/rapport-parcours.md ; code de sortie 1 au moindre problème)
 import { createRequire } from 'node:module';
@@ -269,9 +269,9 @@ async function boutique() {
   }
 }
 
-/* ---------- 5. suivis et rumeurs ---------- */
+/* ---------- 5. suivis et bruits de couloir ---------- */
 async function suivisRumeurs() {
-  const P = 'suivis et rumeurs · recruteur';
+  const P = 'suivis et bruits de couloir · recruteur';
   const { ctx, page, erreurs } = await nouvellePage(51);
   await debutScout(page);
   // il faut au moins un joueur connu qui n'est pas déjà dans une recherche (selon le tirage, il en faut parfois quelques jours)
@@ -286,20 +286,25 @@ async function suivisRumeurs() {
     const cartes = document.querySelectorAll('[data-ret]').length;
     const b = document.querySelector('[data-ret]'); if (b) b.click(); await sl(30);
     const apres = D0.mesSuivis().length;
-    // rumeurs : l'onglet n'existe que s'il y a une info à impact
+    // 14/12 : plus d'onglet Rumeurs ; un contact qui a un bruit de couloir est doré, on l'appelle, il le donne
     D0.ecran('reseau'); await sl(30);
-    const ongletSans = !!document.querySelector('[data-rt="r"]'), nr = D0.rumeursScout().length;
-    const D = D0.G.dossiers.find(x => x.statut === 'ouvert' && x.course && !x.course.fini);
-    let ongletAvec = null;
-    if (D) { D.course.su = 1; D0.ecran('reseau'); await sl(30); ongletAvec = !!document.querySelector('[data-rt="r"]'); }
-    return { n1, cartes, apres, ongletSans, nr, ongletAvec };
+    const ongletRum = !!document.querySelector('[data-rt="r"]');
+    D0.G.tuy = { ds: { k: 'nom', vrai: true, d: D0.G.d } };
+    D0.ecran('reseau'); await sl(30);
+    const dore = document.querySelector('[data-cg="ds"] .rtuy') || document.querySelector('.rtuy');
+    const carte = document.querySelector('[data-cg="ds"]'); if (carte) carte.click(); await sl(30);
+    const bt = document.querySelector('#tuyok'); if (bt) bt.click(); await sl(40);
+    const bulles = document.querySelectorAll('.fil .msg').length, recu = (D0.G.tuyR || []).length, reste = Object.keys(D0.G.tuy || {}).length;
+    return { n1, cartes, apres, ongletRum, dore: !!dore, bt: !!bt, bulles, recu, reste };
   });
   if (r.n1 !== 1 || r.cartes !== 1) pb(P, `« Mes joueurs suivis » : ${r.n1} annoncé(s), ${r.cartes} carte(s) au lieu de 1`);
   else if (r.apres !== 0) pb(P, '« Retirer » n\'enlève pas le joueur');
   else ok(P, 'suivre → Mes joueurs suivis → Retirer');
-  if (r.ongletSans && !r.nr) pb(P, 'onglet Rumeurs affiché sans rumeur à impact');
-  if (r.ongletAvec === false) pb(P, 'un rival dans la course n\'apparaît pas dans les Rumeurs');
-  else ok(P, 'Rumeurs seulement quand elles ont un impact');
+  if (r.ongletRum) pb(P, 'l\'onglet Rumeurs est encore là');
+  if (!r.dore) pb(P, 'le contact qui a un bruit de couloir n\'est pas doré dans Réseau');
+  else if (!r.bt) pb(P, 'pas de bouton Appeler pour le bruit de couloir sur la fiche du contact');
+  else if (r.bulles < 3 || r.recu !== 1 || r.reste !== 0) pb(P, `bruit de couloir : ${r.bulles} bulle(s), ${r.recu} reçu(s), ${r.reste} encore en attente`);
+  else ok(P, 'bruit de couloir : contact doré → Appeler → il le donne');
   for (const e of erreurs) pb(P, 'erreur : ' + e);
   await ctx.close();
 }
