@@ -17,6 +17,7 @@ await etape('le jeu est servi (index.html, monde.js, portraits)', async () => {
   assert.equal(r.status, 200);
   assert.match(await r.text(), /Club Mercato/);
   assert.equal((await fetch(`${base}/monde.js`)).status, 200);
+  for (const f of ['style.css', 'js/commun.js', 'js/recruteur.js', 'js/ds.js']) assert.equal((await fetch(`${base}/${f}`)).status, 200, f);
   assert.equal((await fetch(`${base}/icone/icone-192.png`)).status, 200);
 });
 
