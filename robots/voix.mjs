@@ -46,7 +46,7 @@ if (LISTE) writeFileSync(join(ICI, 'voix-cles.json'), JSON.stringify(res, null, 
 const NEUTRES = new Set(JSON.parse((await import('node:fs')).readFileSync(join(ICI, 'voix-neutres.json'), 'utf8')));
 const PROCHES = ['pere', 'mere', 'soeur', 'frere', 'epouse', 'coequipier', 'capitaine', 'formateur', 'kine'];
 // les répliques : ce que l'interlocuteur dit lui-même (le reste, ce sont mes questions, la mise en scène et le carnet)
-const REPLIQUE = /^(scout\.(REP2_|ESQUIVE_|reponse_a\.|reponse_A\.|r_a\.|t_[a-z]+\.|T_(poste|contexte|moral|corps)\.|SECRETS_txt\.)|ent\.fin\.)/;
+const REPLIQUE = /^(scout\.(REP2_|ESQUIVE_|reponse_a\.|reponse_A\.|r_a\.|t_[a-z]+\.|T_(poste|contexte|moral|corps)\.|SECRETS_txt\.)|ent\.fin\.|ent\.enjeu\.\w+\.(piege|cle|cle_oui|cle_non)$)/;
 const fautes = [];
 for (const [v, cles] of Object.entries(res.vu)) if (PROCHES.includes(v)) for (const k of cles) if (REPLIQUE.test(k) && !k.includes('@') && !NEUTRES.has(k)) fautes.push(`${v} : ${k}`);
 console.log(`${res.n} entretiens joués ·`, Object.entries(res.roles).map(([r, k]) => `${r} ${k}`).join(', '));

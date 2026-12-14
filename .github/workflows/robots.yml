@@ -40,6 +40,9 @@ jobs:
       - name: Le monde sur 10 saisons (montées, descentes, budgets, niveaux)
         run: node robots/monde.mjs --graines 20 --saisons 10
 
+      - name: Entretiens, chaque réponse va avec sa question, chaque enjeu est complet
+        run: node robots/dialogues.mjs
+
       - name: Entretiens, chaque interlocuteur parle avec ses propres répliques
         working-directory: robots
         run: node voix.mjs --entretiens 400

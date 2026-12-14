@@ -4,6 +4,80 @@
    Les balises (<b>, <br>…) restent telles quelles. */
 window.FS_TEXTES = window.FS_TEXTES || {};
 window.FS_TEXTES.fr = {
+ "ent.r.pere.2": ["Mal. Il s'enferme dans sa chambre et il ne parle plus à personne.", "Il râle un soir, et le lendemain c'est oublié.", "Il les note. Il me demande même ce qu'il a raté."],
+ "ent.r.pere.3": ["L'été, c'est plage et copains. Il reprend quand le club l'appelle.", "Un peu de footing, quand il y pense.", "Tous les matins à 7 h, je l'entends partir courir."],
+ "ent.r.mere.2": ["Il a changé. Il nous parle comme si on lui devait quelque chose.", "Un peu plus sûr de lui, c'est normal.", "Le même. Il passe encore dire bonjour à la voisine."],
+ "ent.r.mere.3": ["Des gens que je ne connais pas. Ils lui tournent autour depuis qu'il gagne de l'argent.", "Son agent, quelques copains. Je ne sais pas tout.", "Son ancien éducateur, et nous. Il est bien entouré."],
+ "ent.r.soeur.2": ["Non. Il ne répond plus à mes messages, ça m'inquiète.", "Ça va, ça vient. Comme tout le monde.", "Il est au top. Il chante sous la douche, c'est insupportable."],
+ "ent.r.soeur.3": ["Pas des bons. Ils sont là pour sa voiture et ses soirées.", "Des copains d'enfance, et quelques nouveaux.", "Les mêmes depuis le collège. Des gens bien."],
+ "ent.r.frere.2": ["Pas vraiment. Il fait le fier, mais il dort mal.", "Ça va. Il a eu des semaines plus faciles.", "Il va très bien. Je ne l'ai jamais vu aussi serein."],
+ "ent.r.frere.3": ["Un peu, oui. Il ne vient plus aux repas de famille.", "Il aime qu'on le reconnaisse, mais ça reste raisonnable.", "Pas du tout. Il me prête encore sa voiture pour aller bosser."],
+ "ent.r.epouse.2": ["Le foot s'arrête à la porte. À la maison, c'est console et canapé.", "Il regarde ses matchs le lundi, puis on passe à autre chose.", "Tout le temps. Il revoit ses actions sur la tablette pendant le dîner."],
+ "ent.r.epouse.3": ["Oui. Il y a des gens autour de lui qui ne lui veulent pas du bien.", "Quelques-uns, mais il sait faire le tri.", "Non. Ses amis sont aussi les miens, je les connais tous."],
+ "ent.r.coequipier.2": ["Jamais. Il est bien ici, il ne se pose pas de questions.", "De temps en temps, quand on perd.", "Tout le temps. Il veut voir plus haut, il le dit à tout le monde."],
+ "ent.r.coequipier.3": ["Non, il est resté dans son coin pendant des mois.", "Ça a pris quelques semaines, comme pour tout le monde.", "En trois jours, il connaissait le prénom des femmes de ménage."],
+ "ent.r.formateur.2": ["Mal. Il levait les yeux au ciel dès qu'on le reprenait.", "Ça dépendait de qui les faisait.", "Il les demandait. Il venait me voir après chaque match."],
+ "ent.r.formateur.3": ["Un peu. Il ne dit plus bonjour aux éducateurs.", "Il a changé de voiture, pas de caractère.", "Non. Il revient encore voir les jeunes du centre."],
+ "ent.r.capitaine.2": ["Non. À l'entraînement, il gère. Il se réserve pour le week-end.", "Plutôt, oui. Avec des jours sans, comme tout le monde.", "Plus fort, même. Les jeunes ont peur de l'avoir en face le jeudi."],
+ "ent.r.capitaine.3": ["Il les ignore. Pour lui, ils doivent faire leurs preuves d'abord.", "Correct. Il ne vient pas vers eux, mais il répond.", "Un grand frère. Il les invite à manger le dimanche."],
+ "ent.r.kine.2": ["Il les sèche dès qu'il peut. Je l'attends souvent pour rien.", "Il vient, mais il regarde l'heure.", "Il est là avant moi, avec ses bandes déjà préparées."],
+ "ent.r.kine.3": ["Très mal. Il broie du noir, il ne vient plus au club.", "Il râle, mais il fait ce qu'on lui dit.", "Avec patience. Il prend ça comme une étape."],
+ "ent.enjeu.argent.nom": "l'argent avant tout",
+ "ent.enjeu.argent.indice@pere": ["Une calculatrice posée sur la table basse, à côté d'un dossier « contrat ».", "Il te demande d'emblée combien gagne un joueur de ton club."],
+ "ent.enjeu.argent.piege@pere": ["Parlons concret. Le reste, c'est du vent."],
+ "ent.enjeu.argent.cle@pere": ["Enfin quelqu'un qui parle franchement. On va s'entendre."],
+ "ent.enjeu.argent.indice@frere": ["Il porte une montre bien trop chère pour son salaire, et il le fait remarquer.", "Il te demande ta carte avant même de s'asseoir."],
+ "ent.enjeu.argent.piege@frere": ["Ça, c'est du blabla. Ce qui compte, c'est ce que vous mettez sur la table."],
+ "ent.enjeu.argent.cle@frere": ["Voilà une vraie question. Je vous dis tout, on gagne du temps."],
+ "ent.enjeu.argent.indice@epouse": ["Des catalogues d'agences immobilières ouverts sur la table.", "Elle te demande dans quel quartier vivent les joueurs de ton club."],
+ "ent.enjeu.argent.piege@epouse": ["On n'est pas là pour parler de ça, si ?"],
+ "ent.enjeu.argent.cle@epouse": ["Au moins vous ne tournez pas autour du pot. Ça me plaît."],
+ "ent.enjeu.peur.nom": "la peur qu'il parte loin",
+ "ent.enjeu.peur.indice@mere": ["Une photo de lui petit, sur le buffet, à côté d'une bougie.", "Elle te demande trois fois d'où tu viens, exactement."],
+ "ent.enjeu.peur.piege@mere": ["Partir ? Il vient à peine de s'installer…", "Plus haut, plus loin… Vous ne pensez qu'à ça, vous."],
+ "ent.enjeu.peur.cle@mere": ["Vous voulez vraiment savoir comment il va ? Personne ne me demande ça."],
+ "ent.enjeu.peur.indice@epouse": ["Une poussette pliée dans l'entrée, des cartons qui n'ont jamais été défaits.", "Elle parle de la crèche du quartier avant même que tu t'assoies."],
+ "ent.enjeu.peur.piege@epouse": ["Encore un déménagement ? On n'a même pas fini le dernier."],
+ "ent.enjeu.peur.cle@epouse": ["Ça, c'est la bonne question. Merci de la poser."],
+ "ent.enjeu.peur.indice@soeur": ["Elle porte le maillot de son club actuel, comme une armure.", "Elle te dit qu'ici, toute la famille vit à dix minutes à pied."],
+ "ent.enjeu.peur.piege@soeur": ["Plus haut, plus haut… Et nous, on devient quoi ?"],
+ "ent.enjeu.peur.cle@soeur": ["Vous pensez à lui, pas seulement au joueur. Ça change."],
+ "ent.enjeu.jaloux.nom": "un peu de jalousie",
+ "ent.enjeu.jaloux.indice@frere": ["Il te dit qu'il jouait aussi, « et pas plus mal que lui ».", "Il ne regarde jamais les photos de son frère accrochées au mur."],
+ "ent.enjeu.jaloux.piege@frere": ["Le grand talent de la famille, hein… Tout le monde me pose la même question."],
+ "ent.enjeu.jaloux.cle@frere": ["Là, je peux vous en raconter. Mais ça reste entre nous."],
+ "ent.enjeu.jaloux.indice@coequipier": ["Il arrive avec son propre maillot floqué, pas celui de l'équipe.", "Il te demande si tu es venu pour lui, avant de comprendre."],
+ "ent.enjeu.jaloux.piege@coequipier": ["Ah oui, la star. Évidemment."],
+ "ent.enjeu.jaloux.cle@coequipier": ["Enfin une question honnête. Je vais vous dire ce que personne ne dit."],
+ "ent.enjeu.loyal.nom": "la fidélité au club",
+ "ent.enjeu.loyal.indice@capitaine": ["L'écusson du club tatoué sur l'avant-bras.", "Il dit « nous » à chaque phrase, et « le club » comme on dit « la famille »."],
+ "ent.enjeu.loyal.piege@capitaine": ["Ici, on ne parle pas de départ. On joue le prochain match."],
+ "ent.enjeu.loyal.cle@capitaine": ["Ça, je peux vous en parler franchement."],
+ "ent.enjeu.loyal.indice@formateur": ["Les photos de toutes ses générations alignées au mur, celle du joueur au milieu.", "Il porte encore le survêtement du centre, vingt ans après."],
+ "ent.enjeu.loyal.piege@formateur": ["Me demander s'il va partir, à moi ? Je l'ai élevé, ce gamin."],
+ "ent.enjeu.loyal.cle@formateur": ["Ça, c'est une question de formateur. Je vous réponds franchement."],
+ "ent.enjeu.loyal.indice@coach": ["Le fanion du club au-dessus de la porte, et un discours tout prêt sur « le projet ».", "Il te rappelle que le club lui a fait confiance quand personne ne le connaissait."],
+ "ent.enjeu.loyal.piege@coach": ["Mon joueur est sous contrat ici. Je ne vais pas vous aider à me le prendre."],
+ "ent.enjeu.loyal.cle@coach": ["Là-dessus, je n'ai rien à cacher. Demandez."],
+ "ent.enjeu.medical.nom": "le secret médical",
+ "ent.enjeu.medical.indice@kine": ["Il range un dossier dans un tiroir fermé à clé dès que tu entres.", "Il te rappelle, en souriant, qu'il est tenu au secret."],
+ "ent.enjeu.medical.piege@kine": ["Ça, vous le demanderez au médecin du club. Moi, je ne dis rien."],
+ "ent.enjeu.medical.cle_oui@kine": ["Disons qu'il connaît bien la table de massage… Vous comprenez ?"],
+ "ent.enjeu.medical.cle_non@kine": ["Lui ? Je le vois pour les étirements, c'est tout. Rien à signaler."],
+ "ent.enjeu.fan.nom": "une admiration sans limite",
+ "ent.enjeu.fan.indice@mere": ["Le salon est tapissé de ses maillots, encadrés.", "Elle sort un album de coupures de presse avant même le café."],
+ "ent.enjeu.fan.piege@mere": ["Mon fils ? Le meilleur, évidemment."],
+ "ent.enjeu.fan.cle@mere": ["Bon… Puisque vous êtes honnête, je vais l'être aussi."],
+ "ent.enjeu.fan.indice@pere": ["Il porte une écharpe à son nom, faite maison.", "Il te montre la vidéo de son premier but, depuis le début."],
+ "ent.enjeu.fan.piege@pere": ["Vous l'avez vu jouer ? Alors vous savez."],
+ "ent.enjeu.fan.cle@pere": ["Bon. Il a ses défauts, je ne vais pas vous mentir."],
+ "ent.enjeu.fan.indice@soeur": ["Son fond d'écran, c'est son frère qui marque.", "Elle connaît toutes ses statistiques par cœur, et elle te les récite."],
+ "ent.enjeu.fan.piege@soeur": ["Mon frère, c'est le meilleur. Point."],
+ "ent.enjeu.fan.cle@soeur": ["D'accord, d'accord… Il n'est pas parfait, je l'admets."],
+ "ent.enjeu.fin": "Son enjeu : {x}",
+ "ent.enjeu.info_vrai": "Ce qu'on te dit là est fiable",
+ "ent.enjeu.info_fragile": "Fragile : confirmé à demi-mot par le kiné",
+ "ent.enjeu.info_solide": "Rien à signaler côté soins, selon le kiné",
  "avis2.titre": "{nom} · deuxième avis",
  "avis2.pareil": ["J'ai revu {prenom} derrière toi. On voit la même chose.", "Je suis passé voir {prenom} aussi : rien à redire à ton rapport.", "Deuxième avis sur {prenom} : je signe ton estimation."],
  "avis2.mieux": ["J'ai revu {prenom}. Franchement, je le trouve meilleur que ce que tu as écrit.", "Tu es dur avec {prenom}. Moi, je le mets plus haut.", "{prenom} m'a plu plus qu'à toi. On verra qui a raison."],
@@ -2079,39 +2153,57 @@ window.FS_TEXTES.fr = {
  "ent.perso.protecteur": "protège les siens",
  "ent.q.capitaine": [
   "Il écoute les anciens ?",
-  "Il pourrait porter le brassard un jour ?"
+  "Il pourrait porter le brassard un jour ?",
+  "Il s'entraîne comme il joue ?",
+  "Avec les jeunes, il est comment ?"
  ],
  "ent.q.coequipier": [
   "Dans le vestiaire, il est comment ?",
-  "Il bossait vraiment, à l'entraînement ?"
+  "Il bossait vraiment, à l'entraînement ?",
+  "Il parle de partir ?",
+  "Il s'est intégré vite, en arrivant ?"
  ],
  "ent.q.epouse": [
   "Vous seriez prête à déménager ?",
-  "Il supporte bien la pression ?"
+  "Il supporte bien la pression ?",
+  "Il pense au foot même à la maison ?",
+  "Ses fréquentations, ça vous inquiète ?"
  ],
  "ent.q.formateur": [
   "Il était comment au centre de formation ?",
-  "Qu'est-ce qui le rendait différent, déjà petit ?"
+  "Qu'est-ce qui le rendait différent, déjà petit ?",
+  "Il acceptait les remarques ?",
+  "Il a pris la grosse tête en passant pro ?"
  ],
  "ent.q.frere": [
   "Il vous parle de son avenir ?",
-  "Il sort beaucoup, le soir ?"
+  "Il sort beaucoup, le soir ?",
+  "Il va bien, vraiment ?",
+  "Le succès lui est monté à la tête ?"
  ],
  "ent.q.kine": [
   "Il passe souvent en salle de soins ?",
-  "Il récupère bien après les matchs ?"
+  "Il récupère bien après les matchs ?",
+  "Il fait ses soins sérieusement, ou il les sèche ?",
+  "Quand il est blessé, il le vit comment ?"
  ],
  "ent.q.mere": [
   "Il mange bien, il dort bien ?",
-  "Il vous appelle souvent ?"
+  "Il vous appelle souvent ?",
+  "Il est resté le même depuis qu'il est pro ?",
+  "Qui le conseille, à part vous ?"
  ],
  "ent.q.pere": [
   "C'est vous qui gérez sa carrière ?",
-  "Il vous écoute encore, à son âge ?"
+  "Il vous écoute encore, à son âge ?",
+  "Comment il vit les critiques, après un mauvais match ?",
+  "Il travaille encore de son côté, l'été ?"
  ],
  "ent.q.soeur": [
   "Il vous parle de son avenir ?",
-  "Il est comment, à la maison ?"
+  "Il est comment, à la maison ?",
+  "Il a le moral, en ce moment ?",
+  "Ses amis, ils sont comment ?"
  ],
  "ent.rea.bavard.b": [
   "Pour une fois, un silence.",
