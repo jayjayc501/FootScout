@@ -1106,3 +1106,5 @@ button.rum{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .bvsc{display:grid;gap:6px;margin-top:8px}.bvs{display:grid;grid-template-columns:34px minmax(0,1fr) auto;grid-template-areas:'a n v' 'a e e';align-items:center;gap:3px 10px;padding:7px 10px;border-radius:12px;background:rgba(6,30,30,.6);border:1px solid rgba(125,235,174,.15)}
 .bvs .vsa{grid-area:a;width:34px;height:34px;border-radius:50%}.bvs b{grid-area:n;font-size:15px;overflow-wrap:anywhere}.bvs .bve{grid-area:e}.bvs .bve .stmm{flex-wrap:nowrap}
 .bvv{grid-area:v;font:700 13px/22px var(--cm-ttl);padding:0 8px;border-radius:8px;white-space:nowrap}.bvv.ok{background:rgba(86,207,102,.18);color:#9ff0b2}.bvv.z{background:rgba(246,195,94,.16);color:#FFE2A8}.bvv.ko{background:rgba(230,90,80,.18);color:#FFC2BA}
+/* 14/12 : nom long (plus de 16 lettres) un peu plus petit, pour que l'âge reste sur la même ligne et que toutes les cartes gardent la même hauteur */
+.cj .cjn.lg .cjnn{font-size:.84em}

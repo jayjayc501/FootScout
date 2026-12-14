@@ -706,7 +706,21 @@ const PERSO_I = {
 const pickV = k => { const L = tt.l(k), U = G.vuPh || (G.vuPh = []), f = L.filter(x => !U.includes(x)), x = pick(f.length ? f : L); U.push(x); if (U.length > 80) U.shift(); return x; };
 const FAIBLESSES = ['tneg', 'fragile', 'dis', 'ser', 'boite', 'infirmerie', 'caprice'], ARGENT = ['ent', 'exig', 'prix', 'commission', 'pere'];
 // les questions propres à chaque rôle : [type, sujet] (le texte est dans textes/<langue>.js, ent.q.<rôle>)
-const QROLE = { pere: [['D', 'ent'], ['I', 'dis']], mere: [['A', 'moral'], ['A', 'ada']], soeur: [['I', 'amb'], ['A', 'hum']], frere: [['I', 'amb'], ['D', 'ser']], epouse: [['D', 'ada'], ['A', 'moral']], coequipier: [['I', 'hum'], ['D', 'ser']], formateur: [['I', 'ser'], ['A', 'tpos']], capitaine: [['I', 'dis'], ['D', 'amb']], kine: [['D', 'fragile'], ['I', 'fragile']] };
+const QROLE = { pere: [['D', 'ent'], ['I', 'dis'], ['A', 'moral'], ['I', 'ser']], mere: [['A', 'moral'], ['A', 'ada'], ['I', 'hum'], ['D', 'ent']], soeur: [['I', 'amb'], ['A', 'hum'], ['A', 'moral'], ['I', 'ent']], frere: [['I', 'amb'], ['D', 'ser'], ['A', 'moral'], ['I', 'hum']], epouse: [['D', 'ada'], ['A', 'moral'], ['I', 'ser'], ['I', 'ent']], coequipier: [['I', 'hum'], ['D', 'ser'], ['I', 'amb'], ['A', 'ada']], formateur: [['I', 'ser'], ['A', 'tpos'], ['I', 'dis'], ['D', 'hum']], capitaine: [['I', 'dis'], ['D', 'amb'], ['I', 'ser'], ['I', 'hum']], kine: [['D', 'fragile'], ['I', 'fragile'], ['I', 'ser'], ['A', 'moral']] };
+/* 14/12 : l'enjeu d'un proche, ce qui le guide vraiment (pas toujours : environ 2 fois sur 3). Il se devine dès l'arrivée (un indice dans la pièce
+   ou dans son attitude) et décide de ce qui marche : un PIÈGE (une question qui le braque, ou qu'il esquive) et une CLÉ (une question qui l'ouvre
+   et le rend franc sur ce sujet). Certains enjeux faussent ce qu'il dit du joueur (biais) : un fan le surestime, un jaloux le rabaisse.
+   Rien n'est gratuit : l'enjeu est rappelé à la fin de l'entretien, pour que chaque réaction se comprenne après coup.
+   t = sujets, ty = types de question (D directe, I indirecte, A attentionnée), d = effet sur la confiance, bloque = il ne répond pas */
+const ENJEUX = {
+  argent: { roles: ['pere', 'frere', 'epouse'], biais: 8, piege: { t: ['moral', 'hum', 'ada'], ty: ['A'], d: -0.35 }, cle: { t: ['ent', 'exig', 'amb'], d: 0.5, exact: 1 } },
+  peur: { roles: ['mere', 'epouse', 'soeur'], piege: { t: ['amb', 'exig'], d: -0.6 }, cle: { t: ['ada', 'moral'], d: 0.45, exact: 1 } },
+  jaloux: { roles: ['frere', 'coequipier'], biais: -8, piege: { t: ['tpos', 'amb'], d: -0.5 }, cle: { t: ['hum', 'dis', 'ser'], ty: ['D', 'I'], d: 0.3, exact: 1 } },
+  loyal: { roles: ['capitaine', 'formateur', 'coach'], piege: { t: ['amb', 'autres', 'exig'], d: -0.6, bloque: 1 }, cle: { t: ['ser', 'dis', 'tpos', 'hum'], d: 0.3, exact: 1 } },
+  medical: { roles: ['kine'], piege: { t: ['fragile'], ty: ['D'], d: -0.5, bloque: 1 }, cle: { t: ['fragile'], ty: ['I', 'A'], d: 0.2, medical: 1 } },
+  fan: { roles: ['mere', 'pere', 'soeur'], biais: 10, piege: { t: ['tpos', 'amb', 'hum'], ty: ['I', 'A'], d: 0.1 }, cle: { t: ['dis', 'ser', 'ent'], ty: ['D'], d: 0.15, exact: 1 } }
+};
+const enjeuQ = (I, q) => { const E = I && I.enjeu && ENJEUX[I.enjeu]; if (!E || q[0] === 'R') return [null, null]; const m = x => x.t.includes(q[2]) && (!x.ty || x.ty.includes(q[0])); return m(E.piege) ? ['piege', E.piege] : m(E.cle) ? ['cle', E.cle] : [null, null]; };
 const hashI = x => { let a = 2166136261; for (const c of String(x)) { a ^= c.charCodeAt(0); a = Math.imul(a, 16777619); } return a >>> 0; };
 function visageI(cat, look, cle, pris) {
   const o = FACES_I[cat] ? FACES_I[cat].split(' ') : null;
@@ -733,6 +747,7 @@ function interDe(e, J) {
     if (id === 'agent') { x.nom = e.noms.agent; x.f = AGENTES_NOMS.includes(x.nom);
       if (AGENTES.includes(v.i + 1) !== x.f) { const ok = [...Array(9).keys()].filter(i => AGENTES.includes(i + 1) === x.f); x.ph = `i/${R0.face}-${ok[hashI(seed + 'ag') % ok.length] + 1}.webp`; } x.perso = AG.franc ? 'cash' : AG.cupide ? pick(['presse', 'fier']) : pick(['bavard', 'mefiant']); const gk = (G.gardes || []).find(c => c.type === 'agent' && c.nom === x.nom); if (gk) Object.assign(x, { ph: gk.ph, f: gk.f, perso: gk.perso }); return x; }
     x.f = !!R0.f; x.perso = pick(CARAC[id]);
+    { const ej = Object.keys(ENJEUX).filter(k => ENJEUX[k].roles.includes(id)); if (ej.length && rnd() < 0.65) x.enjeu = pick(ej); }
     const pre = x.f ? pick(PRENOMS_F[lk]) : pick((NATS[J.nk] || NATS.fr).pre.filter(p => p !== J.prenom));
     x.nom = id === 'coach' ? `${e.noms.coach} ${pick((NATS[J.nk] || NATS.fr).nom)}` : R0.cat === 'famille' ? `${pre} ${nomF}` : `${R0.face === 'staff' ? pick(PRENOMS_H[lk]) : pre} ${pick((NATS[J.nk] || NATS.fr).nom)}`;
     return x;
@@ -2362,6 +2377,7 @@ const VUES = {
     const qs = shuffle([...dq, ...pq, ...rq, ...shuffle(P.q.slice()).filter(q => !deja.includes(q[2]))].slice(0, 6)).map(q => [q[0], remplir(/^scout\.PERS_q\./.test(q[1]) ? tt(q[1]) : q[1]), q[2], q[3], q[4], q[5]]);
     const accs = shuffle(['foot', 'perso', 'direct']).map(k => [remplir(pickV(`ent.acc.${cat}.${k}`)), k]);
     const maxQ = Z.max || 3, fil = [{ t: 'd', x: tel ? tt('ent.caractere', { x: tt('ent.perso.' + I.perso) }) : pickV('ent.indice.' + I.perso) }];
+    if (I.enjeu && !tel) fil.push({ t: 'd', x: pickV(`ent.enjeu.${I.enjeu}.indice`) });
     let etat = 'acc', poses = 0, relance = null, secret = null, humeur = 'm';
     const appris = [];
     const choix = () => {
@@ -2379,6 +2395,7 @@ const VUES = {
       <div class="fil">${fil.map(bulle).join('')}</div>
       ${fin ? `<div class="cmc appr"><h2 class="obst">${tt('ent.appris')}</h2>${appris.length ? appris.map((x, i) => `<div class="apl"><span class="api ${['g', 'o', 'g'][i % 3]}">${FS_COM.picto(['loupe', 'fusee', 'transfert'][i % 3], 20)}</span><span>${esc(x)}</span></div>`).join('') : `<p class="mini" style="margin:0">${tt('ent.rien')}</p>`}
         <div class="apl"><span class="api o">${FS_COM.picto('message', 20)}</span><span>${tt('ent.caractere', { x: tt('ent.perso.' + I.perso) })}</span></div>
+        ${I.enjeu ? `<div class="apl"><span class="api g">${FS_COM.picto('loupe', 20)}</span><span>${tt('ent.enjeu.fin', { x: tt(`ent.enjeu.${I.enjeu}.nom`) })}</span></div>` : ''}
         ${secret ? `<div class="apl conf"><span class="api g">${FS_COM.picto('trophee', 20)}</span><span><b>${tt('ent.confie')}</b> <em>${esc(secret.info)}</em></span></div>` : ''}</div>` : ''}`;
       on('[data-ac]', x => accroche(+x.ac));
       on('[data-q]', x => poser(x.q));
@@ -2409,12 +2426,23 @@ const VUES = {
       if (I.perso === 'fier') d += faible ? -0.45 : ['tpos', 'amb', 'pitch'].includes(q[2]) ? 0.3 : 0;
       if (I.perso === 'protecteur' && ARGENT.includes(q[2])) d -= 0.35;
       if (q[0] === 'R' && tr0 >= 3.5 && !sensible) d = 0.1;
-      const bloque = sensible && tr0 < 2.5 && rnd() < Z.bloque;
-      const r = bloque ? { a: pick(tt.l('scout.r_a.prefere_parler_ca')), info: tt('scout.r_info.rien_appris_sujet_sensible') } : reponse(pid, q);
+      // 14/12 : l'enjeu de la personne : le piège la braque (ou elle esquive), la clé l'ouvre et la rend franche sur ce sujet
+      const [ejK, ejX] = enjeuQ(I, q), EJ = I.enjeu ? ENJEUX[I.enjeu] : null;
+      if (ejX) d += ejX.d;
+      const esquive = ejK === 'piege' && ejX.bloque;
+      const nH = HN[q[2]] ? S.hobs[q[2]].length : 0;
+      const bloque = esquive || (sensible && tr0 < 2.5 && rnd() < Z.bloque);
+      const r = esquive ? { a: pickV(`ent.enjeu.${I.enjeu}.piege`), info: tt('scout.r_info.rien_appris_sujet_sensible') } : bloque ? { a: pick(tt.l('scout.r_a.prefere_parler_ca')), info: tt('scout.r_info.rien_appris_sujet_sensible') } : reponse(pid, q);
+      // ce qu'elle dit du joueur, faussé par son enjeu (sauf sur la clé, où elle est franche)
+      const biais = EJ && EJ.biais && ejK !== 'cle' ? EJ.biais : 0;
+      if (!bloque && HN[q[2]] && S.hobs[q[2]].length > nH) { const o = S.hobs[q[2]][S.hobs[q[2]].length - 1]; o.v += biais; if (ejK === 'cle' && ejX.exact) { o.v = K.h[q[2]] + gauss() * 3; o.sd = 4; r.info = tt('ent.enjeu.info_vrai'); } }
+      if (!bloque && ejK === 'cle' && ejX.medical) { const f = K.traits.includes('Fragile'); if (f) noterTrait(tt('commun.TRAITS_Fragile.fragile'), 0.9); r.a = pickV(`ent.enjeu.medical.${f ? 'cle_oui' : 'cle_non'}`); r.info = tt(f ? 'ent.enjeu.info_fragile' : 'ent.enjeu.info_solide'); }
+      if (!bloque && ejK === 'cle' && ejX.exact && q[2] === 'moral') S.moralSu = true;
       // 14/12 : une question propre à ce proche reçoit SA réponse (écrite pour cette question), selon la vérité du joueur
-      if (!bloque && q[5]) { const ra = repRole(q[5], q[2]); if (ra) r.a = ra; }
+      if (!bloque && q[5] && !(ejK === 'cle' && ejX.medical)) { const ra = repRole(q[5], q[2], biais); if (ra) r.a = ra; }
       S.trust[pid] = clamp(R((tr0 + d) * 4) / 4, 0, 5);
       fil.push({ t: 'me', x: q[1] });
+      if (ejK && !esquive && !(ejK === 'cle' && ejX.medical) && tt.l(`ent.enjeu.${I.enjeu}.${ejK}`).length) fil.push({ t: 'them', x: pickV(`ent.enjeu.${I.enjeu}.${ejK}`) });
       if (r.a) fil.push({ t: 'them', x: r.a });
       reagir(d, sensible);
       const bon = r.info && !/^Rien/.test(r.info);
@@ -3150,10 +3178,10 @@ function classement(justes, n) {
   return [moi, ...autres].sort((a, b) => b.pts - a.pts);
 }
 
-function repRole(cle, topic) {
+function repRole(cle, topic, biais = 0) {
   const K = S.k, L = tt.l('ent.r.' + cle);
   if (!Array.isArray(L) || L.length < 3) return null;
-  const t = topic === 'fragile' ? (K.traits.includes('Fragile') ? 0 : 2) : topic === 'moral' ? (K.moral === 'deprime' || K.moral === 'doute' ? 0 : 2) : K.h[topic] != null ? htier(K.h[topic] + gauss() * 5) : null;
+  const t = topic === 'fragile' ? (K.traits.includes('Fragile') ? 0 : 2) : topic === 'moral' ? (K.moral === 'deprime' || K.moral === 'doute' ? 0 : 2) : K.h[topic] != null ? htier(K.h[topic] + biais + gauss() * 5) : null;
   return t == null ? null : remplir(L[t]);
 }
 function reponse(pid, q) {
