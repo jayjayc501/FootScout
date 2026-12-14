@@ -908,7 +908,7 @@ button.supl{display:block;width:100%;text-align:left;font:inherit;color:inherit;
 .cupm .e{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}.cupm .e .x{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.cupm .x.r{text-align:right}.cupm .e.us{color:var(--green);font-weight:700}.cupm .dl{font-variant-numeric:tabular-nums}
 .ajs2{display:flex;gap:8px}.ajs2 .btn.ajs{flex:1 1 0;min-width:0}
 .day.adv i{color:#FFD976}.day.adv{border-color:rgba(255,217,118,.45)}
-.pchips.rpl,.pchips.rpp{margin-bottom:8px}.pchips.rpp{gap:6px}.pchips.rpp .chip{padding:8px 0;min-width:0;flex:1 1 0;justify-content:center;font-size:14px}
+.pchips.rpl,.pchips.rpp{margin-bottom:8px}.fmm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.fmm .metric{text-align:center}.fmm .metric b{font-size:26px}.pchips.rpp{gap:6px}.pchips.rpp .chip{padding:8px 0;min-width:0;flex:1 1 0;justify-content:center;font-size:14px}
 @media(max-width:380px){.ajd{font-size:18.5px}.ajl .cmpill{font-size:13.5px;padding:5px 10px}.supl1 b{font-size:17.5px}}
 
 /* Fiche joueur sur un écran (08/12) */
@@ -1639,7 +1639,8 @@ function fixerFenetres() {
   FENETRES = M.fenetres(pays).map((f, i) => ({ nom: tt(i ? 'scout.FENETRES_nom.mercato_hiver' : 'scout.FENETRES_nom.mercato_ete'), de: Math.max(0, f.de - JOFF), a: f.a - JOFF, fin: f.fin, debut: f.debut }));
 }
 const HIV = () => FENETRES[1].de;
-const NB_SAISONS = 2;
+// 14/12 : plus de limite (décision de Jérome) : le recruteur enchaîne les saisons, comme le directeur sportif
+const NB_SAISONS = Infinity;
 const JN = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'], JL = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
 const sem = d => Math.floor(d / 7) + 1;
 const periode = s => { const d = (s - 1) * 7, f = fenetre(d); return f ? f.nom : d < HIV() ? tt('scout.periode.saison_accelere') : tt('scout.periode.fin_saison_accelere'); };
@@ -4113,11 +4114,12 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
     if (!G.acc[ph] || G.acc[ph] === 'saute') G.acc[ph] = resumeAccelere(ph, fin);
     const A = G.acc[ph];
     $('main').innerHTML = `${H1('', tt('scout.hm.fin_mercato'))}
+    ${(() => { const L = G.dossiers.filter(D => !D.dem.perso && (ph === 1 ? D.arr < HIV() : D.arr >= HIV())), rd = L.filter(D => D.statut === 'rendu'), sg = rd.filter(D => D.signe === 'nous').length + rd.filter(D => D.planB != null).length;
+      return `<div class="grid3 fmm"><div class="metric"><b>${L.length}</b><span>${tt('scout.hm.m_demandes')}</span></div><div class="metric"><b>${rd.length}</b><span>${tt('scout.hm.m_rapports')}</span></div><div class="metric"><b class="${sg ? 'pos' : ''}">${sg}</b><span>${tt('scout.hm.m_signes')}</span></div></div>`; })()}
     ${A.club ? `<div class="panel on"><b style="font-size:18px">${esc(A.club)}</b></div>` : ''}
     ${A.abandons.length ? SH(tt('scout.VUES_innerHTML.sans_reponse')) + lignesHtml(A.abandons) : ''}
     ${A.recrues.length ? SH(tt('commun.VUES_innerHTML.recrues')) + A.recrues.map(r => ligneNouvelle(r.J, r.L)).join('') : ''}
     ${A.ailleurs.length ? SH(tt('scout.VUES_innerHTML.ailleurs')) + `<div class="lines">${A.ailleurs.map(t => `<div class="e"><span class="x">${esc(t)}</span></div>`).join('')}</div>` : ''}
-    ${!A.recrues.length && !A.ailleurs.length ? `<p class="mini">${tt('scout.VUES_innerHTML.aucun_dossiers_fait_parler')}</p>` : ''}
 `;
     foot([[tt('commun.VUES.continuer'), () => { G.accVu = G.accVu || {}; G.accVu[ph] = 1; suite(); }]]);
   },
@@ -4531,9 +4533,9 @@ function resumeAccelere(ph, fin) {
     if (D.signe === 'nous') {
       D.news = D.news || []; S = D;
       while (D.news.length < NEWS.length && G.d >= D.rapD + NEWS[D.news.length][0]) { const i = D.news.length; D.news.push({ d: D.rapD + NEWS[i][0], L: nouvelle(D, i) }); }
-      if (D.news.length) A.recrues.push({ J: D.k, L: D.news[D.news.length - 1].L });
-    } else if (!D.accVu) { D.accVu = 1; const K = D.k, nv = niveauApres(K, 0.5); A.ailleurs.push(tt('scout.resumeAccelere.avis_joue', { nom: K.nom, x: RECON[D.reco], rival: D.rival, x2: nv >= D.T ? tt('scout.resumeAccelere.titulaire_marque_esprits') : nv >= D.R ? tt('scout.resumeAccelere.match_sur_deux') : tt('scout.resumeAccelere.joue_presque') })); }
-    if (D.planB != null && !D.accB) { D.accB = 1; const p = ALLP[D.planB], nv = niveauApres(p, 0.5); A.recrues.push({ J: p, L: [[tt('scout.resumeAccelere_L.plan', { x: nv >= D.T ? tt('scout.resumeAccelere_L.pris_place_titulaire') : nv >= D.R ? tt('scout.resumeAccelere_L.entre_souvent_cours_match') : tt('scout.resumeAccelere_L.joue_beaucoup') }), 1]] }); }
+      A.recrues.push({ J: D.k, L: D.news.length ? D.news[D.news.length - 1].L : [[tt('scout.hm.signe_club'), 1]] });
+    } else if (!D.accVu) { D.accVu = 1; if (D.sig && D.sig.cas === 'offre' && D.signe === 'rival') A.ailleurs.push(tt('scout.hm.signe_rival', { nom: D.k.nom, x: RECON[D.reco], rival: D.rival })); }
+    if (D.planB != null && !D.accB) { D.accB = 1; A.recrues.push({ J: ALLP[D.planB], L: [[tt('scout.hm.plan_b'), 1]] }); }
   }
   mondeAvance();
   const pos = rangClub();
