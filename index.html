@@ -976,6 +976,10 @@ button.supl{display:block;width:100%;text-align:left;font:inherit;color:inherit;
 .dsn{display:block;font-size:12px;font-weight:700;color:#8fe3b8;margin-bottom:2px}
 .apl.conf em{display:block;color:#8fe3b8;font-style:normal;font-size:14px;margin-top:4px}
 .rnotes{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--soft)}.rnotes b{color:#f5c54a}
+.avis2e{display:block;margin-top:4px}
+.rtuy{background:linear-gradient(135deg,#FFE7A3,#E0A93A)!important;color:#2b1d05!important;display:inline-flex!important;align-items:center;gap:4px}
+.tuyb{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 4px;padding:10px 12px;border-radius:16px;border:1px solid rgba(243,192,119,.65);background:linear-gradient(135deg,rgba(122,92,48,.45),rgba(18,40,40,.85));box-shadow:0 0 18px rgba(246,195,94,.2)}
+.tuyb span{color:#FBE3BC;font-weight:700;font-size:14px;line-height:1.3;min-width:0}.tuyb .btn{flex:none;width:auto;padding:8px 14px;margin:0}
 .rconn{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;color:#0b2a22;background:#f5c54a;border-radius:9px;padding:2px 8px;animation:cmpulse 1.6s ease-in-out infinite}
 @keyframes cmpulse{0%,100%{box-shadow:0 0 0 0 rgba(245,197,74,.6)}50%{box-shadow:0 0 0 6px rgba(245,197,74,0)}}
 .rdot.pulse{display:inline-block;width:9px;height:9px;border-radius:50%;background:#f5c54a;animation:cmpulse 1.6s ease-in-out infinite;vertical-align:middle}
@@ -1236,6 +1240,7 @@ window.FS_PORTRAITS = /*PORTRAITS*/{"as":{"y":["as-y-1.webp","as-y-2.webp","as-y
     br: [['br', 100]], sn: [['afr', 100]], gh: [['afr', 100]], ci: [['afr', 100]], ma: [['mag', 100]], nl: [['eu', 70], ['afr', 20], ['mag', 10]],
     en: [['eu', 75], ['afr', 25]], de: [['eu', 85], ['afr', 10], ['mag', 5]], be: [['eu', 65], ['afr', 25], ['mag', 10]],
     ar: [['med', 80], ['eu', 20]], jp: [['as', 100]] };
+  Object.assign(LOOK, window.FS_LOOK_PLUS || {});
   const h = x => { let a = 2166136261; for (const c of String(x)) { a ^= c.charCodeAt(0); a = Math.imul(a, 16777619); } return a >>> 0; };
   const usage = new Map();
   window.FS_PHOTO = J => {
@@ -1459,7 +1464,7 @@ window.FS_PORTRAITS = /*PORTRAITS*/{"as":{"y":["as-y-1.webp","as-y-2.webp","as-y
   // l'en-tête commun (maquettes ChatGPT) : [retour] logo · Saison N · budget
   const haut = o => `${o.back ? `<button class="back" id="bk" aria-label="${tt('commun.haut.retour')}">${tt('commun.haut.retour')}</button>` : ''}<span class="cmh4"><img src="icone/logo-h.webp" alt="${tt('commun.haut.club_mercato')}" decoding="async"></span><span class="tpills">${o.saison ? `<span class="tpill tsai">${tt('com.haut.saison', { picto: picto('calendrier', 17), saison: o.saison })}</span>` : ''}${o.budget != null ? `<span class="money" title="${o.titre || tt('com.haut.budget')}">${picto('budget', 17)}<b>${o.budget}</b></span>` : ''}</span>`;
   // le drapeau d'un pays à partir de sa clé (fr, pt, en…)
-  const drapeau = k => { k = String(k || ''); if (k === 'en') return '🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}'; return k.length === 2 ? String.fromCodePoint(...[...k.toUpperCase()].map(c => 0x1F1E6 + c.charCodeAt(0) - 65)) : ''; };
+  const drapeau = k => { k = String(k || ''); if (k === 'en') return '🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}'; if (k === 'sc') return '🏴\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}'; return k.length === 2 ? String.fromCodePoint(...[...k.toUpperCase()].map(c => 0x1F1E6 + c.charCodeAt(0) - 65)) : ''; };
   // bilan de saison façon trophée (maquette 16), commun scout et DS : trophée + 3 chiffres, puis faits marquants
   const bilanHaut = (saison, L) => `<div class="supt"><span><h1>${tt('commun.bilanHaut.bilan_saison')}</h1><span class="sw"></span></span></div><div class="bilh"><div class="bilt">${tt('com.bilanHaut.saison', { picto: picto('trophee', 58), saison })}<span>${tt('com.bilanHaut.bilan')}</span></div>${L.map(([ic, v, lab]) => `<div class="bils">${picto(ic, 26)}<b>${v}</b><span>${lab}</span></div>`).join('')}</div>`;
   const faits = (L, titre = tt('com.faits.faits_marquants')) => L.length ? `<div class="faits"><h3>${titre}</h3>${L.map(([ok, t]) => `<div class="fait ${ok === false ? 'non' : ok === 'et' ? 'et' : ''}"><i>${ok === false ? '✕' : ok === 'et' ? '★' : '✓'}</i><span>${t}</span></div>`).join('')}</div>` : '';
@@ -1470,10 +1475,20 @@ window.FS_PORTRAITS = /*PORTRAITS*/{"as":{"y":["as-y-1.webp","as-y-2.webp","as-y
   const notesC = c => `<span class="rnotes"><span>${tt('res.relation')} <b>${noteRel(c)}/10</b></span><span>${tt('res.fiabilite')} <b>${noteFiab(c)}/10</b></span></span>`;
   // un contact du réseau, pareil pour le scout et le DS : la carte de liste, l'en-tête de sa fiche, l'en-tête d'un appel
   const visageC = c => ({ id: 'ct' + c.id, nom: c.nom, age: 47, ph: c.ph || undefined });
-  const carteContact = (c, o = {}) => carteJoueur(visageC(c), { attrs: o.attrs || '', nom: esc(c.nom), poste: null, meta: esc(c.role), sous: `${notesC(c)}${o.connait ? `<span class="rconn">${tt('res.connait', { nom: esc(o.connait) })}</span>` : ''}`, chev: 1, cl: o.connait ? 'hot' : '' });
+  const carteContact = (c, o = {}) => carteJoueur(visageC(c), { attrs: o.attrs || '', nom: esc(c.nom), poste: null, meta: esc(c.role), sous: `${notesC(c)}${o.tuy ? tuyChip() : o.connait ? `<span class="rconn">${tt('res.connait', { nom: esc(o.connait) })}</span>` : ''}`, chev: 1, cl: o.connait || o.tuy ? 'hot' : '' });
   const enteteContact = c => `<div class="ctg cmc"><span class="ava ctgp">${esc(c.nom[0])}${window.FS_IMG(visageC(c))}</span><span class="ctgn"><b>${esc(c.nom)}</b><small>${esc(c.role)}</small>${notesC(c)}</span></div>`;
   const telHaut = c => `<div class="enth tel"><span class="ava entp hg">${esc(c.nom[0])}${window.FS_IMG(visageC(c))}</span><span class="entn"><small class="telc">${picto('message', 16)} ${tt('res.appel_cours')}</small><b>${esc(c.nom)}</b><small>${esc(c.role)}</small></span></div>`;
   const bulle = (c, t, moi) => moi ? `<div class="msg me"><p>${esc(t)}</p></div>` : `<div class="msg them"><span class="ava msgp">${esc(c.nom[0])}${window.FS_IMG(visageC(c))}</span><p>${esc(t)}</p></div>`;
+  /* 14/12 : les bruits de couloir du réseau (recruteur et DS, même code) : un contact qui a quelque chose pour toi est DORÉ dans Réseau ;
+     tu l'appelles, il te le donne. Vrai ou faux selon sa fiabilité (rien dans le texte ne le trahit : seule sa note de fiabilité compte). */
+  const tuyChip = () => `<span class="rconn rtuy">${picto('message', 13)} ${tt('tuy.nom')}</span>`;
+  const tuyBloc = c => `<div class="tuyb"><span>${tt('tuy.a_quelque_chose', { prenom: esc(c.nom.split(' ')[0]) })}</span><button class="btn" id="tuyok" type="button">${picto('message', 18)} ${tt('res.appeler')}</button></div>`;
+  // le coup de fil : il ouvre, je l'écoute, il donne son bruit de couloir, il conclut
+  const tuyFil = (c, txt) => [[0, pick1(tt.l('tuy.ouv'))], [1, pick1(tt.l('tuy.moi'))], [0, txt], [0, pick1(tt.l('tuy.fin'))]];
+  const tuyAppel = (c, fil) => `${decor('scene-appel', { pos: 'center 80%' })}${telHaut(c)}<div class="fil">${fil.map(([moi, t]) => bulle(c, t, moi)).join('')}</div>`;
+  const pick1 = L => L[Math.floor(Math.random() * L.length)];
+  // ce que dit le contact quand il donne un nom : le même enthousiasme, que ce soit vrai ou non
+  const tuyTxt = (k, v) => pick1(tt.l('tuy.' + k)).replace(/\{(\w+)\}/g, (m, x) => v[x] != null ? v[x] : m);
   /* 14/12 : les coupes (monde.js) : le parcours d'un club, le tableau d'une coupe, le palmarès ; communs au recruteur et au DS */
   const tourCourt = n => /^Phase de ligue · (J\d+)/.test(n) ? n.replace(/^Phase de ligue · /, '') : ({ Finale: tt('cal.t.finale'), 'Demi-finales': '1/2', 'Quarts de finale': '1/4', 'Huitièmes de finale': '1/8', 'Tour préliminaire': tt('cal.t.prelim') }[n] || n.replace(/ de finale$/, ''));
   const tourLong = n => /^Phase de ligue · J(\d+)/.test(n) ? tt('cal.t.phase', { j: n.match(/J(\d+)/)[1] }) : ({ Finale: tt('cal.t.finale'), 'Demi-finales': tt('cal.t.demi'), 'Quarts de finale': tt('cal.t.quart'), 'Huitièmes de finale': tt('cal.t.huitieme'), 'Tour préliminaire': tt('cal.t.prelim') }[n] || n);
@@ -1528,7 +1543,34 @@ window.FS_PORTRAITS = /*PORTRAITS*/{"as":{"y":["as-y-1.webp","as-y-2.webp","as-y
   // l'écran d'ouverture du mercato : chaque joueur gardé, encore là (cote d'avant → d'aujourd'hui) ou parti
   const ouvertureHtml = L => `<div class="supt"><span><h1>${tt('com.hm.ouverture')}</h1><span class="sw"></span></span></div>
     ${L.map(x => carteJoueur(x.J, { cl: x.parti ? 'nu' : '', bas: x.parti ? statut(tt('com.hm.parti', { club: esc(x.parti) }), 'rg') : statut(tt('com.hm.cote', { avant: mv(x.avant), apres: mv(x.apres) }), x.apres > x.avant * 1.05 ? 'or' : x.apres < x.avant * 0.95 ? 'gr' : 'ok') })).join('')}`;
-  window.FS_COM = { parcoursHtml, coupeHtml, listeCoupesHtml, tourCourt, scoreData, evolGarde, celluleGarde, reperage, ouvertureHtml, noteRel, noteFiab, notesC, visageC, carteContact, enteteContact, telHaut, bulle, posteB, sig, SVG_DIA, jauge15, NIV0, NIVP, iniJ, bilanHaut, faits, drapeau, haut, decor, carteJoueur, enteteJoueur, nomCourt, gabarit, posteB, statut, ROLES, profil, profilData, stats, prix, lignesStats, panelStats, ROLE_VISE, roleTxt, roleTag, palier, decoupe, nomPalier, etoiles, etTexte, etoilesQ, METAUX, PICTOS, picto };
+  // 14/12 : 21 nationalités de plus (36 en tout), communes au recruteur et au DS ; visages pris dans les banques existantes (LOOK)
+  window.FS_NATS_PLUS = {
+    hr: { pays: tt('commun.NATS_pays.croatie'), sel: tt('commun.NATS_sel.vatreni'), villes: ["Zagreb", "Split", "Rijeka", "Osijek"], pre: ["Luka", "Ivan", "Marko", "Josip", "Mateo", "Ante", "Petar", "Domagoj", "Nikola", "Dario", "Lovro", "Borna", "Mislav", "Filip"], nom: ["Kovačić", "Perišić", "Vlašić", "Jurić", "Babić", "Horvat", "Marić", "Matić", "Šimić", "Pavlović", "Grgić", "Brozović", "Erceg", "Budimir"] },
+    rs: { pays: tt('commun.NATS_pays.serbie'), sel: tt('commun.NATS_sel.orlovi'), villes: ["Belgrade", "Novi Sad", "Niš", "Kragujevac"], pre: ["Nemanja", "Dušan", "Stefan", "Aleksandar", "Lazar", "Uroš", "Miloš", "Strahinja", "Filip", "Veljko", "Nikola", "Andrija"], nom: ["Jovanović", "Petrović", "Nikolić", "Ilić", "Đorđević", "Stojanović", "Marković", "Lukić", "Gudelj", "Babić", "Milenković", "Živković"] },
+    pl: { pays: tt('commun.NATS_pays.pologne'), sel: tt('commun.NATS_sel.bialo_czerwoni'), villes: ["Varsovie", "Cracovie", "Poznań", "Gdańsk", "Łódź"], pre: ["Jakub", "Kacper", "Mateusz", "Bartosz", "Szymon", "Kamil", "Piotr", "Michał", "Przemysław", "Krystian", "Dawid", "Patryk"], nom: ["Kowalski", "Nowak", "Wiśniewski", "Zieliński", "Lewandowski", "Kamiński", "Szymański", "Piątek", "Bednarek", "Frankowski", "Grosicki", "Moder"] },
+    dk: { pays: tt('commun.NATS_pays.danemark'), sel: tt('commun.NATS_sel.danish_dynamite'), villes: ["Copenhague", "Aarhus", "Odense", "Aalborg"], pre: ["Mikkel", "Rasmus", "Mathias", "Jonas", "Frederik", "Anders", "Kasper", "Christian", "Andreas", "Emil", "Mads", "Oliver"], nom: ["Jensen", "Nielsen", "Hansen", "Pedersen", "Andersen", "Christensen", "Larsen", "Sørensen", "Kristensen", "Højbjerg", "Damsgaard", "Skov"] },
+    se: { pays: tt('commun.NATS_pays.suede'), sel: tt('commun.NATS_sel.blagult'), villes: ["Stockholm", "Göteborg", "Malmö", "Uppsala"], pre: ["Viktor", "Emil", "Alexander", "Isak", "Gustav", "Linus", "Oscar", "Anton", "Jesper", "Hugo", "Elias", "Samuel"], nom: ["Andersson", "Johansson", "Karlsson", "Nilsson", "Eriksson", "Lindqvist", "Larsson", "Forsberg", "Lindelöf", "Bergvall", "Ekdal", "Svensson"] },
+    no: { pays: tt('commun.NATS_pays.norvege'), sel: tt('commun.NATS_sel.landslaget'), villes: ["Oslo", "Bergen", "Trondheim", "Stavanger"], pre: ["Martin", "Sander", "Kristian", "Jørgen", "Erling", "Fredrik", "Ola", "Morten", "Håkon", "Sivert", "Henrik", "Leo"], nom: ["Hansen", "Johansen", "Olsen", "Larsen", "Berg", "Haugen", "Strand", "Ødegaard", "Sørloth", "Thorstvedt", "Aursnes", "Østigård"] },
+    ch: { pays: tt('commun.NATS_pays.suisse'), sel: tt('commun.NATS_sel.nati'), villes: ["Zurich", "Bâle", "Genève", "Berne", "Lausanne"], pre: ["Nico", "Fabian", "Remo", "Silvan", "Ruben", "Noah", "Dan", "Cédric", "Kevin", "Yvon", "Denis", "Ardon"], nom: ["Müller", "Meier", "Schmid", "Keller", "Widmer", "Freuler", "Zakaria", "Xhaka", "Elvedi", "Ndoye", "Vargas", "Rieder"] },
+    at: { pays: tt('commun.NATS_pays.autriche'), sel: tt('commun.NATS_sel.burschen'), villes: ["Vienne", "Graz", "Linz", "Salzbourg"], pre: ["Lukas", "Florian", "Maximilian", "Stefan", "Philipp", "Marcel", "Konrad", "Christoph", "Patrick", "Nicolas", "Romano", "Kevin"], nom: ["Gruber", "Huber", "Bauer", "Wagner", "Pichler", "Steiner", "Moser", "Mayer", "Laimer", "Posch", "Schlager", "Grillitsch"] },
+    sc: { pays: tt('commun.NATS_pays.ecosse'), sel: tt('commun.NATS_sel.tartan_army'), villes: ["Glasgow", "Édimbourg", "Aberdeen", "Dundee"], pre: ["Callum", "Lewis", "Ryan", "Scott", "Kieran", "Ross", "Lyndon", "Billy", "Calum", "Fraser", "Craig", "Jamie"], nom: ["McGregor", "Robertson", "McTominay", "Campbell", "Stewart", "MacLeod", "Gilmour", "Armstrong", "Fraser", "Christie", "McKenna", "Hendry"] },
+    tr: { pays: tt('commun.NATS_pays.turquie'), sel: tt('commun.NATS_sel.ay_yildizlilar'), villes: ["Istanbul", "Ankara", "Izmir", "Trabzon", "Bursa"], pre: ["Emre", "Burak", "Arda", "Kerem", "Mert", "Yusuf", "Ferdi", "Hakan", "Orkun", "Cengiz", "Kaan", "Barış"], nom: ["Yılmaz", "Kaya", "Demir", "Çelik", "Şahin", "Aydın", "Öztürk", "Kökçü", "Güler", "Akgün", "Ünder", "Kahveci"] },
+    gr: { pays: tt('commun.NATS_pays.grece'), sel: tt('commun.NATS_sel.galanolefki'), villes: ["Athènes", "Thessalonique", "Patras", "Héraklion"], pre: ["Giorgos", "Dimitris", "Kostas", "Nikos", "Christos", "Vangelis", "Anastasios", "Panagiotis", "Fotis", "Tasos", "Giannis", "Manolis"], nom: ["Papadopoulos", "Georgiou", "Pavlidis", "Mantalos", "Bakasetas", "Tzolis", "Giakoumakis", "Siopis", "Hatzidiakos", "Koulierakis", "Mavropanos", "Konstantelias"] },
+    cm: { pays: tt('commun.NATS_pays.cameroun'), sel: tt('commun.NATS_sel.lions_indomptables'), villes: ["Douala", "Yaoundé", "Bafoussam", "Garoua"], pre: ["Samuel", "Vincent", "André", "Karl", "Bryan", "Frank", "Olivier", "Jean-Charles", "Christian", "Georges", "Junior", "Martin"], nom: ["Mbeumo", "Anguissa", "Toko Ekambi", "Castelletto", "Ngadeu", "Onana", "Nkoudou", "Moukoko", "Tolo", "Mbappé", "Ngamaleu", "Kunde"] },
+    ml: { pays: tt('commun.NATS_pays.mali'), sel: tt('commun.NATS_sel.aigles'), villes: ["Bamako", "Sikasso", "Ségou", "Kayes"], pre: ["Moussa", "Amadou", "Yves", "Lassana", "Sékou", "Mamadou", "Kalifa", "Hamari", "Boubacar", "Adama", "Ibrahima", "Nene"], nom: ["Traoré", "Coulibaly", "Diarra", "Keïta", "Haïdara", "Doumbia", "Bissouma", "Sangaré", "Dembélé", "Samassékou", "Konaté", "Touré"] },
+    dz: { pays: tt('commun.NATS_pays.algerie'), sel: tt('commun.NATS_sel.fennecs'), villes: ["Alger", "Oran", "Constantine", "Sétif", "Annaba"], pre: ["Riyad", "Ismaël", "Amine", "Houssem", "Yacine", "Farès", "Ramy", "Rayan", "Nabil", "Saïd", "Badredine", "Aïssa"], nom: ["Mahrez", "Bennacer", "Aouar", "Gouiri", "Belaïli", "Benrahma", "Zerrouki", "Atal", "Mandi", "Bensebaini", "Chaïbi", "Boudaoui"] },
+    tn: { pays: tt('commun.NATS_pays.tunisie'), sel: tt('commun.NATS_sel.aigles_carthage'), villes: ["Tunis", "Sfax", "Sousse", "Monastir"], pre: ["Hannibal", "Ellyes", "Wahbi", "Aïssa", "Youssef", "Montassar", "Anis", "Ali", "Naïm", "Hamza", "Seifeddine", "Mohamed Ali"], nom: ["Mejbri", "Skhiri", "Khazri", "Laïdouni", "Msakni", "Talbi", "Ben Slimane", "Abdi", "Sliti", "Jaziri", "Rafia", "Dräger"] },
+    ng: { pays: tt('commun.NATS_pays.nigeria'), sel: tt('commun.NATS_sel.super_eagles'), villes: ["Lagos", "Abuja", "Kano", "Ibadan", "Enugu"], pre: ["Victor", "Samuel", "Ademola", "Alex", "Wilfred", "Calvin", "Moses", "Kelechi", "Frank", "Terem", "Raphael", "Chidera"], nom: ["Osimhen", "Lookman", "Iwobi", "Ndidi", "Onyeka", "Chukwueze", "Aina", "Ekong", "Bassey", "Moffi", "Simon", "Onuachu"] },
+    gn: { pays: tt('commun.NATS_pays.guinee'), sel: tt('commun.NATS_sel.syli_national'), villes: ["Conakry", "Kankan", "Labé", "Nzérékoré"], pre: ["Serhou", "Ilaix", "Amadou", "Mohamed", "Morgan", "Aguibou", "Issiaga", "Mouctar", "Facinet", "Naby", "Saïdou", "Ousmane"], nom: ["Guirassy", "Camara", "Bah", "Diallo", "Sylla", "Soumah", "Kanté", "Barry", "Conté", "Keïta", "Touré", "Sow"] },
+    uy: { pays: tt('commun.NATS_pays.uruguay'), sel: tt('commun.NATS_sel.celeste'), villes: ["Montevideo", "Salto", "Paysandú", "Maldonado"], pre: ["Federico", "Rodrigo", "Darwin", "Facundo", "Ronald", "Nahitan", "Manuel", "Matías", "Agustín", "Maximiliano", "Giorgian", "Brian"], nom: ["Valverde", "Bentancur", "Núñez", "Pellistri", "Araújo", "Ugarte", "Olivera", "De Arrascaeta", "Viña", "Giménez", "Rodríguez", "Cáceres"] },
+    co: { pays: tt('commun.NATS_pays.colombie'), sel: tt('commun.NATS_sel.cafeteros'), villes: ["Medellín", "Cali", "Barranquilla", "Bogotá"], pre: ["Luis", "James", "Jhon", "Daniel", "Richard", "Jefferson", "Yerry", "Davinson", "Juan Camilo", "Jhon Jader", "Kevin", "Wilmar"], nom: ["Díaz", "Rodríguez", "Arias", "Muñoz", "Ríos", "Lerma", "Mina", "Sánchez", "Cuesta", "Córdoba", "Borré", "Carrascal"] },
+    kr: { pays: tt('commun.NATS_pays.coree_sud'), sel: tt('commun.NATS_sel.taeguk'), villes: ["Séoul", "Busan", "Incheon", "Daegu"], pre: ["Min-jae", "Heung-min", "Kang-in", "Hee-chan", "Jae-sung", "Gue-sung", "Seung-ho", "In-beom", "Woo-yeong", "Hyun-jun", "Jun-ho", "Ji-soo"], nom: ["Kim", "Lee", "Park", "Hwang", "Jeong", "Cho", "Son", "Oh", "Bae", "Yang", "Seol", "Paik"] },
+    us: { pays: tt('commun.NATS_pays.etats_unis'), sel: tt('commun.NATS_sel.stars_stripes'), villes: ["Dallas", "Philadelphie", "Seattle", "Atlanta", "New York"], pre: ["Christian", "Weston", "Tyler", "Gio", "Brenden", "Timothy", "Sergiño", "Ricardo", "Folarin", "Malik", "Joe", "Haji"], nom: ["Pulisic", "McKennie", "Adams", "Reyna", "Aaronson", "Weah", "Dest", "Pepi", "Balogun", "Tillman", "Scally", "Robinson"] },
+  };
+  // des Français aux noms plus variés (toutes les régions, toutes les origines)
+  window.FS_FR_PLUS = { pre: ["Baptiste", "Valentin", "Arthur", "Gabriel", "Louis", "Jules", "Paul", "Raphaël", "Antoine", "Benjamin", "Dylan", "Teddy", "Steven", "Ludovic", "Jérémy", "Mathieu", "Thibault", "Yohan", "Axel", "Esteban", "Mattéo", "Nolan", "Timothé", "Erwan", "Gwendal", "Yannick", "Pierre-Louis", "Jean-Baptiste", "Moussa", "Mamadou", "Ousmane", "Adama", "Karim", "Nabil", "Ryad", "Wissam", "Younes", "Amine", "Christopher", "Jean-Kévin", "Warren", "Désiré", "Rudy", "Lenny", "Ylan", "Sacha", "Djibril", "Issa", "Lassana", "Tidiane", "Cheick", "Mohamed", "Soufiane", "Anis", "Steve", "Loris", "Florent", "Grégory", "Damien", "Sébastien"], nom: ["Dubois", "Laurent", "Simon", "Michel", "Leroy", "David", "Bertrand", "Morel", "Girard", "Andre", "Bonnet", "Dupont", "Blanc", "Guerin", "Muller", "Henry", "Roussel", "Nicolas", "Perrot", "Clément", "Morin", "Fournier", "Masson", "Picard", "Le Bihan", "Le Gall", "Quéméner", "Etcheverry", "Larralde", "Casanova", "Santoni", "Ortiz", "Fernandes", "Da Silva", "Ferreira", "Pereira", "Nguyen", "Kamara", "Koné", "Doucouré", "Sissoko", "Cissé", "Ba", "Ndiaye", "Mendy", "Gomis", "Bakayoko", "Kanté", "Fofana", "Tchouaméni", "Zaïre", "Mbemba", "Kalulu", "Haddad", "Mansouri", "Belkacem", "Zerrouki", "Hadjadj", "Boudjemaa", "Ouattara", "Pépin", "Courtois", "Vidal", "Maréchal", "Delorme", "Rigaud", "Bouvier", "Charpentier", "Lebrun", "Collet", "Poulain"] };
+  window.FS_LOOK_PLUS = {"hr": [["eu", 100]], "rs": [["eu", 100]], "pl": [["eu", 100]], "dk": [["eu", 85], ["afr", 10], ["mag", 5]], "se": [["eu", 75], ["afr", 15], ["mag", 10]], "no": [["eu", 85], ["afr", 15]], "ch": [["eu", 65], ["afr", 20], ["mag", 15]], "at": [["eu", 85], ["afr", 10], ["med", 5]], "sc": [["eu", 95], ["afr", 5]], "tr": [["med", 90], ["eu", 10]], "gr": [["med", 90], ["eu", 10]], "cm": [["afr", 100]], "ml": [["afr", 100]], "dz": [["mag", 100]], "tn": [["mag", 100]], "ng": [["afr", 100]], "gn": [["afr", 100]], "uy": [["med", 75], ["eu", 20], ["br", 5]], "co": [["br", 60], ["med", 40]], "kr": [["as", 100]], "us": [["eu", 50], ["afr", 35], ["med", 15]]};
+  window.FS_COM = { tuyChip, tuyBloc, tuyFil, tuyAppel, tuyTxt, parcoursHtml, coupeHtml, listeCoupesHtml, tourCourt, scoreData, evolGarde, celluleGarde, reperage, ouvertureHtml, noteRel, noteFiab, notesC, visageC, carteContact, enteteContact, telHaut, bulle, posteB, sig, SVG_DIA, jauge15, NIV0, NIVP, iniJ, bilanHaut, faits, drapeau, haut, decor, carteJoueur, enteteJoueur, nomCourt, gabarit, posteB, statut, ROLES, profil, profilData, stats, prix, lignesStats, panelStats, ROLE_VISE, roleTxt, roleTag, palier, decoupe, nomPalier, etoiles, etTexte, etoilesQ, METAUX, PICTOS, picto };
 })();
 </script>
 <script>
@@ -1590,6 +1632,7 @@ const NATS = {
   jp: { pays: tt('commun.NATS_pays.japon'), sel: tt('commun.NATS_sel.samourais'), villes: ['Tokyo', 'Osaka', 'Saitama', 'Kobe', 'Sapporo', 'Fukuoka'], pre: ['Haruto', 'Ren', 'Sota', 'Yuto', 'Kaito', 'Riku', 'Takumi', 'Daiki', 'Kenta', 'Ryota', 'Shota', 'Yuki', 'Kazuki', 'Hiroki', 'Daichi', 'Koki'], nom: ['Sato', 'Suzuki', 'Takahashi', 'Tanaka', 'Watanabe', 'Ito', 'Yamamoto', 'Nakamura', 'Kobayashi', 'Kato', 'Yoshida', 'Yamada', 'Sasaki', 'Matsumoto', 'Inoue', 'Kimura'] },
   be: { pays: tt('commun.NATS_pays.belgique'), sel: tt('commun.NATS_sel.diables_rouges'), villes: [tt('commun.NATS_villes.liege'), tt('commun.NATS_villes.anvers'), tt('commun.NATS_villes.charleroi'), tt('commun.NATS_villes.gand')], pre: ['Maxime', 'Jarne', 'Senne', 'Noa', 'Arthur', 'Thibaut', 'Dries', 'Lander', 'Arne', 'Matthias', 'Jules', 'Cédric', 'Wout', 'Siebe', 'Mathéo', 'Nathan', 'Loïs', 'Brecht', 'Ilias', 'Romeo'], nom: ['Peeters', 'Janssens', 'Dubois', 'Claes', 'Lemaire', 'Maes', 'Jacobs', 'Willems', 'Goossens', 'Wouters', 'De Smet', 'Vermeulen', 'Lambrecht', 'Desmet', 'Verstraete', 'Lenaerts', 'Coppens', 'Hermans', 'Dupont', 'Van Damme', 'Lejeune'] }
 };
+Object.assign(NATS, window.FS_NATS_PLUS || {}); if (window.FS_FR_PLUS && !NATS.fr.plus) { NATS.fr.plus = 1; NATS.fr.pre = NATS.fr.pre.concat(FS_FR_PLUS.pre); NATS.fr.nom = NATS.fr.nom.concat(FS_FR_PLUS.nom); }
 const LIGUES = {
   N: { nom: tt('commun.LIGUES_nom.ligue_3'), pays: 'fr', langue: tt('commun.LIGUES_langue.francais'), niv: 58, nats: ['fr', 'fr', 'fr', 'sn', 'ci', 'ma'], clubs: ['FC Rouen 1899', 'SM Caen', 'Amiens SC', 'US Orléans', 'FC Versailles', 'SC Bastia', 'Valenciennes FC', 'US Concarneau', 'Le Puy Foot', 'FC Fleury 91'] },
   L2: { nom: tt('commun.LIGUES_nom.ligue_2'), pays: 'fr', langue: tt('commun.LIGUES_langue.francais'), niv: 64, nats: ['fr', 'fr', 'fr', 'sn', 'ci', 'ma', 'gh'], clubs: ['Grenoble Foot 38', 'FC Annecy', 'AS Saint-Étienne', 'Clermont Foot', 'Stade Lavallois', 'Rodez AF', 'EA Guingamp', 'Pau FC', 'Red Star FC', 'FC Sochaux-Montbéliard'] },
@@ -1605,7 +1648,7 @@ const LIGUES = {
 // les vrais clubs de la saison 2026-27 (monde.js) ; le directeur sportif les remet à jour quand le monde bouge
 // toutes les divisions du monde (3 par pays), avec leurs vrais clubs
 const LANGUE = { fr: tt('commun.LIGUES_langue.francais'), en: 'anglais', es: 'espagnol', de: 'allemand', it: 'italien', pt: 'portugais', nl: tt('commun.LIGUES_langue.neerlandais'), be: tt('commun.LIGUES_langue.francais'), br: 'portugais', ar: 'espagnol', jp: 'japonais' };
-if (window.FS_MONDE) for (const k of window.FS_MONDE.ORDRE) { const M = window.FS_MONDE.LIGUES[k]; if (!LIGUES[k]) LIGUES[k] = { nom: M.nom, pays: M.pays, langue: k === 'BE3V' ? tt('commun.LIGUES_langue.neerlandais') : LANGUE[M.pays], niv: M.niv, nats: M.nats, clubs: [] }; LIGUES[k].clubs = M.clubs.filter(c => c[2] !== 'B').map(c => c[0]); }
+if (window.FS_MONDE) for (const k of window.FS_MONDE.ORDRE) { const M = window.FS_MONDE.LIGUES[k]; if (!LIGUES[k]) LIGUES[k] = { nom: M.nom, pays: M.pays, langue: k === 'BE3V' ? tt('commun.LIGUES_langue.neerlandais') : LANGUE[M.pays], niv: M.niv, nats: M.nats, clubs: [] }; LIGUES[k].clubs = M.clubs.filter(c => c[2] !== 'B').map(c => c[0]); LIGUES[k].nats = M.nats; }
 const CLUBS = [
   { id: 'rouen', nom: 'FC Rouen 1899', court: tt('commun.CLUBS_court.rouen'), ville: tt('commun.CLUBS_court.rouen'), pays: 'fr', div: tt('commun.LIGUES_nom.ligue_3'), T0: 58, budget: 3000, maxT: 0.7, prestige: 0.3, rivaux: ['SM Caen', tt('commun.CLUBS_rivaux.amiens_sc'), 'FC Versailles'], prestR: 0.4, feed: [['N', 0.65], ['L2', 0.35]],
     desc: tt('commun.CLUBS_desc.troisieme_division_francaise_zone') },
@@ -1884,14 +1927,32 @@ function genDemandes() {
     return { id: (G.saison - 1) * 100 + 9, s, ech: (s - 1) * 7 + 14, poste, type: 'joker', joker: true, impose: false };
   })()] : []);
 }
+// 14/12 : l'enveloppe d'une recherche, à la place du « Budget max » fixe. Le club la fixe à l'ouverture de la recherche,
+// selon ce qui lui reste cette saison : ce qu'il a déjà dépensé sur mes rapports, les achats des autres recruteurs, les ventes.
+function budgetSaison() {
+  if (!G.budS || G.budS.s !== G.saison) G.budS = { s: G.saison, autres: G.club.maxT * (0.1 + rnd() * 0.35), ventes: rnd() < 0.5 ? G.club.maxT * rnd() * 0.6 : 0 };
+  return G.budS;
+}
+function envDe(dem) {
+  if (!dem) return G.club.maxT;
+  if (dem.env == null) {
+    const b = budgetSaison(), mi = R(G.d / 7) < 26 ? 0 : 1;
+    const depense = G.dossiers.filter(x => x.signe === 'nous' && x.saison === G.saison).reduce((a, x) => a + (x.prix || 0), 0);
+    const reste = Math.max(G.club.maxT * 0.15, G.club.maxT * 1.2 + b.ventes - b.autres * (mi ? 1 : 0.6) - depense);
+    const part = { titulaire: 0.85, normal: 0.6, joker: 0.6, remplacant: 0.45, jeune: 0.4, perso: 0.6 }[dem.type] || 0.6;
+    dem.env = Math.max(0.05, Math.round(Math.min(G.club.maxT * 1.3, reste * part) * 20) / 20);
+  }
+  return dem.env;
+}
+const envJ = J => J && J.ds != null && DS[J.ds] ? envDe(DS[J.ds].dem) : S && S.dem ? envDe(S.dem) : G.club.maxT;
 function creerDossier(dem) {
-  const [T, Rr] = G.eff[dem.poste], ty = TYPES[dem.type];
+  const [T, Rr] = G.eff[dem.poste], ty = TYPES[dem.type], env = envDe(dem);
   const centre = { jeune: T - 2, titulaire: T + 1, remplacant: Rr + 2, normal: T - 2, joker: T - 3 }[dem.type];
   // les noms proposés par le club doivent être prenables : un nom imposé tient dans le budget, la liste data à peine au-dessus au plus
   const cands = Array.from({ length: dem.impose ? 1 : 3 }, () => {
     let c, cib = centre + gauss() * 11, k = 0;
     const age = ty[1][0] + Math.floor(rnd() * (ty[1][1] - ty[1][0] + 1)), lg = feeder();
-    do { c = genJoueur({ lg, poste: dem.poste, age, cible: cib }); cib -= 2; } while (c.val > G.club.maxT * (dem.impose ? 1 : 1.1) && ++k < 25);
+    do { c = genJoueur({ lg, poste: dem.poste, age, cible: cib }); cib -= 2; } while (c.val > env * (dem.impose ? 1 : 1.1) && ++k < 25);
     return c;
   });
   const D = { id: dem.id, saison: G.saison, dem, titre: ty[0](dem.poste), cands, k: null, actifs: [], star: null, ecartes: [], arch: {}, arr: (dem.s - 1) * 7, ech: dem.ech, statut: 'nouveau', prosp: {}, liste: [], vu: {}, vuVid: {}, mq: {}, parti: {}, proposees: [], rival: pick(G.club.rivaux) };
@@ -2263,7 +2324,7 @@ function connaissent(D, u) {
   const e = lire(D, u), ag = e && e.noms && e.noms.agent;
   return (G.gardes || []).filter(c => c.uid === u || (c.type === 'agent' && ag && c.nom === ag));
 }
-const signalReseau = () => !!(G && G.dossiers) && ouverts().some(D => D.actifs.some(u => connaissent(D, u).length));
+const signalReseau = () => !!(G && G.dossiers) && (Object.keys(G.tuy || {}).length > 0 || ouverts().some(D => D.actifs.some(u => connaissent(D, u).length)));
 // les notes lisibles du réseau : Relation (ton lien) et Fiabilité (la qualité de ses tuyaux), sur 10
 const { noteRel, noteFiab, notesC } = FS_COM;
 const connusDe = c => { const L = []; for (const D of ouverts()) for (const u of D.actifs) if (connaissent(D, u).some(y => y.id === c.id) && !L.includes(ALLP[u])) L.push(ALLP[u]); return L; };
@@ -2815,7 +2876,7 @@ function signature(D) {
   o.mise = mise;
   if (!mise) { D.signe = 'rival'; o.cas = 'range'; return o; }
   // le club fixe un plafond ; l'agent ouvre plus haut : c'est au scout de faire baisser le prix
-  o.plafond = Math.min(G.club.maxT, K.val * (abs ? 1.3 : 1.1) * (C >= 70 ? 1.1 : 1));
+  o.plafond = Math.min(envDe(D.dem), K.val * (abs ? 1.3 : 1.1) * (C >= 70 ? 1.1 : 1));
   const ag = D.noms.agent, cr = credDe(ag), cv = D.course && D.course.u === K.uid;
   const p0 = K.val * (1.18 + rnd() * 0.15) * (1 + (2.5 - cr) * 0.06);
   o.nego = { agent: ag, p0, prix: p0, ech: [], fin: 0, rivalDit: cv || rnd() < 0.5 ? D.rival : null, rivalVrai: !!cv };
@@ -2891,7 +2952,7 @@ function planB(D, o) {
     if (!vuJouer(D, u)) { b.cas = 'pasvu'; continue; }
     if (G.conf < 40) { b.cas = 'range'; continue; }
     b.prix = p.val * 0.9;
-    if (b.prix > G.club.maxT) { b.cas = 'cher'; continue; }
+    if (b.prix > envDe(D.dem)) { b.cas = 'cher'; continue; }
     const ch = 0.5 + 0.3 * (G.club.prestige - G.club.prestR) + (vuEnVrai(D, u) ? 0.1 : 0) + (D.rap && D.rap[u] && D.rap[u].reco === 'abs' ? 0.05 : 0);
     if (rnd() < ch) { b.cas = 'signe'; D.planB = u; D.prixB = b.prix; return; }
     b.cas = 'refus';
@@ -2957,6 +3018,7 @@ function jugement(D) {
     const p = ALLP[x.u], vp = verite(p), c2 = vp < D.R ? 0 : vp <= D.T + 3 ? 1 : 2, RV2 = { abs: [-3, 0, 3], oui: [-2, 1, 2], revoir: [1, 0, -2], non: [0, 0, -3] };
     L.push([tt('scout.jugement.aussi_dans_rapport', { nom: p.nom, x: RECON[x.reco], x2: tt.l('scout.jugement.sous_niveau_remplacant')[c2] }), RV2[x.reco][c2]]);
   }
+  if (D.avis2 && D.potC != null) { const moi = Math.abs(v - D.potC), lui = Math.abs(v - D.avis2.c), d = moi + 3 < lui ? 2 : lui + 3 < moi ? -2 : 0; L.push([tt(d > 0 ? 'avis2.toi' : d < 0 ? 'avis2.lui' : 'avis2.egal', { nom: D.avis2.nom, etT: etT(D.avis2.pot[0], D.avis2.pot[1]) }), d]); }
   if (D.signe === 'nous' && D.prix >= G.club.maxT * 0.3 && v < D.R) L.push([tt('scout.jugement.recrue_chere_echoue'), -15]);
   let rep = 0;
   if (K.pep) {
@@ -2986,17 +3048,32 @@ function transmettre(D) {
   envoyerFin(D);
 }
 // le rapport part au club (tout de suite au mercato ; à l'ouverture du mercato pour un rapport écrit pendant la saison)
+// 14/12 : le deuxième avis (comme côté DS) : de temps en temps (≈ 1 rapport sur 6), un collègue de la cellule revoit ton joueur.
+// Son estimation est plus ou moins juste selon sa fiabilité ; au verdict, celui des deux qui a vu le plus juste prend un peu de points.
+function deuxiemeAvis(D) {
+  if (D.avis2 !== undefined) return;
+  D.avis2 = null;
+  if (D.sansEst || D.dem.perso || rnd() > 1 / 6) return;
+  const col = proches()[1], v = verite(D.k), c = R(v + gauss() * (1 - col.fiab) * 16);
+  D.avis2 = { nom: col.nom, pot: [clamp(c - 6, 40, 99), clamp(c + 6, 40, 99)], c };
+}
 function envoyerFin(D) {
   if (D.statut === 'attente') D.statut = 'ouvert';
-  S = D;
+  S = D; deuxiemeAvis(D);
   envoyerRapport(S);
   // la négociation se fait entre le club et l'agent, sans le scout : il n'en apprend que le résultat
   if (D.sig.cas === 'nego') { const n = D.sig.nego; if (!n.fin) negoDS(D); finirSignature(D, n.prix); planB(D, D.sig); }
   ecran('decision', D);
 }
+// la bulle du collègue sur l'écran de la décision : son estimation à côté de la tienne
+function avis2Bulle(D) {
+  const a = D.avis2, P = { id: 'ctcol', nom: a.nom, age: 40 }, moi = D.potC, ecart = a.c - moi;
+  const k = Math.abs(ecart) < 5 ? 'pareil' : ecart > 0 ? 'mieux' : 'moins';
+  return `<div class="msg them"><span class="ava msgp">${esc(a.nom[0])}${FS_IMG(P)}</span><p><small class="dsn">${tt('avis2.titre', { nom: esc(a.nom) })}</small>${esc(pickV('avis2.' + k).replace(/\{prenom\}/g, D.k.prenom))}<span class="avis2e">${etH(a.pot[0], a.pot[1])}</span></p></div>`;
+}
 // le message du directeur sportif après un rapport : le résultat, et pourquoi, en lien avec ce que le scout a rapporté
 function msgDS(D) {
-  const K = D.k, o = D.sig, v = { prenom: K.prenom, rival: D.rival, club: D.course ? D.course.club : D.rival, prix: o.prix ? mv(o.prix) : '', plafond: mv(o.plafond || G.club.maxT), agent: o.nego ? o.nego.agent : D.noms.agent };
+  const K = D.k, o = D.sig, v = { prenom: K.prenom, rival: D.rival, club: D.course ? D.course.club : D.rival, prix: o.prix ? mv(o.prix) : '', plafond: mv(o.plafond || envDe(D.dem)), agent: o.nego ? o.nego.agent : D.noms.agent };
   const faux = D.rivInfo === 'bluff' && D.course && D.course.u === K.uid;
   let k;
   if (o.cas === 'cher') k = faux ? 'faux_bluff' : D.nivE != null && valPalier(D.nivE) < verite(K) - 6 ? 'cher_mieux' : D.agPrix || D.agSu ? 'cher_info' : 'cher_agent';
@@ -3171,7 +3248,7 @@ function barre() {
   if (ECR === 'accueil') top.innerHTML = `<span class="cmmini">${window.FS_LOGO ? window.FS_LOGO('') : tt('commun.haut.club_mercato')}</span><button class="back" data-role-choice="1" style="margin-left:auto">${tt('commun.haut.retour')}</button>`;
   else {
     const bl = BLASON[G.club.id] || ['FS', '#2f6b55', '#183a31'], s = sem(G.d), rest = Math.max(0, G.club.budget - G.euros);
-    top.innerHTML = FS_COM.haut({ back: PILE.length, saison: G.saison, budget: mv(G.club.maxT), titre: tt('scout.innerHTML_titre.club_peut_payer_plus') });
+    top.innerHTML = FS_COM.haut({ back: PILE.length, saison: G.saison, });
     if ($('bk')) $('bk').onclick = retour;
   }
   const cache = IMMERSIF.includes(ECR);
@@ -3212,7 +3289,7 @@ function suite() {
     const att = G.dossiers.find(D => D.statut === 'attente');
     if (att) return envoyerFin(att);
   }
-  courses();
+  courses(); tuyauxScout();
   for (const dem of G.demandes) if (!DS[dem.id] && (dem.s - 1) * 7 <= G.d) creerDossier(dem);
   if (G.dossiers.some(D => D.statut === 'nouveau' || (D.statut === 'ouvert' && !D.vuArr))) return ecran('arrivees');
   const six = G.dossiers.find(D => D.statut === 'rendu' && !D.six && G.d >= D.rapD + 182);
@@ -3250,18 +3327,18 @@ function debug() {
 /* ---------- morceaux communs ---------- */
 const besoin = D => `<div class="cmh"><span class="ic">${FS_COM.picto('poste', 52)}</span><span class="bar"></span><span><h1>${posteNom(D)}</h1><i>${esc(FS_COM.roleTxt(D.dem.type))}</i><span class="sw"></span></span></div>`;
 // titulaire et remplaçant : cinq étoiles chacun, sur une seule ligne, sans portrait
-const reperes = (T, Rr, D) => `<div class="tr1 v3"><span class="col"><small>${tt('scout.reperes.titulaire', { etH: etH(T) })}</span><span class="col"><small>${tt('scout.reperes.budget_max', { mv: mv(G.club.maxT) })}</span>${D ? `<span class="col"><small>${tt('scout.reperes.rapport', { tagJ: tagJ(D.ech) })}</span>` : `<span class="col"><small>${tt('scout.reperes.remplacant', { etH: etH(Rr) })}</span>`}</div>`;
+const reperes = (T, Rr, D) => `<div class="tr1 v3"><span class="col"><small>${tt('scout.reperes.titulaire', { etH: etH(T) })}</span><span class="col"><small>${tt('scout.reperes.budget_max', { mv: mv(D ? envDe(D.dem) : G.club.maxT) })}</span>${D ? `<span class="col"><small>${tt('scout.reperes.rapport', { tagJ: tagJ(D.ech) })}</span>` : `<span class="col"><small>${tt('scout.reperes.remplacant', { etH: etH(Rr) })}</span>`}</div>`;
 // prix de transfert face au budget de recrutement du club (après négociation, souvent autour de la cote)
 // la carte joueur commune lit ici, côté scout, l'estimation (étoiles min-max) et la couleur du prix
 FS_COM.carteJoueur.scout = {
   est: J => { if (!G) return null; for (const D of G.dossiers.concat(G.anciens || [])) { const e = D && lire(D, J.uid); if (e && nObs(e)) return nfDe(D, J.uid); } return null; },
-  prix: J => { if (!G || J.val == null) return null; const m = G.club.maxT, v = J.val; return { v, cls: v * 1.1 <= m ? 'ok' : v * 0.8 <= m ? 'amb' : 'neg' }; },
+  prix: J => { if (!G || J.val == null) return null; const m = envJ(J), v = J.val; return { v, cls: v * 1.1 <= m ? 'ok' : v * 0.8 <= m ? 'amb' : 'neg' }; },
   ligue: J => LIGUES[J.lg] ? LIGUES[J.lg].nom : '',
   // un joueur de ton effectif : ses chiffres de la saison chez toi
   tuiles: J => G && G.squad && G.squad.includes(J) ? [['m', J.min || 0], ['b', J.buts || 0], ['pd', J.pd || 0]] : null
 };
 const memePosteOuvert = (D, u) => ALLP[u].poste === D.dem.poste && statutDe(D, u) !== 'actif' && statutDe(D, u) !== 'principal';
-const prixTag = J => { const m = G.club.maxT, v = J.val; const [c, t] = v * 1.1 <= m ? ['ok', tt('scout.prixTag.dans_budget_club')] : v * 0.8 <= m ? ['amb', tt('scout.prixTag.limite_budget_club')] : ['neg', tt('scout.prixTag.trop_cher_pour_club')]; return `<span class="row wrap" style="gap:8px;margin-top:6px">${FS_COM.prix(v, c)}<span class="mini">${t}</span></span>`; };
+const prixTag = J => { const m = envJ(J), v = J.val; const [c, t] = v * 1.1 <= m ? ['ok', tt('scout.prixTag.dans_budget_club')] : v * 0.8 <= m ? ['amb', tt('scout.prixTag.limite_budget_club')] : ['neg', tt('scout.prixTag.trop_cher_pour_club')]; return `<span class="row wrap" style="gap:8px;margin-top:6px">${FS_COM.prix(v, c)}<span class="mini">${t}</span></span>`; };
 const transfert = prixTag;
 // les stats d'un candidat : même texte et mêmes lignes que les listes du DS (FS_COM)
 const statsDe = J => `${J.dataStats || J.m + ' matchs'}${J.ctx ? ` ${tt('commun.lignesStats.equipe_derniere')}` : ''}`;
@@ -3358,7 +3435,7 @@ const ligneNote = n => `<div class="e"><span class="d">${n.lab || n.min + "'"}</
 const ligneMk = (n, i) => ligneNote(n); // plus d'étoiles « marquer » (décision de Jérome, 08/12)
 const marquables = L => L.filter(n => !n.tags || n.tags[0][0] !== 'Score');
 // « US Thionville Lusitanos » → « THI » : le code court du score, comme sur la maquette
-const drapeau = nat => { const k = Object.keys(NATS).find(x => NATS[x] === nat) || ''; if (k === 'en') return '🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}'; return k.length === 2 ? String.fromCodePoint(...[...k.toUpperCase()].map(c => 0x1F1E6 + c.charCodeAt(0) - 65)) : ''; };
+const drapeau = nat => { const k = Object.keys(NATS).find(x => NATS[x] === nat) || ''; if (k === 'en') return '🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}'; if (k === 'sc') return '🏴\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}'; return k.length === 2 ? String.fromCodePoint(...[...k.toUpperCase()].map(c => 0x1F1E6 + c.charCodeAt(0) - 65)) : ''; };
 const paysDe = J => J.nat && J.nat.pays ? cap(String(J.nat.pays).replace(/^(la |le |les |l')/, '')) : '';
 const abrClub = n => esc(String(n).replace(/^((FC|SC|US|AS|SM|RC|AJ|OGC|SCO|ES|EA|CS|CA|SO|USL|AC|Stade|Olympique|Racing|Real|Club|Union|Sporting|Paris)\s+)+/i, '').replace(/[^A-Za-zÀ-ÿ]/g, '').slice(0, 3).toUpperCase() || String(n).slice(0, 3).toUpperCase());
 function marqueur(P, num) {
@@ -3658,7 +3735,7 @@ const VUES = {
     // jauges à 9 cases : pleines = au moins, claires = possible, vides = hors estimation
     const forts = Object.keys(S.tr).filter(t => TRAITS[t].pos && statutTrait(t) === tt('scout.statutTrait.confirme'));
     const aConf = Object.keys(S.tr).filter(t => !(TRAITS[t].pos && statutTrait(t) === tt('scout.statutTrait.confirme')));
-    const gab = FS_COM.gabarit(K), r = K.val / Math.max(1, G.club.maxT);
+    const gab = FS_COM.gabarit(K), r = K.val / Math.max(0.05, envDe(D.dem));
     const marge = r <= 0.5 ? [tt('scout.VUES_marge.elevee'), 'pos'] : r <= 0.85 ? [tt('commun.VUES_marge.correcte'), ''] : r <= 1 ? [tt('scout.VUES_marge.faible'), 'amb'] : [tt('scout.VUES_marge.hors_budget'), 'neg'];
     const pays = String(K.nat.pays).replace(/^(la |le |les |l')/, '');
     const tile4 = (ic, lab, val, cl = '') => `<div class="ft4"><span class="lab">${FS_COM.picto(ic, 18)} ${lab}</span><b class="${cl}">${val}</b></div>`;
@@ -4026,7 +4103,7 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
     let html = `<div class="supt"><span><h1>${tt('scout.VUES_html.decision')}</h1><span class="sw"></span></span></div>
     ${FS_COM.carteJoueur(K, { cl: bien ? 'on' : 'nu' })}
     <div class="endcard ${bien ? '' : 'bad'}"><div class="ic">${bien ? '✓' : '✕'}</div><h2>${esc(titre)}</h2>${bien && o.prix ? `<p>${tt('dec.signe_prix', { prix: mv(o.prix) })}</p>` : ''}</div>
-    <div class="fil" style="margin-top:12px"><div class="msg them"><span class="ava msgp">${esc(ds.nom[0])}${FS_IMG(P)}</span><p><small class="dsn">${esc(ds.nom)}</small>${esc(D.msgDS)}</p></div></div>`;
+    <div class="fil" style="margin-top:12px"><div class="msg them"><span class="ava msgp">${esc(ds.nom[0])}${FS_IMG(P)}</span><p><small class="dsn">${esc(ds.nom)}</small>${esc(D.msgDS)}</p></div>${D.avis2 ? avis2Bulle(D) : ''}</div>`;
     if (o.b) { const L = o.bs || [o.b]; html += `${SH(L.length > 1 ? tt('scout.VUES.autres_recommandations') : tt('scout.VUES.autre_recommandation'))}${L.map(b => { const p = b.p; return `<div class="panel ${b.cas === 'signe' ? 'on' : 'bad'}"><b>${b.cas === 'signe' ? tt('scout.VUES.signe_2', { nom: esc(p.nom), court: esc(G.club.court) }) : b.cas === 'refus' ? tt('scout.VUES.refuse', { nom: esc(p.nom) }) : b.cas === 'parti' ? tt('scout.VUES.deja_signe_ailleurs', { nom: esc(p.nom) }) : tt('scout.VUES.club_tente', { nom: esc(p.nom) })}</b><p class="mini" style="margin:4px 0 0">${b.cas === 'signe' ? tt('scout.VUES.offre_90_cote', { mv: mv(b.prix) }) : b.cas === 'refus' ? tt('scout.VUES.prefere_rester_ou') : b.cas === 'parti' ? tt('scout.VUES.trop_tard') : b.cas === 'pasvu' ? tt('scout.VUES.as_jamais_vu_jouer') : b.cas === 'cher' ? tt('scout.VUES.trop_cher', { mv: mv(b.prix) }) : tt('scout.VUES.confiance_trop_basse_sous')}</p></div>`; }).join('')}`; }
     if (D.nonRetenus && D.nonRetenus.length) html += `<p class="mini" style="margin:10px 2px 0">${tt('dec.non_retenus', { n: D.nonRetenus.length })}</p>`;
     $('main').innerHTML = html;
@@ -4237,18 +4314,16 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
   reseau() {
     const { joueurs, gens } = carnet();
     const ligneJ = (x, i) => FS_COM.carteJoueur(x.J, { attrs: `data-cj="${i}"`, nom: esc(x.J.nom), meta: tt('commun.cartePiste_meta.ans', { age: x.J.age, club: esc(x.J.club) }), sous: `<span class="dt">${esc(x.st)}${x.n ? ` · ${tt('scout.ligneJ_sous.texte', { n: x.n })}` : ''}</span>`, ligne: x.est ? etH(x.est[0], x.est[1]) : FS_COM.etoiles(null, null, { inconnu: 1 }), chev: 1 });
-    const ligneG = (c, i) => { const kn = connusDe(c); return FS_COM.carteContact(c, { attrs: `data-cg="${i}"`, connait: kn.length ? FS_COM.nomCourt(kn[0]) : '' }); };
-    const infos = rumeursScout(), onglet = window.RESO_TAB === 'r' && !infos.length ? 'c' : window.RESO_TAB || 'c';
-    const ligneR = y => `<button class="rum" type="button" data-rj="${y.i}"><span class="ava cjp">${ini(y.J)}${FS_IMG(y.J)}</span><span class="rumb"><b>${esc(y.J.nom)}</b><span>${esc(y.txt)}</span></span>${FS_COM.statut(y.tag, y.cl)}</button>`;
+    const ligneG = c => { const kn = connusDe(c); return FS_COM.carteContact(c, { attrs: `data-cg="${esc(c.id)}"`, tuy: (G.tuy || {})[c.id], connait: kn.length ? FS_COM.nomCourt(kn[0]) : '' }); };
+    const onglet = window.RESO_TAB === 'j' ? 'j' : 'c';
+    gens.sort((a, b) => ((G.tuy || {})[b.id] ? 1 : 0) - ((G.tuy || {})[a.id] ? 1 : 0));
     $('main').innerHTML = `${FS_COM.decor('connexion-2-globe')}<div class="supt"><span><h1>${tt('scout.ONGLETS.reseau')}</h1><span class="sw"></span></span></div>
-    <div class="ftabs t2${infos.length ? ' t3' : ''}" role="tablist"><button class="${onglet === 'c' ? 'on' : ''}" data-rt="c">${tt('scout.VUES_innerHTML.mes_contacts')}${signalReseau() ? ' <i class="rdot pulse"></i>' : ''}</button>${infos.length ? `<button class="${onglet === 'r' ? 'on' : ''}" data-rt="r">${tt('scout.VUES_innerHTML.rumeurs', { x: ' <i class="rdot"></i>' })}</button>` : ''}<button class="${onglet === 'j' ? 'on' : ''}" data-rt="j">${tt('commun.VUES_innerHTML.joueurs')}</button></div>
+    <div class="ftabs t2" role="tablist"><button class="${onglet === 'c' ? 'on' : ''}" data-rt="c">${tt('scout.VUES_innerHTML.mes_contacts')}${signalReseau() ? ' <i class="rdot pulse"></i>' : ''}</button><button class="${onglet === 'j' ? 'on' : ''}" data-rt="j">${tt('commun.VUES_innerHTML.joueurs')}</button></div>
     <div data-rp="c" ${onglet === 'c' ? '' : 'hidden'}>${gens.map(ligneG).join('') || `<p class="mini">${tt('scout.VUES_innerHTML.personne_encore')}</p>`}</div>
-    ${infos.length ? `<div data-rp="r" ${onglet === 'r' ? '' : 'hidden'}>${infos.map(ligneR).join('')}</div>` : ''}
     <div data-rp="j" ${onglet === 'j' ? '' : 'hidden'}>${joueurs.map(ligneJ).join('') || `<p class="mini">${tt('scout.VUES_innerHTML.personne_encore')}</p>`}</div>`;
     document.querySelectorAll('[data-rt]').forEach(b => b.onclick = () => { window.RESO_TAB = b.dataset.rt; document.querySelectorAll('[data-rt]').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('[data-rp]').forEach(x => x.hidden = x.dataset.rp !== b.dataset.rt); });
     on('[data-cj]', d => aller('contactJ', joueurs[+d.cj]));
-    on('[data-cg]', d => aller('contactG', gens[+d.cg].id));
-    on('[data-rj]', d => { const y = infos[+d.rj]; aller(lire(y.D, y.J.uid) ? 'fiche' : 'archive', { D: y.D, u: y.J.uid }); });
+    on('[data-cg]', d => aller('contactG', d.cg));
   },
   // la fiche d'un joueur rencontré : ce que tu as décidé, où il joue, les gens autour de lui, ce qu'on t'a dit
   contactJ(x) {
@@ -4266,11 +4341,13 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
     const c = carnet().gens.find(y => y.id === id); if (!c) return aller('reseau');
     const appel = G.appelSem === sem(G.d), kn = connusDe(c), P = { id: 'ct' + c.id, nom: c.nom, age: 47, ph: c.ph || undefined };
     const props = (c.props || []).filter(u => ALLP[u] && (G.propS || {})[u] === G.saison).map(u => ALLP[u]);
-    $('main').innerHTML = `${FS_COM.enteteContact(c)}
+    const tu = (G.tuy || {})[c.id];
+    $('main').innerHTML = `${FS_COM.enteteContact(c)}${tu ? FS_COM.tuyBloc(c) : ''}
     ${kn.length ? SH(tt('scout.VUES_innerHTML.joueurs_lies')) + kn.map(J => { const x = ouverts().find(D => D.actifs.includes(J.uid)), fait = (G.appels || {})[c.id + ':' + J.uid] === sem(G.d);
       return `<div class="lcell">${FS_COM.carteJoueur(J, { cl: 'hot' })}<div class="ctga"><button class="btn sec" data-tel="${J.uid}" ${!x || fait ? 'disabled' : ''} type="button">${FS_COM.picto('message', 18)} ${fait ? tt('res.appel_fait') : tt('res.appeler')}</button></div></div>`; }).join('') : ''}
     ${SH(tt('res.noms_saison'))}${props.map(J => FS_COM.carteJoueur(J, { attrs: `data-lj="${J.uid}"`, chev: 1 })).join('') || `<p class="mini">${tt('res.aucun')}</p>`}`;
     on('[data-tel]', d => appeler(c, +d.tel));
+    if (tu) $('tuyok').onclick = () => aller('tuyau', { id });
     on('[data-lj]', d => { const x = carnet().joueurs.find(y => y.J.uid === +d.lj) || suivisListe().find(y => y.J.uid === +d.lj); if (x) aller(lire(x.D, x.J.uid) ? 'fiche' : 'archive', { D: x.D, u: x.J.uid }); });
     foot([[appel ? tt('res.appel_fait') : tt('res.demander'), () => aller('demJoueurs', { id }), '', appel]]);
   },
@@ -4306,6 +4383,19 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
       <div class="fil">${FS_COM.bulle(c, o.dit)}</div>
       ${o.res.map(([did, u]) => did != null && DS[did] ? cartePiste(DS[did], u) : `<div class="lcell">${FS_COM.carteJoueur(ALLP[u])}<p class="mini" style="color:#8fe3b8;margin:6px 0 0">${tt('res.ajoute_suivis')}</p></div>`).join('')}`;
       brancherPistes(draw);
+    };
+    draw();
+    foot([[tt('scout.VUES.retour_reseau'), () => ecran('reseau'), 'sec']]);
+  },
+  // 14/12 : le bruit de couloir, au téléphone ; le joueur dont il parle juste dessous (clic → sa fiche)
+  tuyau(o) {
+    const c = carnet().gens.find(y => y.id === o.id);
+    if (!o.res) { const t = (G.tuy || {})[o.id]; if (!c || !t) return aller('reseau'); delete G.tuy[o.id]; o.res = donnerTuyau(c, t); }
+    const { did, u, fil } = o.res, D = did != null ? DS[did] : null;
+    const draw = () => {
+      $('main').innerHTML = `${FS_COM.tuyAppel(c, fil)}${D && D.statut === 'ouvert' && D.prosp[u] && !D.actifs.includes(u) && !D.ecartes.includes(u) ? cartePiste(D, u) : FS_COM.carteJoueur(ALLP[u], { attrs: `data-tj="${u}"`, chev: 1 })}`;
+      if (D) brancherPistes(draw);
+      on('[data-tj]', () => { const x = suivisListe().find(y => y.J.uid === u); if (x) aller(lire(x.D, u) ? 'fiche' : 'archive', { D: x.D, u }); });
     };
     draw();
     foot([[tt('scout.VUES.retour_reseau'), () => ecran('reseau'), 'sec']]);
@@ -4373,6 +4463,50 @@ function proches() {
     { id: 'ami', nom: nm(), role: tt('scout.proches_role.ami_ancien_joueur'), qui: tt('scout.proches_qui.connait_monde_dans_petits'), fiab: 0.55, type: 'ami' }
   ]);
 }
+// 14/12 : bruits de couloir. Chaque semaine, parfois, un contact a quelque chose pour moi (au plus 2 en attente, 2 semaines max).
+// Vrai (selon sa fiabilité) : un rival qui va signer un de mes joueurs, un joueur qui rêve de notre club, un bon nom.
+// Faux : un rival inventé, un « il rêve de venir » qui ne change rien, un nom surcoté. Rien dans le texte ne le trahit.
+function tuyauxScout() {
+  const s0 = sem(G.d); if (G.tuyS === s0) return; G.tuyS = s0;
+  G.tuy = G.tuy || {};
+  for (const id of Object.keys(G.tuy)) if (G.d - G.tuy[id].d > 14) delete G.tuy[id];
+  if (Object.keys(G.tuy).length >= 2 || rnd() > 0.35) return;
+  const gens = carnet().gens.filter(c => !G.tuy[c.id]); if (!gens.length) return;
+  const c = pick(gens), vrai = rnd() < c.fiab, V = [], A = [];
+  for (const D of ouverts()) {
+    const C = D.course;
+    if (C && !C.su && !C.fini && D.actifs.includes(C.u)) V.push({ k: 'course', did: D.id, u: C.u, club: C.club, j: C.d });
+    if (D.attire != null && D.actifs.includes(D.attire) && !D.attSu) V.push({ k: 'attire', did: D.id, u: D.attire });
+    for (const u of D.actifs) if (!(C && C.u === u) && D.attire !== u) A.push({ D, u });
+  }
+  let t = { k: 'nom' };
+  if (vrai && V.length && rnd() < 0.65) t = pick(V);
+  else if (!vrai && A.length && rnd() < 0.6) { const { D, u } = pick(A); t = rnd() < 0.55 ? { k: 'course', did: D.id, u, club: D.rival, j: G.d + 5 + Math.floor(rnd() * 6) } : { k: 'attire', did: D.id, u }; }
+  G.tuy[c.id] = { ...t, vrai, d: G.d };
+}
+// j'appelle : il me le dit, et ce qui est vrai prend effet (le rival devient visible, le joueur entre dans mes suivis…)
+function donnerTuyau(c, t) {
+  const v = { club: G.club.court };
+  let u = t.u, did = t.did;
+  if (t.k === 'nom') {
+    const D = ouverts().filter(x => !x.dem.perso).length ? pick(ouverts().filter(x => !x.dem.perso)) : null, poste = D ? D.dem.poste : pick(POSTES), [T] = G.eff[poste];
+    const cible = t.vrai ? T + 1 + rnd() * 4 : T - 6 + gauss() * 2;
+    const J = D ? genPiste(D, { cible }) : genJoueur({ lg: feeder(), poste, age: 17 + Math.floor(rnd() * 8), cible });
+    J.vuTxt = tt('scout.VUES_vuTxt.propose_par', { nom: c.nom }); J.par = `${c.nom} (${c.role.toLowerCase()})`;
+    G.props = G.props || {}; G.propS = G.propS || {}; (G.props[c.id] = G.props[c.id] || []).push(J.uid); G.propS[J.uid] = G.saison;
+    if (!D) suivrePerso(J.uid, true);
+    u = J.uid; did = D ? D.id : null;
+    Object.assign(v, { prenom: J.prenom, nom: J.nom, poste: NOMPOSTE[J.poste].toLowerCase(), club: J.club });
+  } else {
+    const D = DS[did], J = ALLP[u]; v.prenom = J.prenom; v.rival = t.club; v.jour = t.j != null ? jourCourt(t.j) : '';
+    if (t.vrai && t.k === 'course' && D && D.course && D.course.u === u) D.course.su = 1;
+    if (t.vrai && t.k === 'attire' && D) D.attSu = 1;
+  }
+  const txt = FS_COM.tuyTxt(t.k === 'nom' ? 'nom_txt' : t.k, v);
+  (G.tuyR = G.tuyR || []).push({ uid: u, txt, de: `${c.nom} · ${c.role}`, fiab: c.fiab, k: t.k, s: G.saison });
+  if (G.tuyR.length > 60) G.tuyR.shift();
+  return { did, u, fil: FS_COM.tuyFil(c, txt) };
+}
 // Réseau > Rumeurs : seulement ce qui change quelque chose (un rival dans la course, un joueur attiré par notre club)
 function rumeursScout() {
   const L = [];
@@ -4385,7 +4519,7 @@ function rumeursScout() {
 }
 // les indices d'entretien (« Tu as remarqué… », confidences) : sur la fiche du joueur, plus dans les rumeurs
 function indicesHtml(J) {
-  const L = reseauDonnees().infos.filter(y => y.J === J);
+  const L = reseauDonnees().infos.filter(y => y.J === J).concat((G.tuyR || []).filter(y => y.uid === J.uid && y.k !== 'nom').map(y => ({ txt: y.txt, src: y.de, conf: y.fiab >= 0.75 ? 1 : 0 })));
   if (!L.length) return '';
   return `<h2 class="cmsh">${tt('scout.fiche.indices')}</h2><div class="cmc cmlist">${L.map(y => `<div class="cmli ind"><span class="grow"><span>${esc(y.txt)}</span><small class="mini"> · ${esc(y.src)}</small></span>${FS_COM.statut(y.conf ? tt('scout.VUES_ligneR.confidence') : tt('scout.VUES_ligneR.verifier'), y.conf ? 'ok' : 'or')}</div>`).join('')}</div>`;
 }
@@ -4431,15 +4565,25 @@ function majEffectif(p, nv, J) {
 function revueCalc(sn, ans, appliquer) {
   const out = { recrues: [], recos: [], refus: [], laisses: [], sig: [] }, role = (nv, D) => nv >= D.T ? 'titulaire' : nv >= D.R ? tt('scout.revueCalc_role.remplacant') : tt('scout.revueCalc_role.peu_utilise');
   const pts = (x, lab) => { if (appliquer && x.pts) conf(x.pts, lab); };
+  // 14/12 : des points CHAQUE saison pour une recrue recommandée, tant qu'elle compte au club :
+  // un « pari sur l'avenir » rapporte s'il progresse, jusqu'à 24 ans ; un « renfort immédiat » s'il joue bien, ses 2 premières saisons
+  for (const D of G.anciens.filter(D => D.saison < sn && D.statut === 'rendu')) {
+    const a = sn - D.saison + 1;
+    for (const p of [D.signe === 'nous' ? D.k : null, D.planB != null ? ALLP[D.planB] : null]) {
+      if (!p) continue;
+      const x = recrueSaison(D, p, a, p === D.k ? D.horizon : 'renfort', role); if (!x) continue;
+      out.recrues.push(x); if (appliquer) majEffectif(p.poste, x.nv, p); pts(x, tt('scout.revueCalc.saison_n', { nom: p.nom, n: a }));
+    }
+  }
   for (const D of G.anciens.filter(D => D.saison === sn)) {
     const vus = new Set();
     if (D.statut === 'rendu') {
       const K = D.k, nv = niveauApres(K, ans), nous = D.signe === 'nous', club = ouEst(K, nv, nous, D.rival); vus.add(K.uid);
       const x = { J: K, nv, ans, club, cote: coteApres(K, nv, ans), ta: tt('scout.x_ta.rapport', { x: RECON[D.reco], etT: D.sansEst ? '' : etT(D.pot[0], D.pot[1]), x2: D.prix ? ` ${tt('scout.x_ta.achete', { mv: mv(D.prix) })}` : '' }) };
-      if (nous) { x.txt = tt('scout.revueCalc_txt.chez_nous', { cap: cap(role(nv, D)) }); x.pts = nv >= D.T ? 2 : nv >= D.R ? 0 : -2; out.recrues.push(x); if (appliquer) majEffectif(K.poste, nv, K); pts(x, tt('scout.revueCalc.an_apres', { nom: K.nom })); }
+      if (nous) { Object.assign(x, recrueSaison(D, K, ans, D.horizon, role)); out.recrues.push(x); if (appliquer) majEffectif(K.poste, nv, K); pts(x, tt('scout.revueCalc.an_apres', { nom: K.nom })); }
       else if (RANG[D.reco] >= 2) { x.txt = `${nv >= D.T + 3 ? tt('scout.revueCalc_txt.brille') : nv >= D.R ? tt('scout.revueCalc_txt.joue') : tt('scout.revueCalc_txt.peine')} à ${club}${D.sig.cas === 'course' ? ` ${tt('scout.revueCalc_txt.rival_ete_plus_rapide')}` : ''}`; x.pts = 0; out.recos.push(x); }
       else { const ex = nv >= D.T + 3; x.txt = ex ? tt('scout.revueCalc_txt.explose', { club }) : nv < D.R ? tt('scout.revueCalc_txt.plafonne_avais_raison', { club }) : tt('scout.revueCalc_txt.correct', { club }); x.pts = ex ? -2 : nv < D.R ? 1 : 0; out.refus.push(x); pts(x, tt('scout.revueCalc.an_apres', { nom: K.nom })); }
-      if (D.planB != null) { const p = ALLP[D.planB], n2 = niveauApres(p, ans); vus.add(p.uid); const y = { J: p, nv: n2, ans, club: G.club.court, cote: coteApres(p, n2, ans), txt: tt('scout.revueCalc_txt.chez_nous', { cap: cap(role(n2, D)) }), pts: n2 >= D.T ? 2 : n2 >= D.R ? 0 : -1, ta: tt('scout.y_ta.plan') }; out.recrues.push(y); if (appliquer) majEffectif(p.poste, n2, p); pts(y, tt('scout.revueCalc.an_apres', { nom: p.nom })); }
+      if (D.planB != null) { const p = ALLP[D.planB], n2 = niveauApres(p, ans); vus.add(p.uid); const y = { ...recrueSaison(D, p, ans, 'renfort', role), ta: tt('scout.y_ta.plan') }; out.recrues.push(y); if (appliquer) majEffectif(p.poste, n2, p); pts(y, tt('scout.revueCalc.an_apres', { nom: p.nom })); }
     }
     // les autres joueurs vus : seulement ceux qui ont percé (ou une pépite)
     for (const p of Object.values(D.prosp)) {
@@ -4456,6 +4600,17 @@ function revueCalc(sn, ans, appliquer) {
     out.sig.push({ J: p, nv, ans, club: ouEst(p, nv, false), cote: coteApres(p, nv, ans), txt: nv >= T + 2 ? tt('scout.revueCalc_txt.perce_avais_vu_avant', { ouEst: ouEst(p, nv, false) }) : tt('scout.revueCalc_txt.toujours', { ouEst: ouEst(p, nv, false) }), ta: tt('scout.revueCalc_ta.avais_signale_club'), pts: 0 });
   }
   return out;
+}
+// une recrue, « a » saisons après son arrivée : null quand elle ne rapporte plus rien (pari : après 24 ans ; renfort : après 2 saisons)
+function recrueSaison(D, J, a, hor, role) {
+  const pari = hor === 'pari', age = J.age + a;
+  if (a > 1 && (pari ? age > 24 : a > 2)) return null;
+  const nv = niveauApres(J, a), n0 = a > 1 ? niveauApres(J, a - 1) : J.niveau, prog = nv - n0;
+  const x = { J, nv, ans: a, club: G.club.court, cote: coteApres(J, nv, a) };
+  if (a > 1) x.ta = tt('scout.revueCalc_ta.saison_n_chez_nous', { n: a, x: pari ? tt('scout.VUES_HOR.pari_sur_avenir') : tt('commun.VUES_HOR.renfort_immediat') });
+  if (pari) { x.pts = prog >= 3 ? 2 : prog >= 1 ? 1 : prog <= -2 ? -1 : 0; x.txt = tt(prog >= 3 ? 'scout.revueCalc_txt.pari_explose' : prog >= 1 ? 'scout.revueCalc_txt.pari_progresse' : prog <= -2 ? 'scout.revueCalc_txt.pari_recule' : 'scout.revueCalc_txt.pari_stagne', { cap: cap(role(nv, D)) }); }
+  else { x.pts = nv >= D.T ? 2 : nv >= D.R ? 0 : a > 1 ? -1 : -2; x.txt = tt('scout.revueCalc_txt.chez_nous', { cap: cap(role(nv, D)) }); }
+  return x;
 }
 function nouvelleSaison() {
   // 14/12 : les joueurs gardés (et les rapports prêts) passent l'été avec moi
@@ -4815,6 +4970,7 @@ const NATS = {
   jp: { pays: tt('commun.NATS_pays.japon'), sel: tt('commun.NATS_sel.samourais'), villes: ['Tokyo', 'Osaka', 'Saitama', 'Kobe', 'Sapporo', 'Fukuoka'], pre: ['Haruto', 'Ren', 'Sota', 'Yuto', 'Kaito', 'Riku', 'Takumi', 'Daiki', 'Kenta', 'Ryota', 'Shota', 'Yuki', 'Kazuki', 'Hiroki', 'Daichi', 'Koki'], nom: ['Sato', 'Suzuki', 'Takahashi', 'Tanaka', 'Watanabe', 'Ito', 'Yamamoto', 'Nakamura', 'Kobayashi', 'Kato', 'Yoshida', 'Yamada', 'Sasaki', 'Matsumoto', 'Inoue', 'Kimura'] },
   be: { pays: tt('commun.NATS_pays.belgique'), sel: tt('commun.NATS_sel.diables_rouges'), villes: [tt('commun.NATS_villes.liege'), tt('commun.NATS_villes.anvers'), tt('commun.NATS_villes.charleroi'), tt('commun.NATS_villes.gand')], pre: ['Maxime', 'Jarne', 'Senne', 'Noa', 'Arthur', 'Thibaut', 'Dries', 'Lander', 'Arne', 'Matthias', 'Jules', 'Cédric', 'Wout', 'Siebe', 'Mathéo', 'Nathan', 'Loïs', 'Brecht', 'Ilias', 'Romeo'], nom: ['Peeters', 'Janssens', 'Dubois', 'Claes', 'Lemaire', 'Maes', 'Jacobs', 'Willems', 'Goossens', 'Wouters', 'De Smet', 'Vermeulen', 'Lambrecht', 'Desmet', 'Verstraete', 'Lenaerts', 'Coppens', 'Hermans', 'Dupont', 'Van Damme', 'Lejeune'] }
 };
+Object.assign(NATS, window.FS_NATS_PLUS || {}); if (window.FS_FR_PLUS && !NATS.fr.plus) { NATS.fr.plus = 1; NATS.fr.pre = NATS.fr.pre.concat(FS_FR_PLUS.pre); NATS.fr.nom = NATS.fr.nom.concat(FS_FR_PLUS.nom); }
 const LIGUES = {
   N: { nom: tt('commun.LIGUES_nom.ligue_3'), pays: 'fr', langue: tt('commun.LIGUES_langue.francais'), niv: 58, nats: ['fr', 'fr', 'fr', 'sn', 'ci', 'ma'], clubs: ['FC Rouen 1899', 'SM Caen', 'Amiens SC', 'US Orléans', 'FC Versailles', 'SC Bastia', 'Valenciennes FC', 'US Concarneau', 'Le Puy Foot', 'FC Fleury 91'] },
   L2: { nom: tt('commun.LIGUES_nom.ligue_2'), pays: 'fr', langue: tt('commun.LIGUES_langue.francais'), niv: 64, nats: ['fr', 'fr', 'fr', 'sn', 'ci', 'ma', 'gh'], clubs: ['Grenoble Foot 38', 'FC Annecy', 'AS Saint-Étienne', 'Clermont Foot', 'Stade Lavallois', 'Rodez AF', 'EA Guingamp', 'Pau FC', 'Red Star FC', 'FC Sochaux-Montbéliard'] },
@@ -4830,7 +4986,7 @@ const LIGUES = {
 // les vrais clubs de la saison 2026-27 (monde.js) ; le directeur sportif les remet à jour quand le monde bouge
 // toutes les divisions du monde (3 par pays), avec leurs vrais clubs
 const LANGUE = { fr: tt('commun.LIGUES_langue.francais'), en: 'anglais', es: 'espagnol', de: 'allemand', it: 'italien', pt: 'portugais', nl: tt('commun.LIGUES_langue.neerlandais'), be: tt('commun.LIGUES_langue.francais'), br: 'portugais', ar: 'espagnol', jp: 'japonais' };
-if (window.FS_MONDE) for (const k of window.FS_MONDE.ORDRE) { const M = window.FS_MONDE.LIGUES[k]; if (!LIGUES[k]) LIGUES[k] = { nom: M.nom, pays: M.pays, langue: k === 'BE3V' ? tt('commun.LIGUES_langue.neerlandais') : LANGUE[M.pays], niv: M.niv, nats: M.nats, clubs: [] }; LIGUES[k].clubs = M.clubs.filter(c => c[2] !== 'B').map(c => c[0]); }
+if (window.FS_MONDE) for (const k of window.FS_MONDE.ORDRE) { const M = window.FS_MONDE.LIGUES[k]; if (!LIGUES[k]) LIGUES[k] = { nom: M.nom, pays: M.pays, langue: k === 'BE3V' ? tt('commun.LIGUES_langue.neerlandais') : LANGUE[M.pays], niv: M.niv, nats: M.nats, clubs: [] }; LIGUES[k].clubs = M.clubs.filter(c => c[2] !== 'B').map(c => c[0]); LIGUES[k].nats = M.nats; }
 const CLUBS = [
   { id: 'rouen', nom: 'FC Rouen 1899', court: tt('commun.CLUBS_court.rouen'), ville: tt('commun.CLUBS_court.rouen'), pays: 'fr', div: tt('commun.LIGUES_nom.ligue_3'), T0: 58, budget: 3000, maxT: 0.7, prestige: 0.3, rivaux: ['SM Caen', tt('commun.CLUBS_rivaux.amiens_sc'), 'FC Versailles'], prestR: 0.4, feed: [['N', 0.65], ['L2', 0.35]],
     desc: tt('commun.CLUBS_desc.troisieme_division_francaise_zone') },
@@ -6424,34 +6580,48 @@ function enJeu() {
 const connaitDS = (c, J) => c.type === 'agent' ? nomAgent(J) === c.nom : (J.tuyau && J.tuyau.de === c.nom) || (J.lg === c.lg && hashC(c.id + ':' + J.id) % 4 === 0);
 const connusPar = J => contactsDS().filter(c => connaitDS(c, J));
 const appele = (c, J) => (G.appels || {})[c.id + ':' + J.id] != null;
-const signalDS = () => !!G && !!G.recherches && enJeu().some(J => connusPar(J).some(c => !appele(c, J)));
+const signalDS = () => !!G && !!G.recherches && (Object.keys(G.tuy || {}).length > 0 || enJeu().some(J => connusPar(J).some(c => !appele(c, J))));
 // le bouton « X le connaît » sur un joueur (liste, rapport, fiche) : ouvre la fiche du contact
 const connBtn = J => connusPar(J).map(c => `<button class="conn" data-ctc="${c.id}" type="button">${FS_COM.picto('reseau', 18)} ${tt('res.le_connait', { nom: esc(c.nom) })}${appele(c, J) ? '' : ' <i class="rdot pulse"></i>'}</button>`).join('');
 function rumeur(J, txt, c) { G.rumeurs = G.rumeurs || []; G.rumeurs.push({ J, txt, de: `${c.nom} · ${c.role}`, fiab: c.fiab, s: G.saison }); if (G.rumeurs.length > 40) G.rumeurs.shift(); }
-// un contact envoie un tuyau sur une demande ouverte : un nom, et ce qu'il en dit ; pas toujours vrai
+// 14/12 : bruits de couloir (même règle que le recruteur) : parfois, un contact a un nom pour une recherche ouverte ;
+// il devient DORÉ dans Réseau, je l'appelle et il me le donne. Bon joueur ou surcoté selon sa fiabilité ; le texte ne le trahit pas.
 function tuyau() {
+  G.tuy = G.tuy || {};
+  for (const id of Object.keys(G.tuy)) { const r = G.recherches.find(x => x.id === G.tuy[id].rid); if (!r || !r.actif) delete G.tuy[id]; }
   const ouv = G.recherches.filter(r => r.actif);
-  if (!ouv.length || !(G.reseau || []).length || rnd() > 0.3) return;
-  const c = pick(contactsDS()), r = pick(ouv), J = genCandidat(r, null, rnd() < 0.6 ? c.lg : null);
-  const honnete = rnd() < c.fiab, bon = J.niv >= G.T0 - 1;
+  if (!ouv.length || !(G.reseau || []).length || Object.keys(G.tuy).length >= 2 || rnd() > 0.3) return;
+  const C = contactsDS().filter(c => !G.tuy[c.id]); if (!C.length) return;
+  const c = pick(C);
+  G.tuy[c.id] = { k: 'nom', rid: pick(ouv).id, vrai: rnd() < c.fiab };
+}
+// j'appelle : le nom entre dans la liste de la recherche
+function appelTuyauDS(c) {
+  const t = (G.tuy || {})[c.id]; if (!t) return;
+  delete G.tuy[c.id];
+  const r = G.recherches.find(x => x.id === t.rid && x.actif) || G.recherches.find(x => x.actif); if (!r) return ficheContact(c.id);
+  const J = genCandidat({ ...r, nivB: (r.nivB || 0) + (t.vrai ? 2 + rnd() * 3 : -6) }, null, rnd() < 0.6 ? c.lg : null);
   { const st = FS_COM.stats(J, LIGUES[J.lg].niv, rnd, gauss); J.dataStats = st.txt; J.dataT = st.tuiles; } J.dataProf = FS_COM.profilData(J, 0.6, rnd);
-  J.tuyau = { de: c.nom, role: c.role, fiab: c.fiab, txt: honnete ? (bon ? tt('ds.tuyau_txt.pret_pour_niveau_fonce') : tt('ds.tuyau_txt.bon_garcon_mais_encore')) : pick(tt.l('ds.tuyau_txt.pepite_personne_vu_profites')) };
+  const txt = FS_COM.tuyTxt('nom_txt', { prenom: J.prenom, nom: nomc(J), poste: NOMPOSTE[J.poste].toLowerCase(), club: J.club });
+  J.tuyau = { de: c.nom, role: c.role, fiab: c.fiab, txt };
   if (c.type === 'agent') J.agent = c.nom;
-  r.liste.push(J); rumeur(J, J.tuyau.txt, c);
-  log(`Tuyau de ${c.nom} : ${nomc(J)}, ${NOMPOSTE[J.poste]} à ${J.club}. Il est dans la liste de ta demande.`);
+  r.liste.push(J); rumeur(J, txt, c);
+  const fil = FS_COM.tuyFil(c, txt);
+  CUR = null;
+  modal(`${FS_COM.tuyAppel(c, fil)}${FS_COM.carteJoueur(J, { meta: tt('commun.innerHTML_meta.ans', { age: J.age, club: esc(J.club), nom: esc(LIGUES[J.lg].nom) }) })}<p class="mini" style="margin:6px 2px 0">${tt('ds.res.dans_liste', { poste: esc(NOMPOSTE[J.poste]) })}</p>
+    <div class="stick"><button class="btn" id="ok" type="button">${tt('ds.res.raccrocher')}</button></div>`);
+  $('ok').onclick = () => { MST = []; ficheContact(c.id); };
 }
 function ongletReseau() {
   const L = enJeu(), C = contactsDS();
-  const carte = c => { const kn = L.find(J => connaitDS(c, J) && !appele(c, J)) || L.find(J => connaitDS(c, J)); return FS_COM.carteContact(c, { attrs: `data-ct="${c.id}"`, connait: kn ? FS_COM.nomCourt(kn) : '' }); };
-  C.sort((a, b) => (L.some(J => connaitDS(b, J)) ? 1 : 0) - (L.some(J => connaitDS(a, J)) ? 1 : 0));
-  const ru = (G.rumeurs || []).slice().reverse();
-  const ligneR = y => `<button class="rum" data-j="${y.J.id}" type="button"><span class="ava cjp">${esc(y.J.prenom[0])}${FS_IMG(y.J)}</span><span class="rumb"><b>${esc(nomc(y.J))}</b><span>« ${esc(y.txt)} »</span><small>${esc(y.de)}</small></span>${FS_COM.statut(y.fiab >= 0.75 ? tt('ds.res.fiable') : tt('scout.VUES_ligneR.verifier'), y.fiab >= 0.75 ? 'ok' : 'or')}</button>`;
+  const carte = c => { const kn = L.find(J => connaitDS(c, J) && !appele(c, J)) || L.find(J => connaitDS(c, J)); return FS_COM.carteContact(c, { attrs: `data-ct="${c.id}"`, tuy: (G.tuy || {})[c.id], connait: kn ? FS_COM.nomCourt(kn) : '' }); };
+  const poids = c => ((G.tuy || {})[c.id] ? 2 : 0) + (L.some(J => connaitDS(c, J)) ? 1 : 0);
+  C.sort((a, b) => poids(b) - poids(a));
   const props = (G.propDS || []).filter(J => J.propS === G.saison).slice().reverse();
   const ligneJ = J => { const c = C.find(x => x.id === J.propDe), r = G.recherches.find(x => x.actif && x.liste.some(y => y.id === J.id));
     return FS_COM.carteJoueur(J, { attrs: `data-j="${J.id}"`, nom: esc(nomc(J)), meta: tt('commun.innerHTML_meta.ans', { age: J.age, club: esc(J.club), nom: esc(LIGUES[J.lg].nom) }), sous: `<span class="mini">${c ? tt('ds.res.propose_par', { nom: esc(c.nom) }) + ' · ' : ''}${r ? tt('ds.res.dans_liste', { poste: esc(NOMPOSTE[J.poste]) }) : tt('ds.res.sans_recherche')}</span>`, chev: 1 }); };
   return `<div class="supt"><span><h1>${tt('scout.ONGLETS.reseau')}</h1><span class="sw"></span></span></div>
     ${onglets('res', [['c', `${tt('scout.VUES_innerHTML.mes_contacts')}${signalDS() ? ' <i class="rdot pulse"></i>' : ''}`, `${C.map(carte).join('') || `<p class="mini">${tt('scout.VUES_innerHTML.personne_encore')}</p>`}<div class="sh"><h2 class="h2">${tt('ds.res.mes_scouts')}</h2></div>${G.scouts.map(s => FS_COM.carteContact(scoutC(s), { attrs: `data-sc="${s.id}"` })).join('')}`],
-      ['r', tt('scout.VUES_innerHTML.rumeurs', { x: ru.length ? ' <i class="rdot"></i>' : '' }), ru.map(ligneR).join('') || `<p class="mini">${tt('ds.res.aucune_rumeur')}</p>`],
       ['j', tt('commun.VUES_innerHTML.joueurs'), props.map(ligneJ).join('') || `<p class="mini">${tt('ds.res.aucun_joueur')}</p>`]])}`;
 }
 // la fiche d'un contact : ses deux notes, les joueurs qu'il connaît (Appeler), les noms qu'il m'a donnés cette saison
@@ -6460,13 +6630,15 @@ function ficheContact(id) {
   const c = contactsDS().find(x => x.id === id); if (!c) return fermer();
   const kn = enJeu().filter(J => connaitDS(c, J)), sem = G.appelStep === G.step;
   const props = (G.propDS || []).filter(J => J.propS === G.saison && J.propDe === c.id);
-  modal(`<button class="mx" id="mx" aria-label="${tt('commun.debug_innerHTML.fermer')}">×</button>${FS_COM.enteteContact(c)}
+  const tu = (G.tuy || {})[c.id];
+  modal(`<button class="mx" id="mx" aria-label="${tt('commun.debug_innerHTML.fermer')}">×</button>${FS_COM.enteteContact(c)}${tu ? FS_COM.tuyBloc(c) : ''}
     ${kn.length ? `<div class="sh"><h2 class="h2">${tt('scout.VUES_innerHTML.joueurs_lies')}</h2></div>` + kn.map(J => { const fait = appele(c, J);
       return `<div class="lcell">` + FS_COM.carteJoueur(J, { cl: fait ? '' : 'hot', meta: tt('commun.innerHTML_meta.ans', { age: J.age, club: esc(J.club), nom: esc(LIGUES[J.lg].nom) }), }) + `<div class="ctga"><button class="btn sec" data-tel="${J.id}" ${sem || fait ? 'disabled' : ''} type="button">${FS_COM.picto('message', 18)} ${fait ? tt('ds.res.deja_appele') : sem ? tt('res.appel_fait') : tt('res.appeler')}</button></div></div>`; }).join('') : ''}
     <div class="sh"><h2 class="h2">${tt('res.noms_saison')}</h2></div>${props.map(J => FS_COM.carteJoueur(J, { attrs: `data-j="${J.id}"`, chev: 1 })).join('') || `<p class="mini">${tt('res.aucun')}</p>`}
     <div class="stick"><button class="btn" id="dem" ${sem ? 'disabled' : ''} type="button">${sem ? tt('res.appel_fait') : tt('res.demander')}</button></div>`);
   $('mx').onclick = fermer;
   on('#ov [data-tel]', d => appelDS(c, trouverJ(+d.tel)));
+  if (tu) $('tuyok').onclick = () => appelTuyauDS(c);
   $('dem').onclick = () => demJoueursDS(c.id);
 }
 // « Appeler » : un coup de fil sur un joueur qu'il connaît ; deux questions, il répond selon ce qu'il sait (et ce qu'il veut)
