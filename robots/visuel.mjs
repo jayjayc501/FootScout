@@ -48,7 +48,7 @@ function lireCibles() {
   const vis = el => { if (!el.isConnected) return false; const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false; const st = getComputedStyle(el); return st.visibility !== 'hidden' && st.display !== 'none'; };
   const interdit = el => {
     const t = (el.textContent || '').trim();
-    return el.closest('#top') && /↺|Recommencer/.test(t) || el.matches('[data-role-choice],[data-reset],#rz,#rzok,#fsblocb,[data-rep]')
+    return el.closest('#top') && /↺|Recommencer/.test(t) || el.matches('[data-role-choice],[data-reset],#rz,#rzok,#fsblocb,[data-rep],#sonb') || !!el.closest('#sonp')
       || /Recommencer|Changer de rôle|Rejouer|Nouvelle carrière|Outils de test|Supprimer/i.test(t) || el.closest('.outils,#outils,[data-outils]');
   };
   const ov = document.getElementById('ov'), foot = document.getElementById('foot');

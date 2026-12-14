@@ -5541,5 +5541,15 @@ window.FS_TEXTES.fr = {
  "cal.lib.libres": "Libres et fins de contrat ({n})",
  "cal.lib.trois": "Trois autres joueurs libres",
  "commun.NATS_pays.japon": "le Japon",
- "commun.NATS_sel.samourais": "les Samouraïs bleus"
+ "commun.NATS_sel.samourais": "les Samouraïs bleus",
+ "son.titre": "Son",
+ "son.musique": "Musique",
+ "son.style.lounge": "Lounge",
+ "son.style.electro": "Électro douce",
+ "son.style.cinema": "Cinéma",
+ "son.style.lofi": "Lo-fi",
+ "son.coupee": "Coupée",
+ "son.bruitages": "Bruitages",
+ "son.oui": "Oui",
+ "son.non": "Non"
 };

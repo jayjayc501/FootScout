@@ -41,7 +41,7 @@ function lirePage() {
   const vis = el => { if (!el.isConnected) return false; const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false; const st = getComputedStyle(el); return st.visibility !== 'hidden' && st.display !== 'none'; };
   const interdit = el => {
     const t = (el.textContent || '').trim();
-    return el.closest('#top') && /↺|Recommencer/.test(t) || el.matches('[data-role-choice],[data-reset],#rz,#rzok,#fsblocb') || /Recommencer|Changer de rôle|Rejouer|Nouvelle carrière/.test(t) && !el.closest('#ov');
+    return el.closest('#top') && /↺|Recommencer/.test(t) || el.matches('[data-role-choice],[data-reset],#rz,#rzok,#fsblocb,#sonb') || !!el.closest('#sonp') || /Recommencer|Changer de rôle|Rejouer|Nouvelle carrière/.test(t) && !el.closest('#ov');
   };
   const ov = document.getElementById('ov'), main = document.getElementById('main'), foot = document.getElementById('foot');
   const racine = ov && ov.innerHTML.trim() ? ov : document;

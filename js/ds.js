@@ -672,6 +672,7 @@ function signer(J, montant, ans, promesse, salBonus) {
 }
 // paiement étalé : un tiers cette saison, le reste plus tard ; bonus payé s'il joue
 function contratSigne(J, off) {
+  if (window.FS_SON) FS_SON.jouer('signature');
   const m_ = (G.mvts || []).find(x => x.J === J && x.s === 'in'); if (m_) { m_.pay = off.pay || 1; m_.bonus = !!off.bonus; }
   if (off.pay === 3) { G.budget += off.montant * 2 / 3; G.dette = (G.dette || 0) + off.montant * 2 / 3; (G.echeances = G.echeances || []).push({ m: off.montant / 3, n: 2 }); }
   if (off.bonus) J.bonus = off.montant * 0.1;
@@ -1684,6 +1685,7 @@ function tuyau() {
 // j'appelle : le nom entre dans la liste de la recherche
 function appelTuyauDS(c) {
   const t = (G.tuy || {})[c.id]; if (!t) return;
+  if (window.FS_SON) FS_SON.jouer('bruit');
   delete G.tuy[c.id];
   const r = G.recherches.find(x => x.id === t.rid && x.actif) || G.recherches.find(x => x.actif); if (!r) return ficheContact(c.id);
   const J = genCandidat({ ...r, nivB: (r.nivB || 0) + (t.vrai ? 2 + rnd() * 3 : -6) }, null, rnd() < 0.6 ? c.lg : null);
@@ -1730,6 +1732,7 @@ function ficheContact(id) {
 // « Appeler » : un coup de fil sur un joueur qu'il connaît ; deux questions, il répond selon ce qu'il sait (et ce qu'il veut)
 function appelDS(c, J) {
   if (!J) return;
+  if (window.FS_SON) FS_SON.jouer('appel');
   G.appelStep = G.step; G.appels = G.appels || {}; G.appels[c.id + ':' + J.id] = G.step;
   const sonAgent = c.type === 'agent' && nomAgent(J) === c.nom, franc = rnd() < c.fiab, v = { prenom: J.prenom };
   const fil = [[0, pick(tt.l(sonAgent ? 'ds.res.ouv_agent' : 'ds.res.ouv')).replace(/\{prenom\}/g, J.prenom)]], faites = [];
@@ -2847,7 +2850,7 @@ function voirMontage(rp, sid) {
 
 /* ---------- le bilan de fin de saison ---------- */
 function bilan() {
-  G.phase = 'fin';
+  G.phase = 'fin'; if (window.FS_SON) FS_SON.jouer('bilan');
   mondeFinSaison();
   const cM = G.monde && MONDE.club(G.monde, G.club.nom), horsMonde = !!(cM && cM.lg.startsWith('res-'));
   const r = rang(), obj = G.obj, rt = ratio().r;

@@ -1336,7 +1336,7 @@ function finirSignature(D, prix) {
   o.hf = hasard(); o.hb = hasard(); o.sf = sc(o.fa) + o.hf + o.at; o.sb = sc(o.be) + o.hb;
   D.signe = o.sf > o.sb ? 'nous' : 'rival'; o.cas = 'offre';
   if (D.signe === 'nous') {
-    D.prix = prix;
+    D.prix = prix; if (window.FS_SON) FS_SON.jouer('signature');
     if (estEtr(K) && quotaS()) G.quota.n++;
     if (prix > 5) { G.rep = clamp(G.rep + 8, 0, 100); o.rep = 8; }
     if (prix <= K.val * 0.92) { o.affaire = 1; conf(2, tt('scout.finirSignature.bonne_negociation', { nom: K.nom })); }
@@ -1708,7 +1708,7 @@ function ecran(n, arg, garder, y0) {
   const y = n === ECR && arg === ARG && garder ? $('main').scrollTop : y0 || 0;
   // un autre écran : ses onglets repartent sur le premier (règle de Jérome)
   if (!(n === ECR && arg === ARG)) { if (VUES.suivis) VUES.suivis.o = null; window.RESO_TAB = null; }
-  if (!garder) PILE = []; ECR = n; ARG = arg; $('main').scrollTop = 0; $('ov').innerHTML = ''; foot([]); barre(); VUES[n](arg);
+  if (!garder) PILE = []; ECR = n; ARG = arg; $('main').scrollTop = 0; $('ov').innerHTML = ''; foot([]); barre(); if (window.FS_SON) FS_SON.ecran(n); VUES[n](arg);
   if (ECR === n && y) $('main').scrollTop = y;
   if (ECR === n) sauverScout();
 }

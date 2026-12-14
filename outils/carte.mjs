@@ -14,9 +14,10 @@ const ROLE = {
   'recruteur.js': "Tout le rôle de recruteur (scout), dans UN bloc { } : ses const/let ne sortent pas du fichier. Écrans = méthodes de l'objet VUES (ecran('nom', …)).",
   'ds.js': 'Tout le rôle de directeur sportif, dans UN bloc { } : ses const/let ne sortent pas du fichier.',
   'carriere.js': 'Choix du rôle au lancement, mode carrière (personnage, offres de fin de saison, changement de club ou de métier).',
-  'transitions.js': 'Transitions douces entre écrans (les deux rôles).'
+  'transitions.js': 'Transitions douces entre écrans (les deux rôles).',
+  'son.js': "Musique d'ambiance et sons (window.FS_SON), commun aux deux rôles : style de musique ou coupée, bruitages, ambiance de stade en supervision, bouton du haut. Fichiers dans son/."
 };
-const ORDRE = ['textes.js', 'clubs.js', 'portraits.js', 'commun.js', 'recruteur.js', 'ds.js', 'carriere.js', 'transitions.js'];
+const ORDRE = ['textes.js', 'clubs.js', 'portraits.js', 'commun.js', 'son.js', 'recruteur.js', 'ds.js', 'carriere.js', 'transitions.js'];
 const coupe = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
 let md = `# Carte du code de Club Mercato
 

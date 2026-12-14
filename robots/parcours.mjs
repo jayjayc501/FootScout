@@ -51,7 +51,7 @@ const unPas = () => {
   const r = document.querySelector('[data-wait]') || document.querySelector('[data-repos]'); if (vis(r)) { r.click(); return 'jour'; }
   // un choix dans la page (ex. « Qui sur le banc ? ») quand le bas attend une sélection
   if (!window.__pc) window.__pc = 0;
-  const m = [...document.querySelectorAll('#main button, #main .tile, #main [data-pick]')].filter(x => vis(x) && !x.matches('.back, .ghostlink, #dbg, #rz, [data-role-choice]'));
+  const m = [...document.querySelectorAll('#main button, #main .tile, #main [data-pick]')].filter(x => vis(x) && !x.matches('.back, .ghostlink, #dbg, #rz, [data-role-choice], #sonb'));
   if (m.length) { const b = m[window.__pc++ % m.length]; b.click(); return 'main:' + b.textContent.trim().slice(0, 30); }
   return null;
 };
