@@ -1875,7 +1875,7 @@ function genDemandes() {
     const faibles = POSTES.slice().sort((a, b) => (G.eff[a][0] + rnd() * 8) - (G.eff[b][0] + rnd() * 8)).filter(p => p !== prev);
     const poste = prev = faibles[Math.floor(rnd() * 4)];
     // 14/12 : calées sur les fenêtres du championnat du club (l'été du Brésil ouvre le 20 juillet, l'hiver dure jusqu'à fin mars…)
-    const F = FENETRES[s >= 27 ? 1 : 0], s2 = s >= 27 ? sem(F.de) + (s - 27) : Math.max(s, sem(F.de) + s - 1), ech = Math.min(F.a, (s2 - 1 + dl) * 7);
+    const F = FENETRES[s >= 27 ? 1 : 0], s2 = s >= 27 ? Math.ceil(F.de / 7) + 1 + (s - 27) : Math.max(s, Math.ceil(F.de / 7) + 1 + s - 1), ech = Math.min(F.a, (s2 - 1 + dl) * 7);
     return { id: (G.saison - 1) * 100 + i + 1, s: s2, ech: Math.max(ech, (s2 - 1) * 7 + 7), poste, type: types[i], impose: rnd() < 0.3 };
   }).concat(G.calV && rnd() < 0.6 ? [(() => {
     // le joker médical : une fois par saison (souvent), en pleine saison, quinze jours pour trouver un joueur libre
