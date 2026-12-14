@@ -91,9 +91,9 @@ async function saisonScout() {
   const sup = await page.evaluate(() => { const G = window.FS_SCOUT_DBG.G, D = G.dossiers.find(x => x.statut === 'ouvert' && x.actifs.length && !x.dem.perso); return D ? { n: D.actifs.length, puces: document.querySelectorAll(`[data-sj^="${D.id}:"]`).length } : null; });
   if (sup && sup.n !== sup.puces) pb(P, `Supervisions en cours : ${sup.puces} joueur(s) affiché(s) sur ${sup.n} suivis`);
   // mercato d'hiver
-  await page.evaluate(() => { const D = window.FS_SCOUT_DBG; D.sauter(182, 'repos'); });
+  await page.evaluate(() => { const D = window.FS_SCOUT_DBG; D.sauter(D.hiv(), 'repos'); });
   await page.waitForTimeout(100);
-  if (await avancerJusqua(page, P, () => { const G = window.FS_SCOUT_DBG.G; return G.d >= 182 && G.dossiers.some(D => D.dem.s >= 27 && !D.dem.perso && D.statut !== 'nouveau') && !!document.querySelector('.ajd'); }, 300, '(missions du mercato d\'hiver)'))
+  if (await avancerJusqua(page, P, () => { const G = window.FS_SCOUT_DBG.G; return G.d >= window.FS_SCOUT_DBG.hiv() && G.dossiers.some(D => D.dem.s >= 27 && !D.dem.perso && D.statut !== 'nouveau') && !!document.querySelector('.ajd'); }, 300, '(missions du mercato d\'hiver)'))
     ok(P, 'mercato d\'hiver : nouvelles missions');
   // fin de saison puis saison 2
   await page.evaluate(() => { const D = window.FS_SCOUT_DBG; D.sauter(46 * 7, 'repos'); });
@@ -336,7 +336,7 @@ async function horsMercatoScout() {
   // mois suivant jusqu'au mercato d'hiver : l'écran d'ouverture montre le joueur gardé
   await page.click('#nav [data-tab=aujourdhui]'); await page.waitForTimeout(100);
   const fin = await avancerJusqua(page, P, () => window.FS_SCOUT_DBG.ECR === 'ouverture', 40, '(ouverture du mercato d\'hiver)');
-  if (fin) { const d = await page.evaluate(() => window.FS_SCOUT_DBG.G.d); if (d !== 182) pb(P, `ouverture le jour ${d} (attendu 182)`); else ok(P, 'mois par mois jusqu\'au 4 janvier, puis « Tes joueurs gardés »'); }
+  if (fin) { const [d, h] = await page.evaluate(() => [window.FS_SCOUT_DBG.G.d, window.FS_SCOUT_DBG.hiv()]); if (d !== h) pb(P, `ouverture le jour ${d} (attendu ${h}, ouverture du mercato d'hiver du championnat)`); else ok(P, 'mois par mois jusqu\'au 4 janvier, puis « Tes joueurs gardés »'); }
   for (const e of erreurs) pb(P, 'erreur : ' + e);
   await ctx.close();
 }
