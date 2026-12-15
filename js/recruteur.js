@@ -2786,7 +2786,7 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
   debuts(db) {
     const { L, r } = db, un = L.length === 1, J = L[0].J;
     const mot = x => { const l = joueDans(x, r) || { note: 6 }, tier = l.note >= 7 ? 'bon' : l.note >= 5.5 ? 'moyen' : 'dur';
-      const imp = [l.entre ? tt('club.deb.entre') : tt('club.deb.titu'), l.buts ? tt('club.deb.buts', { n: l.buts }) : '', l.pd ? tt('club.deb.pd', { n: l.pd }) : '', tt('club.deb.note', { n: FS_COM.noteTxt(l.note) })].filter(Boolean).join(' · ');
+      const imp = [l.entre ? tt('club.deb.entre') : '', l.buts ? tt('club.deb.buts', { n: l.buts }) : '', l.pd ? tt('club.deb.pd', { n: l.pd }) : '', tt('club.deb.note', { n: FS_COM.noteTxt(l.note) })].filter(Boolean).join(' · ');
       return `<div class="cmc deb1">${un ? '' : `<b>${esc(FS_COM.nomCourt(x.J))}</b>`}<p class="mini debimp">${imp}</p><p class="hand">« ${esc(pickV('club.deb.' + tier))} »</p><span class="mini">${tt('club.deb.coach')}</span></div>`; };
     $('main').innerHTML = `${H1(tt('club.debuts_kick'), un ? tt('club.debuts_titre', { nom: esc(J.prenom || FS_COM.nomCourt(J)) }) : tt('club.debuts_titre_n', { n: L.length }))}
     ${un ? FS_COM.carteJoueur(J, { club: G.club.nom, div: G.club.div || '' }) : ''}
