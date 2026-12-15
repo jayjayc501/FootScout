@@ -5580,6 +5580,7 @@ window.FS_TEXTES.fr = {
  "club.t_match": "Match",
  "club.t_recrues": "Recrues",
  "club.t_equipe": "Équipe",
+ "club.entre_min": "Entré à la {m}e",
  "club.cal.lien": "Calendrier",
  "club.cal.titre": "Les matchs de la saison",
  "club.cal.dom": "contre {adv}",
