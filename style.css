@@ -1118,7 +1118,7 @@ button.rum{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 #sonp .sonc{border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;background:rgba(255,255,255,.05);border:1px solid rgba(132,237,175,.25);color:#e8f3ee;cursor:pointer}
 #sonp .sonc.on{background:var(--cm-amb,#f5c54a);border-color:var(--cm-amb,#f5c54a);color:#14201f}
 /* 15/12 : la vie du club (onglet Club, commun recruteur et DS) : forme, dernier match, notes, équipe type, classement court */
-.frm{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;margin-left:4px;border-radius:50%;font:800 13px/1 var(--cm-ttl)}.frm.up{color:#7CE3A1;background:rgba(124,227,161,.14)}.frm.down{color:#ff8fa6;background:rgba(255,107,138,.14)}.frm.eq{color:#c9d6d0;background:rgba(255,255,255,.08)}
+.frm{display:inline-flex;align-items:center;justify-content:center;flex:none;width:16px;height:16px;margin-left:2px;margin-right:-2px;border-radius:50%;font:800 11px/1 var(--cm-ttl)}.frm.up{color:#7CE3A1;background:rgba(124,227,161,.14)}.frm.down{color:#ff8fa6;background:rgba(255,107,138,.14)}.frm.eq{color:#c9d6d0;background:rgba(255,255,255,.08)}
 .cmatch{padding:12px 14px}.cmatch.v{border-color:rgba(124,227,161,.55)}.cmatch.d{border-color:rgba(255,107,138,.5)}
 .msc{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.msc .mt{font:700 16px var(--cm-ttl);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.msc .mt:first-child{text-align:right}.msc>b{font:800 26px var(--cm-ttl);letter-spacing:1px;white-space:nowrap}.msc>b i{font-style:normal;opacity:.6;margin:0 4px}
 .cmatch.v .msc>b{color:#7CE3A1}.cmatch.d .msc>b{color:#ff8fa6}.mlab{text-align:center;margin:2px 0 6px}
