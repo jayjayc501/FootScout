@@ -1139,3 +1139,7 @@ button.rum{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .cltabs~[data-cp] .xit{aspect-ratio:4/5}
 .deb1{padding:10px 14px}.deb1 .hand{margin:4px 0;font-size:17px}
 .cltabs{margin:8px 0 10px}.cltabs button{min-height:42px}.clhd{padding:8px 14px}
+.meq{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1);font-size:14px;color:var(--soft)}.meq .mnote{background:rgba(255,255,255,.1);color:#e8f1ec}
+.mnmoy{display:inline-flex;flex-direction:column;align-items:center;flex:none}.mnmoy small{font-size:10.5px;color:var(--soft);margin-top:1px}
+.mrow .grow b .tag{font-size:11px;padding:1px 6px;vertical-align:2px}
+.cmh4 img{width:auto;max-width:100%;height:40px;max-height:40px}

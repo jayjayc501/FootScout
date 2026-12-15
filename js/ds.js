@@ -510,7 +510,7 @@ function notesDuMatch(r, avant) {
 function dernierMatchDS() {
   const r = G.resultats[G.resultats.length - 1]; if (!r) return '';
   const L = (r.notes || []).map(([id, note, buts, pd]) => { const J = G.squad.find(x => x.id === id); return J ? { J, note, buts, pd, forme: FS_COM.forme('d' + id, tForme()), rec: J.recrueS === (G.saison || 1) } : null; }).filter(Boolean).sort((a, b) => b.rec - a.rec || b.note - a.note);
-  return FS_COM.carteMatch({ nous: G.club.court || G.club.nom, adv: window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(r.adv) : r.adv, dom: r.dom, bp: r.bp, bc: r.bc, lab: tt('club.journee', { j: r.j, lieu: tt(r.dom ? 'club.dom' : 'club.ext') }), lignes: L.slice(0, Math.max(3, L.filter(x => x.rec).length)) });
+  return FS_COM.carteMatch({ nous: G.club.court || G.club.nom, adv: window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(r.adv) : r.adv, dom: r.dom, bp: r.bp, bc: r.bc, lab: tt('club.journee', { j: r.j, lieu: tt(r.dom ? 'club.dom' : 'club.ext') }), lignes: L.slice(0, Math.max(3, L.filter(x => x.rec).length)), eq: (r.notes || []).length ? Math.round(r.notes.reduce((t, n) => t + n[1], 0) / r.notes.length * 10) / 10 : null });
 }
 const WB = { BU: 5, AD: 2.5, AG: 2.5, MOC: 2.5, MC: 1, DC: 0.5, DD: 0.4, DG: 0.4, G: 0 }, WP = { MOC: 4, AD: 3, AG: 3, MC: 2, BU: 1.5, DD: 1.2, DG: 1.2, DC: 0.3, G: 0.05 };
 function tirage(poids) { const t = poids.reduce((a, x) => a + x[1], 0); let r = rnd() * t; for (const [J, x] of poids) { if ((r -= x) <= 0) return J; } return poids[0][0]; }
@@ -1486,7 +1486,6 @@ function ongletSaison() {
   return `
     <p class="kick">${tt('ds.ongletSaison.objectif', { toLowerCase: objTxt().toLowerCase() })}</p><h1 class="hd">${tt('ds.ongletClub.saison')}</h1>
     ${G.resultats.length ? `<h2 class="cmsh">${tt('club.dernier_match')}</h2>${dernierMatchDS()}` : ''}
-    ${G.lastPourquoi ? `<button class="tile hot" data-pq="1"><span class="grow"><span class="lab">${tt('ds.ongletSaison.pourquoi_ces_resultats')}</span><span class="meta">${tt('ds.ongletSaison.detail_pese_sur_equipe')}</span></span><span class="chev">›</span></button>` : ''}
     <div class="panel scroll"><table><tr><th>#</th><th>Club</th><th class="n">J</th><th class="n">${tt('commun.ficheClassement_innerHTM.diff')}</th><th class="n">${tt('commun.ficheClassement_innerHTM.pts')}</th></tr>
     ${(G.resultats.length ? cl : cl.slice().sort((a, b) => a.nom.localeCompare(b.nom))).map((t, i) => `<tr style="${t.us ? 'color:var(--green);font-weight:800' : ''}${i + 1 === G.obj && G.resultats.length ? ';border-bottom:2px dashed var(--amber)' : ''}"><td>${G.resultats.length ? i + 1 : '–'}</td><td>${esc(t.nom)}</td><td class="n">${t.j}</td><td class="n">${t.bp - t.bc > 0 ? '+' : ''}${t.bp - t.bc}</td><td class="n">${t.pts}</td></tr>`).join('')}</table>
     <p class="mini" style="margin-top:6px">${tt('ds.ongletSaison.clubs_journees', { x: G.resultats.length ? tt('ds.ongletSaison.pointilles_place_visee_par') : tt('ds.ongletSaison.avant_premiere_journee_clubs'), nEq: nEq(), x2: G.nbJ || J_REF })}</p></div>
@@ -2499,8 +2498,7 @@ function resumeMois(st, pq, news) {
     <p class="kick">${esc(st.lab)}</p><h1 class="hd">${tt('ds.resumeMois_html.mois_bref')}</h1>
     <div class="grid2"><div class="metric"><b>${ord(r)}</b><span>${tt('ds.resumeMois_html.classement_objectif', { replace: objTxt().toLowerCase().replace('finir ', '') })}</span></div><div class="metric"><b>${tt('ds.resumeMois_html.pts', { x: pq ? pq.pts : 0 })}<span>${tt('ds.resumeMois_html.sur_mois_ci', { x2: pq ? pq.rs.length * 3 : 0 })}</span></div></div>
     ${pq ? `<div class="panel lines" style="margin-top:10px">${pq.rs.map(x => `<div class="e"><span class="d">J${x.j}</span><span class="x">${x.dom ? 'contre' : 'chez'} ${esc(x.adv)}</span><span class="dl ${x.bp > x.bc ? 'p' : x.bp === x.bc ? 'z' : 'm'}">${x.bp}–${x.bc}</span></div>`).join('')}</div>
-    <div class="sh"><h2 class="h2">${tt('ds.resumeMois_html.pourquoi')}</h2></div>
-    <div class="panel lines">${pq.lignes.map(l => `<div class="e"><span class="x"><b>${l.k}</b><small>${esc(l.txt)}</small></span><span class="dl ${l.d > 0.004 ? 'p' : l.d < -0.004 ? 'm' : 'z'}">${l.v}</span></div>`).join('')}</div>` : ''}
+` : ''}
     ${news.length ? `<div class="sh"><h2 class="h2">${tt('ds.resumeMois_html.club')}</h2></div><div class="panel lines">${news.map(n => `<div class="e"><span class="x ${n.c || ''}">${lier(n.t)}</span></div>`).join('')}</div>` : ''}
     ${G.verdicts.filter(v => v.step === G.step - 1).map(v => `<div class="panel on"><b>${tt('ds.resumeMois_html.verdict_staff', { lienJ: lienJ(v.J) })}<p class="mini" style="margin:4px 0 0">${tt('ds.resumeMois_html.niveau_reel_va_voir', { pal: pal(v.J.verdict), join: v.lignes.map(l => `${esc(l.s.nom)} : ${ecartTxt(l.e)}`).join(' · ') })}</p></div>`).join('')}`,
     foot: `<button class="btn" id="cont">${tt('commun.VUES.continuer')}</button>` });
