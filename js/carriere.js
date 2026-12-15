@@ -133,7 +133,7 @@ function offres(C, garde, retour) {
   const kv = (o, I) => [I[4], I[1], I[2]].map(([k, v]) => `<span><small>${k}</small><b>${v}</b></span>`).join('');
   $('main').innerHTML = `<div class="ofhero" style="background-image:linear-gradient(90deg,rgba(6,20,20,.96) 32%,rgba(6,20,20,.25)),url(decors/scene-president.webp)"><img class="ph" src="portraits/i/${C.ph}.webp" alt=""><span class="grow"><b>${h(C.nom)} ${FS_COM.drapeau(C.nat)}</b><span class="mini">${C.hist.length ? tt('carr.saisons', { n: C.hist.length }) : tt('carr.debut')}</span><span class="ofrep"><i style="width:${Math.round(C.rep)}%"></i></span><span class="mini">${tt('carr.rep', { n: Math.round(C.rep) })}</span></span></div>
     <h1 class="hd">${hasard(tt(C.hist.length ? 'carr.titres' : 'carr.titres_debut').split('|'))}</h1>
-    ${O.map((o, i) => { const p = FS_CLUBS.profil(o.nom) || {}, I = infoOffre(o, p), k = (FS_CLUBS.couleurs && FS_CLUBS.couleurs(o.nom)) || ['#4A5A5C', '#25302F'], lgx = MO().LIGUES[o.lg];
+    ${O.map((o, i) => { const p = (MONDE_O && FS_CLUBS.profilMonde ? FS_CLUBS.profilMonde(o.nom, MONDE_O) : FS_CLUBS.profil(o.nom)) || {}, I = infoOffre(o, p), k = (FS_CLUBS.couleurs && FS_CLUBS.couleurs(o.nom)) || ['#4A5A5C', '#25302F'], lgx = MO().LIGUES[o.lg];
       return `<button class="offre2 ${o.reste ? 'reste' : ''}" data-of="${i}" style="--k:${k[0]}">${o.reste ? `<span class="ofrib">${tt('carr.ton_club')}</span>` : ''}<span class="ofimg" style="background-image:url(decors/${img(o)}.webp)"><span class="ofhow">${tt('carr.sc.' + scenes[i])}</span>${o.reste ? '' : `<span class="ofrole ${o.role}">${o.role === 'ds' ? RL.ds : RL.scout}</span>`}<span class="ofec">${FS_CLUBS.ecusson(o.nom, 54)}</span></span>
         <span class="ofbody"><span class="ofnom">${h(o.nom)}</span><span class="mini">${h(lgx.nom)} ${FS_COM.drapeau(lgx.pays)} ${ecart(o)}</span></span>
         <span class="ofq">« ${h(phrase(o))} »</span><span class="ofkv">${kv(o, I)}</span></button>`; }).join('')}
@@ -153,8 +153,11 @@ function offres(C, garde, retour) {
   });
 }
 // fin de saison d'une partie « carrière » : on note la saison, la réputation bouge, puis les offres (dont rester)
+// 15/12 : le monde de la partie qui s'achève : les offres montrent la vraie division et un objectif cohérent avec la force du club
+let MONDE_O = null;
 function finSaison(x) {
   const C = carr(); if (!C) return;
+  MONDE_O = x.monde || null;
   C.rep = Math.max(0, Math.min(100, x.rep));
   C.hist.push({ role: x.role, club: x.club, div: x.div, bilan: x.bilan });
   ecrireC(C);

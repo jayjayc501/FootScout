@@ -333,6 +333,8 @@
       const A = S.t[a], B = S.t[b], fa = club(W, A.nom).f, fb = club(W, B.nom).f, [ga, gb] = match(W, fa, fb);
       A.j++; B.j++; A.bp += ga; A.bc += gb; B.bp += gb; B.bc += ga;
       if (ga > gb) { A.pts += 3; A.g++; B.p++; } else if (ga < gb) { B.pts += 3; B.g++; A.p++; } else { A.pts++; B.pts++; A.n++; B.n++; }
+      // 15/12 : les matchs du club suivi (celui du recruteur) sont gardés : score, adversaire, journée
+      if (W.suivi && (A.nom === W.suivi || B.nom === W.suivi)) { const dom = A.nom === W.suivi; W.resN = (W.resN || 0) + 1; (W.res = W.res || []).push({ n: W.resN, an: W.annee, lg, j: S.j + 1, dom, adv: dom ? B.nom : A.nom, bp: dom ? ga : gb, bc: dom ? gb : ga }); if (W.res.length > 60) W.res.shift(); }
     }
     S.j++;
   }

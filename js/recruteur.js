@@ -877,7 +877,8 @@ function probasMatch(dom, ext, lg) {
 function preparerMatch(def) {
   const K = S.k, poste = !def.video && K.poste2 && rnd() < 0.2 ? K.poste2 : K.poste, VID = def.video ? 0.7 : 1, FLATTE = def.video ? 6 : 0;
   const formeSd = K.traits.includes('Irrégulier') ? 12 : 5;
-  const formeJour = gauss() * (K.traits.includes('Irrégulier') ? 8 : 2);
+  // 15/12 : la forme du moment déplace la moyenne ; l'irrégulier garde ses écarts d'un match à l'autre
+  const formeJour = FS_COM.forme('s' + K.uid, semF()) + gauss() * (K.traits.includes('Irrégulier') ? 8 : 2);
   const notes = [], tireur = ATTQ.includes(K.poste), tierOf = tierCtx(def, K.lg);
   S.vuMatch = [];
   S.prev = Object.fromEntries(ATT.map(a => [a[0], fourchette(a[0])]));
@@ -1336,7 +1337,7 @@ function finirSignature(D, prix) {
   o.hf = hasard(); o.hb = hasard(); o.sf = sc(o.fa) + o.hf + o.at; o.sb = sc(o.be) + o.hb;
   D.signe = o.sf > o.sb ? 'nous' : 'rival'; o.cas = 'offre';
   if (D.signe === 'nous') {
-    D.prix = prix; if (window.FS_SON) FS_SON.jouer('signature');
+    D.prix = prix; arriveeRecrue(K); if (window.FS_SON) FS_SON.jouer('signature');
     if (estEtr(K) && quotaS()) G.quota.n++;
     if (prix > 5) { G.rep = clamp(G.rep + 8, 0, 100); o.rep = 8; }
     if (prix <= K.val * 0.92) { o.affaire = 1; conf(2, tt('scout.finirSignature.bonne_negociation', { nom: K.nom })); }
@@ -1393,7 +1394,7 @@ function planB(D, o) {
     b.prix = p.val * 0.9;
     if (b.prix > envDe(D.dem)) { b.cas = 'cher'; continue; }
     const ch = 0.5 + 0.3 * (G.club.prestige - G.club.prestR) + (vuEnVrai(D, u) ? 0.1 : 0) + (D.rap && D.rap[u] && D.rap[u].reco === 'abs' ? 0.05 : 0);
-    if (rnd() < ch) { b.cas = 'signe'; D.planB = u; D.prixB = b.prix; return; }
+    if (rnd() < ch) { b.cas = 'signe'; D.planB = u; D.prixB = b.prix; arriveeRecrue(ALLP[u]); return; }
     b.cas = 'refus';
   }
 }
@@ -1590,14 +1591,14 @@ const posteNom = D => cap(NOMPOSTE[D.dem.poste]);
 const roleD = D => FS_COM.roleTag(D.dem.type), posteRole = D => `${posteNom(D)} · ${FS_COM.roleTxt(D.dem.type).toLowerCase()}`;
 let ECR = 'accueil', ARG = null, M = null, PILE = [];
 const CARRIERE = [];
-const IMMERSIF = ['accelere', 'ouverture', 'revue', 'nego', 'accueil', 'arrivees', 'avantMatch', 'match', 'visite', 'entretien', 'rapport', 'decision', 'nouvelles', 'six', 'finSaison', 'verite', 'bilan', 'pistes'];
-const TABDE = { bureau: 'bureau', suivis: 'bureau', memoire: 'bureau', archive: 'bureau', carriere: 'bureau', effectif: 'bureau', aujourdhui: 'aujourdhui', reperer: 'aujourdhui', actions: 'aujourdhui', contacts: 'aujourdhui', demandes: 'demandes', demande: 'demandes', comparer: 'demandes', fiche: 'demandes', vivier: 'demandes', rendus: 'demandes', mesSuivis: 'demandes', reseau: 'reseau', info: 'reseau', contactJ: 'reseau', contactG: 'reseau', appel: 'reseau' };
+const IMMERSIF = ['debuts', 'accelere', 'ouverture', 'revue', 'nego', 'accueil', 'arrivees', 'avantMatch', 'match', 'visite', 'entretien', 'rapport', 'decision', 'nouvelles', 'six', 'finSaison', 'verite', 'bilan', 'pistes'];
+const TABDE = { club: 'club', bureau: 'bureau', suivis: 'bureau', memoire: 'bureau', archive: 'bureau', carriere: 'bureau', effectif: 'club', tempsForts: 'club', matchsSaison: 'club', aujourdhui: 'aujourdhui', reperer: 'aujourdhui', actions: 'aujourdhui', contacts: 'aujourdhui', demandes: 'demandes', demande: 'demandes', comparer: 'demandes', fiche: 'demandes', vivier: 'demandes', rendus: 'demandes', mesSuivis: 'demandes', reseau: 'reseau', info: 'reseau', contactJ: 'reseau', contactG: 'reseau', appel: 'reseau' };
 // barre du bas (décision de Jérome, 08/12) : Aujourd'hui (page d'arrivée, à gauche) · Rapports · Réseau · Bureau (la carrière)
-const ONGLETS = [['aujourdhui', tt('scout.ONGLETS.aujourd_hui'), 'calendrier'], ['demandes', tt('scout.ONGLETS.rapports'), 'rapport'], ['reseau', tt('scout.ONGLETS.reseau'), 'reseau'], ['bureau', tt('commun.ONGLETS.bureau'), 'bureau']];
+const ONGLETS = [['aujourdhui', tt('scout.ONGLETS.aujourd_hui'), 'calendrier'], ['demandes', tt('scout.ONGLETS.rapports'), 'rapport'], ['club', tt('club.onglet'), 'terrain'], ['reseau', tt('scout.ONGLETS.reseau'), 'reseau'], ['bureau', tt('commun.ONGLETS.bureau'), 'bureau']];
 
 
 /* ---------- sauvegarde de la carrière de scout (FS_SAVE est défini avec le rôle DS) ---------- */
-const SAVE_SC = 1, POSE = ['aujourdhui', 'bureau', 'demandes', 'reseau'];
+const SAVE_SC = 1, POSE = ['aujourdhui', 'bureau', 'demandes', 'club', 'reseau'];
 function specScout() {
   const m = new Map(), k = {};
   const ajoute = (nom, src) => { for (const [cle, v] of Object.entries(src)) if (v && typeof v === 'object') { m.set(v, nom + ':' + cle); k[nom + ':' + cle] = v; } };
@@ -1693,8 +1694,8 @@ function barre() {
   const cache = IMMERSIF.includes(ECR);
   $('nav').hidden = cache; $('phone').classList.toggle('nonav', cache);
   const t = TABDE[ECR];
-  $('nav').classList.remove('n5');
-  $('nav').innerHTML = cache ? '' : ONGLETS.map(([id, nm, ic]) => `<button data-tab="${id}" class="${t === id ? 'on' : ''}" ${t === id ? 'aria-current="page"' : ''}>${FS_COM.picto(ic, 27)}<span>${nm}</span>${id === 'reseau' && signalReseau() ? '<i class="rdot pulse"></i>' : ''}</button>`).join('');
+  $('nav').classList.toggle('n5', ONGLETS.length > 4);
+  $('nav').innerHTML = cache ? '' : ONGLETS.map(([id, nm, ic]) => `<button data-tab="${id}" class="${t === id ? 'on' : ''}" ${t === id ? 'aria-current="page"' : ''}>${FS_COM.picto(ic, 27)}<span>${nm}</span>${id === 'reseau' && signalReseau() ? '<i class="rdot pulse"></i>' : ''}${id === 'club' && t !== 'club' && clubNeuf() ? '<i class="rdot"></i>' : ''}</button>`).join('');
   on('[data-tab]', d => ecran(d.tab));
 }
 function foot(btns, cls = '') {
@@ -1716,9 +1717,10 @@ const aller = (n, arg) => { PILE.push([ECR, ARG, $('main').scrollTop]); ecran(n,
 const retour = () => { const p = PILE.pop(); if (p) ecran(p[0], p[1], true, p[2]); else ecran('aujourdhui'); };
 const refaire = () => ecran(ECR, ARG, true);
 // outils de capture d'écran (seulement avec #capture dans l'adresse) : servent aux planches et aux tests
-if (/capture/.test(location.hash)) window.FS_SCOUT_DBG = { get G() { return G; }, hiv: () => HIV(), fenetres: () => FENETRES, get S() { return S; }, DS, ALLP, get VUES() { return VUES; }, aller, ecran, sauter: (...a) => sauter(...a), suite: () => suite(), suivrePerso: (u, s) => suivrePerso(u, s), mesSuivis: () => mesSuivis(), rumeursScout: () => rumeursScout(), get ECR() { return ECR; } };
+if (/capture/.test(location.hash)) window.FS_SCOUT_DBG = { get G() { return G; }, hiv: () => HIV(), fenetres: () => FENETRES, get S() { return S; }, DS, ALLP, get VUES() { return VUES; }, aller, ecran, sauter: (...a) => sauter(...a), suite: () => suite(), suivrePerso: (u, s) => suivrePerso(u, s), mesSuivis: () => mesSuivis(), rumeursScout: () => rumeursScout(), arriveeRecrue: J => arriveeRecrue(J), rapportAuto: D => rapportAuto(D), mesRecrues: () => mesRecrues(), forceScout: () => forceScout(), objectifSaison: () => objectifSaison(), nouvelleSaison: () => nouvelleSaison(), get ECR() { return ECR; } };
 // le jour suivant : nouvelles demandes, verdicts à six mois, fin de saison
 function suite() {
+  if (G.monde) objectifSaison();
   mondeAvance();
   if (G.d >= FIN) return ecran('finSaison');
   if (!fenetre(G.d) && !(G.accVu || {})[phaseSaison(G.d)]) return ecran('accelere');
@@ -1735,6 +1737,8 @@ function suite() {
   if (six) return ecran('six', six);
   const nw = G.dossiers.find(newsDue);
   if (nw) return ecran('nouvelles', nw);
+  const db = debutsDus();
+  if (db) { for (const x of db.L) G.recA[x.J.uid].deb = db.r.n; return ecran('debuts', db); }
   ecran('aujourdhui');
 }
 function sauter(cible, lab) {
@@ -1848,14 +1852,12 @@ function adversaireDu(di) {
 }
 // 14/12 : l'équipe type du club, sur un terrain (lecture seule) : nom + étoiles du titulaire à chaque poste
 const XI = [['GB', 50, 92], ['DG', 14, 72], ['DC', 38, 76], ['DC2', 62, 76], ['DD', 86, 72], ['MC', 30, 52], ['MC2', 70, 52], ['MOC', 50, 38], ['AG', 16, 20], ['BU', 50, 12], ['AD', 84, 20]];
-function equipeType() {
-  const N = NATS[G.club.pays] || NATS.fr, X = G.xi = G.xi || {};
-  const niv = k => { const p = k.replace('2', ''); if (p === 'GB') return G.club.T0 || G.eff.DC[0]; const [T, Rr] = G.eff[p]; return k.endsWith('2') ? R((T + Rr) / 2) : T; };
-  const slots = XI.map(([k, x, y]) => { while (!X[k] || Object.keys(X).some(j => j !== k && X[j].split(' ').slice(1).join(' ') === X[k].split(' ').slice(1).join(' '))) X[k] = `${pick(N.pre)} ${pick(N.nom)}`; const nm = X[k].split(' ');
-    return `<div class="xis" style="left:${x}%;top:${y}%"><span class="xip">${k.replace('2', '')}</span><b>${esc(nm[0][0] + '. ' + nm.slice(1).join(' '))}</b>${FS_COM.etoiles(niv(k), null, { taille: 'p' })}</div>`; }).join('');
-  $('ov').innerHTML = `<div class="ov" id="ovb"><div class="modal"><h2>${tt('scout.eqt.titre')}</h2><p class="mini">${esc(G.club.nom)} · 4-3-3</p><div class="xit">${slots}</div><button class="btn" id="ovf" type="button" style="margin-top:10px">${tt('scout.jour.fermer')}</button></div></div>`;
-  const f = () => { $('ov').innerHTML = ''; };
-  $('ovb').onclick = e => { if (e.target.id === 'ovb') f(); }; $('ovf').onclick = f;
+// 15/12 : les onze du club (noms, niveaux) ; un joueur arrivé grâce à toi est marqué « moi » (contour doré)
+function slotsXI() {
+  const N = NATS[G.club.pays] || NATS.fr, X = G.xi = G.xi || {}, miens = new Set(mesRecrues().map(x => x.J.nom)), nomF = n => n.split(' ').slice(1).join(' '), famM = new Set([...miens].map(nomF));
+  // un nom inventé ne reprend jamais le nom de famille d'une de tes recrues (sinon on croirait la voir titulaire)
+  return XI.map(([k, x, y]) => { while (!X[k] || (!miens.has(X[k]) && famM.has(nomF(X[k]))) || Object.keys(X).some(j => j !== k && X[j].split(' ').slice(1).join(' ') === X[k].split(' ').slice(1).join(' '))) X[k] = `${pick(N.pre)} ${pick(N.nom)}`; const nm = X[k].split(' ');
+    return { k, x, y, nom: nm[0][0] + '. ' + nm.slice(1).join(' '), niv: niveauXI(k), moi: miens.has(X[k]) }; });
 }
 // 13/12 : un jour de match du bandeau → qui joue ce jour-là (portrait, nom, poste, adversaire)
 function joueursDuJour(di) {
@@ -1957,14 +1959,11 @@ const VUES = {
       <button class="cmli" data-go="suivis"><span class="ic">${FS_COM.picto('effectif', 28)}</span><span class="grow">${tt('scout.VUES_innerHTML.joueurs_suivis', { suivis })}</span><span class="chev">›</span></button>
       <button class="cmli" data-go="memoire"><span class="ic">${FS_COM.picto('trophee', 28)}</span><span class="grow">${tt('scout.VUES_innerHTML.reussites_regrets')}</span><span class="chev">›</span></button>
       <button class="cmli" data-go="carriere"><span class="ic">${FS_COM.picto('historique', 28)}</span><span class="grow">${tt('commun.VUES_innerHTML.ma_carriere')}</span><span class="chev">›</span></button>
-      <button class="cmli" data-go="effectif"><span class="ic">${FS_COM.picto('terrain', 28)}</span><span class="grow">${tt('scout.VUES_innerHTML.effectif_club')}</span><span class="chev">›</span></button>
       ${G.monde ? `<button class="cmli" data-go="coupes"><span class="ic">${FS_COM.picto('trophee', 28)}</span><span class="grow">${tt('cal.coupes')}</span><span class="chev">›</span></button>` : ''}
     </div>
-    <div class="cmc cmlist" style="padding:2px 0;margin-top:10px"><button class="cmli" id="eqt"><span class="ic">${FS_COM.picto('effectif', 28)}</span><span class="grow">${tt('scout.eqt.titre')}</span><span class="chev">›</span></button></div>
     <div class="cmc cmlist" style="padding:2px 0;margin-top:10px"><button class="cmli" id="btqs"><span class="ic">${FS_COM.picto('budget', 28)}</span><span class="grow">${tt('btq.titre')}</span><span class="chev">›</span></button></div>
     <p style="margin-top:16px"><button class="ghostlink" id="rz" style="display:inline;padding:0">${tt('commun.VUES_innerHTML.recommencer')}</button></p>
     <button class="ghostlink" id="dbg">${tt('scout.debug_innerHTML.outils_test')}</button>`;
-    $('eqt').onclick = equipeType;
     $('btqs').onclick = () => window.FS_CARR.boutique(() => ecran('bureau'), 'scout');
     window.FS_BTQ_HOOK = id => { if (id === 'oeil') BRUIT = Math.max(4, 12 - 1.5 * EXP) * (window.FS_CARR.btq().oeil ? 0.7 : 1); if (id === 'conf') { G.conf = clamp(G.conf + 10, 0, 100); sauverScout(); } };
     $('rz').onclick = confirmerRecommencerScout;
@@ -2636,7 +2635,7 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
     on('[data-ver]', d => ecran('verite', rendus[+d.ver]));
     const suiteS = G.saison < NB_SAISONS ? [tt('scout.VUES.saison_sont_ils_devenus', { x: G.saison + 1 }), nouvelleSaison] : [tt('scout.VUES.deux_ans_apres'), () => ecran('revue', 'final')];
     // mode carrière : la fin de saison ouvre les offres (rester, ou partir : recruteur ou directeur sportif selon la réputation)
-    if (G.carriere && window.FS_CARR) foot([[tt('carr.mes_offres'), () => { const p = FS_CLUBS.profil(G.club.nom); FS_CARR.finSaison({ role: 'scout', club: G.club.nom, div: G.club.div, lg: p ? p.lg : null, rep: Rp, bilan: `${justes}/${rendus.length}`, continuer: G.saison < NB_SAISONS ? () => { document.body.classList.remove('ds'); nouvelleSaison(); } : null }); }]]);
+    if (G.carriere && window.FS_CARR) foot([[tt('carr.mes_offres'), () => { const p = FS_CLUBS.profil(G.club.nom); FS_CARR.finSaison({ role: 'scout', monde: G.monde, club: G.club.nom, div: G.club.div, lg: (c => c && !c.lg.startsWith('res-') ? c.lg : p ? p.lg : null)(G.monde && FM().club(G.monde, G.club.nom)), rep: Rp, bilan: `${justes}/${rendus.length}`, continuer: G.saison < NB_SAISONS ? () => { document.body.classList.remove('ds'); nouvelleSaison(); } : null }); }]]);
     else foot([suiteS]);
   },
   accelere() {
@@ -2756,6 +2755,52 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
     <div class="ftabs t2 t3" role="tablist">${[['h', tt('scout.histo.onglet')], ['r', tt('scout.VUES_innerHTML.grandes_reussites')], ['g', tt('scout.VUES_innerHTML.grands_regrets')]].map(([k, t]) => `<button class="${ON === k ? 'on' : ''}" data-mo="${k}" role="tab">${t}${N[k] ? ` <small>${N[k]}</small>` : ''}</button>`).join('')}</div>
     ${L.length ? `<div class="lines memo">${L.join('')}</div>` : `<p class="mini">${tt('scout.VUES_bloc.rien_encore_verdicts_arrivent')}</p>`}`;
     on('[data-mo]', d => { VUES.memoire.o = d.mo; VUES.memoire(); });
+  },
+  /* ---------- 15/12 : l'onglet Club : classement, objectif, dernier match (tes recrues en avant), tes recrues, équipe type, départs ---------- */
+  club() {
+    const bl = BLASON[G.club.id] || ['CM', '#2f6b55', '#183a31', '#fff'], ob = objectifSaison(), rg = rangClub(), res = resSaison(), der = res[res.length - 1];
+    if (der) G.vuRes = Math.max(G.vuRes || 0, der.n);
+    const R2 = mesRecrues(), W = G.monde, T = W && G.lgC && W.saisons[G.lgC] ? FM().classement(W, G.lgC) : [];
+    const ligneR = x => { const st = saisonRecrue(x), f = FS_COM.forme('s' + x.J.uid, semF());
+      return `<div class="mrow"><span class="ava mini2">${FS_COM.iniJ(x.J)}${window.FS_IMG(x.J)}</span><span class="grow"><b>${esc(FS_COM.nomCourt(x.J))}</b><small>${FS_COM.posteB(x.J.poste)}<span class="mini">${tt('club.stats', { m: st.m, b: st.b, pd: st.pd })}</span></small></span>${FS_COM.formeFleche(f)}<span class="mnmoy"><span class="mnote ${st.moy == null ? '' : FS_COM.noteCls(st.moy)}">${st.moy == null ? '–' : FS_COM.noteTxt(st.moy)}</span><small>${tt('club.moy')}</small></span></div>`; };
+    const eqS = noteEquipeSaison();
+    const cr = window.FS_CLUBS && FS_CLUBS.ecusson ? FS_CLUBS.ecusson(G.club.nom, 40) : `<span class="crest" style="--c1:${bl[1]};--c2:${bl[2]};--ct:${bl[3] || '#fff'};height:40px;width:36px;font-size:12px">${bl[0]}</span>`;
+    $('main').innerHTML = `<div class="cmc clhd"><span class="ic">${cr}</span><span class="grow"><b>${esc(G.club.court)}</b><small>${esc(G.club.div || '')}</small></span><span class="clpl"><b class="${rg && ob.o ? (rg <= ob.o ? 'pos' : rg > ob.o + 3 ? 'neg' : 'amb') : ''}">${rg ? ieme(rg) : '—'}</b><small>${tt('club.obj_court', { o: objTexte(ob) })}</small></span></div>
+    <div class="ftabs t2 t3 cltabs" role="tablist">${[['m', tt('club.t_match')], ['r', tt('club.t_recrues')], ['e', tt('club.t_equipe')]].map(([k, t], i) => `<button class="${i ? '' : 'on'}" data-ct="${k}" role="tab" aria-selected="${!i}">${t}</button>`).join('')}</div>
+    <div data-cp="m">${der ? matchCarte(der) : `<div class="cmc"><p class="mini" style="margin:0">${tt('club.pas_de_match')}</p></div>`}<div class="clbt">${der && tempsForts(der).length ? `<button class="btn cltf" data-tf="1">▶ ${tt('club.tf.voir')}</button>` : ''}${resSaison().length > 1 ? `<button class="btn ghost cltf clcal" data-go="matchsSaison">${tt('club.cal.lien')}</button>` : ''}</div>
+    ${T.length ? `<div class="cmc">${FS_COM.classementCourt(T, G.club.nom)}<details class="more"><summary>${tt('club.classement_complet')}</summary><div class="in">${FS_COM.classementCourt(T, G.club.nom, true)}</div></details></div>` : ''}</div>
+    <div data-cp="r" hidden>${R2.length ? `<div class="cmc mrows">${R2.map(ligneR).join('')}${eqS != null ? `<div class="meq"><span>${tt('club.moy_equipe_saison')}</span><span class="mnmoy"><span class="mnote">${FS_COM.noteTxt(eqS)}</span><small>${tt('club.moy')}</small></span></div>` : ''}</div>` : `<div class="cmc"><p class="mini" style="margin:0">${tt('club.pas_encore_recrue')}</p></div>`}
+    ${(G.departs || []).length ? `<h2 class="cmsh">${tt('club.departs')}</h2><div class="cmc lines">${G.departs.slice(0, 4).map(d => `<div class="e"><span class="x">${esc(departTxt(d))}</span></div>`).join('')}</div>` : ''}</div>
+    <div data-cp="e" hidden>${FS_COM.terrainXI(slotsXI())}
+    <button class="ghostlink cleff" data-go="effectif">${tt('scout.VUES_innerHTML.effectif_club')} ›</button></div>`;
+    document.querySelectorAll('[data-ct]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-ct]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); document.querySelectorAll('[data-cp]').forEach(x => x.hidden = x.dataset.cp !== b.dataset.ct); });
+    on('[data-go]', d => aller(d.go));
+    on('[data-tf]', () => aller('tempsForts', der));
+  },
+  // tous les matchs de la saison : un appui rouvre le match (score, tes recrues, temps forts)
+  matchsSaison() {
+    const R = resSaison().slice().reverse(), adv = r => window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(r.adv) : r.adv;
+    $('main').innerHTML = `${H1(G.club.court, tt('club.cal.titre'))}<div class="cmc lines clcl">${R.map(r => `<button class="e" data-mr="${r.n}"><span class="d">J${r.j}</span><span class="x">${esc(tt(r.dom ? 'club.cal.dom' : 'club.cal.ext', { adv: adv(r) }))}</span><span class="dl ${r.bp > r.bc ? 'p' : r.bp === r.bc ? 'z' : 'm'}">${r.bp}–${r.bc}</span></button>`).join('')}</div>`;
+    on('[data-mr]', d => aller('tempsForts', resSaison().find(r => r.n === +d.mr)));
+  },
+  // les temps forts du dernier match, recrue par recrue (portrait et nom bien visibles)
+  tempsForts(a) {
+    const r = a.r || a, M = tempsForts(r, a.u);
+    $('main').innerHTML = `${H1(tt('club.tf.kick'), tt('club.tf.titre'))}${matchCarte(r)}${M.map(m => `<div class="cmc tf ${m.k}"><span class="tfm">${m.min}'</span><span class="ava mini2">${FS_COM.iniJ(m.J)}${window.FS_IMG(m.J)}</span><span class="grow"><b>${esc(FS_COM.nomCourt(m.J))} ${FS_COM.posteB(m.J.poste)}</b><span>${esc(m.t)}</span></span></div>`).join('')}`;
+  },
+  // les débuts d'une recrue : son premier match, à part, une seule fois
+  debuts(db) {
+    const { L, r } = db, un = L.length === 1, J = L[0].J;
+    const mot = x => { const l = joueDans(x, r) || { note: 6 }, tier = l.note >= 7 ? 'bon' : l.note >= 5.5 ? 'moyen' : 'dur';
+      const imp = [l.entre ? tt('club.entre_min', { m: l.min }) : '', l.buts ? tt('club.deb.buts', { n: l.buts }) : '', l.pd ? tt('club.deb.pd', { n: l.pd }) : '', tt('club.deb.note', { n: FS_COM.noteTxt(l.note) })].filter(Boolean).join(' · ');
+      return `<div class="cmc deb1">${un ? '' : `<b>${esc(FS_COM.nomCourt(x.J))}</b>`}<p class="mini debimp">${imp}</p><p class="hand">« ${esc(pickV('club.deb.' + tier))} »</p><span class="mini">${tt('club.deb.coach')}</span></div>`; };
+    $('main').innerHTML = `${H1(tt('club.debuts_kick'), un ? tt('club.debuts_titre', { nom: esc(J.prenom || FS_COM.nomCourt(J)) }) : tt('club.debuts_titre_n', { n: L.length }))}
+    ${un ? FS_COM.carteJoueur(J, { club: G.club.nom, div: G.club.div || '' }) : ''}
+    ${matchCarte(r)}
+    ${tempsForts(r, L.map(x => x.J.uid)).length ? `<button class="btn cltf" data-tf="1">▶ ${tt('club.tf.voir')}</button>` : ''}
+    ${L.map(mot).join('')}`;
+    on('[data-tf]', () => aller('tempsForts', { r, u: L.map(x => x.J.uid) }));
+    foot([[tt('commun.VUES.continuer'), () => suite()]]);
   },
   effectif() {
     $('main').innerHTML = `${H1(tt('commun.ONGLETS.bureau'), tt('scout.VUES_innerHTML.effectif_club'), tt('scout.VUES_innerHTML.reperes_rapports_titulaire_remplacant_2'))}
@@ -3022,7 +3067,7 @@ function revueCalc(sn, ans, appliquer) {
   for (const D of G.anciens.filter(D => D.saison < sn && D.statut === 'rendu')) {
     const a = sn - D.saison + 1;
     for (const p of [D.signe === 'nous' ? D.k : null, D.planB != null ? ALLP[D.planB] : null]) {
-      if (!p) continue;
+      if (!p || (G.partis || {})[p.uid]) continue;
       const x = recrueSaison(D, p, a, p === D.k ? D.horizon : 'renfort', role); if (!x) continue;
       out.recrues.push(x); if (appliquer) majEffectif(p.poste, x.nv, p); pts(x, tt('scout.revueCalc.saison_n', { nom: p.nom, n: a }));
     }
@@ -3032,7 +3077,8 @@ function revueCalc(sn, ans, appliquer) {
     if (D.statut === 'rendu') {
       const K = D.k, nv = niveauApres(K, ans), nous = D.signe === 'nous', club = ouEst(K, nv, nous, D.rival); vus.add(K.uid);
       const x = { J: K, nv, ans, club, cote: coteApres(K, nv, ans), ta: tt('scout.x_ta.rapport', { x: RECON[D.reco], etT: D.sansEst ? '' : etT(D.pot[0], D.pot[1]), x2: D.prix ? ` ${tt('scout.x_ta.achete', { mv: mv(D.prix) })}` : '' }) };
-      if (nous) { Object.assign(x, recrueSaison(D, K, ans, D.horizon, role)); out.recrues.push(x); if (appliquer) majEffectif(K.poste, nv, K); pts(x, tt('scout.revueCalc.an_apres', { nom: K.nom })); }
+      if (nous && (G.partis || {})[K.uid]) { x.txt = departTxt(G.partis[K.uid]); x.ta = tt('club.parti'); out.recrues.push(x); }
+      else if (nous) { Object.assign(x, recrueSaison(D, K, ans, D.horizon, role)); out.recrues.push(x); if (appliquer) majEffectif(K.poste, nv, K); pts(x, tt('scout.revueCalc.an_apres', { nom: K.nom })); }
       else if (RANG[D.reco] >= 2) { x.txt = `${nv >= D.T + 3 ? tt('scout.revueCalc_txt.brille') : nv >= D.R ? tt('scout.revueCalc_txt.joue') : tt('scout.revueCalc_txt.peine')} à ${club}${D.sig.cas === 'course' ? ` ${tt('scout.revueCalc_txt.rival_ete_plus_rapide')}` : ''}`; x.pts = 0; out.recos.push(x); }
       else { const ex = nv >= D.T + 3; x.txt = ex ? tt('scout.revueCalc_txt.explose', { club }) : nv < D.R ? tt('scout.revueCalc_txt.plafonne_avais_raison', { club }) : tt('scout.revueCalc_txt.correct', { club }); x.pts = ex ? -2 : nv < D.R ? 1 : 0; out.refus.push(x); pts(x, tt('scout.revueCalc.an_apres', { nom: K.nom })); }
       if (D.planB != null) { const p = ALLP[D.planB], n2 = niveauApres(p, ans); vus.add(p.uid); const y = { ...recrueSaison(D, p, ans, 'renfort', role), ta: tt('scout.y_ta.plan') }; out.recrues.push(y); if (appliquer) majEffectif(p.poste, n2, p); pts(y, tt('scout.revueCalc.an_apres', { nom: p.nom })); }
@@ -3073,7 +3119,10 @@ function nouvelleSaison() {
   for (const D of gardes) for (const u of D.actifs) ALLP[u].age++;
   // l'effectif bouge un peu ; un titulaire s'en va
   for (const p of POSTES) { const [T, Rr] = G.eff[p]; G.eff[p] = [R(T + gauss() * 1.2), R(Rr + gauss() * 1.2)]; if (G.eff[p][1] >= G.eff[p][0]) G.eff[p][1] = G.eff[p][0] - 2; }
-  const p0 = pick(POSTES); G.eff[p0][0] = Math.max(G.eff[p0][1] + 2, G.eff[p0][0] - 6); G.majEff.push(tt('scout.nouvelleSaison.titulaire_parti_poste_pourvoir', { cap: cap(NOMPOSTE[p0]), etT: etT(G.eff[p0][0]) }));
+  const p0 = pick(POSTES.filter(p => !Object.entries(G.xi || {}).some(([k, v]) => k.replace('2', '') === p && mesRecrues().some(x => x.J.nom === v)))) || pick(POSTES); G.eff[p0][0] = Math.max(G.eff[p0][1] + 2, G.eff[p0][0] - 6); G.majEff.push(tt('scout.nouvelleSaison.titulaire_parti_poste_pourvoir', { cap: cap(NOMPOSTE[p0]), etT: etT(G.eff[p0][0]) }));
+  for (const k of Object.keys(G.xi || {})) if (k.replace('2', '') === p0 && !mesRecrues().some(x => x.J.nom === G.xi[k])) delete G.xi[k];
+  // 15/12 : des recrues partent (vendues, poussées dehors, fin de carrière) ; l'objectif de la saison est refait
+  G.majEff.push(...departsRecrues()); G.obj = null;
   const avant = G.conf;
   const out = revueCalc(G.saison - 1, 1, true);
   G.revues[G.saison] = { out, maj: G.majEff, avant, apres: G.conf, ans: 1 };
@@ -3085,7 +3134,7 @@ function nouvelleSaison() {
 // un club choisi dans le monde entier : il devient le club de la carrière
 function clubScout(p) { BLASON[p.id] = p.bl; return { ...p, prestR: Math.min(0.95, p.prestige + 0.05) }; }
 const FM = () => window.FS_MONDE;
-function mondeAvance(jour) { if (G.monde && G.lgC && !G.mondeBilan) FM().jouer(G.monde, Math.min(1, (jour == null ? G.d : jour) / FIN), null); }
+function mondeAvance(jour) { if (G.monde && G.lgC && !G.mondeBilan) forcerClub(); if (G.monde && G.lgC && !G.mondeBilan) FM().jouer(G.monde, Math.min(1, (jour == null ? G.d : jour) / FIN), null); }
 function rangClub() { if (!G.monde || !G.lgC || G.lgC.startsWith('res-') || !(G.monde.saisons[G.lgC] && G.monde.saisons[G.lgC].j)) return 0; /* pas de classement avant la première journée */ return FM().classement(G.monde, G.lgC).findIndex(x => x.nom === G.club.nom) + 1; }
 function ficheClassement(lg0) {
   if (!G.monde) return;
@@ -3107,7 +3156,7 @@ function ficheClassement(lg0) {
 // la fin de saison du monde, une seule fois : montées, descentes, champions
 function mondeFinScout() {
   if (!G.monde || G.mondeBilan) return G.mondeBilan || null;
-  G.mondeBilan = FM().finSaison(G.monde);
+  forcerClub(); G.mondeBilan = FM().finSaison(G.monde);
   for (const k in LIGUES) if (FM().LIGUES[k]) LIGUES[k].clubs = FM().clubsDe(G.monde, k).filter(c => !c.B).map(c => c.nom); for (const k in CAL) delete CAL[k];
   return G.mondeBilan;
 }
@@ -3117,6 +3166,7 @@ function blocMondeScout() {
   const rg = b.classements[G.lgC] ? b.classements[G.lgC].findIndex(x => x[0] === nom) + 1 : 0;
   return `${SH(tt('scout.blocMondeScout.club'))}<div class="panel ${m ? 'on' : ''}"><b>${m ? tt('scout.blocMondeScout.monte', { court: esc(G.club.court), vers: esc(m.vers) }) : d ? tt('scout.blocMondeScout.descend', { court: esc(G.club.court), vers: esc(d.vers) }) : tt('scout.blocMondeScout.reste', { court: esc(G.club.court), nomDiv: esc(FM().nomDiv(G.lgC)) })}</b>
     <p class="mini" style="margin:4px 0 0">${rg ? `${tt('scout.blocMondeScout.championnat', { ieme: ieme(rg) })} ` : ''}${m ? tt('scout.blocMondeScout.club_grandit_plus_argent') : d ? tt('scout.blocMondeScout.moins_argent_pour_recruter') : ''}${br ? ` ${tt('commun.blocMondeScout.barrage_emporte', { haut: esc(br.haut), bas: esc(br.bas), score: esc(br.score), gagnant: esc(br.gagnant) })}` : ''}</p>
+    ${G.obj && G.obj.o && rg ? `<p class="mini" style="margin:4px 0 0">${tt(rg <= G.obj.o ? 'club.obj_atteint' : 'club.obj_manque', { obj: objTexte(G.obj) })}</p>` : ''}
     <button class="link" data-clas="1">${tt('scout.blocMondeScout.classements')}</button></div>`;
 }
 // la saison suivante : le club change de division s'il est monté ou descendu
@@ -3131,6 +3181,131 @@ function appliquerMonde() {
   if (d && feed.length > 1) { const i = feed.findIndex(f => FM().ORDRE.indexOf(f[0]) < FM().ORDRE.indexOf(c.lg) && FM().LIGUES[f[0]].pays === FM().LIGUES[c.lg.replace('res-', '')].pays); if (i >= 0 && feed.length > 2) feed.splice(i, 1); }
   G.club = { ...G.club, div: FM().nomDiv(c.lg), maxT: Math.round(G.club.maxT * (m ? 1.6 : 0.6) * 10) / 10, T0: G.club.T0 + (m ? 4 : -4), feed };
 }
+/* ---------- 15/12 : ton club (onglet Club) ----------
+   Tes recrues entrent vraiment dans l'équipe : la force du club dans le monde vient de son effectif (G.eff), qui change quand
+   le club signe un joueur sur ton rapport. L'objectif est fixé chaque été selon cette force, dans la vraie division.
+   La forme (commune avec le DS), le dernier match avec tes recrues en avant, leurs débuts, leurs départs (plus-value ou non). */
+const CAL_F = 2.3; // calage : un effectif « normal » vaut à peu près la force que le monde donne au club
+const niveauXI = k => { const p = k.replace('2', ''); if (p === 'GB') return G.club.T0 || G.eff.DC[0]; const [T, Rr] = G.eff[p]; return k.endsWith('2') ? R((T + Rr) / 2) : T; };
+const forceScout = () => Math.round((XI.reduce((a, [k]) => a + niveauXI(k), 0) / XI.length + CAL_F) * 10) / 10;
+function forcerClub() {
+  if (!G || !G.monde) return;
+  G.monde.suivi = G.club.nom;
+  const c = FM().club(G.monde, G.club.nom); if (c && c.E) c.f = forceScout();
+}
+// la place attendue : combien de clubs de la division sont plus forts que le nôtre
+function placeAttendue() {
+  const W = G.monde, c = W && FM().club(W, G.club.nom); if (!c || c.lg.startsWith('res-') || !FM().LIGUES[c.lg]) return null;
+  const f = forceScout(), L = FM().clubsDe(W, c.lg).filter(x => x.nom !== G.club.nom);
+  return { place: 1 + L.filter(x => x.f > f).length, n: L.length + 1, desc: FM().LIGUES[c.lg].desc, lg: c.lg };
+}
+function objectifSaison() {
+  if (!G.obj || G.obj.s !== G.saison) { const p = placeAttendue(); G.obj = p ? { s: G.saison, n: p.n, desc: p.desc, o: FS_COM.objectifPlace(p.place, p.n, p.desc) } : { s: G.saison }; }
+  return G.obj;
+}
+const objTexte = ob => ob && ob.o ? FS_COM.objectifDe(ob.o, ob.n, ob.desc) : '—';
+// mes recrues encore au club : les joueurs signés sur mes rapports, et les plans B
+function mesRecrues() {
+  if (!G) return [];
+  const L = [], vus = new Set();
+  for (const D of (G.anciens || []).concat(G.dossiers || [])) {
+    if (D.statut !== 'rendu') continue;
+    if (D.signe === 'nous' && !vus.has(D.k.uid)) { vus.add(D.k.uid); L.push({ J: D.k, D, prix: D.prix || 0, s: D.saison || G.saison }); }
+    if (D.planB != null && ALLP[D.planB] && !vus.has(D.planB)) { vus.add(D.planB); L.push({ J: ALLP[D.planB], D, prix: D.prixB || 0, s: D.saison || G.saison }); }
+  }
+  return L.filter(x => !(G.partis || {})[x.J.uid]);
+}
+const nivRecrue = x => G.saison > x.s ? niveauApres(x.J, G.saison - x.s) : x.J.niveau;
+// un joueur que le club vient de signer : il entre dans l'effectif tout de suite (titulaire ou remplaçant selon son niveau)
+function arriveeRecrue(J) {
+  if (!G || !J) return;
+  G.majEff = G.majEff || [];
+  majEffectif(J.poste, J.niveau, J);
+  (G.recA = G.recA || {})[J.uid] = { n: (G.monde && G.monde.resN) || 0, s: G.saison };
+}
+// les matchs de la saison en cours (championnat)
+const resSaison = () => G.monde ? (G.monde.res || []).filter(r => r.an === G.monde.annee && r.lg === G.lgC) : [];
+const semRes = r => G.saison * 60 + Math.floor(r.j * (FIN / 7) / Math.max(1, (G.monde.saisons[r.lg] || {}).nbJ || 34));
+const semF = () => G.saison * 60 + sem(G.d);
+FS_COM.carteJoueur.scout.forme = J => G && J && J.uid != null && J.niveau != null ? FS_COM.forme('s' + J.uid, semF()) : null;
+const WBUT = { BU: 5, AD: 2.5, AG: 2.5, MOC: 2.5, MC: 1, DC: 0.5, DD: 0.4, DG: 0.4 }, WPD = { MOC: 4, AD: 3, AG: 3, MC: 2, BU: 1.5, DD: 1.2, DG: 1.2, DC: 0.3 };
+// une recrue dans un match : a-t-elle joué (titulaire, entrée en jeu, blessée), ses buts, ses passes, sa note
+function joueDans(x, r) {
+  const J = x.J, rA = (G.recA || {})[J.uid];
+  if (rA && r.n <= rA.n) return null;
+  if (!rA && x.s === G.saison) return null;
+  const p = J.poste, tit = Object.entries(G.xi || {}).some(([k, v]) => k.replace('2', '') === p && v === J.nom), niv = nivRecrue(x), h = FS_COM.hashF('m', J.uid, r.n);
+  if (J.traits.includes('Fragile') && h < 0.1) return null;
+  if (!tit && (niv < G.eff[p][1] - 0.5 || h > 0.45)) return null;
+  const k = tit ? 1 : 0.35, ref = forceScout() - CAL_F, fac = clamp(niv / Math.max(40, ref), 0.8, 1.25);
+  let buts = 0, pd = 0;
+  for (let i = 0; i < r.bp; i++) { if (FS_COM.hashF('b', J.uid, r.n, i) < WBUT[p] / 16 * k * fac) buts++; else if (FS_COM.hashF('p', J.uid, r.n, i) < WPD[p] / 18 * k * fac) pd++; }
+  const forme = FS_COM.forme('s' + J.uid, semRes(r));
+  const note = FS_COM.noteMatch({ niv, ref, diff: r.bp - r.bc, forme, irr: J.traits.includes('Irrégulier'), h: FS_COM.hashF('n', J.uid, r.n), buts, pd });
+  return { J, note, buts, pd, entre: !tit, min: tit ? 0 : 46 + Math.floor(FS_COM.hashF('min', J.uid, r.n) * 40), forme };
+}
+// la note moyenne de toute l'équipe sur un match (repère pour juger l'apport d'une recrue)
+const noteEquipe = r => Math.round(clamp(6 + (r.bp - r.bc) * 0.35 + (FS_COM.hashF('eq', r.n) - 0.5) * 0.5, 4.5, 8) * 10) / 10;
+const noteEquipeSaison = () => { const R = resSaison(); return R.length ? Math.round(R.reduce((t, r) => t + noteEquipe(r), 0) / R.length * 10) / 10 : null; };
+// la carte d'un match pour l'onglet Club : le score, tes recrues qui ont joué (et leurs débuts)
+function matchCarte(r) {
+  const L = mesRecrues().map(x => { const l = joueDans(x, r); if (l) { const a = (G.recA || {})[x.J.uid]; l.premier = !!(a && a.deb === r.n); } return l; }).filter(Boolean).sort((a, b) => b.note - a.note);
+  return FS_COM.carteMatch({ nous: G.club.court, adv: window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(r.adv) : r.adv, dom: r.dom, bp: r.bp, bc: r.bc, lab: tt('club.journee', { j: r.j, lieu: tt(r.dom ? 'club.dom' : 'club.ext') }), lignes: L, eq: noteEquipe(r), vide: mesRecrues().length ? tt('club.aucune_recrue_match') : tt('club.pas_encore_recrue') });
+}
+// les temps forts du dernier match : 4 au plus, seulement tes recrues qui ont compté (but, passe, grand match, soirée ratée)
+function tempsForts(r, U) {
+  const M = [], pk = (k, ...h) => { const L = tt.l('club.tf.' + k); return L[Math.floor(FS_COM.hashF(...h) * L.length)]; };
+  for (const x of mesRecrues()) { if (U && !U.includes(x.J.uid)) continue; const l = joueDans(x, r); if (!l) continue; const u = x.J.uid, mn = h => l.entre ? l.min + 1 + Math.floor(h * (89 - l.min)) : 3 + Math.floor(h * 88);
+    for (let i = 0; i < l.buts; i++) M.push({ J: x.J, k: 'but', p: 3, min: mn(FS_COM.hashF('mb', u, r.n, i)) });
+    for (let i = 0; i < l.pd; i++) M.push({ J: x.J, k: 'pd', p: 2, min: mn(FS_COM.hashF('mp', u, r.n, i)) });
+    if (!l.buts && !l.pd) M.push({ J: x.J, k: l.note >= 7 ? 'top' : l.note <= 5 ? 'rate' : 'moyen', p: l.note >= 7 || l.note <= 5 ? 1 : 0, min: mn(FS_COM.hashF('mt', u, r.n)) }); }
+  return M.sort((a, b) => b.p - a.p).slice(0, 4).sort((a, b) => a.min - b.min).map(m => ({ ...m, t: pk(m.k, m.k, m.J.uid, r.n, m.min) }));
+}
+// les débuts d'une recrue : son premier match, vécu à part (une seule fois)
+function debutsDus() {
+  if (!G.recA) return null;
+  const res = resSaison(), L = [];
+  let r0 = null;
+  for (const x of mesRecrues()) {
+    const a = G.recA[x.J.uid]; if (!a || a.deb) continue;
+    const r = res.find(r => r.n > a.n && joueDans(x, r)); if (!r) continue;
+    if (!r0 || r.n < r0.n) { r0 = r; L.length = 0; }
+    if (r.n === r0.n) L.push(x);
+  }
+  return r0 ? { L, r: r0 } : null;
+}
+// le bilan d'une recrue sur la saison : matchs, buts, passes, note moyenne
+function saisonRecrue(x) {
+  let m = 0, b = 0, pd = 0, nt = 0;
+  for (const r of resSaison()) { const l = joueDans(x, r); if (l) { m++; b += l.buts; pd += l.pd; nt += l.note; } }
+  return { m, b, pd, moy: m ? Math.round(nt / m * 10) / 10 : null };
+}
+// l'été : certaines recrues s'en vont (vendues plus haut, poussées dehors, ou fin de carrière) ; le club fait une plus-value ou non
+function departsRecrues() {
+  const out = [];
+  G.partis = G.partis || {}; G.departs = G.departs || [];
+  for (const x of mesRecrues()) {
+    const J = x.J, a = G.saison - x.s; if (a < 1) continue;
+    const nv = niveauApres(J, a), age = J.age + a, [T, Rr] = G.eff[J.poste] || [70, 60], h = rnd();
+    let cas = null;
+    if (age >= 34 && h < 0.6) cas = 'retraite';
+    else if (nv >= T + 3 && h < 0.25 + 0.1 * a) cas = 'haut';
+    else if (nv < Rr && h < 0.35) cas = 'bas';
+    if (!cas) continue;
+    const Lc = LIGUES[G.lgC] || null;
+    const vers = cas === 'retraite' ? null : (() => { const ks = Object.keys(LIGUES).filter(k => LIGUES[k].clubs.length && (cas === 'haut' ? LIGUES[k].niv > (Lc ? Lc.niv : 60) : LIGUES[k].niv <= (Lc ? Lc.niv : 60))); const k = ks.length ? ks[H(J.uid, a) % ks.length] : null; const cl = k ? LIGUES[k].clubs.filter(c => c !== G.club.nom) : []; return cl.length ? cl[H(J.uid, 7) % cl.length] : null; })();
+    const prix = cas === 'retraite' ? 0 : Math.round(FM().valeur(nv, age, Math.max(J.pot, nv)) * (cas === 'haut' ? 1.1 + rnd() * 0.6 : 0.5 + rnd() * 0.3) * 20) / 20;
+    const dep = { u: J.uid, nom: J.nom, poste: J.poste, saison: G.saison, cas, vers, prix, achat: x.prix || 0 };
+    G.partis[J.uid] = dep; G.departs.unshift(dep); if (G.departs.length > 30) G.departs.pop();
+    for (const k of Object.keys(G.xi || {})) if (k.replace('2', '') === J.poste && G.xi[k] === J.nom) { delete G.xi[k]; G.eff[J.poste] = [Rr, R(Rr - 3)]; }
+    const pv = Math.round((prix - dep.achat) * 100) / 100;
+    if (cas !== 'retraite' && pv > Math.max(0.1, dep.achat * 0.2)) conf(2, tt('club.conf_plus_value', { nom: J.nom }));
+    out.push(departTxt(dep));
+  }
+  return out;
+}
+const clubNeuf = () => { const r = G && G.monde && G.lgC ? resSaison().slice(-1)[0] : null; return !!(r && r.n > (G.vuRes || 0)); };
+const departTxt = d => d.cas === 'retraite' ? tt('club.dep.retraite', { nom: d.nom }) : tt(d.prix - d.achat >= 0 ? 'club.dep.plus' : 'club.dep.moins', { nom: d.nom, vers: d.vers || '?', prix: mv(d.prix), achat: d.achat ? mv(d.achat) : tt('club.libre'), pv: mv(Math.abs(Math.round((d.prix - d.achat) * 100) / 100)) });
 // le résumé de ce qui se passe pendant qu'on ne joue pas
 function resumeAccelere(ph, fin) {
   const A = { abandons: [], recrues: [], ailleurs: [] };

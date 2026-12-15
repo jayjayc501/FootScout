@@ -269,6 +269,35 @@ async function boutique() {
   }
 }
 
+/* ---------- 15/12 : le club du recruteur : une recrue entre dans l'équipe, la force du club change, l'onglet Club la montre ---------- */
+async function monClub() {
+  const P = 'recruteur · onglet Club';
+  const { ctx, page, erreurs } = await nouvellePage(57);
+  await debutScout(page);
+  if (!(await avancerJusqua(page, P, () => !!document.querySelector('.ajd') && window.FS_SCOUT_DBG.G.dossiers.some(D => D.actifs.length), 120, '(Aujourd\'hui, missions)'))) { await ctx.close(); return; }
+  const r = await page.evaluate(() => { const D0 = window.FS_SCOUT_DBG, G = D0.G, f0 = D0.forceScout();
+    const D = G.dossiers.find(x => x.actifs.length && !x.dem.perso); D.vuArr = 1; if (!D.vus.length) D.vus.push(D.actifs[0]); D0.rapportAuto(D);
+    D.signe = 'nous'; D.prix = D.k.val; const avant = G.eff[D.k.poste].slice(); D0.arriveeRecrue(D.k);
+    return { f0, f1: D0.forceScout(), avant, apres: G.eff[D.k.poste], niv: D.k.niveau, n: D0.mesRecrues().length, nav: document.querySelectorAll('#nav [data-tab]').length }; });
+  if (r.n < 1) pb(P, 'la recrue signée n\'apparaît pas dans « Tes recrues »');
+  else if (r.niv > r.avant[1] && r.apres[0] !== r.niv && r.apres[1] !== r.niv) pb(P, `la recrue (niveau ${r.niv}) n'entre pas dans l'effectif (${r.avant} → ${r.apres})`);
+  else ok(P, `recrue dans l'effectif (${r.avant} → ${r.apres}), force du club ${r.f0} → ${r.f1}`);
+  // la saison avance : le club joue avec cette force, l'onglet Club montre le dernier match
+  await page.evaluate(() => window.FS_SCOUT_DBG.sauter(100, 'repos'));
+  await avancerJusqua(page, P, () => { const D0 = window.FS_SCOUT_DBG; return D0.ECR === 'aujourdhui' && (D0.G.monde.res || []).length >= 3; }, 300, '(quelques matchs joués)');
+  const c = await page.evaluate(() => { const D0 = window.FS_SCOUT_DBG; D0.ecran('club'); const W = D0.G.monde, cl = window.FS_MONDE.club(W, D0.G.club.nom);
+    return { tabs: document.querySelectorAll('#nav [data-tab]').length, match: !!document.querySelector('.cmatch .msc'), obj: (document.querySelector('.clpl small') || {}).textContent || '', xi: document.querySelectorAll('.xis').length, moi: document.querySelectorAll('.xis.moi').length, f: cl && cl.f, fs: D0.forceScout(), cls: !!document.querySelector('.clt tr.nous') }; });
+  if (c.tabs !== 5) pb(P, `${c.tabs} onglets en bas (attendu 5 avec Club)`);
+  if (!c.match) pb(P, 'pas de dernier match dans l\'onglet Club');
+  if (!c.obj || c.obj === '—') pb(P, 'objectif de la saison absent');
+  if (c.xi !== 11) pb(P, `équipe type : ${c.xi} joueurs`);
+  if (Math.abs(c.f - c.fs) > 0.05) pb(P, `le monde ne joue pas avec la force de l'effectif (${c.f} au lieu de ${c.fs})`);
+  if (!c.cls) pb(P, 'classement : notre ligne absente');
+  if (c.tabs === 5 && c.match && c.xi === 11 && c.cls) ok(P, `objectif « ${c.obj} », dernier match, équipe type (${c.moi} recrue(s) en doré), classement`);
+  for (const e of erreurs) pb(P, 'erreur : ' + e);
+  await ctx.close();
+}
+
 /* ---------- 5. suivis et bruits de couloir ---------- */
 async function suivisRumeurs() {
   const P = 'suivis et bruits de couloir · recruteur';
@@ -384,7 +413,7 @@ async function horsMercatoScout() {
   await ctx.close();
 }
 
-for (const f of [saisonScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, suivisRumeurs, bureauDS]) {
+for (const f of [monClub, saisonScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, suivisRumeurs, bureauDS]) {
   try { await f(); } catch (e) { pb(f.name, 'le parcours a planté : ' + String(e.message || e).split('\n')[0]); }
 }
 await browser.close();

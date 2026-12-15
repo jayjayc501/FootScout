@@ -58,5 +58,13 @@
   }
   // écusson maison d'un club (ses couleurs, ses initiales) : jamais de vrai logo
   const ecusson = (nom, h = 30) => { const k = couleurs(String(nom)) || ['#4A5A5C', '#25302F'], ct = clair(k[0]) ? '#132126' : '#fff'; return `<span class="crest" style="--c1:${k[0]};--c2:${k[1]};--ct:${ct};height:${h}px;width:${Math.round(h * 0.9)}px;font-size:${Math.round(h / 3.2)}px" aria-hidden="true">${esc(String(nom).replace(/[^A-Za-zÀ-ÿ ]/g, '').split(' ').filter(w => w.length > 2 && !/^(FC|SC|US|AS|AC|Club|Stade|Racing)$/i.test(w))[0] || String(nom)).slice(0, 3).toUpperCase()}</span>`; };
-  window.FS_CLUBS = { profil, choix, court, ecusson, couleurs };
+  // 15/12 : le profil d'un club tel qu'il est AUJOURD'HUI dans le monde de la partie (division réelle après montées/descentes,
+  // place attendue selon la force de son équipe, objectif cohérent avec elle) : sinon l'objectif restait celui de la liste de départ
+  function profilMonde(nom, W) {
+    const base = profil(nom); if (!W || !M.club) return base;
+    const c = M.club(W, nom); if (!c || !M.LIGUES[c.lg]) return base;
+    const L = M.LIGUES[c.lg], tri = M.clubsDe(W, c.lg).slice().sort((a, b) => b.f - a.f), n = tri.length, rang = Math.max(1, tri.findIndex(x => x.nom === nom) + 1);
+    return { ...(base || {}), lg: c.lg, div: L.nom, rev: c.rev, maxT: Math.max(0.2, r1(c.rev * 0.2)), rang, n, obj: window.FS_COM ? FS_COM.objectifPlace(rang, n, L.desc) : rang };
+  }
+  window.FS_CLUBS = { profil, profilMonde, choix, court, ecusson, couleurs };
 })();
