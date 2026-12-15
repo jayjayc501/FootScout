@@ -313,7 +313,8 @@
   // Elle déplace seulement la moyenne : un joueur irrégulier en forme reste irrégulier (son écart d'un match à l'autre ne change pas)
   const forme = (id, t) => { let f = 0; for (let k = 0; k < 6; k++) f += Math.pow(0.7, k) * (hashF('forme', id, t - k) * 2 - 1) * 1.7; return Math.round(f * 10) / 10; };
   const formeSens = f => f >= 1.2 ? 'up' : f <= -1.2 ? 'down' : 'eq';
-  const formeFleche = f => f == null ? '' : `<span class="frm ${formeSens(f)}" title="${tt('club.forme.' + formeSens(f))}">${{ up: '↑', down: '↓', eq: '→' }[formeSens(f)]}</span>`;
+  // 15/12 : Jérome ne veut plus de flèche de forme à l'écran ; la forme compte toujours dans les notes et les matchs
+  const formeFleche = () => '';
   // la note d'un joueur sur un match (sur 10, par demi-points) : son niveau face à l'équipe, le score, sa forme, et sa régularité
   const noteMatch = o => { const irr = o.irr ? 3.2 : 1.2, n = 5.9 + (o.niv - o.ref) / 7 + Math.max(-1, Math.min(1, o.diff * 0.3)) + (o.forme || 0) * 0.22 + (o.h - 0.5) * irr + (o.buts || 0) * 0.8 + (o.pd || 0) * 0.4; return Math.max(3, Math.min(9.5, Math.round(n * 2) / 2)); };
   const noteTxt = n => String(n).replace('.', ',');
