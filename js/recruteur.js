@@ -1592,7 +1592,7 @@ const roleD = D => FS_COM.roleTag(D.dem.type), posteRole = D => `${posteNom(D)} 
 let ECR = 'accueil', ARG = null, M = null, PILE = [];
 const CARRIERE = [];
 const IMMERSIF = ['debuts', 'accelere', 'ouverture', 'revue', 'nego', 'accueil', 'arrivees', 'avantMatch', 'match', 'visite', 'entretien', 'rapport', 'decision', 'nouvelles', 'six', 'finSaison', 'verite', 'bilan', 'pistes'];
-const TABDE = { club: 'club', bureau: 'bureau', suivis: 'bureau', memoire: 'bureau', archive: 'bureau', carriere: 'bureau', effectif: 'club', tempsForts: 'club', aujourdhui: 'aujourdhui', reperer: 'aujourdhui', actions: 'aujourdhui', contacts: 'aujourdhui', demandes: 'demandes', demande: 'demandes', comparer: 'demandes', fiche: 'demandes', vivier: 'demandes', rendus: 'demandes', mesSuivis: 'demandes', reseau: 'reseau', info: 'reseau', contactJ: 'reseau', contactG: 'reseau', appel: 'reseau' };
+const TABDE = { club: 'club', bureau: 'bureau', suivis: 'bureau', memoire: 'bureau', archive: 'bureau', carriere: 'bureau', effectif: 'club', tempsForts: 'club', matchsSaison: 'club', aujourdhui: 'aujourdhui', reperer: 'aujourdhui', actions: 'aujourdhui', contacts: 'aujourdhui', demandes: 'demandes', demande: 'demandes', comparer: 'demandes', fiche: 'demandes', vivier: 'demandes', rendus: 'demandes', mesSuivis: 'demandes', reseau: 'reseau', info: 'reseau', contactJ: 'reseau', contactG: 'reseau', appel: 'reseau' };
 // barre du bas (décision de Jérome, 08/12) : Aujourd'hui (page d'arrivée, à gauche) · Rapports · Réseau · Bureau (la carrière)
 const ONGLETS = [['aujourdhui', tt('scout.ONGLETS.aujourd_hui'), 'calendrier'], ['demandes', tt('scout.ONGLETS.rapports'), 'rapport'], ['club', tt('club.onglet'), 'terrain'], ['reseau', tt('scout.ONGLETS.reseau'), 'reseau'], ['bureau', tt('commun.ONGLETS.bureau'), 'bureau']];
 
@@ -2767,7 +2767,7 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
     const cr = window.FS_CLUBS && FS_CLUBS.ecusson ? FS_CLUBS.ecusson(G.club.nom, 40) : `<span class="crest" style="--c1:${bl[1]};--c2:${bl[2]};--ct:${bl[3] || '#fff'};height:40px;width:36px;font-size:12px">${bl[0]}</span>`;
     $('main').innerHTML = `<div class="cmc clhd"><span class="ic">${cr}</span><span class="grow"><b>${esc(G.club.court)}</b><small>${esc(G.club.div || '')}</small></span><span class="clpl"><b class="${rg && ob.o ? (rg <= ob.o ? 'pos' : rg > ob.o + 3 ? 'neg' : 'amb') : ''}">${rg ? ieme(rg) : '—'}</b><small>${tt('club.obj_court', { o: objTexte(ob) })}</small></span></div>
     <div class="ftabs t2 t3 cltabs" role="tablist">${[['m', tt('club.t_match')], ['r', tt('club.t_recrues')], ['e', tt('club.t_equipe')]].map(([k, t], i) => `<button class="${i ? '' : 'on'}" data-ct="${k}" role="tab" aria-selected="${!i}">${t}</button>`).join('')}</div>
-    <div data-cp="m">${der ? matchCarte(der) : `<div class="cmc"><p class="mini" style="margin:0">${tt('club.pas_de_match')}</p></div>`}${der && tempsForts(der).length ? `<button class="btn cltf" data-tf="1">▶ ${tt('club.tf.voir')}</button>` : ''}
+    <div data-cp="m">${der ? matchCarte(der) : `<div class="cmc"><p class="mini" style="margin:0">${tt('club.pas_de_match')}</p></div>`}<div class="clbt">${der && tempsForts(der).length ? `<button class="btn cltf" data-tf="1">▶ ${tt('club.tf.voir')}</button>` : ''}${resSaison().length > 1 ? `<button class="btn ghost cltf clcal" data-go="matchsSaison">${tt('club.cal.lien')}</button>` : ''}</div>
     ${T.length ? `<div class="cmc">${FS_COM.classementCourt(T, G.club.nom)}<details class="more"><summary>${tt('club.classement_complet')}</summary><div class="in">${FS_COM.classementCourt(T, G.club.nom, true)}</div></details></div>` : ''}</div>
     <div data-cp="r" hidden>${R2.length ? `<div class="cmc mrows">${R2.map(ligneR).join('')}${eqS != null ? `<div class="meq"><span>${tt('club.moy_equipe_saison')}</span><span class="mnmoy"><span class="mnote">${FS_COM.noteTxt(eqS)}</span><small>${tt('club.moy')}</small></span></div>` : ''}</div>` : `<div class="cmc"><p class="mini" style="margin:0">${tt('club.pas_encore_recrue')}</p></div>`}
     ${(G.departs || []).length ? `<h2 class="cmsh">${tt('club.departs')}</h2><div class="cmc lines">${G.departs.slice(0, 4).map(d => `<div class="e"><span class="x">${esc(departTxt(d))}</span></div>`).join('')}</div>` : ''}</div>
@@ -2776,6 +2776,12 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
     document.querySelectorAll('[data-ct]').forEach(b => b.onclick = () => { document.querySelectorAll('[data-ct]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); document.querySelectorAll('[data-cp]').forEach(x => x.hidden = x.dataset.cp !== b.dataset.ct); });
     on('[data-go]', d => aller(d.go));
     on('[data-tf]', () => aller('tempsForts', der));
+  },
+  // tous les matchs de la saison : un appui rouvre le match (score, tes recrues, temps forts)
+  matchsSaison() {
+    const R = resSaison().slice().reverse(), adv = r => window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(r.adv) : r.adv;
+    $('main').innerHTML = `${H1(G.club.court, tt('club.cal.titre'))}<div class="cmc lines clcl">${R.map(r => `<button class="e" data-mr="${r.n}"><span class="d">J${r.j}</span><span class="x">${esc(tt(r.dom ? 'club.cal.dom' : 'club.cal.ext', { adv: adv(r) }))}</span><span class="dl ${r.bp > r.bc ? 'p' : r.bp === r.bc ? 'z' : 'm'}">${r.bp}–${r.bc}</span></button>`).join('')}</div>`;
+    on('[data-mr]', d => aller('tempsForts', resSaison().find(r => r.n === +d.mr)));
   },
   // les temps forts du dernier match, recrue par recrue (portrait et nom bien visibles)
   tempsForts(a) {

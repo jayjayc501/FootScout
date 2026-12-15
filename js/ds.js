@@ -509,7 +509,7 @@ function notesDuMatch(r, avant) {
 // le dernier match : le score et les joueurs mis en avant (tes recrues de la saison, puis les mieux notés)
 function dernierMatchDS() {
   const r = G.resultats[G.resultats.length - 1]; if (!r) return '';
-  const L = (r.notes || []).map(([id, note, buts, pd]) => { const J = G.squad.find(x => x.id === id); return J ? { J, note, buts, pd, forme: FS_COM.forme('d' + id, tForme()), rec: J.recrueS === (G.saison || 1) } : null; }).filter(Boolean).sort((a, b) => b.rec - a.rec || b.note - a.note);
+  const L = (r.notes || []).map(([id, note, buts, pd]) => { const J = G.squad.find(x => x.id === id); return J ? { J, note, buts, pd, forme: FS_COM.forme('d' + id, tForme()), rec: J.recrueS === (G.saison || 1), remp: (G.onze || []).length > 0 && !G.onze.some(o => (o.J || o).id === id) } : null; }).filter(Boolean).sort((a, b) => b.rec - a.rec || b.note - a.note);
   return FS_COM.carteMatch({ nous: G.club.court || G.club.nom, adv: window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(r.adv) : r.adv, dom: r.dom, bp: r.bp, bc: r.bc, lab: tt('club.journee', { j: r.j, lieu: tt(r.dom ? 'club.dom' : 'club.ext') }), lignes: L.slice(0, Math.max(3, L.filter(x => x.rec).length)), eq: (r.notes || []).length ? Math.round(r.notes.reduce((t, n) => t + n[1], 0) / r.notes.length * 10) / 10 : null });
 }
 const WB = { BU: 5, AD: 2.5, AG: 2.5, MOC: 2.5, MC: 1, DC: 0.5, DD: 0.4, DG: 0.4, G: 0 }, WP = { MOC: 4, AD: 3, AG: 3, MC: 2, BU: 1.5, DD: 1.2, DG: 1.2, DC: 0.3, G: 0.05 };
