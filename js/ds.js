@@ -468,7 +468,7 @@ function ficheCoupe(id) {
 }
 function facteurs() {
   const onze = G.onze.length ? G.onze : composer(), C = G.coach;
-  const niv = avg(onze.map(o => o.J.niv - o.pen - (o.J.integ != null ? Math.max(0, 65 - o.J.integ) / 13 : 0) - (o.J.moral != null && o.J.moral < 35 ? 1.5 : 0)));
+  const niv = avg(onze.map(o => o.J.niv + FS_COM.forme('d' + o.J.id, tForme()) * 0.3 - o.pen - (o.J.integ != null ? Math.max(0, 65 - o.J.integ) / 13 : 0) - (o.J.moral != null && o.J.moral < 35 ? 1.5 : 0)));
   const fits = onze.filter(o => o.p !== 'G').map(o => fitRole(o.J, o.p, o.role));
   const A = clamp(1 + 0.007 * avg(fits), 0.9, 1.07);
   const M = 1 + (G.vest - 55) / 900 + (G.pousse || 0);
@@ -490,7 +490,7 @@ function jouerJournee() {
     const ga = Math.min(8, poisson(lamBut(d))), gb = Math.min(8, poisson(lamBut(-d)));
     A.j++; B.j++; A.bp += ga; A.bc += gb; B.bp += gb; B.bc += ga;
     if (ga > gb) A.pts += 3; else if (ga < gb) B.pts += 3; else { A.pts++; B.pts++; }
-    if (A.us || B.us) { const dom = A.us; G.resultats.push({ j: G.journee + 1, adv: dom ? B.nom : A.nom, dom, bp: dom ? ga : gb, bc: dom ? gb : ga }); statsMatch(dom ? ga : gb); }
+    if (A.us || B.us) { const dom = A.us, avant = G.onze.map(o => [o.J.buts || 0, o.J.pd || 0]); G.resultats.push({ j: G.journee + 1, adv: dom ? B.nom : A.nom, dom, bp: dom ? ga : gb, bc: dom ? gb : ga }); statsMatch(dom ? ga : gb); notesDuMatch(G.resultats[G.resultats.length - 1], avant); }
   }
   G.journee++;
   const kJ = J_REF / (G.nbJ || J_REF); // plus de matchs dans la saison : chacun pèse un peu moins sur les jauges
@@ -499,6 +499,18 @@ function jouerJournee() {
   const last = G.resultats[G.resultats.length - 1], pts = last.bp > last.bc ? 3 : last.bp === last.bc ? 1 : 0;
   G.vest = clamp(G.vest + (pts - 1.3) * 1.0 * kJ, 0, 100);
   G.supp = clamp(G.supp + (pts - 1.3) * 1.2 * kJ, 0, 100);
+}
+// 15/12 : la note de chaque titulaire sur le match (même calcul que le recruteur : FS_COM.noteMatch)
+function notesDuMatch(r, avant) {
+  const ref = avg(G.onze.map(o => o.J.niv));
+  r.notes = G.onze.map((o, i) => { const J = o.J, b = (J.buts || 0) - avant[i][0], pd = (J.pd || 0) - avant[i][1];
+    return [J.id, FS_COM.noteMatch({ niv: J.niv, ref, diff: r.bp - r.bc, forme: FS_COM.forme('d' + J.id, tForme()), irr: irrJ(J), h: FS_COM.hashF('n', J.id, G.saison || 1, r.j), buts: b, pd }), b, pd]; });
+}
+// le dernier match : le score et les joueurs mis en avant (tes recrues de la saison, puis les mieux notés)
+function dernierMatchDS() {
+  const r = G.resultats[G.resultats.length - 1]; if (!r) return '';
+  const L = (r.notes || []).map(([id, note, buts, pd]) => { const J = G.squad.find(x => x.id === id); return J ? { J, note, buts, pd, forme: FS_COM.forme('d' + id, tForme()), rec: J.recrueS === (G.saison || 1) } : null; }).filter(Boolean).sort((a, b) => b.rec - a.rec || b.note - a.note);
+  return FS_COM.carteMatch({ nous: G.club.court || G.club.nom, adv: window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(r.adv) : r.adv, dom: r.dom, bp: r.bp, bc: r.bc, lab: tt('club.journee', { j: r.j, lieu: tt(r.dom ? 'club.dom' : 'club.ext') }), lignes: L.slice(0, Math.max(3, L.filter(x => x.rec).length)) });
 }
 const WB = { BU: 5, AD: 2.5, AG: 2.5, MOC: 2.5, MC: 1, DC: 0.5, DD: 0.4, DG: 0.4, G: 0 }, WP = { MOC: 4, AD: 3, AG: 3, MC: 2, BU: 1.5, DD: 1.2, DG: 1.2, DC: 0.3, G: 0.05 };
 function tirage(poids) { const t = poids.reduce((a, x) => a + x[1], 0); let r = rnd() * t; for (const [J, x] of poids) { if ((r -= x) <= 0) return J; } return poids[0][0]; }
@@ -883,6 +895,10 @@ FS_COM.carteJoueur.ds = {
   // un joueur de ton effectif : ses chiffres de la saison chez toi
   tuiles: J => G && G.squad && G.squad.includes(J) ? [['m', J.min || 0], ['b', J.buts || 0], ['pd', J.pd || 0]] : null
 };
+// 15/12 : la forme du moment (commune avec le recruteur) : une série qui monte et descend ; l'irrégulier reste irrégulier
+const tForme = () => (G.saison || 1) * 60 + (G.journee || 0);
+const irrJ = J => J.trait === 'Irrégulier' || (J.traits || []).includes('Irrégulier');
+FS_COM.carteJoueur.ds.forme = J => G && G.squad && G.squad.includes(J) ? FS_COM.forme('d' + J.id, tForme()) : null;
 const ecartTxt = e => Math.abs(e) <= 3 ? 'juste' : e > 0 ? (e > 6 ? tt('ds.ecartTxt.nettement_surestime') : tt('ds.ecartTxt.peu_surestime')) : (e < -6 ? tt('ds.ecartTxt.nettement_sous_estime') : tt('ds.ecartTxt.peu_sous_estime'));
 const ecartC = e => Math.abs(e) <= 3 ? 'p' : Math.abs(e) <= 6 ? 'z' : 'm';
 function placeTxt(x, poste, exclu) {
@@ -1469,6 +1485,7 @@ function ongletSaison() {
   const cl = classement(), rs = G.resultats.slice(-6).reverse();
   return `
     <p class="kick">${tt('ds.ongletSaison.objectif', { toLowerCase: objTxt().toLowerCase() })}</p><h1 class="hd">${tt('ds.ongletClub.saison')}</h1>
+    ${G.resultats.length ? `<h2 class="cmsh">${tt('club.dernier_match')}</h2>${dernierMatchDS()}` : ''}
     ${G.lastPourquoi ? `<button class="tile hot" data-pq="1"><span class="grow"><span class="lab">${tt('ds.ongletSaison.pourquoi_ces_resultats')}</span><span class="meta">${tt('ds.ongletSaison.detail_pese_sur_equipe')}</span></span><span class="chev">›</span></button>` : ''}
     <div class="panel scroll"><table><tr><th>#</th><th>Club</th><th class="n">J</th><th class="n">${tt('commun.ficheClassement_innerHTM.diff')}</th><th class="n">${tt('commun.ficheClassement_innerHTM.pts')}</th></tr>
     ${(G.resultats.length ? cl : cl.slice().sort((a, b) => a.nom.localeCompare(b.nom))).map((t, i) => `<tr style="${t.us ? 'color:var(--green);font-weight:800' : ''}${i + 1 === G.obj && G.resultats.length ? ';border-bottom:2px dashed var(--amber)' : ''}"><td>${G.resultats.length ? i + 1 : '–'}</td><td>${esc(t.nom)}</td><td class="n">${t.j}</td><td class="n">${t.bp - t.bc > 0 ? '+' : ''}${t.bp - t.bc}</td><td class="n">${t.pts}</td></tr>`).join('')}</table>
@@ -2905,7 +2922,7 @@ function bilan() {
   if (G.carriere && window.FS_CARR) {
     const C = FS_CARR.carr() || { rep: 20 }, r = G.resultats.length ? rang() : G.obj, delta = (G.obj - r) * 4 + (G.pres - 50) / 4;
     $('foot').innerHTML = `<button class="btn" id="cof">${tt('carr.mes_offres')}</button>`;
-    $('cof').onclick = () => FS_CARR.finSaison({ role: 'ds', club: G.club.nom, div: G.club.div, lg: G.club.lg, rep: C.rep + delta, bilan: ord(r), continuer: pres < 25 || horsMonde ? null : () => { document.body.classList.add('ds'); saisonSuivante(); } });
+    $('cof').onclick = () => FS_CARR.finSaison({ role: 'ds', monde: G.monde, club: G.club.nom, div: G.club.div, lg: G.club.lg, rep: C.rep + delta, bilan: ord(r), continuer: pres < 25 || horsMonde ? null : () => { document.body.classList.add('ds'); saisonSuivante(); } });
   }
   on('[data-monde]', () => ficheMonde());
 }
@@ -3021,5 +3038,5 @@ window.FS_DS = () => { document.body.classList.add('ds'); accueil(); };
 // mode carrière : prendre un poste de DS dans un club donné (nom du club), marqué « carrière »
 window.FS_DS_CLUB = (nom, o = {}) => { document.body.classList.add('ds'); nouvellePartie(clubDS(FS_CLUBS.profil(nom))); G.carriere = !!o.carriere; const m = window.FS_CARR ? FS_CARR.bonusBudget() : 1; G.budget *= m; G.env *= m; president(); };
 // outils de capture (seulement avec #capture dans l'adresse) : planches et tests visuels
-if (/capture/.test(location.hash)) window.FS_DS_DBG = { get G() { return G; }, steps: () => STEPS, alerteDeficit: (c, o) => alerteDeficit(c, o), deficitMax: () => deficitMax(), ficheContact, appelDS, demJoueursDS, enJeu, connusPar, hub, avancer, ficheRapport, ficheJ, ficheListe, ficheCoach, ficheScout, nouvelleRecherche, bilan, bilanCoach, cadre, modal, fermer, setTab: t => { TAB = t; hub(); }, ouvertureDS: () => ouvertureDS(), repererDS: st => repererDS(st), get HIVER0() { return HIVER0; }, evenements, ecranEvent, choixCoach, budgetEcran };
+if (/capture/.test(location.hash)) window.FS_DS_DBG = { get G() { return G; }, jouerJournee: () => { if (!G.onze.length) G.onze = composer(); jouerJournee(); }, steps: () => STEPS, alerteDeficit: (c, o) => alerteDeficit(c, o), deficitMax: () => deficitMax(), ficheContact, appelDS, demJoueursDS, enJeu, connusPar, hub, avancer, ficheRapport, ficheJ, ficheListe, ficheCoach, ficheScout, nouvelleRecherche, bilan, bilanCoach, cadre, modal, fermer, setTab: t => { TAB = t; hub(); }, ouvertureDS: () => ouvertureDS(), repererDS: st => repererDS(st), get HIVER0() { return HIVER0; }, evenements, ecranEvent, choixCoach, budgetEcran };
 }
