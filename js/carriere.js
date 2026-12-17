@@ -137,7 +137,7 @@ function offres(C, garde, retour) {
       return `<button class="offre2 ${o.reste ? 'reste' : ''}" data-of="${i}" style="--k:${k[0]}">${o.reste ? `<span class="ofrib">${tt('carr.ton_club')}</span>` : ''}<span class="ofimg" style="background-image:url(decors/${img(o)}.webp)"><span class="ofhow">${tt('carr.sc.' + scenes[i])}</span>${o.reste ? '' : `<span class="ofrole ${o.role}">${o.role === 'ds' ? RL.ds : RL.scout}</span>`}<span class="ofec">${FS_CLUBS.ecusson(o.nom, 54)}</span></span>
         <span class="ofbody"><span class="ofnom">${h(o.nom)}</span><span class="mini">${h(lgx.nom)} ${FS_COM.drapeau(lgx.pays)} ${ecart(o)}</span></span>
         <span class="ofq">« ${h(phrase(o))} »</span><span class="ofkv">${kv(o, I)}</span></button>`; }).join('')}
-    ${C.hist.length ? `<div class="sh"><h2 class="h2">${tt('carr.parcours')}</h2></div><div class="panel lines">${C.hist.slice().reverse().map(x => `<div class="e"><span class="x">${h(x.club)}<small>${RL[x.role]} · ${h(x.div || '')}</small></span><b>${h(x.bilan || '')}</b></div>`).join('')}</div>` : ''}`;
+    ${C.hist.length ? `<div class="sh"><h2 class="h2">${tt('carr.parcours')}</h2></div><div class="panel lines">${C.hist.slice().reverse().map(x => `<div class="e"><span class="x">${h(x.club)}<small>${RL[x.role]}${x.div ? ' · ' + h(x.div) : ''}</small>${x.bilan ? `<small class="cbil">${h(x.bilan)}</small>` : ''}</span></div>`).join('')}</div>` : ''}`;
   $('foot').innerHTML = '';
   document.querySelectorAll('[data-of]').forEach(b => b.onclick = () => {
     const o = O[+b.dataset.of];

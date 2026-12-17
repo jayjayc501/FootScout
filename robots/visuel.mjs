@@ -159,6 +159,21 @@ function mesurer() {
       if (!cache) ajoute('hors écran', [el], [r], `l'élément va de ${Math.round(b.left)} à ${Math.round(b.right)} px, l'écran fait ${W} px`);
     }
   }
+  // 3) 17/12 : bouton trop grand pour son mot (ex. « Fin » sous le terrain) ou texte décentré (vide d'un côté) : on mesure le texte réel
+  for (const el of tous) {
+    if (!el.matches('button') || el.querySelector('img,.ava,.ph,input')) continue;
+    const r = el.getBoundingClientRect(); if (!r.width || !r.height || !dansVue(r) || !visible(el)) continue;
+    // le contenu réel : les textes, et les icônes qui sont bien DANS le bouton (une icône déplacée hors du bouton laisse un vide)
+    const rs = []; const tw0 = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); for (let n; (n = tw0.nextNode());) if (n.textContent.trim()) { const q = document.createRange(); q.selectNodeContents(n); rs.push(...q.getClientRects()); }
+    if (!rs.length) continue;
+    for (const g of el.querySelectorAll('svg')) { const q = g.getBoundingClientRect(); if (q.width > 1 && q.left >= r.left - 1 && q.right <= r.right + 1 && q.top >= r.top - 1 && q.bottom <= r.bottom + 1) rs.push(q); }
+    const u = union(rs), tw = u.right - u.left; if (tw < 4) continue;
+    const gl = u.left - r.left, gr = r.right - u.right, pleine = r.width > W * 0.42;
+    // un groupe de boutons de même largeur (Bronze / Argent / Or) : la largeur vient du groupe, pas du mot
+    const freres = [...el.parentElement.children].filter(x => x !== el && x.matches('button') && Math.abs(x.getBoundingClientRect().width - r.width) < 3);
+    if (!pleine && !freres.length && tw < 70 && r.width > tw * 3 + 48) ajoute('bouton surdimensionné', [el], [r], `le bouton fait ${Math.round(r.width)} px pour un mot de ${Math.round(tw)} px`);
+    else if (Math.abs(gl - gr) > Math.max(12, tw * 0.3) && Math.min(gl, gr) >= 0 && st(el).textAlign !== 'left' && st(el).textAlign !== 'start' && st(el).justifyContent !== 'flex-start' && st(el).justifyContent !== 'space-between') ajoute('texte décentré', [el], [r], `${Math.round(gl)} px de vide à gauche, ${Math.round(gr)} px à droite`);
+  }
   // 4) texte illisible : trop peu de contraste entre la couleur du texte et le fond uni juste derrière (ex. badge pâle sur bleu)
   const rgba = c => { const m = c.match(/[\d.]+/g); return m ? { r: +m[0], g: +m[1], b: +m[2], a: m[3] == null ? 1 : +m[3] } : null; };
   const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
@@ -354,7 +369,7 @@ function rapport(trouve, journal, connus, sec) {
   const nouveaux = tous.filter(p => !connus.has(p.cle));
   L.push(`# Rapport du robot visuel`, '', `${journal.ecrans.size} écrans différents vus en ${LARGEURS.join(' et ')} px, en ${Math.round(sec)} s.`, '');
   L.push(nouveaux.length ? `**${nouveaux.length} nouveau(x) problème(s) d'affichage : le test échoue.**` : `Aucun nouveau problème d'affichage (${tous.length} déjà connu(s), listés dans robots/visuel-connus.txt).`, '');
-  const types = ['cartes de hauteurs différentes', 'portraits de tailles différentes', 'portrait déformé', 'étoiles hors de leur case', 'chevauchement', 'texte écrasé', 'texte peu lisible', 'texte coupé (…)', 'texte coupé (lignes)', 'texte rogné', 'texte qui déborde', 'hors écran', 'page trop large'];
+  const types = ['cartes de hauteurs différentes', 'portraits de tailles différentes', 'portrait déformé', 'étoiles hors de leur case', 'chevauchement', 'texte écrasé', 'texte peu lisible', 'texte coupé (…)', 'texte coupé (lignes)', 'texte rogné', 'texte qui déborde', 'hors écran', 'page trop large', 'bouton surdimensionné', 'texte décentré'];
   L.push('| Problème | Nombre |', '|---|---|', ...types.map(t => `| ${t} | ${tous.filter(p => p.type === t).length} |`), '');
   const parEcran = new Map(); for (const p of tous) { const k = p.ecranCourt; if (!parEcran.has(k)) parEcran.set(k, []); parEcran.get(k).push(p); }
   for (const [ec, ps] of [...parEcran].sort((a, b) => a[0].localeCompare(b[0]))) {

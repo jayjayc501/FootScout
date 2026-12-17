@@ -1,6 +1,6 @@
 /* Club Mercato : musique d'ambiance et sons (window.FS_SON), commun aux deux rôles.
-   Fichiers légers dans son/ (générés avec ElevenLabs) : 4 musiques en boucle (une par style), une ambiance de stade, 5 sons courts.
-   Réglages gardés sur le téléphone (localStorage « cm_son ») : style de musique ou « coupée », bruitages oui/non.
+   Fichiers légers dans son/ (générés avec ElevenLabs) : 4 musiques en boucle (une par style), une ambiance de stade (plus de sons courts depuis le 17/12).
+   Réglages gardés sur le téléphone (localStorage « cm_son ») : style de musique ou « coupée », ambiance de stade oui/non.
    Le son démarre au premier toucher (règle des navigateurs). Les robots (navigator.webdriver) ne jouent rien. */
 (() => {
   const CLE = 'cm_son', STYLES = ['lounge', 'electro', 'cinema', 'lofi'];
@@ -47,17 +47,13 @@
   // appli en arrière-plan : silence ; au retour, ça reprend
   document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend().catch(() => {}); else ctx.resume().catch(() => {}); });
 
-  // un son court (signature, bruit de couloir, bilan, offre, appel)
-  const jouer = nom => {
-    if (!reg.sons || !ctx) return;
-    charger(`son-${nom}`).then(b => { if (!b || !reg.sons) return; const s = ctx.createBufferSource(); s.buffer = b; s.connect(gS); s.start(); });
-  };
+  // 17/12 : plus de bruitages courts (trop rares, ils surprenaient) : seuls restent la musique et l'ambiance de stade.
+  // jouer() reste là pour les appels existants (signature, offre…), sans rien jouer.
+  const jouer = () => {};
   // une scène sonore : 'stade' (supervision d'un match) ou '' (rien de spécial)
   const ambiance = nom => { nom = nom || ''; if (nom === scene) return; scene = nom; majScene(); };
-  // un changement d'écran du recruteur : la supervision a son ambiance de stade, quelques écrans ont leur son (une fois, à l'arrivée)
-  const SON_ECRAN = { bilan: 'bilan', tuyau: 'bruit', appel: 'appel' };
-  let dernier = '';
-  const ecran = nom => { ambiance(nom === 'match' ? 'stade' : ''); if (nom !== dernier && SON_ECRAN[nom]) jouer(SON_ECRAN[nom]); dernier = nom; };
+  // un changement d'écran du recruteur : la supervision a son ambiance de stade
+  const ecran = nom => ambiance(nom === 'match' ? 'stade' : '');
 
   /* ---------- le bouton du haut et son petit panneau ---------- */
   const muet = () => reg.musique === 'off' && !reg.sons;

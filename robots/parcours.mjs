@@ -413,7 +413,19 @@ async function horsMercatoScout() {
   await ctx.close();
 }
 
-for (const f of [monClub, saisonScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, suivisRumeurs, bureauDS]) {
+/* ---------- 17/12 : plantage « fiab » sur l'écran des offres : une graine négative (Date.now() ^ hasard) ---------- */
+async function graineNegative() {
+  const P = 'recruteur · nouveau club avec une graine négative (offres de carrière)';
+  const { ctx, page, erreurs } = await nouvellePage(17);
+  // l'horloge choisie fait passer Date.now() ^ hasard sous zéro, comme sur le téléphone de Jérome
+  const r = await page.evaluate(() => { const d0 = Date.now; Date.now = () => 0x80000000 * 3 + 12345; try { localStorage.setItem('cm-carriere', JSON.stringify({ nom: 'Robot', nat: 'fr', ph: 'staff-1', pays: 'fr', rep: 20, hist: [] })); window.FS_SCOUT_CLUB('US Concarneau', { carriere: true }); } finally { Date.now = d0; } const G = window.FS_SCOUT_DBG.G; return { dem: G.demandes.length, ok: G.demandes.every(d => d && d.poste) }; });
+  for (let i = 0; i < 20; i++) { await page.evaluate(unPas); await page.waitForTimeout(15); }
+  if (!r.dem || !r.ok) pb(P, `demandes mal tirées (${JSON.stringify(r)})`);
+  if (erreurs.length) for (const e of erreurs) pb(P, 'erreur : ' + e); else ok(P, 'le hasard reste positif : pas de plantage au nouveau club');
+  await ctx.close();
+}
+
+for (const f of [monClub, graineNegative, saisonScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, suivisRumeurs, bureauDS]) {
   try { await f(); } catch (e) { pb(f.name, 'le parcours a planté : ' + String(e.message || e).split('\n')[0]); }
 }
 await browser.close();

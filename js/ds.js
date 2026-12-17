@@ -1,7 +1,8 @@
 {
 /* ---------- hasard ---------- */
 let seed = Date.now() % 2147483647;
-const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+// 17/12 : une graine négative ou nulle (Date.now() ^ … peut donner un nombre négatif) rendait rnd() négatif : pick() renvoyait undefined (plantage « fiab »)
+const rnd = () => { if (!(seed > 0)) seed = Math.abs(Math.round(seed || 0)) % 2147483646 + 1; return (seed = seed * 16807 % 2147483647) / 2147483647; };
 const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
 const pick = a => a[Math.floor(rnd() * a.length)];
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -2319,6 +2320,9 @@ function unpackG(str) {
   const club = CLUBS.find(c => c.id === d.clubId) || (String(d.clubId).startsWith('x:') && window.FS_CLUBS ? clubDS(FS_CLUBS.profil(d.clubId.slice(2))) : null); if (!club) return null;
   const g = FS_SAVE.unpack(d.g, { club, D: CDS[club.id] });
   if (d.m) g.monde = JSON.parse(d.m);
+  // 17/12 : les avis disent les mêmes mots que le recruteur (anciennes parties : on traduit les anciens mots)
+  const MOTS = { 'Signer absolument': tt('ds.estimer_reco.signer_absolument'), 'Signer': tt('ds.estimer_reco.signer'), 'À revoir plus tard': tt('commun.raison_non.revoir_plus_tard'), 'Ne pas signer': tt('ds.estimer_reco.signer_2') };
+  for (const rp of g.rapports || []) for (const a of rp.avis || []) if (MOTS[a.reco]) a.reco = MOTS[a.reco];
   return { g, uid: d.uid };
 }
 function sauver() {
@@ -2920,7 +2924,7 @@ function bilan() {
   if (G.carriere && window.FS_CARR) {
     const C = FS_CARR.carr() || { rep: 20 }, r = G.resultats.length ? rang() : G.obj, delta = (G.obj - r) * 4 + (G.pres - 50) / 4;
     $('foot').innerHTML = `<button class="btn" id="cof">${tt('carr.mes_offres')}</button>`;
-    $('cof').onclick = () => FS_CARR.finSaison({ role: 'ds', monde: G.monde, club: G.club.nom, div: G.club.div, lg: G.club.lg, rep: C.rep + delta, bilan: ord(r), continuer: pres < 25 || horsMonde ? null : () => { document.body.classList.add('ds'); saisonSuivante(); } });
+    $('cof').onclick = () => FS_CARR.finSaison({ role: 'ds', monde: G.monde, club: G.club.nom, div: G.club.div, lg: G.club.lg, rep: C.rep + delta, bilan: FS_COM.bilanCarriere(G.pres), continuer: pres < 25 || horsMonde ? null : () => { document.body.classList.add('ds'); saisonSuivante(); } });
   }
   on('[data-monde]', () => ficheMonde());
 }
