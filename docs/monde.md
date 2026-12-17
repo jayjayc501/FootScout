@@ -55,3 +55,13 @@ le lien argent ↔ classement, les champions, et une France saison par saison. I
 - moins de 10 % ou plus de 75 % des promus redescendent aussitôt ;
 - les trois plus riches de chaque grand championnat y passent moins de 90 % des saisons ;
 - l'argent n'explique presque plus le classement (corrélation sous 0,35).
+
+## Rayonnement, mérite et parachute (lot B, 17/12)
+
+- `c.b` (la « taille » d'un club) est son **rayonnement** ; `FS_MONDE.rayon(c)` le donne de 0 à 100 sur l'échelle du monde.
+- Chaque été il bouge **au mérite** : la place obtenue contre celle que promettait la force (`c.mer`), plus un bonus pour une coupe gagnée
+  (Europe plus que national). Au-delà de 1,5 fois sa taille de départ, il monte trois fois moins vite (plafond souple) ; bornes 0,6 à 2 fois.
+- Les revenus suivent : division × rayonnement × classement. Une **descente** donne une saison de parachute (les revenus baissent moins vite).
+- Le budget du DS et l'enveloppe du recruteur viennent de ces revenus (20 %), chaque saison.
+- L'histoire réelle des clubs (`histoire/<pays>.json` → `node outils/histoire.mjs` → `js/histoire.js`) donne l'ambition : places visées en plus
+  de la force et priorité du président (FS_COM.ambition). Un club sans fiche = profil neutre.

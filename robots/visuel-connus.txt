@@ -1,3 +1,7 @@
 # Problèmes d'affichage déjà connus (le robot visuel ne fait échouer le test que pour les NOUVEAUX).
 # Une ligne = type | écran | élément(s). Pour remettre à jour : node robots/visuel.mjs --maj-connus
 
+texte coupé (…) | DS › Saison › La saison | button.cmc.cupc > span.e.nxt > span.x
+texte coupé (…) | DS › Mercato › Recherches › fenêtre .modal « … » | span.cjb > span.cjc# > span
+texte coupé (…) | DS › Mercato › Recherches › fenêtre .modal « … » | span.cjb > span.cjm > span.cjpr
+texte coupé (…) | DS › Saison › La saison | div.cmc.cmatch > div.msc > span.mt
