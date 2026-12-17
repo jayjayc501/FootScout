@@ -362,6 +362,9 @@
     const an = W.annee, bilan = { annee: an, lab: `${an}-${String((an + 1) % 100).padStart(2, '0')}`, champions: {}, montees: [], descentes: [], barrages: [], classements: {} };
     const tables = {};
     for (const lg of ORDRE) { tables[lg] = classement(W, lg); bilan.champions[lg] = tables[lg][0].nom; bilan.classements[lg] = tables[lg].map(x => [x.nom, x.pts, x.bp - x.bc]); }
+    // 17/12 (lot B) : le mérite de la saison = la place obtenue contre la place que promettait la force de l'effectif (rayonnement)
+    for (const lg of ORDRE) { const T = tables[lg], n = T.length, parF = T.map(x => club(W, x.nom)).sort((x, y) => y.f - x.f).map(x => x.nom);
+      T.forEach((x, i) => { const c = club(W, x.nom); c.mer = (parF.indexOf(x.nom) - i) / n + (i === 0 ? 0.15 : 0); }); }
     const bouge = []; // [club, nouvelle division]
     for (const lg of ORDRE) {
       const L = LIGUES[lg], T = tables[lg], n = T.length;
@@ -391,6 +394,7 @@
       const monte = vers.startsWith('res-') ? false : de.startsWith('res-') || ORDRE.indexOf(vers) < ORDRE.indexOf(de) && LIGUES[de].haut === vers;
       (monte ? bilan.montees : bilan.descentes).push({ nom, de: nomDiv(de), vers: nomDiv(vers) });
       if (monte && LIGUES[de] && LIGUES[de].haut === vers) c.g = de; // il se souvient de son groupe
+      if (!monte) c.para = 1; // la descente : une saison de parachute (les revenus baissent moins vite)
       c.lg = vers;
       if (!vers.startsWith('res-') && !c.E) { c.t = r1(cible(c.rev, vers)); c.E = effectifNeuf(W, c); c.f = force(c); }
       if (vers.startsWith('res-')) { c.E = null; c.t = 0; }
@@ -399,8 +403,13 @@
     for (const c of W.clubs) {
       if (c.lg.startsWith('res-')) { const lg0 = c.lg.slice(4); c.rev = r1(c.rev * 0.75 + revenuDe(c, lg0, 1, 2) * 0.6 * 0.25); c.f = r1(c.f * 0.75 + Math.min(LIGUES[lg0].niv - 2, cible(c.rev, lg0) - 3) * 0.25 + gauss(W) * 0.8); continue; }
       const T = tables[c.lg] || [], rg = T.findIndex(x => x.nom === c.nom) + 1 || Math.ceil((LIGUES[c.lg].clubs.length || 18) * 0.7);
-      c.rev = r1(Math.max(0.2, c.rev * 0.7 + revenuDe(c, c.lg, rg, T.length || 18) * 0.3));
-      c.b = r1(clamp(c.b * 0.96 + tailleDe(c.rev, c.lg, rg, T.length || 18) * 0.04, c.b0 * 0.7, c.b0 * 1.5)); // le succès qui dure fait grandir un club, un peu
+      const k = c.para > 0 ? 0.76 : 0.7; if (c.para) c.para--;
+      c.rev = r1(Math.max(0.2, c.rev * k + revenuDe(c, c.lg, rg, T.length || 18) * (1 - k)));
+      // le rayonnement (c.b) : le succès qui dure fait grandir un club, au mérite (mieux que sa force promettait) ; plafond souple au-delà
+      // de 1,5 fois sa taille de départ (on monte trois fois moins vite), et un club qui retombe redescend aussi
+      let nb = (c.b * 0.96 + tailleDe(c.rev, c.lg, rg, T.length || 18) * 0.04) * Math.exp(clamp(c.mer || 0, -0.5, 0.6) * 0.05);
+      if (nb > c.b && nb > c.b0 * 1.5) nb = c.b + (nb - c.b) / 3;
+      c.b = r1(clamp(nb, c.b0 * 0.6, c.b0 * 2)); c.mer = 0;
       c.t = r1(cible(c.rev, c.lg));
     }
     vieillir(W, bilan);
@@ -622,7 +631,7 @@
       const f = T.m[0], v = vainqueurM(f);
       C.v = v; W.palm = W.palm || {}; (W.palm[C.id] = W.palm[C.id] || []).push({ an: `${W.annee}-${String((W.annee + 1) % 100).padStart(2, '0')}`, v, f: v === f.a ? f.b : f.a });
       if (W.palm[C.id].length > 30) W.palm[C.id].shift();
-      const c = club(W, v); if (c) c.rev = r1(c.rev * (C.type === 'cont' ? 1 + 0.05 * C.k : 1.03));
+      const c = club(W, v); if (c) { c.rev = r1(c.rev * (C.type === 'cont' ? 1 + 0.05 * C.k : 1.03)); c.mer = (c.mer || 0) + (C.type === 'cont' ? 0.3 : 0.15); }
       return;
     }
     const N = C.tours[C.i];
@@ -688,9 +697,13 @@
     }
     return out;
   }
+  // 17/12 (lot B) : le rayonnement d'un club, de 0 à 100 sur l'échelle du monde (sa taille c.b : public, ville, histoire, succès)
+  const B0 = ORDRE.flatMap(lg => LIGUES[lg].clubs.map(([, rev], i) => tailleDe(rev, lg, i + 1, LIGUES[lg].clubs.length)));
+  const BMIN = Math.min(...B0), BMAX = Math.max(...B0);
+  const rayon = c => c ? Math.round(clamp(100 * Math.log(Math.max(c.b, BMIN) / BMIN) / Math.log(BMAX / BMIN), 1, 100)) : null;
   const annee = W => `${W.annee}-${String((W.annee + 1) % 100).padStart(2, '0')}`;
 
-  const M = { LIGUES, ORDRE, PAYS, groupes, FIN_J, CAL, fenetres, ouvert, dateJ, PAYS_C, UE, COTONOU, etranger, topDe, CONT, jouerCoupes, parcours, matchsCoupe, completer, tableTriee, forceDe, creer, clubsDe, club, jouer, jouerJournee, classement, imposer, finSaison, etat, annee, cible: (rev, lg) => cible(rev, lg), valeur, nomDiv, calendrier };
+  const M = { LIGUES, ORDRE, PAYS, groupes, FIN_J, CAL, fenetres, ouvert, dateJ, PAYS_C, UE, COTONOU, etranger, topDe, CONT, jouerCoupes, parcours, matchsCoupe, completer, tableTriee, forceDe, creer, clubsDe, club, jouer, jouerJournee, classement, imposer, finSaison, etat, annee, cible: (rev, lg) => cible(rev, lg), rayon, valeur, nomDiv, calendrier };
   racine.FS_MONDE = M;
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -341,5 +341,37 @@
   // 17/12 : l'historique de carrière dit la saison en mots, avec la confiance de fin de saison (recruteur et DS : même règle)
   const appreciation = c => tt('carr.app.' + (c >= 80 ? 4 : c >= 65 ? 3 : c >= 45 ? 2 : c >= 30 ? 1 : 0));
   const bilanCarriere = c => tt('carr.bilan_mots', { app: appreciation(c), conf: Math.round(c) });
-  window.FS_COM = { appreciation, bilanCarriere, hashF, forme, formeSens, formeFleche, noteMatch, noteTxt, noteCls, carteMatch, terrainXI, classementCourt, objectifDe, objectifPlace, tuyChip, tuyBloc, tuyFil, tuyAppel, tuyTxt, parcoursHtml, coupeHtml, listeCoupesHtml, tourCourt, scoreData, evolGarde, celluleGarde, reperage, ouvertureHtml, noteRel, noteFiab, notesC, visageC, carteContact, enteteContact, telHaut, bulle, posteB, sig, SVG_DIA, jauge15, NIV0, NIVP, iniJ, bilanHaut, faits, drapeau, haut, decor, carteJoueur, enteteJoueur, nomCourt, gabarit, posteB, statut, ROLES, profil, profilData, stats, prix, lignesStats, panelStats, ROLE_VISE, roleTxt, roleTag, palier, decoupe, nomPalier, etoiles, etTexte, etoilesQ, METAUX, PICTOS, picto };
+  /* ---------- 17/12 (lot B) : l'histoire du club, son ambition, son rayonnement ; le rappel « À suivre » (recruteur + DS) ---------- */
+  // l'histoire réelle (js/histoire.js, fabriqué depuis histoire/<pays>.json) ; un club absent = profil neutre, jamais inventé
+  const histoire = nom => (window.FS_HISTOIRE || {})[nom] || null;
+  // l'ambition qui découle de l'histoire : d = places visées au-dessus de ce que promet la force ; prio = l'axe que le président met en avant
+  const AMB = { grand_actuel: [2, 'resultats'], historique: [1, 'resultats'], grand_dechu: [1, 'resultats'], nouveau_riche: [1, 'resultats'], formateur: [0, 'construire'], ascenseur: [0, 'finances'], modeste_stable: [-1, 'finances'] };
+  const ambition = nom => { const h = histoire(nom), a = h && h.s && AMB[h.s]; return a ? { k: h.s, d: a[0], prio: a[1] } : { k: null, d: 0, prio: null }; };
+  // l'objectif de classement d'un club : la place que promet sa force, l'ambition de son histoire, et (DS) l'exigence qui monte chaque saison au même club
+  const objectifClub = (place, n, desc, nom, exig = 0) => objectifPlace(Math.max(1, Math.min(n, place - ambition(nom).d - exig)), n, desc);
+  const rayonDe = (W, nom) => { const M = window.FS_MONDE; return W && M && M.rayon ? M.rayon(M.club(W, nom)) : null; };
+  // le bloc « le club » : surnom, statut, palmarès, une phrase, le rival, le rayonnement (et sa variation depuis r0)
+  const blocClub = (nom, W, r0) => {
+    const h = histoire(nom), ray = rayonDe(W, nom), d = ray != null && r0 != null ? ray - r0 : 0;
+    const pal = h ? [[h.t, 'hist.ch'], [h.c, 'hist.cp'], [h.e, 'hist.eu']].filter(x => x[0] > 0).map(([n, k]) => `<span class="tag gray">🏆 ${tt(k, { n })}</span>`).join('') : '';
+    return `<div class="panel hclub"><div class="row between" style="gap:8px"><b>${esc(h && h.sur ? h.sur : nom)}</b>${h && h.s ? `<span class="tag gold">${tt('hist.s.' + h.s)}</span>` : ''}</div>
+      ${pal ? `<div class="hpal">${pal}</div>` : ''}${h && h.r ? `<p class="mini" style="margin:6px 0 0">${esc(h.r)}</p>` : ''}
+      ${h && h.riv ? `<p class="mini" style="margin:4px 0 0">${tt('hist.rival', { r: esc(h.riv) })}</p>` : ''}
+      ${ray != null ? `<div class="hray"><span>${tt('hist.rayonnement')}</span><span class="hbar"><i style="width:${ray}%"></i></span><b>${ray}</b>${d ? `<small class="${d > 0 ? 'pos' : 'neg'}">${d > 0 ? '+' : ''}${d}</small>` : ''}</div>` : ''}</div>`;
+  };
+  // le rappel « À suivre » : non, dans 6 mois, dans 1 an ; le moment venu, ce qui a changé (club, âge, valeur). Le temps se compte en mois depuis
+  // le début de la carrière au club (chaque rôle donne le sien). L = la liste du rôle (G.rappels) ; o = { id, J: { nom, poste, age, club, val }, m }
+  const rapSeg = (m, attr = 'data-rapl', pre = '') => `<div class="rapw"><span class="mini">${tt('hist.rap.titre')}</span><div class="seg c3">${[0, 6, 12].map(k => `<button type="button" class="${(m || 0) === k ? 'on' : ''}" ${attr}="${pre}${k}">${tt('hist.rap.m' + k)}</button>`).join('')}</div></div>`;
+  const rapPoser = (L, id, J, m, now) => { L = (L || []).filter(r => r.id !== id); if (m) L.push({ id, J: { nom: J.nom, poste: J.poste, age: J.age, club: J.club, val: J.val }, m, du: now }); return L; };
+  const rapDe = (L, id) => (L || []).find(r => r.id === id);
+  const rapDus = (L, now) => (L || []).filter(r => !r.fait && now >= r.du + r.m);
+  // ce qu'il est devenu : tiré une fois, gardé avec le rappel
+  const rapEvol = (r, rnd, gauss, clubs) => {
+    if (!r.ev) { const e = evolGarde(r.J, r.J.val || 0.1, rnd, gauss), autres = (clubs || []).filter(c => c !== r.J.club); r.ev = { club: e.parti && autres.length ? autres[Math.floor(rnd() * autres.length)] : r.J.club, val: e.val, age: (r.J.age || 20) + (r.m >= 12 ? 1 : rnd() < 0.5 ? 1 : 0) }; }
+    return r.ev;
+  };
+  const rapHtml = (r, mv) => { const e = r.ev, ln = (k, a, b, ton) => `<div class="e"><span class="x">${tt(k)}</span><span class="mini">${a}</span><b class="${ton || ''}">${b}</b></div>`;
+    return `<h2>${tt('hist.rap.dedans', { nom: esc(r.J.nom), m: tt('hist.rap.il_y_a' + r.m) })}</h2><div class="panel lines">
+      ${ln('hist.rap.club', esc(r.J.club || '—'), esc(e.club || '—'), e.club !== r.J.club ? 'amb' : '')}${ln('hist.rap.age', r.J.age, e.age)}${ln('hist.rap.valeur', mv(r.J.val || 0), mv(e.val), e.val > r.J.val * 1.05 ? 'pos' : e.val < r.J.val * 0.95 ? 'neg' : '')}</div>`; };
+  window.FS_COM = { histoire, ambition, objectifClub, rayonDe, blocClub, rapSeg, rapPoser, rapDe, rapDus, rapEvol, rapHtml, appreciation, bilanCarriere, hashF, forme, formeSens, formeFleche, noteMatch, noteTxt, noteCls, carteMatch, terrainXI, classementCourt, objectifDe, objectifPlace, tuyChip, tuyBloc, tuyFil, tuyAppel, tuyTxt, parcoursHtml, coupeHtml, listeCoupesHtml, tourCourt, scoreData, evolGarde, celluleGarde, reperage, ouvertureHtml, noteRel, noteFiab, notesC, visageC, carteContact, enteteContact, telHaut, bulle, posteB, sig, SVG_DIA, jauge15, NIV0, NIVP, iniJ, bilanHaut, faits, drapeau, haut, decor, carteJoueur, enteteJoueur, nomCourt, gabarit, posteB, statut, ROLES, profil, profilData, stats, prix, lignesStats, panelStats, ROLE_VISE, roleTxt, roleTag, palier, decoupe, nomPalier, etoiles, etTexte, etoilesQ, METAUX, PICTOS, picto };
 })();

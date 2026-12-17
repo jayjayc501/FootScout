@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 const RAC = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ROLE = {
   'textes.js': "Moteur des textes : tt('clé', {variables}), tt.l (variantes), langue. Les textes eux-mêmes sont dans textes/fr.js.",
+  'histoire.js': "Histoire réelle des clubs (window.FS_HISTOIRE) : FABRIQUÉ par node outils/histoire.mjs depuis histoire/<pays>.json, ne pas modifier à la main.",
   'clubs.js': "N'importe quel club du monde : profil d'un club tiré de monde.js, écran de choix du club (window.FS_CLUBS).",
   'portraits.js': 'Banque de visages : FS_PORTRAITS (liste des fichiers), LOOK (visages par nationalité), FS_PHOTO, FS_IMG.',
   'commun.js': 'Code COMMUN recruteur + DS (window.FS_COM) : cartes joueur/contact, étoiles, stats, réseau, bruits de couloir, coupes, nationalités en plus (FS_NATS_PLUS). Règle : ce qui est commun aux deux rôles se code ici, une seule fois.',
@@ -17,7 +18,7 @@ const ROLE = {
   'transitions.js': 'Transitions douces entre écrans (les deux rôles).',
   'son.js': "Musique d'ambiance et sons (window.FS_SON), commun aux deux rôles : style de musique ou coupée, bruitages, ambiance de stade en supervision, bouton du haut. Fichiers dans son/."
 };
-const ORDRE = ['textes.js', 'clubs.js', 'portraits.js', 'commun.js', 'son.js', 'recruteur.js', 'ds.js', 'carriere.js', 'transitions.js'];
+const ORDRE = ['textes.js', 'clubs.js', 'portraits.js', 'histoire.js', 'commun.js', 'son.js', 'recruteur.js', 'ds.js', 'carriere.js', 'transitions.js'];
 const coupe = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
 let md = `# Carte du code de Club Mercato
 

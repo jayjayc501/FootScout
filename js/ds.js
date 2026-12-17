@@ -1040,7 +1040,7 @@ function president() {
     ${suite_ && G.inter ? interSaisonHtml(G.inter) : ''}
     <div class="besoin"><small>${tt('ds.president_html.president', { mot: esc(P.mot) })}</div>
     
-    <div class="panel"><b>${esc(MODELES[G.modele].nom)}</b><p class="mini" style="margin:4px 0 0">${esc(G.D.ident)}</p></div>
+    ${FS_COM.blocClub(G.club.nom, G.monde, suite_ ? G.ray0 : null)}
     <div class="grid2" style="margin:14px 0">
       <div class="metric"><b>${mv(G.env)}</b><span>${tt('ds.president_html.budget_transferts_pour_saison')}</span></div>
       <div class="metric"><b>${mv(0.7 * ratio().rev)}</b><span>${tt('ds.president_html.budget_salaires_par_an')}</span></div>
@@ -1097,16 +1097,23 @@ const PRIOS = {
   finances: { nom: tt('ds.PRIOS_nom.assainir_comptes'), txt: tt('ds.PRIOS_txt.vendre_alleger_masse_salariale'), env: 0.75, band: 2, ks: ['ventes', 'masse'] },
   construire: { nom: tt('ds.PRIOS_nom.construire'), txt: tt('ds.PRIOS_txt.jeunes_recrues_faire_grandir'), env: 0.9, band: 1, ks: ['age', 'jeunes'] }
 };
-const prioPres = () => G.prioP || (G.prioP = ratio().r > 0.64 && G.profil !== 'vitrine' ? 'finances' : G.profil === 'comptable' ? 'finances' : G.profil === 'impulsif' || G.profil === 'vitrine' ? 'resultats' : G.modele === 'formation' ? 'construire' : G.modele === 'revente' ? 'finances' : 'resultats');
+const prioPres = () => G.prioP || (G.prioP = ratio().r > 0.64 && G.profil !== 'vitrine' ? 'finances' : FS_COM.ambition(G.club.nom).prio && G.profil !== 'impulsif' ? FS_COM.ambition(G.club.nom).prio : G.profil === 'comptable' ? 'finances' : G.profil === 'impulsif' || G.profil === 'vitrine' ? 'resultats' : G.modele === 'formation' ? 'construire' : G.modele === 'revente' ? 'finances' : 'resultats');
+// 17/12 (lot B) : l'exigence monte à chaque saison au même club (la première est indulgente) ; repart à zéro dans un autre club
+const exigence = () => Math.min(2, (G.saison || 1) - 2);
+const soldeMercato = () => (G.mvts || []).reduce((a, m) => a + (m.s === 'in' ? -1 : m.s === 'out' ? 1 : 0) * (m.m || 0), 0);
+const valEffectif = () => G.squad.filter(J => !J.part).concat(G.pretes).reduce((s, J) => s + valeur(J), 0);
 function poolObjectifs() {
-  const pf = posteFaible(), venteMin = Math.max(0.2, G.D.env * 0.4);
+  const pf = posteFaible(), venteMin = Math.max(0.2, G.D.env * 0.4 * (1 + 0.25 * Math.max(0, exigence()))), rayP = Math.max(0, exigence() + 1);
   return {
     titulaire: { k: 'titulaire', pf, txt: tt('ds.poolObjectifs_txt.recruter_titulaire', { x: NOMPOSTE[pf] }), sous: tt('ds.poolObjectifs_sous.poste_plus_faible_effectif') },
     nom: { k: 'nom', txt: tt('ds.poolObjectifs_txt.recruter_joueur_4_etoiles'), sous: tt('ds.poolObjectifs_sous.nom_pour_public_sponsors') },
     ventes: { k: 'ventes', venteMin, txt: tt('ds.poolObjectifs_txt.vendre_pour_moins', { mv: mv(venteMin) }), sous: tt('ds.poolObjectifs_sous.rentrees_pour_comptes_prets') },
     masse: { k: 'masse', txt: tt('ds.poolObjectifs_txt.finir_saison_sous_salaires', { mv: mv(0.65 * ratio().rev) }), sous: tt('ds.poolObjectifs_sous.peu_sous_budget_salaires', { mv: mv(0.7 * ratio().rev), mv2: mv(budSal().used) }) },
     age: { k: 'age', txt: tt('ds.poolObjectifs_txt.recrues_24_ans_ou'), sous: tt('ds.poolObjectifs_sous.joueurs_prendront_valeur_joker') },
-    jeunes: { k: 'jeunes', txt: tt('ds.poolObjectifs_txt.deux_jeunes_centre_signent'), sous: tt('ds.poolObjectifs_sous.leur_premier_contrat_pro') }
+    jeunes: { k: 'jeunes', txt: tt('ds.poolObjectifs_txt.deux_jeunes_centre_signent'), sous: tt('ds.poolObjectifs_sous.leur_premier_contrat_pro') },
+    ray: { k: 'ray', ax: 'rep', rayP, txt: rayP ? tt('obj.ray', { n: rayP }) : tt('obj.ray0'), sous: '' },
+    solde: { k: 'solde', ax: 'fin', txt: tt('obj.solde'), sous: '' },
+    valeur: { k: 'valeur', ax: 'fin', txt: tt('obj.valeur'), sous: '' }
   };
 }
 const jeunesPro = () => G.squad.concat(G.pretes, G.vendus.map(x => x.J)).filter(J => J.acad && J.pro).length;
@@ -1116,15 +1123,20 @@ const OBJ_FN = {
   ventes: { etat: o => G.vendus.reduce((a, x) => a + x.montant, 0) >= o.venteMin ? 1 : 0 },
   masse: { etat: () => ratio().r <= 0.65 ? 0 : -0.5, fin: () => ratio().r <= 0.65 },
   age: { etat: () => G.signes.some(J => J.age > 24 && !J.joker) ? -1 : G.signes.length ? 1 : 0 },
-  jeunes: { etat: () => jeunesPro() >= 2 ? 1 : 0 }
+  jeunes: { etat: () => jeunesPro() >= 2 ? 1 : 0 },
+  ray: { etat: () => 0, fin: o => G.ray0 == null || (FS_COM.rayonDe(G.monde, G.club.nom) || 0) >= G.ray0 + o.rayP },
+  solde: { etat: () => soldeMercato() >= 0 ? 1 : -0.5, fin: () => soldeMercato() >= 0 },
+  valeur: { etat: () => 0, fin: () => valEffectif() >= G.valStart }
 };
+// les trois axes de chaque saison : le classement, la réputation (rayonnement), les finances ; la priorité du président ajoute le sien
+const AXES = { resultats: ['ray', 'solde', 'titulaire'], finances: ['ray', 'masse', 'ventes'], construire: ['ray', 'valeur', 'jeunes'] };
 const etatObj = o => { const F = OBJ_FN[o.k]; if (STEPS[G.step] && STEPS[G.step].t === 'bilan' || G.phase === 'fin') { return F.fin ? (F.fin(o) ? 1 : -1) : F.etat(o) > 0 ? 1 : -1; } return F.etat(o); };
 const objIcone = e => e > 0 ? '<span class="pos" style="font-weight:800">✓</span>' : e < 0 ? '<span class="neg" style="font-weight:800">✗</span>' : `<span class="mini">${tt('commun.VUES_innerHTML.cours')}</span>`;
 const poidsTag = w => w >= 2 ? `<span class="tag gold">${tt('ds.PRIO_haute.prioritaire')}</span>` : `<span class="tag gray">${tt('ds.poidsTag.important')}</span>`;
 function objectifs() {
   const pr = pronostic(), POOL = poolObjectifs();
-  const pp = prioPres(), base = Math.max(1, Math.round(G.D.obj * nEq() / 12)), env0 = G.D.env;
-  const impos = PRIOS[pp].ks;
+  const pp = prioPres(), base = FS_COM.objectifClub(pr.r, nEq(), (LIGUES[G.D.lg] || {}).desc || 3, G.club.nom, exigence()), env0 = G.D.env;
+  const impos = AXES[pp];
   const st = G.objState || (G.objState = { prio: pp, amb: 0 });
   const draw = () => {
     const P = PRIOS[st.prio];
@@ -1142,7 +1154,7 @@ function objectifs() {
       <div class="panel" style="margin-top:8px"><div class="row between"><b>${lo < hi ? tt('ds.draw_html.entre', { ord: ord(lo), ord2: ord(hi) }) : tt('ds.draw_html.ou_mieux', { ord: ord(hi) })}</b>${st.prio === 'resultats' ? poidsTag(2) : poidsTag(1)}</div>
         <p class="mini" style="margin:4px 0 0">${tt('ds.draw_html.finir_dessus_fourchette_rapporte', { x3: ecart >= 1 ? tt('ds.draw_html.staff_vous_voit_plus') : ecart <= -2 ? tt('ds.draw_html.plus_haut_voit_staff') : tt('ds.draw_html.dans_voit_staff') })}</p></div>
       <div class="sh"><h2 class="h2">${tt('ds.draw_html.3_attend_toi')}</h2></div>
-      ${impos.map(k => `<div class="panel"><div class="row between" style="flex-wrap:wrap;gap:6px"><b>${esc(POOL[k].txt)}</b><span class="tag gray">${tt('ds.draw_html.fixe_par_president')}</span></div><p class="mini" style="margin:4px 0 0">${esc(POOL[k].sous)}</p></div>`).join('')}
+      ${impos.map((k, i) => `<div class="panel"><div class="row between" style="flex-wrap:wrap;gap:6px"><b>${esc(POOL[k].txt)}</b><span class="tag ${i === 2 ? 'gold' : 'gray'}">${i === 0 ? tt('obj.ax_rep') : i === 1 ? tt('obj.ax_fin') : esc(P.nom)}</span></div>${POOL[k].sous ? `<p class="mini" style="margin:4px 0 0">${esc(POOL[k].sous)}</p>` : ''}</div>`).join('')}
       <div class="grid2" style="margin-top:12px"><div class="metric"><b>${mv(env)}</b><span>${tt('ds.draw_html.budget_transferts_saison')}</span></div><div class="metric"><b>${lo < hi ? `${ord(lo)} à ${ord(hi)}` : ord(hi)}</b><span>${tt('ds.draw_html.classement_vise')}</span></div></div>
       <div class="panel" style="margin-top:8px"><b>${tt('ds.draw_html.ou_vient_budget')}<div class="lines" style="margin-top:4px">
         <div class="e" style="min-height:30px;padding:4px 0"><span class="x" style="font-size:14px">${tt('ds.draw_html.budget_base_club')}</span><b style="font-size:14px">${mv(env0)}</b></div>
@@ -1154,7 +1166,7 @@ function objectifs() {
     on('[data-am]', d => { st.amb = +d.am; draw(); });
     $('go').onclick = () => {
       G.prio = st.prio; G.obj = hi; G.objH = lo; G.objPoids = st.prio === 'resultats' ? 2 : 1;
-      G.objs = impos.map(k => ({ ...POOL[k], w: 2 }));
+      G.objs = impos.map((k, i) => ({ ...POOL[k], w: i === 2 ? 2 : 1 })); G.ray0 = FS_COM.rayonDe(G.monde, G.club.nom);
       G.env = env; G.budget = env;
       G.pres = (G.saison > 1 ? G.pres : 55) + (st.amb < 0 ? 3 : st.amb > 0 ? -5 : 0); G.pres = clamp(G.pres, 0, 100);
       if (G.saison > 1 && G.coach) (G.coachBilan && G.coachBilan.saison === G.saison && !G.coachBilan.fait ? bilanCoach() : budgetEcran()); else choixCoach();
@@ -1351,6 +1363,7 @@ function aFaire() {
   if (ouvert && !G.recherches.some(r => r.actif)) it.push(tile('data-newr="1"', false, tt('ds.aFaire.aucune_demande_scouts'), tt('ds.aFaire.dis_leur_quel_poste')));
   const vente = G.squad.filter(J => J.enVente);
   if (vente.length && !ouvert) it.push(tile('data-go="effectif"', false, tt('ds.aFaire.vente', { vente: vente.length }), tt('ds.aFaire.offres_arriveront_prochain_mercato')));
+  for (const r of FS_COM.rapDus(G.rappels, moisDS())) it.unshift(tile(`data-rapv="${r.id}"`, true, tt('hist.rap.tuile', { nom: esc(r.J.nom) }), tt('hist.rap.tuile_s', { m: tt('hist.rap.il_y_a' + r.m) })));
   const rest = it.length - 4;
   return `<div class="sh"><h2 class="h2">${tt('ds.aFaire.faire')}</h2>${it.length ? `<span class="mini">${tt('ds.aFaire.texte', { it: it.length })}</span>` : ''}</div>
     ${it.length ? it.slice(0, 4).join('') + (rest > 0 ? `<p class="mini">${tt('ds.aFaire.plus_bas', { rest })}</p>` : '') : `<div class="panel"><b>${tt('ds.aFaire.rien_urgent')}</div>`}`;
@@ -1895,7 +1908,7 @@ function ficheRapport(id) {
       ${rp.avis.length > 1 ? `<p class="mini">${Math.abs(rp.avis[0].est - rp.avis[1].est) > 5 ? tt('ds.ficheRapport_draw.deux_scouts_sont_accord') : tt('ds.ficheRapport_draw.deux_scouts_disent_peu')}</p>` : ''}
       ${blocPoste(J.poste, J, avg(rp.avis.map(a => a.est)))}
       ${['neuf', 'accord', 'offre', 'avis'].includes(rp.etat) ? connBtn(J) : ''}
-      ${rp.etat === 'neuf' ? `<div class="dsliens">${autres.length ? `<button class="link" id="av">${tt('ds.ficheRapport_draw.demander_autre_avis')}</button>` : ''}<button class="link" id="gd">${rp.garde ? tt('ds.ficheRapport_draw.retirer_revoir') : tt('ds.hm.garder')}</button></div>` : `<p class="mini" style="margin-top:10px">${{ accord: tt('ds.draw_accord.accord_trouve_signera_ouverture', { prochainMercato: prochainMercato() }), offre: ouvert ? tt('ds.draw_offre.offre_envoyee_reponse_semaine') : tt('ds.draw_offre.proposition_accord_envoyee_reponse'), avis: tt('ds.draw_avis.autre_avis_demande_reponse'), signe: tt('ds.draw_signe.signe'), refuse: tt('ds.draw_refuse.as_ecarte_joueur_sauras'), perdu: tt('ds.draw_perdu.choisi_autre_club') }[rp.etat]}</p>`}
+      ${rp.etat === 'neuf' ? `<div class="dsliens">${autres.length ? `<button class="link" id="av">${tt('ds.ficheRapport_draw.demander_autre_avis')}</button>` : ''}<button class="link" id="gd">${rp.garde ? tt('ds.ficheRapport_draw.retirer_revoir') : tt('ds.hm.garder')}</button></div>${FS_COM.rapSeg((FS_COM.rapDe(G.rappels, 'r' + J.id) || {}).m)}` : `<p class="mini" style="margin-top:10px">${{ accord: tt('ds.draw_accord.accord_trouve_signera_ouverture', { prochainMercato: prochainMercato() }), offre: ouvert ? tt('ds.draw_offre.offre_envoyee_reponse_semaine') : tt('ds.draw_offre.proposition_accord_envoyee_reponse'), avis: tt('ds.draw_avis.autre_avis_demande_reponse'), signe: tt('ds.draw_signe.signe'), refuse: tt('ds.draw_refuse.as_ecarte_joueur_sauras'), perdu: tt('ds.draw_perdu.choisi_autre_club') }[rp.etat]}</p>`}
       <div class="stick"><div class="row ngbt">
         ${rp.etat === 'neuf' ? `<button class="btn sec" id="rf">${tt('commun.VUES.ecarter')}</button><button class="btn" id="ng">${FS_COM.picto('poignee', 20)} ${ouvert ? tt('ds.ficheRapport_draw.negocier') : tt('ds.ficheRapport_draw.chercher_accord')}</button>` : `<button class="btn sec" id="ok">${tt('commun.debug_innerHTML.fermer')}</button>`}</div></div>`);
     $('mx').onclick = fermer;
@@ -1904,6 +1917,7 @@ function ficheRapport(id) {
     if ($('ng')) $('ng').onclick = () => { o.vue = 'nego'; draw(); $('ov').querySelector('.sheet, .modal, [class*=sheet]') && ($('ov').querySelector('.sheet, .modal, [class*=sheet]').scrollTop = 0); };
     if ($('rf')) $('rf').onclick = () => { rp.etat = 'refuse'; G.refuses.push(rp); fermer(); hub(); };
     if ($('gd')) $('gd').onclick = () => { rp.garde = !rp.garde; draw(); };
+    on('[data-rapl]', d => { G.rappels = FS_COM.rapPoser(G.rappels, 'r' + J.id, { nom: nomc(J), poste: J.poste, age: J.age, club: J.club, val: valeur(J) }, +d.rapl, moisDS()); draw(); });
     if ($('av')) $('av').onclick = () => {
       const s2 = autres.find(s => !s.cibles.length) || autres[0];
       rp.etat = 'avis'; rp.second = s2.id; fermer(); hub();
@@ -2901,6 +2915,7 @@ function bilan() {
       if (meil) F.push(['etoile', tt('ds.bilan_html.meilleur_buteur', { nomc: nomc(meil), buts: meil.buts })]);
       if ((G.mvts || []).some(x => x.s !== 'in')) F.push(['transfert', tt('ds.bilan_html.cet_ete_cet_hiver', { plurDS: plurDS(G.mvts.filter(x => x.s !== 'in').length, tt('ds.ongletClub.depart')) })]);
       return FS_COM.faits(F.map(([ic, t], i) => [i === 0 ? r <= obj : ic === 'etoile' ? 'et' : true, esc(t)])); })()}
+    ${FS_COM.blocClub(G.club.nom, G.monde, G.ray0)}
     <div class="sh"><h2 class="h2">${tt('ds.ongletClub.objectifs')}</h2></div>
     <p class="mini" style="margin:-4px 0 8px">${tt('ds.bilan_html.priorite_club', { nom: PRIOS[G.prio].nom })}</p>
     <div class="panel lines"><div class="e"><span class="x">${objTxt()}${G.objPoids > 1 ? ' <span class="tag gold">×2</span>' : ''}${r < G.objH ? `<small class="pos">${tt('ds.bilan_html.dessus_fourchette_bonus')}` : ''}</span>${r <= obj ? '<span class="pos" style="font-weight:800">✓</span>' : '<span class="neg" style="font-weight:800">✗</span>'}</div>${G.objs.map(o => `<div class="e"><span class="x">${esc(o.txt)}</span>${objIcone(etatObj(o))}</div>`).join('')}</div>
@@ -3034,6 +3049,16 @@ function interSaisonHtml(I) {
   return FS_COM.faits(F, tt('ds.inter.titre'));
 }
 
+// 17/12 (lot B) : le temps du rappel « À suivre », en mois depuis l'arrivée au club ; la fiche du rappel venu
+const moisDS = () => ((G.saison || 1) - 1) * 12 + Math.floor(jourDS(G.step) / 30.4);
+function voirRappel(id) {
+  const r = FS_COM.rapDe(G.rappels, id); if (!r) return;
+  FS_COM.rapEvol(r, rnd, gauss, G.monde ? MONDE.clubsDe(G.monde, G.D.lg).map(c => c.nom) : []);
+  modal(`${FS_COM.rapHtml(r, mv)}<div class="row duo" style="margin-top:12px"><button class="btn sec" id="rpe">${tt('hist.rap.encore')}</button><button class="btn" id="rpo">${tt('hist.rap.ok')}</button></div>`);
+  $('rpo').onclick = () => { r.fait = true; fermer(); hub(); };
+  $('rpe').onclick = () => { Object.assign(r.J, { club: r.ev.club, val: r.ev.val, age: r.ev.age }); r.du = moisDS(); r.m = 6; r.ev = null; fermer(); hub(); };
+}
+document.addEventListener('click', e => { const v = e.target.closest('[data-rapv]'); if (v && G && document.body.classList.contains('ds')) voirRappel(v.dataset.rapv); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-dtab]'); if (b && G && document.body.classList.contains('ds')) { TAB = b.dataset.dtab; hub(); } });
 window.FS_DS_REPRENDRE = pk => { document.body.classList.add('ds'); return reprendre(pk); };
 window.FS_DS = () => { document.body.classList.add('ds'); accueil(); };
