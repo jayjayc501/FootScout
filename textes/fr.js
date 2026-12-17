@@ -82,6 +82,11 @@ window.FS_TEXTES.fr = {
  "avis2.pareil": ["J'ai revu {prenom} derrière toi. On voit la même chose.", "Je suis passé voir {prenom} aussi : rien à redire à ton rapport.", "Deuxième avis sur {prenom} : je signe ton estimation."],
  "avis2.mieux": ["J'ai revu {prenom}. Franchement, je le trouve meilleur que ce que tu as écrit.", "Tu es dur avec {prenom}. Moi, je le mets plus haut.", "{prenom} m'a plu plus qu'à toi. On verra qui a raison."],
  "avis2.moins": ["J'ai revu {prenom}. Je suis moins emballé que toi.", "Pour moi, {prenom} est en dessous de ton estimation.", "Je ne vois pas ce que tu as vu chez {prenom}. Je le mets plus bas."],
+ "avis2.v_toi": "Le club a tranché : il suit ton avis.",
+ "avis2.v_signe": "Le club a tranché : il suit {nom}, contre ton avis. Il tente sa chance avec {prenom}.",
+ "avis2.v_refuse": "Le club a tranché : il suit {nom}, contre ton avis. Il ne prendra pas {prenom}.",
+ "avis2.contre_tort": "Le club t'a contredit, sur l'avis de {nom} : c'est toi qui avais raison. Il t'écoutera davantage",
+ "avis2.contre_raison": "Le club t'a contredit, sur l'avis de {nom} : il avait raison",
  "avis2.toi": "Deuxième avis de {nom} ({etT}) : tu avais vu plus juste",
  "avis2.lui": "Deuxième avis de {nom} ({etT}) : il avait vu plus juste que toi",
  "avis2.egal": "Deuxième avis de {nom} ({etT}) : vous étiez aussi justes l'un que l'autre",
@@ -442,7 +447,7 @@ window.FS_TEXTES.fr = {
  "commun.preparerMatch_txt.fait_efforts_defensifs_jusqu": "fait les efforts défensifs jusqu'au bout",
  "commun.prio_meta.ans": "{age} ans{x}",
  "commun.prix.prix_estime": "Prix estimé",
- "commun.raison_non.revoir_plus_tard": "À revoir plus tard",
+ "commun.raison_non.revoir_plus_tard": "À suivre",
  "commun.stats.texte": "{b} {b|but|buts}",
  "commun.tuiles.aeriens": "Aériens",
  "commun.tuiles.arrets": "Arrêts",
@@ -461,6 +466,14 @@ window.FS_TEXTES.fr = {
   "L'agent a démonté ton argument : il n'est pas descendu sous {prix}. Notre plafond, c'était {plafond}.",
   "L'agent a tenu bon à {prix}. On ne pouvait pas suivre.",
   "À {prix}, on sortait du budget. On s'est retirés."
+ ],
+ "dec.m.avis2_refuse": [
+  "On a demandé un deuxième avis sur {prenom}. Il n'a pas convaincu : on ne le prend pas.",
+  "Le deuxième avis sur {prenom} était trop réservé. On préfère s'abstenir, même si tu y croyais."
+ ],
+ "dec.m.cher_reste": [
+  "Il nous reste {reste} pour la saison, avec les autres achats. À {prix}, on ne peut pas le prendre.",
+  "Le joueur nous plaisait, mais à {prix} on dépassait ce qui reste dans la caisse ({reste})."
  ],
  "dec.m.cher_info": [
   "Même avec ton prix de départ, on n'a pas pu descendre sous {prix}. Trop cher pour nous.",
@@ -1039,9 +1052,9 @@ window.FS_TEXTES.fr = {
  "ds.estimer.peut_jouer_sans_avoir": "Peut jouer {toLowerCase}, sans en avoir tout le profil.",
  "ds.estimer.tres_athletique": "Très athlétique.",
  "ds.estimer.veut_entraineur": "Pas le {toLowerCase} que veut ton entraîneur.",
- "ds.estimer_reco.signer": "Signer",
- "ds.estimer_reco.signer_2": "Ne pas signer",
- "ds.estimer_reco.signer_absolument": "Signer absolument",
+ "ds.estimer_reco.signer": "À recruter",
+ "ds.estimer_reco.signer_2": "À écarter",
+ "ds.estimer_reco.signer_absolument": "Coup de cœur",
  "ds.et_accord.accord": "Accord",
  "ds.et_accord.accord_signe": "Accord : signe {prochainMercato}",
  "ds.et_avis.autre_avis": "Autre avis",
@@ -2206,25 +2219,22 @@ window.FS_TEXTES.fr = {
   "Ses amis, ils sont comment ?"
  ],
  "ent.rea.bavard.b": [
-  "Pour une fois, un silence.",
-  "La conversation retombe d'un coup.",
-  "Un « bon… » un peu déçu.",
-  "Il regarde son téléphone.",
-  "Le ton se refroidit d'un coup."
+  "Pour une fois, il se tait.",
+  "Il regarde son téléphone : la question l'a refroidi.",
+  "Un « bon… » déçu, et il change de sujet.",
+  "Il se recule sur sa chaise, le ton se refroidit."
  ],
  "ent.rea.bavard.g": [
-  "Ça repart pour cinq minutes, avec des détails.",
-  "Un rire, puis une anecdote de plus.",
-  "Ravi qu'on s'intéresse enfin à ça.",
-  "Et c'est reparti pour une anecdote.",
-  "Il rit fort, ravi de la question."
+  "Il se penche vers toi et raconte un match entier, ravi.",
+  "Il rit fort et sort une anecdote de plus, tout content.",
+  "« Ah, enfin quelqu'un qui demande ça ! »",
+  "Il te montre une photo sur son téléphone, enthousiaste."
  ],
  "ent.rea.bavard.m": [
-  "La réponse part un peu dans tous les sens.",
-  "Ça parle, mais ça ne dit pas grand-chose.",
-  "Une digression, puis retour au sujet.",
-  "Il enchaîne sur un tout autre sujet.",
-  "Une longue réponse, pas toujours utile."
+  "Il parle beaucoup, mais revient à peine à ta question.",
+  "Il part sur ses vacances, puis répond en deux mots.",
+  "Il parle d'un cousin, d'un voisin… et oublie la question.",
+  "Une longue réponse : tu n'en retiens qu'une phrase."
  ],
  "ent.rea.cash.b": [
   "« Arrêtez de tourner autour, dites ce que vous voulez. »",
@@ -2249,9 +2259,8 @@ window.FS_TEXTES.fr = {
  ],
  "ent.rea.chaleureux.b": [
   "Le sourire se fige un instant.",
-  "Un petit malaise passe.",
+  "Un petit malaise : il repose sa tasse.",
   "« Ah… vous allez vite, vous. »",
-  "Le sourire se fige un instant.",
   "Il semble un peu blessé par la question."
  ],
  "ent.rea.chaleureux.g": [
@@ -2262,11 +2271,9 @@ window.FS_TEXTES.fr = {
   "Un grand sourire franc."
  ],
  "ent.rea.chaleureux.m": [
-  "Toujours aimable, sans plus.",
-  "Un sourire poli.",
-  "Une réponse gentille, mais vague.",
-  "Il reste aimable, sans plus.",
-  "Une réponse gentille, un peu vague."
+  "Toujours aimable, mais il reste en surface.",
+  "Un sourire poli, sans entrer dans le détail.",
+  "Il répond gentiment, sans rien t'apprendre de neuf."
  ],
  "ent.rea.fier.b": [
   "Piqué au vif : la mâchoire se serre.",
@@ -2281,18 +2288,14 @@ window.FS_TEXTES.fr = {
   "« Enfin quelqu'un qui a vu. »"
  ],
  "ent.rea.fier.m": [
-  "Un hochement de tête poli.",
-  "Une réponse sobre, un peu distante.",
-  "Un regard qui attendait mieux.",
-  "Il attend visiblement un compliment.",
-  "Une réponse courte, presque distante."
+  "Un hochement de tête poli, il attendait un compliment.",
+  "Il répond sobrement, un peu distant.",
+  "Il croise les bras : il espérait mieux de toi."
  ],
  "ent.rea.mefiant.b": [
   "Le regard se ferme : trop direct.",
   "« Pourquoi vous voulez savoir ça ? »",
-  "Les bras se recroisent aussitôt.",
-  "Les bras se recroisent aussitôt.",
-  "« Pourquoi vous voulez savoir ça ? »"
+  "Les bras se recroisent aussitôt."
  ],
  "ent.rea.mefiant.g": [
   "Les bras se décroisent enfin.",
@@ -2302,11 +2305,9 @@ window.FS_TEXTES.fr = {
   "« Bon. Vous avez l'air sérieux. »"
  ],
  "ent.rea.mefiant.m": [
-  "Toujours sur la défensive.",
-  "Une réponse courte, sans plus.",
-  "Un regard qui hésite encore.",
-  "Un regard qui te jauge encore.",
-  "Il pèse chaque mot avant de répondre."
+  "Il répond en trois mots, sans te quitter des yeux.",
+  "Il pèse chaque mot avant de répondre.",
+  "Il te jauge encore, les bras croisés."
  ],
  "ent.rea.presse.b": [
   "Un soupir : tu tournes autour du pot.",
@@ -2323,18 +2324,14 @@ window.FS_TEXTES.fr = {
   "Il hoche la tête, pressé mais content."
  ],
  "ent.rea.presse.m": [
-  "Un coup d'œil à la montre.",
-  "Une réponse rapide, déjà ailleurs.",
-  "« Oui, et ? »",
-  "Un coup d'œil à la montre.",
-  "« Et donc ? »"
+  "Un coup d'œil à la montre, puis une réponse rapide.",
+  "Il répond vite, déjà la tête ailleurs.",
+  "« Oui, et ? »"
  ],
  "ent.rea.protecteur.b": [
   "« On ne parle pas de ça avec un inconnu. »",
   "Le ton se durcit : on touche à la famille.",
-  "Un regard noir, la conversation se refroidit.",
-  "« On ne parle pas de ça. »",
-  "Le regard se durcit."
+  "Un regard noir : la conversation se refroidit."
  ],
  "ent.rea.protecteur.g": [
   "Les épaules se relâchent : tu as rassuré.",
@@ -2344,11 +2341,9 @@ window.FS_TEXTES.fr = {
   "« Vous avez l'air de vous soucier de lui. »"
  ],
  "ent.rea.protecteur.m": [
-  "Une réponse prudente, mesurée.",
-  "Un silence, puis une réponse polie.",
-  "Toujours sur la réserve.",
-  "Une réponse prudente, polie.",
-  "Il garde ses distances."
+  "Il répond prudemment, en choisissant ses mots.",
+  "Un silence, puis une réponse polie et courte.",
+  "Il garde ses distances : pas encore de confiance."
  ],
  "ent.rea.sens": [
   "Un silence gêné : sujet sensible.",
@@ -2670,7 +2665,7 @@ window.FS_TEXTES.fr = {
  "scout.PERS_q.bien_habitue": "Il s'est bien habitué à {{club}} ?",
  "scout.PERS_q.bosse_entrainement": "Il bosse à l'entraînement ?",
  "scout.PERS_q.ca_arrive_enerver_sur": "Ça t'arrive de t'énerver sur le terrain ?",
- "scout.PERS_q.coach_te_parle_souvent": "Ton coach te parle souvent après les matchs ?",
+ "scout.PERS_q.coach_te_parle_souvent": "Tu te sens prêt pour plus haut, ou tu as encore à apprendre ?",
  "scout.PERS_q.combien_voulez_vous_pour": "Combien voulez-vous pour qu'il signe ?",
  "scout.PERS_q.combien_vous_prenez_vous": "Combien vous prenez, vous, sur l'opération ?",
  "scout.PERS_q.comment_reagi_dernier_contrat": "Comment il a réagi à son dernier contrat ?",
@@ -2679,7 +2674,7 @@ window.FS_TEXTES.fr = {
  "scout.PERS_q.compte_pour_vous_dans": "Qu'est-ce qui compte pour vous dans son choix ?",
  "scout.PERS_q.deja_pose_probleme": "Il a déjà posé problème ?",
  "scout.PERS_q.ecoute_entraineurs": "Il écoute ses entraîneurs ?",
- "scout.PERS_q.es_fait_amis_club": "Tu t'es fait des amis au club ?",
+ "scout.PERS_q.es_fait_amis_club": "Tu t'es bien habitué ici ?",
  "scout.PERS_q.etait_comment_petit": "Il était comment, petit ?",
  "scout.PERS_q.famille_te_soutient_dans": "Ta famille te soutient dans tout ça ?",
  "scout.PERS_q.peut_jouer_autre_poste": "Il peut jouer à un autre poste ?",
@@ -3053,8 +3048,8 @@ window.FS_TEXTES.fr = {
   "J'ai deux ou trois amis dans l'équipe. Ça suffit."
  ],
  "scout.REP2_k.decide_avec_ma_famille": [
-  "Je décide avec ma famille et mon agent.",
-  "{agent} négocie, mon père donne son avis. Moi, je signe."
+  "Oui, ma famille est derrière moi. On décide ensemble, avec mon agent.",
+  "Mon père donne son avis, {agent} négocie. Moi, je signe."
  ],
  "scout.REP2_k.enerve_parfois_comme_tout": [
   "Je m'énerve parfois, comme tout le monde. Après, ça passe.",
@@ -3089,8 +3084,8 @@ window.FS_TEXTES.fr = {
   "Ma mère lit tous les contrats. L'agent a peur d'elle !"
  ],
  "scout.REP2_k.mon_agent_dit_faut": [
-  "Mon agent dit qu'il faut demander plus. Beaucoup plus.",
-  "C'est {agent} qui décide. Moi, je joue."
+  "Ma famille ? Je les vois peu. C'est {agent} qui décide de tout pour moi.",
+  "Mon père me pousse à signer là où ça paie le plus. Lui et {agent} décident."
  ],
  "scout.REP2_k.pays_me_manque_beaucoup": [
   "Le pays me manque beaucoup. La nourriture, la famille…",
@@ -3567,6 +3562,7 @@ window.FS_TEXTES.fr = {
  "scout.SECRETS_txt.c_president@kine": "« Entre nous : le président veut des liquidités. On l'entend dans les couloirs. »",
  "scout.SECRETS_txt.c_president@coequipier": "« Entre nous : le président veut des liquidités. Tout le vestiaire le sait. »",
  "scout.urg.interesse": "⚠ {club} s'y intéresse",
+ "scout.urg.interesse_nom": "⚠ {club} s'intéresse à {nom}",
  "scout.urg.entretien": "Entretien d'urgence",
  "ent.r.capitaine.0": ["Les anciens ? Il leur répond. Ça a déjà fini en engueulade dans le vestiaire.", "Quand ça l'arrange. S'il n'est pas d'accord, il fait sa vie.", "Toujours. Il vient même nous demander conseil après les matchs."],
  "ent.r.capitaine.1": ["Le brassard ? Non. Il pense à lui avant de penser au groupe.", "Peut-être un jour. Il faut d'abord qu'il ait envie de plus.", "Oui. Il a faim, il veut aller plus haut, et les autres le suivent déjà."],
@@ -4012,6 +4008,8 @@ window.FS_TEXTES.fr = {
  "scout.VUES.talent_laisse_filer": "Le talent laissé filer : {nom}",
  "scout.VUES.terminer_journee": "Terminer la journée",
  "scout.VUES.trop_cher": "Trop cher : {mv}",
+ "scout.VUES.aussi_signe": "Le club en prend un deuxième",
+ "scout.VUES.aussi_signe_txt": "Deux bons joueurs, de la place et le budget : il signe aussi, pour {mv}.",
  "scout.VUES.trop_tard": "Trop tard.",
  "scout.VUES.verdict_viendra_plus_tard": "Le verdict viendra plus tard : six mois après, puis {quand}.",
  "scout.VUES.verite": "Vérité : {nom}",
@@ -4131,7 +4129,7 @@ window.FS_TEXTES.fr = {
  "scout.VUES_innerHTML.confiance_club_2": "Confiance du club : {c0} → {C}",
  "scout.VUES_innerHTML.confiance_club_3": "Confiance du club : {avant} → {apres}",
  "scout.VUES_innerHTML.confiance_ligne_par_ligne": "La confiance, ligne par ligne",
- "scout.VUES_innerHTML.confiance_reputation_estimations_justes": "{club}</b><small>Confiance {conf} · réputation {rep} · {justes}/{n} estimations justes</small><small>{poste}</small>",
+ "scout.VUES_innerHTML.confiance_reputation_estimations_justes": "{club}</b><small>{bilan} · réputation {rep}</small><small>{poste}</small>",
  "scout.VUES_innerHTML.confirmer": "✕ À confirmer</b>{x2}",
  "scout.VUES_innerHTML.contact_preuve": "« Un contact n'est pas une preuve. »",
  "scout.VUES_innerHTML.cote": "Cote<b>{mv2}</b>",
@@ -4310,7 +4308,7 @@ window.FS_TEXTES.fr = {
  "scout.VUES_innerHTML.six_mois_apres": "Six mois après",
  "scout.VUES_innerHTML.six_mois_apres_accelere": "Six mois après, en accéléré",
  "scout.VUES_innerHTML.six_mois_apres_rapports": "Six mois après tes rapports, puis la vérité de chaque dossier et ton bilan de saison.",
- "scout.VUES_innerHTML.six_mois_tot_vrai": "Six mois, c'est tôt. Le vrai verdict tombera {quand}.",
+ "scout.VUES_innerHTML.six_mois_tot_vrai": "Le vrai verdict viendra plus tard.",
  "scout.VUES_innerHTML.sont_ils_devenus": "Que sont-ils devenus ?",
  "scout.VUES_innerHTML.stade": "Au stade",
  "scout.VUES_innerHTML.suivi": "Ton suivi",
@@ -4336,7 +4334,7 @@ window.FS_TEXTES.fr = {
  "scout.VUES_innerHTML.titulaire_remplacant": "Titulaire {etH} · Remplaçant {etH2}",
  "scout.VUES_innerHTML.toi": "Toi</b>",
  "scout.VUES_innerHTML.touche_pour_marquer": "☆ touche pour marquer",
- "scout.VUES_innerHTML.tout": "{picto} Fin",
+ "scout.VUES_innerHTML.tout": "Fin",
  "scout.VUES_innerHTML.traiter": "{plur} à traiter",
  "scout.VUES_innerHTML.traits": "Traits<b>{x2}</b>",
  "scout.VUES_innerHTML.traits_caractere": "Traits et caractère",
@@ -4453,6 +4451,8 @@ window.FS_TEXTES.fr = {
  "scout.aujourdhui.jour_suivant": "Jour suivant",
  "scout.aujourdhui.jours": "{n} j",
  "scout.aujourdhui.match_aujourdhui": "Match aujourd’hui",
+ "scout.aujourdhui.match_court": "Match",
+ "scout.aujourdhui.aujourdhui_court": "aujourd’hui",
  "scout.aujourdhui.suivis": "{n} {n|suivi|suivis}",
  "scout.aujourdhui.supervisions_en_cours": "Supervisions en cours",
  "scout.autres_det.rapide_se_trompe_souvent": [
@@ -4532,6 +4532,9 @@ window.FS_TEXTES.fr = {
  "scout.decisionDe_Repr.repere_match": "Repéré en match",
  "scout.decisionDe_Suivi.toujours_suivi": "Toujours suivi",
  "scout.decisionDe_cart.as_ecarte": "Tu l'as écarté",
+ "scout.demande.ecarter": "Écarter",
+ "scout.demande.annuler": "Annuler",
+ "scout.demande.ecarte_ok": "{nom} écarté",
  "scout.demande.cloturer": "Clôturer la recherche",
  "scout.demande.cloturer_q": "Clôturer la recherche ?",
  "scout.demande.cloturer_txt": "Tes rapports partent au directeur sportif. {n} {n|joueur suivi sans rapport sera classé|joueurs suivis sans rapport seront classés} « non retenu{n||s} ».",
@@ -4656,7 +4659,6 @@ window.FS_TEXTES.fr = {
  "scout.rum.tag_attire": "Atout",
  "scout.fiche.indices": "Indices",
  "scout.match.nul": "Nul",
- "scout.match.change_cote": "On change de côté : ton équipe attaque maintenant vers la gauche.",
  "scout.match.corner": "Corner",
  "scout.match.coup_franc": "Coup franc",
  "scout.nv.revelation": ["« Il a explosé. Personne ne l'attendait à ce niveau. »", "« Le meilleur coup de la saison. »", "« Il porte l'équipe en ce moment. »", "« Les supporters chantent déjà son nom. »", "« Il a mis tout le monde d'accord. »", "« Une révélation, tout simplement. »"],
@@ -4696,9 +4698,31 @@ window.FS_TEXTES.fr = {
  "scout.hm.m_demandes": "demandes",
  "scout.hm.m_rapports": "rapports rendus",
  "scout.hm.m_signes": "signés au club",
- "scout.hm.mercato_dans": "Mercato dans {n} j",
- "scout.hm.fin_saison": "Fin de saison dans {n} j",
- "scout.hm.actions": "{n} {n|action|actions} ce mois",
+ "carr.app.0": "Saison ratée",
+ "carr.app.1": "Saison difficile",
+ "carr.app.2": "Saison correcte",
+ "carr.app.3": "Bonne saison",
+ "carr.app.4": "Excellente saison",
+ "carr.bilan_mots": "{app} · confiance {conf} %",
+ "rec.titre": "Ma recrue",
+ "rec.arrive": "Arrivé la saison {sn} · {prix}",
+ "rec.parti": "Il a quitté le club depuis.",
+ "rec.saison": "Cette saison au club",
+ "rec.matchs": "Matchs",
+ "rec.note": "Note moyenne",
+ "rec.buts": "Buts",
+ "rec.passes": "Passes déc.",
+ "rec.etoiles": "Ses étoiles depuis son arrivée",
+ "rec.saison_n": "Saison {sn}",
+ "rec.ses_matchs": "Ses matchs",
+ "rec.j": "J{j}",
+ "rec.entre": "entré à la {min}e",
+ "rec.n_buts": "{n} {n|but|buts}",
+ "rec.n_passes": "{n} {n|passe|passes}",
+ "scout.hm.mercato_dans": "Mercato dans",
+ "scout.hm.jours": "{n} j",
+ "scout.hm.fin_saison": "Fin de saison",
+ "scout.hm.actions": "{n} {n|action|actions}",
  "scout.hm.reperer": "Repérer",
  "scout.hm.gardes": "Gardés pour le mercato",
  "scout.hm.mois_suivant": "Mois suivant",
@@ -5419,7 +5443,10 @@ window.FS_TEXTES.fr = {
  "scout.sequencesPiste_car.reste_concentre_tout_match": "reste concentré tout le match",
  "scout.setPause_textContent.reprendre": "Reprendre",
  "scout.sixMois.directeur_sportif_eu_avis": "Le directeur sportif a eu ton avis sur le joueur qu'il t'avait signalé",
- "scout.sixMois.forme_fourchette_laissait_attendre": "Sa forme : {etT} → {etT2} ; ta fourchette laissait attendre {etT3}",
+ "scout.sixMois.forme_fourchette_laissait_attendre": "Il est passé de {etT} à {etT2} : {x}",
+ "scout.sixMois.juste": "comme tu l'avais estimé",
+ "scout.sixMois.mieux": "mieux que ton estimation",
+ "scout.sixMois.moins": "moins bien que ton estimation",
  "scout.sixMois.parti_chez": "{nom} est parti chez {rival}",
  "scout.sixMois.plan_signe_chez_nous": "{nom}, ton plan B signé chez nous : {x}",
  "scout.sixMois.signe_chez_nous": "{nom} a signé chez nous",
@@ -5549,7 +5576,7 @@ window.FS_TEXTES.fr = {
  "son.style.cinema": "Cinéma",
  "son.style.lofi": "Lo-fi",
  "son.coupee": "Coupée",
- "son.bruitages": "Bruitages",
+ "son.bruitages": "Ambiance de stade",
  "son.oui": "Oui",
  "son.non": "Non",
  "club.onglet": "Club",

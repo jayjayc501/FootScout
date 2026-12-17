@@ -45,7 +45,7 @@ Banque de visages : FS_PORTRAITS (liste des fichiers), LOOK (visages par nationa
 Sections :
 - 1 · visages : une banque de portraits réalistes (générés par IA, personnes fictives), dans portraits/
 
-## js/commun.js (343 lignes)
+## js/commun.js (346 lignes)
 
 Code COMMUN recruteur + DS (window.FS_COM) : cartes joueur/contact, étoiles, stats, réseau, bruits de couloir, coupes, nationalités en plus (FS_NATS_PLUS). Règle : ce qui est commun aux deux rôles se code ici, une seule fois.
 
@@ -55,100 +55,100 @@ Sections :
 - 92 · pictogrammes Club Mercato : même trait arrondi, lisibles en petit (recréés en SVG d'après la bibliothèque val…
 - 309 · 15/12 : la vie du club, commune au recruteur et au DS
 
-## js/son.js (90 lignes)
+## js/son.js (86 lignes)
 
 Musique d'ambiance et sons (window.FS_SON), commun aux deux rôles : style de musique ou coupée, bruitages, ambiance de stade en supervision, bouton du haut. Fichiers dans son/.
 
 Sections :
-- 62 · le bouton du haut et son petit panneau
+- 58 · le bouton du haut et son petit panneau
 
-## js/recruteur.js (3540 lignes)
+## js/recruteur.js (3617 lignes)
 
 Tout le rôle de recruteur (scout), dans UN bloc { } : ses const/let ne sortent pas du fichier. Écrans = méthodes de l'objet VUES (ecran('nom', …)).
 
 Sections :
 - 2 · hasard
-- 14 · règles (fiche V1)
-- 24 · postes
-- 41 · le monde : nationalités, championnats, clubs (joueurs inventés, clubs réels)
-- 96 · le temps : 46 semaines, de S1 (début juillet) à S46 (mi-mai)
-- 120 · âge : la question du rapport et la vérité
-- 128 · génération des joueurs
-- 184 · la pépite : le masque et le geste qui la trahit
-- 197 · les matchs : un vrai calendrier par championnat
-- 253 · les demandes du club : beaucoup au mercato, peu mais longues en saison
-- 291 · 14/12 : hors mercato, la saison se joue mois par mois
-- 452 · textes des notes
-- 564 · affichage en étoiles : les notes sur 100 restent cachées
-- 587 · entretiens : lieux, accroches, événements, signes, secrets
-- 675 · les interlocuteurs d'un joueur : toujours lui, son entraîneur, son agent (presque toujours), puis trois proch…
-- 785 · l'entretien change selon le joueur : sa situation, qui l'accompagne, ce qu'il cache
-- 836 · la semaine, toujours affichée en haut
-- 861 · simulation d'un match du joueur suivi
-- 947 · voir une piste : en vrai ou en séquences, sans fourchette donnée
-- 964 · un nom cliquable, partout : ouvre la fiche rapide
-- 1002 · rendu
-- 1286 · règles du rapport : l'attente vient de l'effectif au poste
-- 1346 · l'agent : trois échanges, des arguments tirés de ce que tu as vraiment vu
-- 1536 · rendu
-- 1537 · interface V4 : icônes, dates, en-têtes, cartes
-- 1570 · interface V6 Premium
-- 1600 · sauvegarde de la carrière de scout (FS_SAVE est défini avec le rôle DS)
-- 1643 · candidats d'une demande
-- 1683 · navigation
-- 1770 · morceaux communs
-- 1919 · les écrans
-- 2686 · Bureau : joueurs suivis, carrière, offres
-- 2759 · 15/12 : l'onglet Club : classement, objectif, dernier match (tes recrues en avant), tes recrues, équipe type,…
-- 2809 · Réseau : un carnet de contacts
-- 3038 · plusieurs saisons : ce que deviennent les joueurs
-- 3133 · le monde du scout : la vraie division de ton club
-- 3184 · 15/12 : ton club (onglet Club)
+- 15 · règles (fiche V1)
+- 25 · postes
+- 42 · le monde : nationalités, championnats, clubs (joueurs inventés, clubs réels)
+- 97 · le temps : 46 semaines, de S1 (début juillet) à S46 (mi-mai)
+- 121 · âge : la question du rapport et la vérité
+- 129 · génération des joueurs
+- 185 · la pépite : le masque et le geste qui la trahit
+- 198 · les matchs : un vrai calendrier par championnat
+- 254 · les demandes du club : beaucoup au mercato, peu mais longues en saison
+- 292 · 14/12 : hors mercato, la saison se joue mois par mois
+- 458 · textes des notes
+- 570 · affichage en étoiles : les notes sur 100 restent cachées
+- 593 · entretiens : lieux, accroches, événements, signes, secrets
+- 681 · les interlocuteurs d'un joueur : toujours lui, son entraîneur, son agent (presque toujours), puis trois proch…
+- 791 · l'entretien change selon le joueur : sa situation, qui l'accompagne, ce qu'il cache
+- 842 · la semaine, toujours affichée en haut
+- 867 · simulation d'un match du joueur suivi
+- 953 · voir une piste : en vrai ou en séquences, sans fourchette donnée
+- 970 · un nom cliquable, partout : ouvre la fiche rapide
+- 1008 · rendu
+- 1292 · règles du rapport : l'attente vient de l'effectif au poste
+- 1360 · l'agent : trois échanges, des arguments tirés de ce que tu as vraiment vu
+- 1574 · rendu
+- 1575 · interface V4 : icônes, dates, en-têtes, cartes
+- 1608 · interface V6 Premium
+- 1638 · sauvegarde de la carrière de scout (FS_SAVE est défini avec le rôle DS)
+- 1681 · candidats d'une demande
+- 1721 · navigation
+- 1808 · morceaux communs
+- 1959 · les écrans
+- 2735 · Bureau : joueurs suivis, carrière, offres
+- 2809 · 15/12 : l'onglet Club : classement, objectif, dernier match (tes recrues en avant), tes recrues, équipe type,…
+- 2875 · Réseau : un carnet de contacts
+- 3104 · plusieurs saisons : ce que deviennent les joueurs
+- 3199 · le monde du scout : la vraie division de ton club
+- 3250 · 15/12 : ton club (onglet Club)
 
-Fonctions (nom:ligne) : rnd:4 · gauss:5 · pick:6 · shuffle:7 · clamp:8 · esc:10 · w:34 · chanceVu:35 · niveau:36 · fenetre:101 · fixerFenetres:104 · HIV:109 · sem:113 · periode:114 · H:116 · quand:117 · mv:118 · declin:121 · verite:122 · tranche:123 · feeder:131 · valeur:132 · genJoueur:136 · titreP:182 · cleDe:188 · eclairs:189 · hs:201 · calendrier:204 · coupeDe:220 · matchDe:226 · quotaS:265 · estEtr:270 · quotaPlein:271 · quotaLigne:272 · jokerOuvert:274 · suivrePerso:277 · moisK:295 · actFaites:296 · actRest:297 · phaseSaison:298 · prochainMercatoJ:299 · debutMoisSuivant:301 · sauterMois:302 · lgDuClub:308 · matchClub:309 · joueursAdv:311 · liguesZone:317 · joueursRep:318 · ouvertureGardes:324 · estPerso:334 · persoDe:335 · mesSuivis:336 · retirerPerso:337 · genDemandes:338 · budgetSaison:356 · envDe:360 · envJ:371 · creerDossier:372 · ouvrirDossier:400 · etatNeuf:406 · focus:419 · genPiste:425 · aPriori:471 · tierOf:472 · remplir:538 · htier:539 · moralFx:543 · fourchette:544 · fourchetteHors:555 · ETV:566 · etH:567 · etA:568 · etT:569 · certi:570 · coul:571 · niveauFourchette:572 · statutTrait:580 · titrePers:657 · agentDe:671 · aParle:674 · pickV:706 · enjeuQ:723 · hashI:724 · visageI:725 · interDe:732 · roleI:758 · photoI:759 · avaI:760 · connaissent:762 · signalReseau:766 · connusDe:769 · appeler:771 · garderContact:780 · profilDe:810 · questionsDossier:821 · ouverts:837 · evenementsDu:838 · semaineHtml:848 · finJour:859 · forceClub:863 · tierCtx:865 · probasMatch:867 · preparerMatch:877 · sequencesPiste:948 · nmL:965 · sigDe:969 · pictoDe:971 · pastille:981 · picto:995 · noterTrait:996 · jt:1004 · wob:1005 · seg:1012 · curve:1013 · circ:1014 · el:1015 · encre:1016 · croix:1031 · fleche:1032 · angle:1033 · terrain:1036 · cage:1059 · annot:1066 · couleurPitch:1067 · couleurTier:1068 · dessiner:1074 · tirSurCage:1225 · famille:1238 · opa:1247 · bande:1248 · ligne:1253 · carteFamilles:1258 · brancherFamilles:1272 · caractere:1281 · repere:1290 · recoAttendue:1292 · conf:1296 · envoyerRapport:1297 · signature:1305 · credDe:1326 · finirSignature:1327 · argumentsNego:1348 · negoDS:1366 · jouerArg:1371 · planB:1385 · sixMois:1401 · newsDue:1413 · nouvelle:1415 · ligneNouvelle:1437 · momentsDe:1442 · jugement:1443 · valPalier:1477 · transmettre:1478 · deuxiemeAvis:1493 · envoyerFin:1500 · avis2Bulle:1509 · msgDS:1515 · rapportAuto:1526 · icon:1553 · dateDe:1557 · jourLong:1558 · jourCourt:1559 · zoneTxt:1560 · eur:1562 · titre:1563 · barsNiv:1565 · jPlus:1566 · dl:1567 · prochainMatchDe:1568 · virg:1577 · ini:1578 · lignesHtml:1579 · cap:1580 · jm:1581 · tagJ:1582 · H1:1583 · SH:1584 · tile:1585 · on:1586 · pctN:1587 · plur:1588 · posteNom:1589 · roleD:1591 · specScout:1602 · sauverScout:1609 · confirmerRecommencerScout:1620 · reprendreScout:1626 · lire:1644 · avec:1645 · nfDe:1646 · nObs:1647 · vuJouer:1648 · vuEnVrai:1649 · statutDe:1650 · peutActiver:1651 · activer:1652 · ecarter:1657 · courses:1664 · courseUrg:1674 · courseTag:1675 · confirmer:1676 · barre:1684 · foot:1701 · ecran:1708 · aller:1716 · retour:1717 · refaire:1718 · suite:1722 · sauter:1744 · debug:1756 · besoin:1771 · reperes:1773 · memePosteOuvert:1783 · prixTag:1784 · statsDe:1787 · nivMoi:1788 · lignesStats:1789 · allerRapport:1791 · cloturer:1799 · ligneCand:1808 · cartePiste:1818 · brancherPistes:1830 · joursHtml:1836 · adversaireDu:1845 · slotsXI:1856 · joueursDuJour:1863 · sigNote:1873 · ligneNote:1874 · ligneMk:1876 · marquables:1877 · drapeau:1879 · paysDe:1880 · abrClub:1881 · marqueur:1882 · bouger:1895 · resumeMatch:1903 · accueil:1921 · arrivees:1927 · coupes:1946 · bureau:1951 · aujourdhui:1973 · actions:2016 · contacts:2056 · demandes:2064 · mesSuivis:2079 · demande:2086 · comparer:2100 · vivier:2123 · rendus:2136 · pistes:2143 · fiche:2158 · avantMatch:2221 · match:2230 · visite:2323 · entretien:2367 · rapport:2468 · nego:2534 · decision:2548 · nouvelles:2563 · six:2572 · finSaison:2580 · verite:2600 · bilan:2618 · accelere:2641 · reperer:2656 · ouverture:2668 · revue:2673 · suivis:2687 · archive:2702 · carriere:2717 · memoire:2724 · club:2760 · matchsSaison:2781 · tempsForts:2787 · debuts:2792 · effectif:2805 · reseau:2811 · contactJ:2826 · contactG:2837 · demJoueurs:2852 · appel:2861 · tuyau:2888 · info:2900 · ficheLegere:2904 · ouvrirDemande:2914 · allerStade:2918 · suivisListe:2923 · reseauDonnees:2935 · decisionDe:2953 · proches:2954 · tuyauxScout:2966 · donnerTuyau:2985 · rumeursScout:3008 · indicesHtml:3018 · carnet:3023 · niveauApres:3039 · coteApres:3045 · ieme:3046 · ouEst:3047 · majEffectif:3056 · revueCalc:3062 · recrueSaison:3103 · nouvelleSaison:3113 · clubScout:3135 · FM:3136 · mondeAvance:3137 · rangClub:3138 · ficheClassement:3139 · mondeFinScout:3157 · blocMondeScout:3163 · appliquerMonde:3173 · niveauXI:3189 · forceScout:3190 · forcerClub:3191 · placeAttendue:3197 · objectifSaison:3202 · objTexte:3206 · mesRecrues:3208 · nivRecrue:3218 · arriveeRecrue:3220 · resSaison:3227 · semRes:3228 · semF:3229 · joueDans:3233 · noteEquipe:3248 · noteEquipeSaison:3249 · matchCarte:3251 · tempsForts:3256 · debutsDus:3265 · saisonRecrue:3278 · departsRecrues:3284 · clubNeuf:3307 · departTxt:3308 · resumeAccelere:3310 · remplirD:3328 · commencer:3329 · pc:3348 · classement:3350 · repRole:3356 · reponse:3362 · scene:3527
+Fonctions (nom:ligne) : rnd:5 · gauss:6 · pick:7 · shuffle:8 · clamp:9 · esc:11 · w:35 · chanceVu:36 · niveau:37 · fenetre:102 · fixerFenetres:105 · HIV:110 · sem:114 · periode:115 · H:117 · quand:118 · mv:119 · declin:122 · verite:123 · tranche:124 · feeder:132 · valeur:133 · genJoueur:137 · titreP:183 · cleDe:189 · eclairs:190 · hs:202 · calendrier:205 · coupeDe:221 · matchDe:227 · quotaS:266 · estEtr:271 · quotaPlein:272 · quotaLigne:273 · jokerOuvert:275 · suivrePerso:278 · moisK:296 · actFaites:297 · actRest:298 · phaseSaison:299 · prochainMercatoJ:300 · debutMoisSuivant:302 · sauterMois:303 · lgDuClub:309 · matchClub:310 · joueursAdv:312 · liguesZone:318 · joueursRep:319 · ouvertureGardes:325 · estPerso:335 · persoDe:336 · mesSuivis:337 · retirerPerso:338 · genDemandes:339 · budgetSaison:357 · resteClub:362 · envDe:367 · envJ:377 · creerDossier:378 · ouvrirDossier:406 · etatNeuf:412 · focus:425 · genPiste:431 · aPriori:477 · tierOf:478 · remplir:544 · htier:545 · moralFx:549 · fourchette:550 · fourchetteHors:561 · ETV:572 · etH:573 · etA:574 · etT:575 · certi:576 · coul:577 · niveauFourchette:578 · statutTrait:586 · titrePers:663 · agentDe:677 · aParle:680 · pickV:712 · enjeuQ:729 · hashI:730 · visageI:731 · interDe:738 · roleI:764 · photoI:765 · avaI:766 · connaissent:768 · signalReseau:772 · connusDe:775 · appeler:777 · garderContact:786 · profilDe:816 · questionsDossier:827 · ouverts:843 · evenementsDu:844 · semaineHtml:854 · finJour:865 · forceClub:869 · tierCtx:871 · probasMatch:873 · preparerMatch:883 · sequencesPiste:954 · nmL:971 · sigDe:975 · pictoDe:977 · pastille:987 · picto:1001 · noterTrait:1002 · jt:1010 · wob:1011 · seg:1018 · curve:1019 · circ:1020 · el:1021 · encre:1022 · croix:1037 · fleche:1038 · angle:1039 · terrain:1042 · cage:1065 · annot:1072 · couleurPitch:1073 · couleurTier:1074 · dessiner:1080 · tirSurCage:1231 · famille:1244 · opa:1253 · bande:1254 · ligne:1259 · carteFamilles:1264 · brancherFamilles:1278 · caractere:1287 · repere:1296 · recoAttendue:1298 · conf:1304 · envoyerRapport:1305 · signature:1313 · credDe:1340 · finirSignature:1341 · argumentsNego:1362 · negoDS:1380 · jouerArg:1385 · planB:1399 · sixMois:1426 · newsDue:1438 · nouvelle:1440 · ligneNouvelle:1462 · momentsDe:1467 · jugement:1468 · valPalier:1507 · transmettre:1508 · deuxiemeAvis:1525 · envoyerFin:1535 · avis2Bulle:1544 · msgDS:1551 · rapportAuto:1564 · icon:1591 · dateDe:1595 · jourLong:1596 · jourCourt:1597 · zoneTxt:1598 · eur:1600 · titre:1601 · barsNiv:1603 · jPlus:1604 · dl:1605 · prochainMatchDe:1606 · virg:1615 · ini:1616 · lignesHtml:1617 · cap:1618 · jm:1619 · tagJ:1620 · H1:1621 · SH:1622 · tile:1623 · on:1624 · pctN:1625 · plur:1626 · posteNom:1627 · roleD:1629 · specScout:1640 · sauverScout:1647 · confirmerRecommencerScout:1658 · reprendreScout:1664 · lire:1682 · avec:1683 · nfDe:1684 · nObs:1685 · vuJouer:1686 · vuEnVrai:1687 · statutDe:1688 · peutActiver:1689 · activer:1690 · ecarter:1695 · courses:1702 · courseUrg:1712 · courseTag:1713 · confirmer:1714 · barre:1722 · foot:1739 · ecran:1746 · aller:1754 · retour:1755 · refaire:1756 · suite:1760 · sauter:1782 · debug:1794 · besoin:1809 · reperes:1811 · memePosteOuvert:1821 · prixTag:1822 · statsDe:1825 · nivMoi:1826 · lignesStats:1827 · allerRapport:1829 · cloturer:1838 · ligneCand:1847 · cartePiste:1858 · brancherPistes:1870 · joursHtml:1876 · adversaireDu:1885 · slotsXI:1896 · joueursDuJour:1903 · sigNote:1913 · ligneNote:1914 · ligneMk:1916 · marquables:1917 · drapeau:1919 · paysDe:1920 · abrClub:1921 · marqueur:1922 · bouger:1935 · resumeMatch:1943 · accueil:1961 · arrivees:1967 · coupes:1986 · bureau:1991 · aujourdhui:2013 · actions:2056 · contacts:2098 · demandes:2106 · mesSuivis:2121 · demande:2128 · comparer:2145 · vivier:2168 · rendus:2181 · pistes:2188 · fiche:2203 · avantMatch:2266 · match:2275 · visite:2368 · entretien:2412 · rapport:2513 · nego:2580 · decision:2594 · nouvelles:2609 · six:2618 · finSaison:2629 · verite:2649 · bilan:2667 · accelere:2690 · reperer:2705 · ouverture:2717 · revue:2722 · suivis:2736 · archive:2751 · carriere:2766 · memoire:2773 · club:2810 · recrue:2832 · matchsSaison:2847 · tempsForts:2853 · debuts:2858 · effectif:2871 · reseau:2877 · contactJ:2892 · contactG:2903 · demJoueurs:2918 · appel:2927 · tuyau:2954 · info:2966 · ficheLegere:2970 · ouvrirDemande:2980 · allerStade:2984 · suivisListe:2989 · reseauDonnees:3001 · decisionDe:3019 · proches:3020 · tuyauxScout:3032 · donnerTuyau:3051 · rumeursScout:3074 · indicesHtml:3084 · carnet:3089 · niveauApres:3105 · coteApres:3111 · ieme:3112 · ouEst:3113 · majEffectif:3122 · revueCalc:3128 · recrueSaison:3169 · nouvelleSaison:3179 · clubScout:3201 · FM:3202 · mondeAvance:3203 · rangClub:3204 · ficheClassement:3205 · mondeFinScout:3223 · blocMondeScout:3229 · appliquerMonde:3239 · niveauXI:3255 · forceScout:3256 · forcerClub:3257 · placeAttendue:3263 · objectifSaison:3268 · objTexte:3272 · mesRecrues:3274 · recrueDe:3286 · nivRecrue:3295 · arriveeRecrue:3297 · resSaison:3304 · semRes:3305 · semF:3306 · joueDans:3310 · noteEquipe:3325 · noteEquipeSaison:3326 · matchCarte:3328 · tempsForts:3333 · debutsDus:3342 · saisonRecrue:3355 · departsRecrues:3361 · clubNeuf:3384 · departTxt:3385 · resumeAccelere:3387 · remplirD:3405 · commencer:3406 · pc:3425 · classement:3427 · repRole:3433 · reponse:3439 · scene:3604
 
-## js/ds.js (3041 lignes)
+## js/ds.js (3045 lignes)
 
 Tout le rôle de directeur sportif, dans UN bloc { } : ses const/let ne sortent pas du fichier.
 
 Sections :
 - 2 · hasard
-- 14 · règles (fiche V1)
-- 24 · postes
-- 41 · le monde : nationalités, championnats, clubs (joueurs inventés, clubs réels)
-- 108 · le jeu : l'entraîneur apporte un système, des principes et un profil voulu à chaque poste
-- 142 · les clubs vus du bureau du DS
-- 150 · le président : un profil caché
-- 157 · les scouts : des notes cachées, comme un joueur
-- 175 · le calendrier : 8 semaines d'été, 4 mois, 4 semaines d'hiver, 3 mois, bilan
-- 200 · joueurs
-- 338 · le monde (monde.js) : les autres championnats jouent en même temps que nous
-- 347 · calendrier aller-retour
-- 358 · scouts
-- 379 · entraîneurs
-- 416 · l'équipe : composition, force, pourquoi
-- 438 · 14/12 : calendrier par pays (monde.js) : coupes jouées dans le monde (tirages, tableaux, phase de ligue), quo…
-- 541 · recrutement : rapports des scouts
-- 630 · transferts
-- 721 · le temps qui passe
-- 814 · les jauges
-- 879 · affichage : des paliers en mots, pas de note sur 100 (les notes restent cachées)
-- 1023 · 1. accueil
-- 1033 · 2. prise de fonction
-- 1051 · les objectifs de la saison
-- 1242 · 3. le bureau : quatre onglets
-- 1500 · fiches
-- 1638 · Réseau du DS : le même carnet que le scout (contacts, Relation/Fiabilité, appels, « X le connaît »)
-- 1985 · le monde : les autres championnats, le palmarès, les transferts ailleurs
-- 2041 · le temps qui avance
-- 2044 · sauvegarde de la partie
-- 2352 · 14/12 : hors mercato, comme le recruteur (même code commun FS_COM)
-- 2508 · événements : les décisions qui pèsent
-- 2821 · les extraits vidéo envoyés par les scouts
-- 2866 · le bilan de fin de saison
-- 2928 · la saison suivante : le même club, un an plus tard
+- 15 · règles (fiche V1)
+- 25 · postes
+- 42 · le monde : nationalités, championnats, clubs (joueurs inventés, clubs réels)
+- 109 · le jeu : l'entraîneur apporte un système, des principes et un profil voulu à chaque poste
+- 143 · les clubs vus du bureau du DS
+- 151 · le président : un profil caché
+- 158 · les scouts : des notes cachées, comme un joueur
+- 176 · le calendrier : 8 semaines d'été, 4 mois, 4 semaines d'hiver, 3 mois, bilan
+- 201 · joueurs
+- 339 · le monde (monde.js) : les autres championnats jouent en même temps que nous
+- 348 · calendrier aller-retour
+- 359 · scouts
+- 380 · entraîneurs
+- 417 · l'équipe : composition, force, pourquoi
+- 439 · 14/12 : calendrier par pays (monde.js) : coupes jouées dans le monde (tirages, tableaux, phase de ligue), quo…
+- 542 · recrutement : rapports des scouts
+- 631 · transferts
+- 722 · le temps qui passe
+- 815 · les jauges
+- 880 · affichage : des paliers en mots, pas de note sur 100 (les notes restent cachées)
+- 1024 · 1. accueil
+- 1034 · 2. prise de fonction
+- 1052 · les objectifs de la saison
+- 1243 · 3. le bureau : quatre onglets
+- 1501 · fiches
+- 1639 · Réseau du DS : le même carnet que le scout (contacts, Relation/Fiabilité, appels, « X le connaît »)
+- 1986 · le monde : les autres championnats, le palmarès, les transferts ailleurs
+- 2042 · le temps qui avance
+- 2045 · sauvegarde de la partie
+- 2356 · 14/12 : hors mercato, comme le recruteur (même code commun FS_COM)
+- 2512 · événements : les décisions qui pèsent
+- 2825 · les extraits vidéo envoyés par les scouts
+- 2870 · le bilan de fin de saison
+- 2932 · la saison suivante : le même club, un an plus tard
 
-Fonctions (nom:ligne) : rnd:4 · gauss:5 · pick:6 · shuffle:7 · clamp:8 · esc:10 · w:34 · chanceVu:35 · niveau:36 · eur:91 · virg:92 · zoneTxt:93 · mv:95 · pct:96 · avg:97 · ini:98 · avaJ:99 · nomc:100 · LIGNE:106 · fitRole:127 · roleVoulu:129 · fitJ:130 · fitCls:131 · fitTxt:132 · qualites:134 · phyFort:165 · construireSteps:181 · calDS:194 · fermeDS:196 · jourDS:198 · genJ:202 · extrasJ:216 · signatureJ:225 · ambTxt:239 · tierDS:240 · observer:245 · obsDe:264 · remontees:268 · trSur:273 · blocVu:274 · valeur:283 · salBrut:286 · setNiv:287 · vu:288 · nouvellePartie:290 · clubDS:337 · syncLigues:340 · nEq:341 · jDe:343 · calendrier:348 · genScouts:360 · precVue:372 · genCoach:382 · genCoachs:397 · LGN:405 · planHtml:407 · enPlace:414 · dispo:417 · composer:418 · horsUE:440 · quotaInfo:441 · jouerCoupesDS:443 · coupesHtml:462 · ficheCoupe:463 · facteurs:469 · lamBut:481 · poisson:482 · jouerJournee:483 · notesDuMatch:504 · dernierMatchDS:510 · tirage:516 · statsMatch:517 · classement:523 · rang:524 · pourquoi:526 · rechType:544 · demTxt:545 · rechTete:547 · titulaireA:548 · genCandidat:549 · estimer:562 · horizonDe:581 · sonder:587 · agDe:593 · horizonA:594 · candidatDans:597 · genListe:602 · statsData:619 · rapportDe:620 · prochainMercato:633 · engageOffres:634 · deficitMax:636 · dispoT:637 · alerteDeficit:640 · prixCls:649 · prixBadge:650 · prixMot:651 · salF:653 · coutApres:654 · proba:655 · envieJ:662 · contreOffre:663 · mvt:671 · signer:672 · contratSigne:686 · vendre:693 · genOffres:706 · log:722 · tickMois:723 · verdictRecrue:759 · moisDepuis:770 · semDepuis:772 · niveauConnu:774 · niveauH:782 · integIdx:785 · integTxt:786 · bougerInteg:787 · noterBiais:803 · biaisVus:812 · climVal:824 · climIdx:825 · climCol:826 · photoClimat:827 · climatHtml:828 · budSal:834 · apresSal:836 · apresSalTxt:840 · barre:841 · budgetsHtml:842 · staffSal:858 · salJoueurs:859 · ratio:860 · projet:865 · mulPres:876 · bougerPres:877 · pIdx:880 · ETV:883 · starsH:884 · pal:885 · palR:886 · palC:887 · marge:888 · estTxt:889 · tForme:899 · irrJ:900 · ecartTxt:902 · ecartC:903 · placeTxt:904 · on:916 · teinterHaut:918 · premiersOnglets:920 · cadre:921 · lierDans:949 · modal:955 · fermer:965 · lienJ:966 · lienC:967 · lienS:968 · connus:970 · trouverJ:971 · ouvrirJ:972 · lier:978 · ligneP:986 · blocPoste:997 · jauge:1007 · etoiles:1008 · ligneJ:1009 · tagsJ:1010 · accueil:1024 · president:1034 · posteFaible:1052 · ord:1056 · objTxt:1057 · pronostic:1059 · etatDesLieux:1068 · posteFaible:1090 · prioPres:1099 · poolObjectifs:1100 · jeunesPro:1111 · etatObj:1120 · objIcone:1121 · poidsTag:1122 · objectifs:1123 · phCoach:1165 · bilanCoach:1167 · choixCoach:1178 · coutsProjet:1200 · budgetEcran:1203 · libSuite:1246 · hub:1250 · hub0:1270 · brancher:1285 · finsContrat:1305 · avisCoach:1306 · demandeProlo:1312 · ficheContrats:1313 · ctxPoste:1333 · aFaire:1339 · ongletClub:1357 · ficheBureau:1375 · ongletEffectif:1391 · onglets:1405 · nNeufs:1407 · carteDemande:1408 · courteListe:1418 · ongletRapports:1422 · ongletRecrut:1437 · listeCoach:1451 · carteRapport:1465 · mercatoHtml:1471 · plurDS:1483 · ongletSaison:1484 · ficheJ:1501 · ficheScout:1545 · prixRech:1566 · prixMin:1567 · fourchTxt:1568 · fourch:1574 · nouvelleRecherche:1575 · repartir:1608 · rangVisite:1617 · quandRapport:1628 · hashC:1635 · nomAgent:1637 · nomPers:1640 · clubDe:1641 · phContact:1642 · normC:1646 · ajouterContact:1653 · chargerReseau:1654 · scoutC:1673 · contactsDS:1674 · enJeu:1676 · connaitDS:1683 · connusPar:1684 · appele:1685 · signalDS:1686 · connBtn:1688 · rumeur:1689 · tuyau:1692 · appelTuyauDS:1702 · ongletReseau:1719 · ficheContact:1732 · appelDS:1749 · demJoueursDS:1775 · ficheListe:1804 · ficheRapport:1839 · ficheCible:1914 · ficheCoach:1931 · ficheOffre:1951 · blocVraiNiveau:1969 · voirVerdict:1975 · nomMonde:1987 · ligneTransfert:1988 · ficheMonde:1989 · mondeFinSaison:2010 · blocMondeBilan:2018 · voirPourquoi:2032 · FS_SAVE:2049 · packG:2311 · unpackG:2316 · sauver:2324 · lireSauvegarde:2330 · effacerSauvegarde:2331 · reprendre:2332 · confirmerRecommencer:2337 · suite:2344 · gardesDS:2355 · estGardeDS:2356 · garderDS:2357 · joueursRepDS:2363 · repererDS:2372 · ouvertureDS:2384 · avancer:2398 · majJauges:2473 · resumeSemaine:2484 · resumeMois:2495 · decorEv:2512 · ev:2521 · lierH:2524 · ctxEvent:2530 · ecranEvent:2537 · carteEv:2558 · ficheProspect:2559 · P:2577 · evenementsDebut:2578 · evenements:2585 · evVenteCoach:2642 · evDecroche:2655 · evDiscours:2674 · evTournoi:2692 · evMiSaison:2705 · evCrise:2714 · renvoyer:2724 · evPromis:2735 · evBlessure:2744 · evJeune:2756 · evProlong:2767 · evPresse:2776 · evSupporters:2785 · evReval:2793 · evPrep:2802 · evStar:2810 · voirMontage:2824 · bilan:2867 · anneeDS:2929 · anFin:2930 · forceEffectif:2932 · jeuneCentre:2934 · saisonSuivante:2939 · signerAccordsEte:3010 · interSaisonHtml:3020
+Fonctions (nom:ligne) : rnd:5 · gauss:6 · pick:7 · shuffle:8 · clamp:9 · esc:11 · w:35 · chanceVu:36 · niveau:37 · eur:92 · virg:93 · zoneTxt:94 · mv:96 · pct:97 · avg:98 · ini:99 · avaJ:100 · nomc:101 · LIGNE:107 · fitRole:128 · roleVoulu:130 · fitJ:131 · fitCls:132 · fitTxt:133 · qualites:135 · phyFort:166 · construireSteps:182 · calDS:195 · fermeDS:197 · jourDS:199 · genJ:203 · extrasJ:217 · signatureJ:226 · ambTxt:240 · tierDS:241 · observer:246 · obsDe:265 · remontees:269 · trSur:274 · blocVu:275 · valeur:284 · salBrut:287 · setNiv:288 · vu:289 · nouvellePartie:291 · clubDS:338 · syncLigues:341 · nEq:342 · jDe:344 · calendrier:349 · genScouts:361 · precVue:373 · genCoach:383 · genCoachs:398 · LGN:406 · planHtml:408 · enPlace:415 · dispo:418 · composer:419 · horsUE:441 · quotaInfo:442 · jouerCoupesDS:444 · coupesHtml:463 · ficheCoupe:464 · facteurs:470 · lamBut:482 · poisson:483 · jouerJournee:484 · notesDuMatch:505 · dernierMatchDS:511 · tirage:517 · statsMatch:518 · classement:524 · rang:525 · pourquoi:527 · rechType:545 · demTxt:546 · rechTete:548 · titulaireA:549 · genCandidat:550 · estimer:563 · horizonDe:582 · sonder:588 · agDe:594 · horizonA:595 · candidatDans:598 · genListe:603 · statsData:620 · rapportDe:621 · prochainMercato:634 · engageOffres:635 · deficitMax:637 · dispoT:638 · alerteDeficit:641 · prixCls:650 · prixBadge:651 · prixMot:652 · salF:654 · coutApres:655 · proba:656 · envieJ:663 · contreOffre:664 · mvt:672 · signer:673 · contratSigne:687 · vendre:694 · genOffres:707 · log:723 · tickMois:724 · verdictRecrue:760 · moisDepuis:771 · semDepuis:773 · niveauConnu:775 · niveauH:783 · integIdx:786 · integTxt:787 · bougerInteg:788 · noterBiais:804 · biaisVus:813 · climVal:825 · climIdx:826 · climCol:827 · photoClimat:828 · climatHtml:829 · budSal:835 · apresSal:837 · apresSalTxt:841 · barre:842 · budgetsHtml:843 · staffSal:859 · salJoueurs:860 · ratio:861 · projet:866 · mulPres:877 · bougerPres:878 · pIdx:881 · ETV:884 · starsH:885 · pal:886 · palR:887 · palC:888 · marge:889 · estTxt:890 · tForme:900 · irrJ:901 · ecartTxt:903 · ecartC:904 · placeTxt:905 · on:917 · teinterHaut:919 · premiersOnglets:921 · cadre:922 · lierDans:950 · modal:956 · fermer:966 · lienJ:967 · lienC:968 · lienS:969 · connus:971 · trouverJ:972 · ouvrirJ:973 · lier:979 · ligneP:987 · blocPoste:998 · jauge:1008 · etoiles:1009 · ligneJ:1010 · tagsJ:1011 · accueil:1025 · president:1035 · posteFaible:1053 · ord:1057 · objTxt:1058 · pronostic:1060 · etatDesLieux:1069 · posteFaible:1091 · prioPres:1100 · poolObjectifs:1101 · jeunesPro:1112 · etatObj:1121 · objIcone:1122 · poidsTag:1123 · objectifs:1124 · phCoach:1166 · bilanCoach:1168 · choixCoach:1179 · coutsProjet:1201 · budgetEcran:1204 · libSuite:1247 · hub:1251 · hub0:1271 · brancher:1286 · finsContrat:1306 · avisCoach:1307 · demandeProlo:1313 · ficheContrats:1314 · ctxPoste:1334 · aFaire:1340 · ongletClub:1358 · ficheBureau:1376 · ongletEffectif:1392 · onglets:1406 · nNeufs:1408 · carteDemande:1409 · courteListe:1419 · ongletRapports:1423 · ongletRecrut:1438 · listeCoach:1452 · carteRapport:1466 · mercatoHtml:1472 · plurDS:1484 · ongletSaison:1485 · ficheJ:1502 · ficheScout:1546 · prixRech:1567 · prixMin:1568 · fourchTxt:1569 · fourch:1575 · nouvelleRecherche:1576 · repartir:1609 · rangVisite:1618 · quandRapport:1629 · hashC:1636 · nomAgent:1638 · nomPers:1641 · clubDe:1642 · phContact:1643 · normC:1647 · ajouterContact:1654 · chargerReseau:1655 · scoutC:1674 · contactsDS:1675 · enJeu:1677 · connaitDS:1684 · connusPar:1685 · appele:1686 · signalDS:1687 · connBtn:1689 · rumeur:1690 · tuyau:1693 · appelTuyauDS:1703 · ongletReseau:1720 · ficheContact:1733 · appelDS:1750 · demJoueursDS:1776 · ficheListe:1805 · ficheRapport:1840 · ficheCible:1915 · ficheCoach:1932 · ficheOffre:1952 · blocVraiNiveau:1970 · voirVerdict:1976 · nomMonde:1988 · ligneTransfert:1989 · ficheMonde:1990 · mondeFinSaison:2011 · blocMondeBilan:2019 · voirPourquoi:2033 · FS_SAVE:2050 · packG:2312 · unpackG:2317 · sauver:2328 · lireSauvegarde:2334 · effacerSauvegarde:2335 · reprendre:2336 · confirmerRecommencer:2341 · suite:2348 · gardesDS:2359 · estGardeDS:2360 · garderDS:2361 · joueursRepDS:2367 · repererDS:2376 · ouvertureDS:2388 · avancer:2402 · majJauges:2477 · resumeSemaine:2488 · resumeMois:2499 · decorEv:2516 · ev:2525 · lierH:2528 · ctxEvent:2534 · ecranEvent:2541 · carteEv:2562 · ficheProspect:2563 · P:2581 · evenementsDebut:2582 · evenements:2589 · evVenteCoach:2646 · evDecroche:2659 · evDiscours:2678 · evTournoi:2696 · evMiSaison:2709 · evCrise:2718 · renvoyer:2728 · evPromis:2739 · evBlessure:2748 · evJeune:2760 · evProlong:2771 · evPresse:2780 · evSupporters:2789 · evReval:2797 · evPrep:2806 · evStar:2814 · voirMontage:2828 · bilan:2871 · anneeDS:2933 · anFin:2934 · forceEffectif:2936 · jeuneCentre:2938 · saisonSuivante:2943 · signerAccordsEte:3014 · interSaisonHtml:3024
 
 ## js/carriere.js (323 lignes)
 

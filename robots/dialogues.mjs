@@ -74,6 +74,32 @@ for (const [role, Q] of Object.entries(QROLE)) {
     if (!R.some(a => lx.test(a))) fautes.push(`${role}.${i} « ${textes[i]} » : aucune des trois réponses ne parle de son sujet (${sujet})`);
   });
 }
+// 17/12 : le joueur, son entraîneur, l'agent (et les parents) : chaque question générale dont la réponse vient de REP2 a SON lexique ;
+// chaque réponse possible (les 3 niveaux × 2 variantes) doit le contenir (ex. « Ta famille te soutient ? » → parler de la famille, pas de l'argent)
+const REP2 = lit(/^const REP2 = (\{[\s\S]*?\n\});/m, 'REP2');
+const PK = { joueur: 'k', parents: 'p', coach: 'c', agent: 'c' };
+const QLEXP = {
+  'joueur.amb': /ici|bouger|ligue|division|monter|champions|objectifs|nationale|ans/i, 'joueur.ser': /entraînement|séance|bosse|courses|frappes|carnet|demande|réveille/i,
+  'joueur.hum': /au-dessus|apprendre|rien fait|assez|appris|regarde|bosser|bon/i, 'joueur.ent': /famille|père|mère|parents/i,
+  'joueur.dis': /arbitre|énerve|carton|poussé|frappe|relève/i, 'joueur.ada': /pays|manque|habitue|amis|chez moi|adapte|langue|vestiaire/i,
+  'parents.ser': /lit|console|séance|sérieux|entraînement|courir|filmer|garçon/i, 'parents.ent': /agent|argent|papiers|études|négocie/i,
+  'parents.dis': /sang|battu|râle|respecte|cartons|mot|gentil|lettre/i, 'parents.hum': /contrat|changé|lui|tête|fier|écoute|salaire|rien n'est fait/i,
+  'parents.ada': /ville|grand-mère|amis|adapté|seul|rejoindre|mieux/i,
+  'coach.ser': /entraîne|travail|pluie|bobo|correct|arrivé|exercices|fait/i, 'coach.dis': /retards|clash|rouges|cartons|arbitre|irréprochable|problème/i,
+  'coach.hum': /signé|pro|haut|anciens|ego|tête|humble|écoute|sacs|coéquipiers/i, 'coach.amb': /carrière|faim|monter|ambitieux|ligue|étranger|content/i,
+  'agent.amb': /carrière|faim|monter|ambitieux|ligue|étranger|content/i
+};
+let np = 0;
+for (const b of Object.keys(PK)) {
+  const m = src.match(new RegExp(`^  ${b}: \\{[^\\n]*\\n    q: (\\[.*\\]) \\},?$`, 'm')); if (!m) { fautes.push(`questions de « ${b} » introuvables dans PERS`); continue; }
+  for (const [, cle, sujet] of vm.runInNewContext(m[1])) {
+    if (!REP2[sujet]) continue;
+    const lx = QLEXP[`${b}.${sujet}`], q = FR[cle];
+    if (!lx) { fautes.push(`${b} « ${q} » : pas de lexique dans QLEXP (robots/dialogues.mjs)`); continue; }
+    for (const niv of REP2[sujet]) for (const a of [].concat(FR[niv[PK[b]]] || [])) { np++; if (!lx.test(a)) fautes.push(`${b} « ${q} » → réponse hors de la question : « ${a} »`); }
+  }
+}
+console.log(`${np} réponses du joueur, de l'entraîneur, de l'agent et des parents vérifiées.`);
 let ne = 0;
 for (const [e, E] of Object.entries(ENJEUX)) {
   if (!FR[`ent.enjeu.${e}.nom`]) fautes.push(`enjeu ${e} : pas de nom (ent.enjeu.${e}.nom)`);
