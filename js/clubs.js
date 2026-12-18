@@ -56,8 +56,87 @@
     };
     draw();
   }
-  // écusson maison d'un club (ses couleurs, ses initiales) : jamais de vrai logo
-  const ecusson = (nom, h = 30) => { const k = couleurs(String(nom)) || ['#4A5A5C', '#25302F'], ct = clair(k[0]) ? '#132126' : '#fff'; return `<span class="crest" style="--c1:${k[0]};--c2:${k[1]};--ct:${ct};height:${h}px;width:${Math.round(h * 0.9)}px;font-size:${Math.round(h / 3.2)}px" aria-hidden="true">${esc(String(nom).replace(/[^A-Za-zÀ-ÿ ]/g, '').split(' ').filter(w => w.length > 2 && !/^(FC|SC|US|AS|AC|Club|Stade|Racing)$/i.test(w))[0] || String(nom)).slice(0, 3).toUpperCase()}</span>`; };
+  // écusson maison d'un club, dessiné en SVG : ses vraies couleurs (gris neutre si inconnues), une forme et un motif tirés de son nom,
+  // un symbole tiré de son surnom/histoire (poisson, ancre, couronne, tour…), ses initiales. Jamais de vrai logo.
+  const EC_FORMES = {
+    ecu: 'M20,18 H180 V110 C180,168 142,204 100,226 C58,204 20,168 20,110 Z',
+    rond: 'M100,22 A98,98 0 1 1 99.9,22 Z',
+    ogive: 'M20,62 Q100,-4 180,62 V128 C180,178 142,208 100,228 C58,208 20,178 20,128 Z',
+    tour: 'M20,16 H52 V34 H84 V16 H116 V34 H148 V16 H180 V150 Q180,224 100,226 Q20,224 20,150 Z',
+    hexa: 'M100,12 L184,58 V168 L100,228 L16,168 V58 Z',
+    cartouche: 'M24,22 Q100,8 176,22 V158 Q176,224 100,226 Q24,224 24,158 Z',
+  };
+  const EC_MOTIFS = {
+    uni: () => '',
+    rayures: b => [40, 88, 136].map(x => `<rect x="${x}" y="0" width="24" height="240" fill="${b}"/>`).join(''),
+    echarpe: b => `<polygon points="-10,80 70,0 230,160 150,240" fill="${b}"/>`,
+    moities: b => `<rect x="100" y="0" width="120" height="240" fill="${b}"/>`,
+    chevron: b => `<polygon points="0,120 100,190 200,120 200,160 100,230 0,160" fill="${b}"/>`,
+    cerceaux: b => [58, 118, 178].map(y => `<rect x="0" y="${y}" width="200" height="26" fill="${b}"/>`).join(''),
+    bande: b => `<rect x="0" y="96" width="200" height="50" fill="${b}"/>`,
+    quartiers: b => `<rect x="100" y="0" width="100" height="120" fill="${b}"/><rect x="0" y="120" width="100" height="120" fill="${b}"/>`,
+  };
+  const EC_SYM = {
+    ancre: c => `<g fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"><circle cx="0" cy="-22" r="6"/><line x1="0" y1="-16" x2="0" y2="26"/><line x1="-14" y1="-6" x2="14" y2="-6"/><path d="M-24,8 Q-22,28 0,28 Q22,28 24,8"/></g><path d="M-28,10 L-20,4 L-18,14Z M28,10 L20,4 L18,14Z" fill="${c}"/>`,
+    poisson: c => `<path d="M-28,0 Q-6,-22 18,0 Q-6,22 -28,0 Z M14,0 L30,-14 L30,14 Z" fill="${c}"/><circle cx="-14" cy="-3" r="3" fill="rgba(0,0,0,.45)"/>`,
+    etoile: c => `<polygon points="0,-30 8.8,-12.1 28.5,-9.3 14.3,4.6 17.6,24.3 0,15 -17.6,24.3 -14.3,4.6 -28.5,-9.3 -8.8,-12.1" fill="${c}"/>`,
+    couronne: c => `<path d="M-28,18 L-30,-16 L-14,0 L0,-24 L14,0 L30,-16 L28,18 Z" fill="${c}"/><rect x="-28" y="20" width="56" height="7" rx="2" fill="${c}"/>`,
+    tour: c => `<path d="M-20,28 V-12 H-26 V-28 H-16 V-20 H-6 V-28 H6 V-20 H16 V-28 H26 V-12 H20 V28 Z" fill="${c}"/><path d="M-6,28 V12 Q0,4 6,12 V28 Z" fill="rgba(0,0,0,.4)"/>`,
+    fleches: c => [-24, 0, 24].map(r => `<g transform="rotate(${r} 0 26)"><line x1="0" y1="28" x2="0" y2="-18" stroke="${c}" stroke-width="5"/><polygon points="0,-30 -8,-16 8,-16" fill="${c}"/></g>`).join(''),
+    vague: c => `<g fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"><path d="M-28,-8 Q-21,-18 -14,-8 T0,-8 T14,-8 T28,-8"/><path d="M-28,10 Q-21,0 -14,10 T0,10 T14,10 T28,10"/></g>`,
+    soleil: c => `<circle r="13" fill="${c}"/>` + [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map(a => `<line x1="0" y1="-19" x2="0" y2="-29" stroke="${c}" stroke-width="5" stroke-linecap="round" transform="rotate(${a})"/>`).join(''),
+    ballon: c => `<circle r="27" fill="${c}"/><polygon points="0,-11 10.5,-3.4 6.5,8.9 -6.5,8.9 -10.5,-3.4" fill="rgba(0,0,0,.55)"/>` + [0, 72, 144, 216, 288].map(a => `<line x1="0" y1="-11" x2="0" y2="-27" stroke="rgba(0,0,0,.55)" stroke-width="3" transform="rotate(${a})"/>`).join(''),
+    lion: c => `<path d="M-22,-6 Q-26,-26 -6,-26 Q0,-34 8,-26 Q26,-26 22,-6 Q28,8 14,14 L10,28 L-10,28 L-14,14 Q-28,8 -22,-6 Z" fill="${c}"/><circle cx="-8" cy="-8" r="3" fill="rgba(0,0,0,.5)"/><circle cx="8" cy="-8" r="3" fill="rgba(0,0,0,.5)"/><path d="M-6,8 Q0,13 6,8" stroke="rgba(0,0,0,.5)" stroke-width="3" fill="none"/>`,
+    oiseau: c => `<path d="M-30,-6 Q-14,-22 0,-4 Q14,-22 30,-6 Q16,-8 6,8 L0,26 L-6,8 Q-16,-8 -30,-6 Z" fill="${c}"/>`,
+  };
+  // le symbole : d'abord le surnom et l'histoire du club, sinon un tirage stable
+  const EC_REGLES = [
+    [/merlu|thonier|sardin|requin|poisson|anguill|pescad|peixe|tibur|tubar/i, 'poisson'],
+    [/\blion|\bleeuw|löwe|\bleon[ei]|león|leão|\btigre|\btiger|\blupi?\b|\bwolf|\bloups?\b|\bours\b|\bbears?\b|taureau|\btoro|\bbulls?\b|zebr|\bdogues?\b|\bfoxes\b|\brenards?\b|\bbouc|blaireau/i, 'lion'],
+    [/aigle|\beagles?\b|\badler|\baquil|águila|águia|canari|canar(y|ies)|\bpies?\b|magpie|hibou|\bowls?\b|corbeau|faucon|falcon|condor|\bmerles?\b|\bcoqs?\b|gallo|pigeon|cigogne|mouette|seagull|urubu/i, 'oiseau'],
+    [/\bports?\b|portuaire|\bmarins?\b|maritime|matelot|navire|\bancre|pirat|harbour|hafen|docker|sailor|\bkiel\b|\bbrest|lorient|pauli|havre/i, 'ancre'],
+    [/\bmer\b|océan|\bocean|\bplages?\b|\bvagues?\b|\bsurf|lagune|rivière|fleuve|\blac\b|\bmeer\b/i, 'vague'],
+    [/sanfrecce|flèche|\barrows?\b|freccia/i, 'fleches'],
+    [/\breal\b|\broyal|\broi\b|\brey\b|\bking|könig|couronne|\bcrown|\breale\b|imperial|empereur|kaiser/i, 'couronne'],
+    [/\bfort\b|fortaleza|forteresse|château|castle|castel|\btorre\b|\btower|citadel|rempart|mineurs?\b|\bminers?\b|bastion/i, 'tour'],
+    [/soleil|\bsun\b|\bsole\b|\bsol\b|aurore|sonne\b/i, 'soleil'],
+    [/étoile|\bstars?\b|stella|estrella|estrela|\bstern\b|\bsaint|\bsan\b|\bsanta\b|\bsankt\b|\bst\./i, 'etoile'],
+  ];
+  const ecSymbole = nom => {
+    const hi = (window.FS_HISTOIRE || {})[nom] || (window.FS_HISTOIRE || {})[parent(nom)] || {};
+    const txt = `${nom} ${hi.sur || ''}`, txt2 = hi.r || '';
+    for (const [re, s] of EC_REGLES) if (re.test(txt)) return s;
+    for (const [re, s] of EC_REGLES) if (re.test(txt2)) return s;
+    return ['etoile', 'soleil', 'vague', 'ballon', 'etoile', 'oiseau', 'lion'][h(nom + '#s') % 7];
+  };
+  const EC_GEN = /^(FC|US|AS|SC|CF|AC|SSC|UD|CD|SV|VfL|VfB|AFC|KV|RC|SD|CA|CE|AD|GD|CS|RFC|SK|KSC|KAA|KRC|KVC|RSC|TSG|SM|EA|AJ)$/i;
+  const ecInitiales = nom => {
+    const mots = String(nom).replace(/[-–'’.()]/g, ' ').split(/\s+/).filter(m => m && !/^(de|la|le|du|des|of|da|do|di|del|und|the)$/i.test(m) && !/^\d+$/.test(m));
+    const sig = mots.filter(m => !EC_GEN.test(m));
+    if (!sig.length) return mots.join('').slice(0, 3).toUpperCase();
+    if (sig.length === 1) return mots.length > 1 ? mots.map(m => EC_GEN.test(m) ? m.toUpperCase() : m[0].toUpperCase()).join('').slice(0, 3) : sig[0][0].toUpperCase() + 'FC';
+    return sig.map(m => m[0]).join('').toUpperCase().slice(0, 3);
+  };
+  const ecLum = hex => { const n = parseInt(hex.slice(1), 16), f = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; return .2126 * f(n >> 16 & 255) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255); };
+  const ecInk = bg => ecLum(bg) > .45 ? '#14181f' : '#ffffff';
+  let ecN = 0;
+  const ecussonSvg = (nom, px = 60) => {
+    nom = String(nom); const [a, b] = couleurs(nom) || ['#8a9099', '#d4d7dc'];
+    const fk = Object.keys(EC_FORMES), mk = Object.keys(EC_MOTIFS), k = h(nom);
+    const forme = fk[h(nom + '#f') % fk.length], motif = mk[(k >>> 4) % mk.length], sym = ecSymbole(nom), ini = esc(ecInitiales(nom));
+    const id = 'ec' + (++ecN), F = EC_FORMES[forme], cy = forme === 'tour' ? 112 : 108;
+    const bord = Math.abs(ecLum(a) - ecLum(b)) < .08 || (ecLum(a) > .6 && ecLum(b) > .6) ? '#14181f' : b;
+    const fs = ini.length >= 3 ? 34 : 40;
+    // en petit, le texte serait illisible : sous 26 px, seulement le symbole ; sous 40 px, seulement les initiales en grand
+    const coeur = px < 26
+      ? `<circle cx="100" cy="${cy}" r="58" fill="${a}" stroke="${b}" stroke-width="10"/><g transform="translate(100,${cy}) scale(1.45)">${EC_SYM[sym](ecInk(a))}</g>`
+      : px < 40 ? `<rect x="26" y="${cy - 44}" width="148" height="88" rx="14" fill="${a}" stroke="${b}" stroke-width="8"/><text x="100" y="${cy + (ini.length >= 3 ? 19 : 22)}" font-weight="900" font-size="${ini.length >= 3 ? 54 : 64}" text-anchor="middle" fill="${ecInk(a)}">${ini}</text>`
+      : (k >>> 9) % 2 === 0
+      ? `<circle cx="100" cy="${cy}" r="44" fill="${a}" stroke="${b}" stroke-width="7"/><g transform="translate(100,${cy}) scale(1.05)">${EC_SYM[sym](ecInk(a))}</g><rect x="44" y="164" width="112" height="38" rx="6" fill="${b}" stroke="${bord === b ? a : bord}" stroke-width="3"/><text x="100" y="190" font-weight="800" font-size="${fs - 8}" letter-spacing="2" text-anchor="middle" fill="${ecInk(b)}">${ini}</text>`
+      : `<circle cx="100" cy="60" r="30" fill="#14181f" opacity=".8" stroke="#f5c54a" stroke-width="3"/><g transform="translate(100,60) scale(.72)">${EC_SYM[sym]('#f5c54a')}</g><rect x="34" y="96" width="132" height="62" rx="10" fill="${a}" stroke="${b}" stroke-width="5"/><text x="100" y="${127 + fs * .36}" font-weight="800" font-size="${fs + 4}" letter-spacing="2" text-anchor="middle" fill="${ecInk(a)}">${ini}</text>`;
+    return `<svg viewBox="0 0 200 240" width="100%" height="100%"><defs><clipPath id="${id}"><path d="${F}"/></clipPath><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient></defs><g clip-path="url(#${id})"><rect width="200" height="240" fill="${a}"/>${EC_MOTIFS[motif](b)}${coeur}<rect width="200" height="240" fill="url(#${id}g)"/></g><path d="${F}" fill="none" stroke="${bord}" stroke-width="8"/><path d="${F}" fill="none" stroke="#f5c54a" stroke-width="2" transform="translate(7,8.4) scale(.93)" opacity=".9"/></svg>`;
+  };
+  const ecusson = (nom, h = 30) => `<span class="crest crest-m" style="height:${h}px;width:${Math.round(h * 0.84)}px" aria-hidden="true">${ecussonSvg(nom, h)}</span>`;
   // 15/12 : le profil d'un club tel qu'il est AUJOURD'HUI dans le monde de la partie (division réelle après montées/descentes,
   // place attendue selon la force de son équipe, objectif cohérent avec elle) : sinon l'objectif restait celui de la liste de départ
   function profilMonde(nom, W) {
@@ -66,5 +145,5 @@
     const L = M.LIGUES[c.lg], tri = M.clubsDe(W, c.lg).slice().sort((a, b) => b.f - a.f), n = tri.length, rang = Math.max(1, tri.findIndex(x => x.nom === nom) + 1);
     return { ...(base || {}), lg: c.lg, div: L.nom, rev: c.rev, maxT: Math.max(0.2, r1(c.rev * 0.2)), rang, n, obj: window.FS_COM ? FS_COM.objectifPlace(rang, n, L.desc) : rang };
   }
-  window.FS_CLUBS = { profil, profilMonde, choix, court, ecusson, couleurs };
+  window.FS_CLUBS = { profil, profilMonde, choix, court, ecusson, ecussonSvg, couleurs };
 })();

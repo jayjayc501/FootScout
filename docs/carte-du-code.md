@@ -32,7 +32,7 @@ Moteur des textes : tt('clé', {variables}), tt.l (variantes), langue. Les texte
 Sections :
 - 1 · les textes du jeu : tous dans textes/<langue>.js, jamais en dur dans le code
 
-## js/clubs.js (71 lignes)
+## js/clubs.js (150 lignes)
 
 N'importe quel club du monde : profil d'un club tiré de monde.js, écran de choix du club (window.FS_CLUBS).
 
