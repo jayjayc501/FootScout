@@ -383,9 +383,12 @@
       if (L.barrage && montables.length > L.desc) {
         // le premier non relégué d'en bas contre le meilleur suivant d'en dessous, aller-retour
         const haut = T[n - L.desc - 1], bas_ = montables[L.desc], ch = club(W, haut.nom), cb = club(W, bas_.nom);
-        const [a1, b1] = match(W, ch.f, cb.f), [b2, a2] = match(W, cb.f, ch.f);
-        const ga = a1 + a2, gb = b1 + b2, gagnant = ga > gb || (ga === gb && alea(W) < 0.55 + (ch.f - cb.f) / 40) ? haut.nom : bas_.nom;
-        bilan.barrages.push({ lg, haut: haut.nom, bas: bas_.nom, score: `${ga}-${gb}`, gagnant });
+        // 18/12 : le barrage est joué match par match (aller chez l'équipe d'en dessous, retour chez celle d'en haut) ; on garde les scores
+        // pour le vivre à l'écran ; « nous » (DS) joue avec sa vraie force du moment
+        const fH = opts.nous && opts.nous.nom === haut.nom && opts.nous.f || ch.f, fB = opts.nous && opts.nous.nom === bas_.nom && opts.nous.f || cb.f;
+        const [b1, a1] = match(W, fB, fH), [a2, b2] = match(W, fH, fB);
+        const ga = a1 + a2, gb = b1 + b2, tab = ga === gb, gagnant = ga > gb || (tab && alea(W) < 0.55 + (fH - fB) / 40) ? haut.nom : bas_.nom;
+        bilan.barrages.push({ lg, haut: haut.nom, bas: bas_.nom, aller: [b1, a1], retour: [a2, b2], tab, score: `${ga}-${gb}`, gagnant });
         if (gagnant !== haut.nom) { bouge.push([haut.nom, versBas(haut.nom)]); bouge.push([bas_.nom, lg]); }
       }
     }
@@ -622,6 +625,9 @@
     return true;
   }
   const vainqueurM = m => m.ga > m.gb ? m.a : m.b;
+  // 18/12 : la zone de chaque place d'un classement : 'ch' titre, 'up' montée, 'bup' barrage pour monter, 'bdn' barrage pour se maintenir, 'dn' descente
+  const zones = (lg, n) => { const L = LIGUES[lg]; if (!L) return []; const H = L.haut && LIGUES[L.haut], gs = H ? groupes(H) : [], k = Math.max(1, gs.length), gi = Math.max(0, gs.indexOf(lg));
+    return [...Array(n)].map((_, i) => i >= n - L.desc ? 'dn' : L.barrage && i === n - L.desc - 1 ? 'bdn' : !H ? (i === 0 ? 'ch' : '') : i * k + gi < H.desc ? 'up' : H.barrage && i * k + gi === H.desc ? 'bup' : ''); };
   const tableTriee = C => [...C.table].sort((a, b) => b.pts - a.pts || (b.bp - b.bc) - (a.bp - a.bc) || b.bp - a.bp);
   // préparer le tour suivant une fois le précédent fini (le tirage est connu dès ce moment)
   function suivant(W, C) {
@@ -703,7 +709,7 @@
   const rayon = c => c ? Math.round(clamp(100 * Math.log(Math.max(c.b, BMIN) / BMIN) / Math.log(BMAX / BMIN), 1, 100)) : null;
   const annee = W => `${W.annee}-${String((W.annee + 1) % 100).padStart(2, '0')}`;
 
-  const M = { LIGUES, ORDRE, PAYS, groupes, FIN_J, CAL, fenetres, ouvert, dateJ, PAYS_C, UE, COTONOU, etranger, topDe, CONT, jouerCoupes, parcours, matchsCoupe, completer, tableTriee, forceDe, creer, clubsDe, club, jouer, jouerJournee, classement, imposer, finSaison, etat, annee, cible: (rev, lg) => cible(rev, lg), rayon, valeur, nomDiv, calendrier };
+  const M = { LIGUES, ORDRE, PAYS, groupes, zones, FIN_J, CAL, fenetres, ouvert, dateJ, PAYS_C, UE, COTONOU, etranger, topDe, CONT, jouerCoupes, parcours, matchsCoupe, completer, tableTriee, forceDe, creer, clubsDe, club, jouer, jouerJournee, classement, imposer, finSaison, etat, annee, cible: (rev, lg) => cible(rev, lg), rayon, valeur, nomDiv, calendrier };
   racine.FS_MONDE = M;
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);

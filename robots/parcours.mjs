@@ -93,12 +93,33 @@ async function saisonScout() {
   // mercato d'hiver
   await page.evaluate(() => { const D = window.FS_SCOUT_DBG; D.sauter(D.hiv(), 'repos'); });
   await page.waitForTimeout(100);
-  if (await avancerJusqua(page, P, () => { const G = window.FS_SCOUT_DBG.G; return G.d >= window.FS_SCOUT_DBG.hiv() && G.dossiers.some(D => D.dem.s >= 27 && !D.dem.perso && D.statut !== 'nouveau') && !!document.querySelector('.ajd'); }, 300, '(missions du mercato d\'hiver)'))
+  if (await avancerJusqua(page, P, () => { const G = window.FS_SCOUT_DBG.G; return G.d >= window.FS_SCOUT_DBG.hiv() && G.dossiers.some(D => D.dem.ete === 0 && !D.dem.joker && !D.dem.perso && D.statut !== 'nouveau') && !!document.querySelector('.ajd'); }, 300, '(missions du mercato d\'hiver)'))
     ok(P, 'mercato d\'hiver : nouvelles missions');
+  // 18/12 : les demandes de l'été suivant arrivent trois semaines avant la fin de saison (préparer le mercato)
+  await page.evaluate(() => { const D = window.FS_SCOUT_DBG; D.sauter(46 * 7 - 21, 'repos'); });
+  if (await avancerJusqua(page, P, () => window.FS_SCOUT_DBG.G.dossiers.some(D => D.prochaine), 200, '(demandes d\'été reçues en avance)'))
+    ok(P, 'demandes de l\'été suivant reçues avant la fin de saison');
   // fin de saison puis saison 2
   await page.evaluate(() => { const D = window.FS_SCOUT_DBG; D.sauter(46 * 7, 'repos'); });
   if (await avancerJusqua(page, P, () => window.FS_SCOUT_DBG.G.saison === 2 && window.FS_SCOUT_DBG.G.dossiers.some(D => D.statut === 'ouvert' && !D.dem.perso), 400, '(saison 2 avec missions)'))
     ok(P, 'fin de saison, puis saison 2 avec des missions');
+  const av = await page.evaluate(() => window.FS_SCOUT_DBG.G.dossiers.filter(D => D.avance).map(D => D.ech));
+  if (!av.length || av.some(e => e < 0 || e > 120)) pb(P, `demandes reçues en avance mal reportées en saison 2 (échéances ${JSON.stringify(av)})`); else ok(P, `saison 2 : ${av.length} demande(s) reçue(s) en avance, échéances au mercato d'été`);
+  for (const e of erreurs) pb(P, 'erreur : ' + e);
+  await ctx.close();
+}
+
+/* ---------- 18/12 : le barrage vécu avant le bilan (recruteur) ---------- */
+async function barrageScout() {
+  const P = 'recruteur · barrage';
+  const { ctx, page, erreurs } = await nouvellePage(31);
+  await debutScout(page);
+  await page.evaluate(() => { FS_COM.barrageDe = (b, n) => ({ lg: 'L2', haut: 'Rodez AF', bas: n, aller: [2, 1], retour: [1, 1], tab: false, score: '2-3', gagnant: n }); const D = window.FS_SCOUT_DBG; D.G.d = 46 * 7; D.suite(); });
+  await page.waitForTimeout(150);
+  const e1 = await page.evaluate(() => [window.FS_SCOUT_DBG.ECR, document.querySelectorAll('#main .cmatch').length]);
+  await page.click('#foot button'); await page.waitForTimeout(200);
+  const e2 = await page.evaluate(() => window.FS_SCOUT_DBG.ECR);
+  if (e1[0] !== 'barrage' || e1[1] !== 2 || e2 !== 'bilan') pb(P, `écran ${e1[0]} (${e1[1]} match(s)), puis ${e2} (attendu barrage, 2 matchs, puis le bilan)`); else ok(P, 'aller, retour et verdict, puis le bilan de la saison');
   for (const e of erreurs) pb(P, 'erreur : ' + e);
   await ctx.close();
 }
@@ -425,7 +446,7 @@ async function graineNegative() {
   await ctx.close();
 }
 
-for (const f of [monClub, graineNegative, saisonScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, suivisRumeurs, bureauDS]) {
+for (const f of [monClub, graineNegative, saisonScout, barrageScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, suivisRumeurs, bureauDS]) {
   try { await f(); } catch (e) { pb(f.name, 'le parcours a planté : ' + String(e.message || e).split('\n')[0]); }
 }
 await browser.close();

@@ -217,6 +217,11 @@ function unique(L) {
   trop.forEach(x => window.FS_SAVE.effacer(x.nom));
   return L.filter(x => !trop.includes(x));
 }
+// 18/12 : la sauvegarde ne montre que la saison (plus la phase : « en accéléré », « Mercato d'été semaine 3 »…), anciennes sauvegardes comprises
+function labSaison(lab) {
+  const m = String(lab || '').match(/^Saison \d+/) || String(lab || '').match(/^\d{4}-\d{2}/);
+  return m ? (/^\d/.test(m[0]) ? tt('accueil.sauvegarde.saison', { s: m[0] }) : m[0]) : '';
+}
 function choix() {
   if (!window.FS_SAVE) return choixRole(false);
   const tok = ++CHOIX_T, ici = () => tok === CHOIX_T && $('main').querySelector('.choixk');
@@ -240,9 +245,8 @@ function choix() {
     $('main').innerHTML = `<p class="kick choixk">${tt('accueil.choix_innerHTML.mon_compte')}</p><h1 class="hd">${tt('accueil.choix_innerHTML.mes_sauvegardes')}</h1>
       ${e && e.connecte ? `<div class="acct"><span class="ava s">${FS_COM.picto('profil', 22)}</span><span class="grow"><b>${h(e.connecte.nom || e.connecte.email)}</b><span class="mini">${h(e.connecte.email || '')}</span></span><button class="chip ghost" id="deco">${tt('accueil.choix_innerHTML.se_deconnecter')}</button></div>
         <p class="mini" style="margin:4px 2px 12px">${tt('accueil.choix_innerHTML.sauvegarde_automatique_sur_compte')}</p>` : `<p class="mini" style="margin:0 2px 12px">${tt('accueil.choix_innerHTML.sauvegardes_sur_cet_appareil', { x: e && e.google ? ` ${tt('accueil.choix_innerHTML.encore_connecte')}` : '' })}</p>`}
-      ${parts.length ? parts.map(x => `<div class="savec"><button class="savem" data-rep="${x.n}"><span class="ava">${FS_COM.picto(x.r === 'ds' ? 'president' : 'jumelles', 24)}</span><span class="grow"><b>${h(x.pk.club || tt('commun.VUES_innerHTML.ma_carriere'))}</b><span class="mini">${x.m} · ${h(x.pk.lab || '')}</span><span class="mini">${tt('accueil.choix_innerHTML.sauvegardee', { h: h(window.FS_SAVE.quand(x.pk.at)) })}</span></span></button><button class="chip ghost xs" data-menu="${x.n}" aria-label="${tt('accueil.choix_innerHTML.options_partie')}">${FS_COM.picto('menu', 20)}</button></div>`).join('')
+      ${parts.length ? parts.map(x => `<div class="savec"><button class="savem" data-rep="${x.n}"><span class="ava">${FS_COM.picto(x.r === 'ds' ? 'president' : 'jumelles', 24)}</span><span class="grow"><b>${h(x.pk.club || tt('commun.VUES_innerHTML.ma_carriere'))}</b><span class="mini">${x.m}${labSaison(x.pk.lab) ? ' · ' + h(labSaison(x.pk.lab)) : ''}</span><span class="mini">${tt('accueil.choix_innerHTML.sauvegardee', { h: h(window.FS_SAVE.quand(x.pk.at)) })}</span></span></button><button class="chip ghost xs" data-menu="${x.n}" aria-label="${tt('accueil.choix_innerHTML.options_partie')}">${FS_COM.picto('menu', 20)}</button></div>`).join('')
         : `<div class="panel"><p class="mini" style="margin:0">${tt('accueil.choix_innerHTML.aucune_carriere_cours_lance')}</p></div>`}
-      <p class="mini" style="margin-top:10px">${tt('accueil.choix_innerHTML.peux_mener_plusieurs_carrieres')}</p>
       ${e && e.admin ? `<a class="btn sec" href="/admin" style="text-decoration:none;display:flex;align-items:center;justify-content:center;margin-top:10px">${tt('accueil.choix_innerHTML.statistiques')}</a>` : ''}`;
     $('foot').innerHTML = `<button class="btn" id="np">${tt('accueil.choixRole_innerHTML.nouvelle_partie_2')}</button>`;
     $('np').onclick = () => choixRole(true);
