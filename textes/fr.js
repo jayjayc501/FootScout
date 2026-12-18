@@ -422,10 +422,7 @@ window.FS_TEXTES.fr = {
  "commun.debug_innerHTML.fermer": "Fermer",
  "commun.decisionDe_Rapportrendu.rapport_rendu": "Rapport rendu",
  "commun.etoiles.entre": "Niveau estimé entre {a} et {b}",
- "commun.ficheClassement_innerHTM.ambre_barrage": "· en ambre : barrage",
- "commun.ficheClassement_innerHTM.clubs_vert_rouge_descente": "{n} clubs. En vert : {x2}{x3} · en rouge : descente ({desc}).",
  "commun.ficheClassement_innerHTM.diff": "Diff",
- "commun.ficheClassement_innerHTM.montee": "montée",
  "commun.ficheClassement_innerHTM.pts": "Pts",
  "commun.genJoueur.capitaine": "Capitaine",
  "commun.genJoueur.costaud": "Costaud",
@@ -459,9 +456,12 @@ window.FS_TEXTES.fr = {
  "commun.tuiles.tirs": "Cadrés",
  "commun.tuiles.vitesse": "Vitesse",
  "dec.m.cher_agent": [
-  "L'agent a démonté ton argument : il n'est pas descendu sous {prix}. Notre plafond, c'était {plafond}.",
-  "L'agent a tenu bon à {prix}. On ne pouvait pas suivre.",
-  "À {prix}, on sortait du budget. On s'est retirés."
+  "Ton estimation : {estim}. Le club vendeur en voulait {prix}, sans bouger. Notre plafond, c'était {plafond} : on s'est retirés.",
+  "Tu le voyais autour de {estim}. {vendeur} a fixé {prix} et n'a jamais baissé. Trop loin de nos {plafond}.",
+  "L'agent a fait monter les enchères : {prix} demandés, pour un joueur que tu estimais à {estim}. On ne suit pas au-delà de {plafond}.",
+  "{vendeur} ne voulait pas vendre : {prix} ou rien. Ton estimation ({estim}) était raisonnable, la leur non.",
+  "Un autre club a fait une offre et le prix est monté à {prix}. Ton estimation : {estim}. Notre limite : {plafond}.",
+  "Le transfert passait encore, mais son salaire et la prime de l'agent faisaient grimper l'affaire à {prix}. Ton estimation : {estim}. Trop cher."
  ],
  "dec.m.avis2_refuse": [
   "On a demandé un deuxième avis sur {prenom}. Il n'a pas convaincu : on ne le prend pas.",
@@ -470,14 +470,18 @@ window.FS_TEXTES.fr = {
  "dec.m.cher_reste": [
   "Il nous reste {reste} pour la saison, avec les autres achats. À {prix}, on ne peut pas le prendre.",
   "Le joueur nous plaisait, mais à {prix} on dépassait ce qui reste dans la caisse ({reste})."
+  ,"Ton estimation était juste ({estim}), mais {vendeur} voulait {prix} et il ne nous reste que {reste} cette saison."
  ],
  "dec.m.cher_info": [
-  "Même avec ton prix de départ, on n'a pas pu descendre sous {prix}. Trop cher pour nous.",
-  "Tes infos nous ont aidés à négocier, mais {prix}, c'était encore au-dessus de {plafond}."
+  "Grâce à ce que tu as appris de l'agent, on a négocié. Mais {vendeur} n'est pas descendu sous {prix}, pour un joueur que tu estimais à {estim}. Trop cher pour nous.",
+  "Tes infos nous ont aidés à négocier, mais {prix}, c'était encore au-dessus de nos {plafond}. Ton estimation : {estim}.",
+  "On savait où l'agent voulait aller, grâce à toi. {vendeur} a quand même tenu à {prix} (ton estimation : {estim}). On a lâché.",
+  "La négociation a bien commencé avec tes infos, puis {vendeur} a fermé la porte à {prix}. Toi, tu le voyais à {estim}."
  ],
  "dec.m.cher_mieux": [
-  "Il est meilleur que ton rapport : son agent l'a vendu comme tel, et il vaut plus cher. À {prix}, c'est trop pour nous.",
-  "Tu l'as sous-estimé. L'agent avait des arguments, le prix est monté à {prix}. On a lâché."
+  "Il est meilleur que ton rapport : son agent l'a vendu comme tel. Tu l'estimais à {estim}, {vendeur} en voulait {prix}. Trop pour nous.",
+  "Tu l'as sous-estimé. Ton estimation : {estim} ; le prix est monté à {prix}. On a lâché.",
+  "{vendeur} savait ce qu'il valait, mieux que ton rapport : {prix}, loin de tes {estim}."
  ],
  "dec.m.course": [
   "Trop tard : {club} l'a fait signer avant qu'on se décide.",
@@ -1687,16 +1691,13 @@ window.FS_TEXTES.fr = {
  "ds.ongletRecrut.va_voir": "Va voir {nomc}{x}",
  "ds.ongletRecrut.zone": "Sa zone : {nom}",
  "ds.ongletSaison.autres_championnats": "Les autres championnats",
- "ds.ongletSaison.avant_premiere_journee_clubs": "Avant la première journée : clubs par ordre alphabétique, aucun classement.",
  "ds.ongletSaison.championnat_commence_mi_aout": "Le championnat commence mi-août (semaine 6 du mercato).",
- "ds.ongletSaison.clubs_journees": "{x} {nEq} clubs, {x2} journées.",
  "ds.ongletSaison.decisifs": "Tes décisifs",
  "ds.ongletSaison.derniers_matchs": "Derniers matchs",
  "ds.ongletSaison.detail_pese_sur_equipe": "Le détail de ce qui pèse sur ton équipe",
  "ds.ongletSaison.divisions_jouent_meme_temps": "{ORDRE} divisions qui jouent en même temps que toi : classements, palmarès, transferts",
  "ds.ongletSaison.mercato_arrivees_departs": "Mercato : arrivées et départs",
  "ds.ongletSaison.objectif": "Objectif : {toLowerCase}",
- "ds.ongletSaison.pointilles_place_visee_par": "Pointillés : la place visée par le président.",
  "ds.ongletSaison.pourquoi_ces_resultats": "Pourquoi ces résultats ?",
  "ds.ongletSaison.texte": "{buts} {buts|but|buts} · {pd} {pd|passe|passes}",
  "ds.placeTxt.dessous_tous": "en dessous de tous tes {x}s",
@@ -3577,6 +3578,7 @@ window.FS_TEXTES.fr = {
  "ent.r.soeur.1": ["Il se prend pour une star. Même à table, il faut le servir.", "Normal. Il aide un peu, il râle un peu.", "Adorable. C'est lui qui fait la vaisselle quand il rentre."],
  "scout.eqt.titre": "Équipe type",
  "ent.vocal": "Message vocal de {nom}",
+ "ent.vocal_sur": "À propos de <b>{nom}</b> · {poste}",
  "scout.SECRETS_info.atout_agent_penche_pour": "Atout : l'agent penche pour {{nous}}.",
  "scout.SECRETS_info.atout_besoin_argent": "Atout : {{club}} a besoin d'argent.",
  "scout.SECRETS_info.atout_famille_veut_club": "Atout : la famille veut un club qui l'encadre.",
@@ -5583,6 +5585,11 @@ window.FS_TEXTES.fr = {
  "club.entre": "entré en jeu",
  "club.pd": "{n} p.d.",
  "club.club": "Club",
+ "club.zone_ch": "Titre",
+ "club.zone_up": "Montée",
+ "club.zone_bup": "Barrage montée",
+ "club.zone_bdn": "Barrage maintien",
+ "club.zone_dn": "Descente",
  "club.journee": "Journée {j} · {lieu}",
  "club.dom": "à domicile",
  "club.ext": "à l'extérieur",

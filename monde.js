@@ -622,6 +622,9 @@
     return true;
   }
   const vainqueurM = m => m.ga > m.gb ? m.a : m.b;
+  // 18/12 : la zone de chaque place d'un classement : 'ch' titre, 'up' montée, 'bup' barrage pour monter, 'bdn' barrage pour se maintenir, 'dn' descente
+  const zones = (lg, n) => { const L = LIGUES[lg]; if (!L) return []; const H = L.haut && LIGUES[L.haut], gs = H ? groupes(H) : [], k = Math.max(1, gs.length), gi = Math.max(0, gs.indexOf(lg));
+    return [...Array(n)].map((_, i) => i >= n - L.desc ? 'dn' : L.barrage && i === n - L.desc - 1 ? 'bdn' : !H ? (i === 0 ? 'ch' : '') : i * k + gi < H.desc ? 'up' : H.barrage && i * k + gi === H.desc ? 'bup' : ''); };
   const tableTriee = C => [...C.table].sort((a, b) => b.pts - a.pts || (b.bp - b.bc) - (a.bp - a.bc) || b.bp - a.bp);
   // préparer le tour suivant une fois le précédent fini (le tirage est connu dès ce moment)
   function suivant(W, C) {
@@ -703,7 +706,7 @@
   const rayon = c => c ? Math.round(clamp(100 * Math.log(Math.max(c.b, BMIN) / BMIN) / Math.log(BMAX / BMIN), 1, 100)) : null;
   const annee = W => `${W.annee}-${String((W.annee + 1) % 100).padStart(2, '0')}`;
 
-  const M = { LIGUES, ORDRE, PAYS, groupes, FIN_J, CAL, fenetres, ouvert, dateJ, PAYS_C, UE, COTONOU, etranger, topDe, CONT, jouerCoupes, parcours, matchsCoupe, completer, tableTriee, forceDe, creer, clubsDe, club, jouer, jouerJournee, classement, imposer, finSaison, etat, annee, cible: (rev, lg) => cible(rev, lg), rayon, valeur, nomDiv, calendrier };
+  const M = { LIGUES, ORDRE, PAYS, groupes, zones, FIN_J, CAL, fenetres, ouvert, dateJ, PAYS_C, UE, COTONOU, etranger, topDe, CONT, jouerCoupes, parcours, matchsCoupe, completer, tableTriee, forceDe, creer, clubsDe, club, jouer, jouerJournee, classement, imposer, finSaison, etat, annee, cible: (rev, lg) => cible(rev, lg), rayon, valeur, nomDiv, calendrier };
   racine.FS_MONDE = M;
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);
