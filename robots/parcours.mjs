@@ -93,12 +93,18 @@ async function saisonScout() {
   // mercato d'hiver
   await page.evaluate(() => { const D = window.FS_SCOUT_DBG; D.sauter(D.hiv(), 'repos'); });
   await page.waitForTimeout(100);
-  if (await avancerJusqua(page, P, () => { const G = window.FS_SCOUT_DBG.G; return G.d >= window.FS_SCOUT_DBG.hiv() && G.dossiers.some(D => D.dem.s >= 27 && !D.dem.perso && D.statut !== 'nouveau') && !!document.querySelector('.ajd'); }, 300, '(missions du mercato d\'hiver)'))
+  if (await avancerJusqua(page, P, () => { const G = window.FS_SCOUT_DBG.G; return G.d >= window.FS_SCOUT_DBG.hiv() && G.dossiers.some(D => D.dem.ete === 0 && !D.dem.joker && !D.dem.perso && D.statut !== 'nouveau') && !!document.querySelector('.ajd'); }, 300, '(missions du mercato d\'hiver)'))
     ok(P, 'mercato d\'hiver : nouvelles missions');
+  // 18/12 : les demandes de l'été suivant arrivent trois semaines avant la fin de saison (préparer le mercato)
+  await page.evaluate(() => { const D = window.FS_SCOUT_DBG; D.sauter(46 * 7 - 21, 'repos'); });
+  if (await avancerJusqua(page, P, () => window.FS_SCOUT_DBG.G.dossiers.some(D => D.prochaine), 200, '(demandes d\'été reçues en avance)'))
+    ok(P, 'demandes de l\'été suivant reçues avant la fin de saison');
   // fin de saison puis saison 2
   await page.evaluate(() => { const D = window.FS_SCOUT_DBG; D.sauter(46 * 7, 'repos'); });
   if (await avancerJusqua(page, P, () => window.FS_SCOUT_DBG.G.saison === 2 && window.FS_SCOUT_DBG.G.dossiers.some(D => D.statut === 'ouvert' && !D.dem.perso), 400, '(saison 2 avec missions)'))
     ok(P, 'fin de saison, puis saison 2 avec des missions');
+  const av = await page.evaluate(() => window.FS_SCOUT_DBG.G.dossiers.filter(D => D.avance).map(D => D.ech));
+  if (!av.length || av.some(e => e < 0 || e > 120)) pb(P, `demandes reçues en avance mal reportées en saison 2 (échéances ${JSON.stringify(av)})`); else ok(P, `saison 2 : ${av.length} demande(s) reçue(s) en avance, échéances au mercato d'été`);
   for (const e of erreurs) pb(P, 'erreur : ' + e);
   await ctx.close();
 }

@@ -55,7 +55,7 @@
   // le bloc « Ce que disent les stats » des fiches joueur, identique pour le scout et le DS
   const panelStats = (J, plus = '') => `<div class="panel"><b>${tt('com.panelStats.disent_stats')}<p class="mini" style="margin:4px 0 0">${esc(txtStats(J))}${J.ctx ? ` ${tt('commun.lignesStats.equipe_derniere')}` : ''}${J.dataProf ? ` ${tt('com.panelStats.profil_data', { dataProf: esc(J.dataProf) })}` : ''}</p>${plus}</div>`;
   // le rôle visé par une recherche (même liste, même étiquette pour le scout et le DS)
-  const ROLE_VISE = { titulaire: [tt('com.ROLE_VISE_titulaire.titulaire_tout_suite'), 'gold'], star: [tt('com.ROLE_VISE_star.star_gros_transfert'), 'red'], remplacant: [tt('com.ROLE_VISE_remplacant.remplacant_pour_rotation'), 'gray'], jeune: [tt('com.ROLE_VISE_jeune.jeune_developper'), ''], normal: [tt('com.ROLE_VISE_normal.renfort_sans_precision'), 'gray'], perso: [tt('scout.perso.role'), 'gold'] };
+  const ROLE_VISE = { titulaire: [tt('com.ROLE_VISE_titulaire.titulaire_tout_suite'), 'gold'], star: [tt('com.ROLE_VISE_star.star_gros_transfert'), 'red'], remplacant: [tt('com.ROLE_VISE_remplacant.remplacant_pour_rotation'), 'gray'], jeune: [tt('com.ROLE_VISE_jeune.jeune_developper'), ''], normal: [tt('com.ROLE_VISE_normal.renfort_sans_precision'), 'gray'], joker: [tt('cal.joker'), 'red'], perso: [tt('scout.perso.role'), 'gold'] };
   const roleTxt = t => (ROLE_VISE[t] || ROLE_VISE.normal)[0];
   const roleTag = t => `<span class="tag ${(ROLE_VISE[t] || ROLE_VISE.normal)[1]}" style="white-space:nowrap">${roleTxt(t)}</span>`;
   /* ---------- les étoiles Club Mercato : 15 paliers absolus (Bronze, Argent, Or × 1 à 5 étoiles), la même échelle dans tous les clubs ----------
@@ -152,7 +152,7 @@
   // taille et poids : infos publiques, tirées une fois pour toutes du joueur (même valeur partout)
   const gabarit = J => { const n = (+J.uid || String(J.nom).length) * 2654435761 >>> 0, b = { G: 189, DC: 186, DD: 178, DG: 177, MC: 180, MOC: 176, AD: 175, AG: 175, BU: 183 }[J.poste] || 180, t = b + (n % 11) - 5, p = Math.round((t - 100) * 0.92 + ((n >> 5) % 7) - 3); return { t: (t / 100).toFixed(2).replace('.', ',') + ' m', p: p + ' kg' }; };
   // l'en-tête joueur des maquettes (supervision, rapport, entretien, négociation) : photo, nom, âge, poste | club | pays
-  const enteteJoueur = (J, o = {}) => { const cl = o.club != null ? o.club : J.club, ec = window.FS_CLUBS && FS_CLUBS.ecusson ? FS_CLUBS.ecusson(cl, 32) : '', fl = drapeau(natDe(J)), dv = o.div != null ? o.div : ligueDe(J);
+  const enteteJoueur = (J, o = {}) => { const cl = o.club != null ? o.club : J.club, ec = !J.libre && window.FS_CLUBS && FS_CLUBS.ecusson ? FS_CLUBS.ecusson(cl, 32) : '', fl = drapeau(natDe(J)), dv = J.libre ? '' : o.div != null ? o.div : ligueDe(J); // 18/12 : un joueur libre = « Libre », sans écusson ni division
     // nationalité du joueur = drapeau près du nom ; pays du club = sa division, à côté de l'écusson
     return `<div class="suph${o.cl ? ' ' + o.cl : ''}"><span class="ava cjp supp">${iniJ(J)}${window.FS_IMG(J)}</span><span class="supn"><b>${o.nom || esc(J.nom)}${fl ? ` <span class="cjf">${fl}</span>` : ''}</b><span class="supa"><span>${tt('commun.carte.age', { age: J.age })}</span>${posteB(J.poste)}${o.posteNom ? `<span class="supl">${esc(o.posteNom)}</span>` : ''}</span></span>${cl ? `<span class="supc">${ec}<span>${esc(window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(cl) : cl)}</span>${dv ? `<span class="supd">${esc(dv)}</span>` : ''}</span>` : ''}</div>`; };
   // « Malo Perrin » → « M. Perrin » (listes, comme la maquette)
@@ -181,8 +181,8 @@
     const role = carteJoueur[document.body.classList.contains('ds') ? 'ds' : 'scout'] || {};
     const est = o.est !== undefined ? o.est : role.est ? role.est(J) : null;
     const px = o.prix !== undefined ? o.prix : role.prix ? role.prix(J) : null;
-    const club = o.club != null ? o.club : J.club, div = o.div != null ? o.div : divCourt(J);
-    const ec = club && window.FS_CLUBS && FS_CLUBS.ecusson ? FS_CLUBS.ecusson(club, 18) : '';
+    const club = o.club != null ? o.club : J.club, div = J.libre ? '' : o.div != null ? o.div : divCourt(J);
+    const ec = club && !J.libre && window.FS_CLUBS && FS_CLUBS.ecusson ? FS_CLUBS.ecusson(club, 18) : '';
     const fl = drapeau(natDe(J));
     const prof = o.profil !== undefined ? o.profil : J.dataProf;
     // 08/12 soir : portrait intégré (collé au bord gauche, pleine hauteur, fondu), nom jamais coupé, une seule ligne d'étoiles,

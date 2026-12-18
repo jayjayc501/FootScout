@@ -1170,3 +1170,16 @@ button.rum{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .hray .hbar i{display:block;height:100%;background:linear-gradient(90deg,#3fae7a,#f5c54a)}
 .hray small{font-weight:800}
 .rapw{margin:10px 0 4px}.rapw .seg button{min-height:40px;font-size:15px}
+/* 18/12 : récap « Que sont-ils devenus ? » : une ligne par joueur */
+.rls{display:flex;flex-direction:column}
+.rl{display:flex;align-items:center;gap:10px;padding:8px 0;border:0;border-bottom:1px solid #3A5151;background:none;color:inherit;font:inherit;text-align:left;width:100%;cursor:pointer}
+.rl:last-child{border-bottom:0}
+.rl .nm{flex:1;min-width:0;font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rl .nm small{display:block;font-weight:600;font-size:12px;color:#9FB5AE;overflow:hidden;text-overflow:ellipsis}
+.rl .ct{font-weight:800;font-size:13px;white-space:nowrap}
+.rl .ct.up{color:#7EE2A8}.rl .ct.dn{color:#FF8A7A}
+.ju{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:15px;flex:none;font-style:normal}
+.ju.ok{background:#2E7D52;color:#E8FFF1}.ju.ko{background:#A63A32;color:#FFECE9}.ju.nt{background:#3E4D4F;color:#C9D4D0}
+.leg{display:flex;gap:14px;font-size:12px;color:#B8C7C2;margin:6px 0 0}
+.leg span{display:flex;align-items:center;gap:5px}.leg .ju{width:16px;height:16px;font-size:10px}
+.pastl{gap:6px;margin:2px 2px 10px}

@@ -555,7 +555,9 @@ function genCandidat(rech, s, zoneForcee) {
   const age = pr === 'jeune' ? 17 + Math.floor(rnd() * 4) : pr === 'titulaire' ? 20 + Math.floor(rnd() * 10) : pr === 'remplacant' ? 22 + Math.floor(rnd() * 11) : 18 + Math.floor(rnd() * 14);
   const niv = pr === 'titulaire' ? T0 + 1 + gauss() * 4.5 : pr === 'remplacant' ? T0 - 5 + gauss() * 4 : pr === 'jeune' ? T0 - 8 + gauss() * 4 : T0 - 2 + gauss() * 5;
   // la cellule data trouve le style demandé trois fois sur quatre
-  const J = genJ({ lg, poste: rech.poste, age, niv: niv + (rech.nivB || 0), pot: pr === 'jeune' ? T0 + gauss() * 7 : undefined, style: rech.style && rnd() < 0.75 ? rech.style : undefined });
+  // 18/12 : quota d'étrangers plein → plus aucun candidat hors quota (même règle que le recruteur)
+  const qi = G.D && quotaInfo(), natsOk = qi && qi.n >= qi.q ? LIGUES[lg].nats.filter(n => !horsUE({ nat: n }, qi.pays)) : null;
+  const J = genJ({ lg, nat: natsOk && natsOk.length ? pick(natsOk) : undefined, poste: rech.poste, age, niv: niv + (rech.nivB || 0), pot: pr === 'jeune' ? T0 + gauss() * 7 : undefined, style: rech.style && rnd() < 0.75 ? rech.style : undefined });
   J.club = pick(LIGUES[lg].clubs.filter(c => c !== G.club.nom));
   J.cote = valeur(J); J.demande = J.cote * (1.1 + rnd() * 0.35); J.salD = G.kSal * salBrut(J) * (1 + rnd() * 0.3);
   return J;
@@ -2342,8 +2344,7 @@ function unpackG(str) {
 function sauver() {
   if (!G || QUEUE.length || G.phase === 'debut') return;
   let s; try { s = packG(); } catch (e) { console.warn('sauvegarde impossible', e); return; }
-  const st = STEPS[G.step];
-  FS_SAVE.sauver('ds', { s, club: G.club.nom, carr: G.carriere ? 1 : 0, lab: `${(G.saison || 1) > 1 ? anneeDS() + ' · ' : ''}${G.phase === 'fin' ? tt('ds.sauver_lab.bilan_saison') : `${st.lab} · ${rang()}e`}` });
+  FS_SAVE.sauver('ds', { s, club: G.club.nom, carr: G.carriere ? 1 : 0, lab: tt('accueil.sauvegarde.saison', { s: anneeDS() }) });
 }
 const lireSauvegarde = () => FS_SAVE.lire('ds');
 const effacerSauvegarde = () => FS_SAVE.effacer('ds');
