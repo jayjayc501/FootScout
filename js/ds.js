@@ -1179,7 +1179,7 @@ function objectifs() {
   draw();
 }
 // un visage pour chaque entraîneur (banque staff), qui va avec son âge ; gardé avec la partie
-function phCoach(C, pris) { if (!C.ph) { const L = (C.age >= 50 ? [5, 9, 4, 2, 8] : [1, 2, 3, 6, 7, 8, 4]).map(n => `staff-${n}.webp`); let h = 0; for (const c of C.nom) h = (h * 31 + c.charCodeAt(0)) >>> 0; const L2 = pris ? L.filter(x => !pris.has(x)) : L; C.ph = (L2.length ? L2 : L)[h % (L2.length || L.length)]; } if (pris) pris.add(C.ph); return C.ph; }
+function phCoach(C, pris) { if (!C.ph) { const L = FS_FACES_I.staff.filter(x => !x[3] && (C.age >= 50 ? x[2] >= 45 : x[2] < 55)).map(x => x[0] + '.webp'); let h = 0; for (const c of C.nom) h = (h * 31 + c.charCodeAt(0)) >>> 0; const L2 = pris ? L.filter(x => !pris.has(x)) : L; C.ph = (L2.length ? L2 : L)[h % (L2.length || L.length)]; } if (pris) pris.add(C.ph); return C.ph; }
 /* 08/12 nuit : à l'intersaison, le DS fait le point sur son entraîneur : on le garde, ou on en change (indemnités) */
 function bilanCoach() {
   const C = G.coach, B = G.coachBilan, ok = B.rang != null && B.rang <= B.obj;
@@ -1659,7 +1659,7 @@ const nomAgent = J => J.agent || (J.agent = NOMS_AG[hashC(J.prenom + J.nom + J.i
 const nomPers = () => { const N = NATS[G.club.pays] || NATS.fr; return `${pick(N.pre)} ${pick(N.nom)}`; };
 const clubDe = lg => pick(LIGUES[lg].clubs.filter(c => c !== G.club.nom));
 function phContact(c) {
-  if (!c.ph) { const h = hashC(c.nom), g = c.type === 'agent' ? 'agents' : c.type === 'ds' || c.type === 'coach' ? 'staff' : 'copains'; c.ph = `i/${g}-${g === 'agents' ? [1, 2, 3, 4, 6, 7, 9][h % 7] : 1 + h % 9}.webp`; }
+  if (!c.ph) c.ph = FS_VISAGE_I(c.type === 'agent' ? 'agents' : c.type === 'ds' || c.type === 'coach' ? 'staff' : 'copains', { f: 0, cle: c.nom })[0];
   return c;
 }
 function normC(c) {

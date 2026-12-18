@@ -210,7 +210,11 @@
   const noteFiab = c => c10(Math.round(c.fiab * 10));
   const notesC = c => `<span class="rnotes"><span>${tt('res.relation')} <b>${noteRel(c)}/10</b></span><span>${tt('res.fiabilite')} <b>${noteFiab(c)}/10</b></span></span>`;
   // un contact du réseau, pareil pour le scout et le DS : la carte de liste, l'en-tête de sa fiche, l'en-tête d'un appel
-  const visageC = c => ({ id: 'ct' + c.id, nom: c.nom, age: 47, ph: c.ph || undefined });
+  // 18/12 : un contact sans visage en reçoit un, toujours le même (tiré de son nom) et gardé sur la fiche : avant, il changeait à chaque bulle d'un appel
+  const visageC = c => {
+    if (!c.ph) c.ph = window.FS_VISAGE_I(c.type === 'agent' || /agent/i.test(c.role || '') ? 'agents' : /joueur|coéquipier|frère|ami/i.test(c.role || '') ? 'copains' : 'staff', { f: c.f == null ? 0 : c.f ? 1 : 0, cle: c.nom })[0];
+    return { id: 'ct' + c.id, nom: c.nom, age: 47, ph: c.ph };
+  };
   const carteContact = (c, o = {}) => carteJoueur(visageC(c), { attrs: o.attrs || '', nom: esc(c.nom), poste: null, meta: esc(c.role), sous: `${notesC(c)}${o.tuy ? tuyChip() : o.connait ? `<span class="rconn">${tt('res.connait', { nom: esc(o.connait) })}</span>` : ''}`, chev: 1, cl: o.connait || o.tuy ? 'hot' : '' });
   const enteteContact = c => `<div class="ctg cmc"><span class="ava ctgp">${esc(c.nom[0])}${window.FS_IMG(visageC(c))}</span><span class="ctgn"><b>${esc(c.nom)}</b><small>${esc(c.role)}</small>${notesC(c)}</span></div>`;
   const telHaut = c => `<div class="enth tel"><span class="ava entp hg">${esc(c.nom[0])}${window.FS_IMG(visageC(c))}</span><span class="entn"><small class="telc">${picto('message', 16)} ${tt('res.appel_cours')}</small><b>${esc(c.nom)}</b><small>${esc(c.role)}</small></span></div>`;
