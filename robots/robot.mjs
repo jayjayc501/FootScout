@@ -19,7 +19,7 @@ const REJOUER = arg('rejouer', null);
 const CAPTURES = arg('captures', null); // dossier : une capture de chaque écran rencontré (taille téléphone 390 × 844)
 const capturesVues = new Set();
 const PAGE = pathToFileURL(arg('page', join(ICI, '..', 'index.html'))).href + '#rapide';
-const MAX_ACTIONS = +arg('actions', 8000); // au-delà, la partie est déclarée coincée
+const MAX_ACTIONS = +arg('actions', 12000); // au-delà, la partie est déclarée coincée
 const SANS_PROGRES = 500; // actions sans que la partie avance
 
 const ROLES = ['ds', 'scout'];

@@ -1653,7 +1653,7 @@ const posteNom = D => cap(NOMPOSTE[D.dem.poste]);
 const roleD = D => FS_COM.roleTag(D.dem.type), posteRole = D => `${posteNom(D)} · ${FS_COM.roleTxt(D.dem.type).toLowerCase()}`;
 let ECR = 'accueil', ARG = null, M = null, PILE = [];
 const CARRIERE = [];
-const IMMERSIF = ['debuts', 'accelere', 'ouverture', 'revue', 'nego', 'accueil', 'arrivees', 'avantMatch', 'match', 'visite', 'entretien', 'rapport', 'decision', 'nouvelles', 'six', 'finSaison', 'verite', 'bilan', 'pistes'];
+const IMMERSIF = ['barrage', 'debuts', 'accelere', 'ouverture', 'revue', 'nego', 'accueil', 'arrivees', 'avantMatch', 'match', 'visite', 'entretien', 'rapport', 'decision', 'nouvelles', 'six', 'finSaison', 'verite', 'bilan', 'pistes'];
 const TABDE = { recrue: 'club', club: 'club', bureau: 'bureau', suivis: 'bureau', memoire: 'bureau', archive: 'bureau', carriere: 'bureau', effectif: 'club', tempsForts: 'club', matchsSaison: 'club', aujourdhui: 'aujourdhui', reperer: 'aujourdhui', actions: 'aujourdhui', contacts: 'aujourdhui', demandes: 'demandes', demande: 'demandes', comparer: 'demandes', fiche: 'demandes', vivier: 'demandes', rendus: 'demandes', mesSuivis: 'demandes', reseau: 'reseau', info: 'reseau', contactJ: 'reseau', contactG: 'reseau', appel: 'reseau' };
 // barre du bas (décision de Jérome, 08/12) : Aujourd'hui (page d'arrivée, à gauche) · Rapports · Réseau · Bureau (la carrière)
 const ONGLETS = [['aujourdhui', tt('scout.ONGLETS.aujourd_hui'), 'calendrier'], ['demandes', tt('scout.ONGLETS.rapports'), 'rapport'], ['club', tt('club.onglet'), 'terrain'], ['reseau', tt('scout.ONGLETS.reseau'), 'reseau'], ['bureau', tt('commun.ONGLETS.bureau'), 'bureau']];
@@ -1783,7 +1783,11 @@ if (/capture/.test(location.hash)) window.FS_SCOUT_DBG = { get G() { return G; }
 function suite() {
   if (G.monde) objectifSaison();
   mondeAvance();
-  if (G.d >= FIN) return ecran('finSaison');
+  if (G.d >= FIN) {
+    // 18/12 : la saison ne finit qu'après le barrage, s'il nous concerne : on le vit d'abord (aller, retour, verdict)
+    if (G.barVu !== G.saison) { G.barVu = G.saison; const br = FS_COM.barrageDe(mondeFinScout(), G.club.nom); if (br) return ecran('barrage', br); }
+    return ecran('finSaison');
+  }
   if (!fenetre(G.d) && !(G.accVu || {})[phaseSaison(G.d)]) return ecran('accelere');
   if (fenetre(G.d)) {
     const k = G.saison + ':' + (G.d < HIV() ? 1 : 2);
@@ -2652,6 +2656,10 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
     <div class="endcard ${D.six.tot >= 0 ? '' : 'bad'}" style="margin-top:14px"><h2>${tt('scout.VUES_innerHTML.confiance_2', { avant: D.six.avant, conf: G.conf })}</h2><p>${tt('scout.VUES_innerHTML.six_mois_tot_vrai')}</p></div>`;
     on('[data-rec]', d => aller('recrue', +d.rec));
     foot([[tt('commun.VUES.continuer'), () => suite()]]);
+  },
+  barrage(br) {
+    $('main').innerHTML = FS_COM.barrageHtml(br, G.club.nom, n => FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(n) : n);
+    foot([[tt('commun.VUES.continuer'), () => ecran('finSaison')]]);
   },
   finSaison() {
     const L = [];

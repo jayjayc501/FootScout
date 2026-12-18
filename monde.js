@@ -383,9 +383,12 @@
       if (L.barrage && montables.length > L.desc) {
         // le premier non relégué d'en bas contre le meilleur suivant d'en dessous, aller-retour
         const haut = T[n - L.desc - 1], bas_ = montables[L.desc], ch = club(W, haut.nom), cb = club(W, bas_.nom);
-        const [a1, b1] = match(W, ch.f, cb.f), [b2, a2] = match(W, cb.f, ch.f);
-        const ga = a1 + a2, gb = b1 + b2, gagnant = ga > gb || (ga === gb && alea(W) < 0.55 + (ch.f - cb.f) / 40) ? haut.nom : bas_.nom;
-        bilan.barrages.push({ lg, haut: haut.nom, bas: bas_.nom, score: `${ga}-${gb}`, gagnant });
+        // 18/12 : le barrage est joué match par match (aller chez l'équipe d'en dessous, retour chez celle d'en haut) ; on garde les scores
+        // pour le vivre à l'écran ; « nous » (DS) joue avec sa vraie force du moment
+        const fH = opts.nous && opts.nous.nom === haut.nom && opts.nous.f || ch.f, fB = opts.nous && opts.nous.nom === bas_.nom && opts.nous.f || cb.f;
+        const [b1, a1] = match(W, fB, fH), [a2, b2] = match(W, fH, fB);
+        const ga = a1 + a2, gb = b1 + b2, tab = ga === gb, gagnant = ga > gb || (tab && alea(W) < 0.55 + (fH - fB) / 40) ? haut.nom : bas_.nom;
+        bilan.barrages.push({ lg, haut: haut.nom, bas: bas_.nom, aller: [b1, a1], retour: [a2, b2], tab, score: `${ga}-${gb}`, gagnant });
         if (gagnant !== haut.nom) { bouge.push([haut.nom, versBas(haut.nom)]); bouge.push([bas_.nom, lg]); }
       }
     }

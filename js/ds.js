@@ -2887,8 +2887,11 @@ function voirMontage(rp, sid) {
 
 /* ---------- le bilan de fin de saison ---------- */
 function bilan() {
-  G.phase = 'fin'; if (window.FS_SON) FS_SON.jouer('bilan');
+  G.phase = 'fin';
   mondeFinSaison();
+  // 18/12 : le barrage d'abord (aller, retour, verdict), le bilan ensuite
+  if (G.barVu !== (G.saison || 1)) { G.barVu = G.saison || 1; const br = FS_COM.barrageDe(G.mondeBilan, G.club.nom); if (br) { cadre({ html: FS_COM.barrageHtml(br, G.club.nom, n => window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(n) : n), foot: `<button class="btn" id="brok">${tt('commun.VUES.continuer')}</button>` }); $('brok').onclick = bilan; return; } }
+  if (window.FS_SON) FS_SON.jouer('bilan');
   const cM = G.monde && MONDE.club(G.monde, G.club.nom), horsMonde = !!(cM && cM.lg.startsWith('res-'));
   const r = rang(), obj = G.obj, rt = ratio().r;
   setTimeout(sauver, 0);
