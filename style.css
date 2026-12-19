@@ -1191,3 +1191,9 @@ button.rum{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .z-ch{--zc:#F5C54A}.z-up{--zc:#4FC985}.z-bup{--zc:#9FE3B9}.z-bdn{--zc:#F0A24A}.z-dn{--zc:#E85B4F}
 .zleg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:#B8C7C2;margin:8px 2px 0}
 .zleg span{display:flex;align-items:center;gap:5px}.zleg i{width:10px;height:10px;border-radius:3px;background:var(--zc)}
+/* 19/12 (lot C) : statistiques du match (possession, tirs) et meilleurs buteurs / passeurs */
+.mst{display:grid;grid-template-columns:1fr auto 1fr;gap:2px 10px;align-items:center;margin:0 0 8px;font-size:14px}.mst span{font-weight:800;color:var(--soft)}.mst span:nth-child(3n+1){text-align:right}.mst small{color:var(--muted);font-size:12px;text-align:center}
+.btab{margin-top:10px}.btab input{position:absolute;opacity:0;pointer-events:none}.btab label{display:inline-block;padding:6px 14px;margin:0 6px 8px 0;border-radius:999px;background:rgba(255,255,255,.08);font-weight:700;font-size:14px;cursor:pointer}
+.btab input:checked+label{background:var(--green);color:#102a1f}.btab input:focus-visible+label{outline:2px solid var(--amber)}
+.btab .btl{display:none}.btab input:nth-of-type(1):checked~.btl.b,.btab input:nth-of-type(2):checked~.btl.p{display:block}
+.btr{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.07);min-width:0}.btr .n{width:18px;text-align:right;color:var(--muted);font-size:13px}.btr .grow{min-width:0;flex:1}.btr b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.btr small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.btr .v{font:800 18px var(--cm-ttl);color:var(--ink);flex:none}.btr.nous b{color:var(--green)}
