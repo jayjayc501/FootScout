@@ -2,7 +2,8 @@
 //  1. chaque question propre à un proche (ent.q.<rôle>) a SES trois réponses (ent.r.<rôle>.<i>, du pire au meilleur), toutes différentes ;
 //  2. chaque réponse reste sur le sujet de SA question (lexiques : moral, discipline, entourage…) : une réponse qui parle d'un autre sujet = faute ;
 //  3. chaque enjeu (argent, peur, jaloux, loyal, medical, fan) a, pour chaque rôle qui peut l'avoir, son indice, son piège et sa clé,
-//     écrits pour ce rôle (@rôle), et sa clé est ATTEIGNABLE : au moins une question de ce rôle tombe dessus (sinon l'enjeu serait injouable).
+//     écrits pour ce rôle (@rôle), et sa clé est ATTEIGNABLE : au moins une question de ce rôle tombe dessus (sinon l'enjeu serait injouable) ;
+//  4-7. (19/12) accroches avec leur réponse, questions de situation seulement avec leur scène, réactions qui ne jugent pas la réponse, remarques qui nomment le joueur.
 // Lancer : node robots/dialogues.mjs
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -113,6 +114,26 @@ for (const [e, E] of Object.entries(ENJEUX)) {
     if (!tombe(E.piege)) fautes.push(`enjeu ${e} · ${role} : son piège n'existe jamais (${E.piege.t.join(', ')})`);
   }
 }
+// 19/12 : 4. chaque phrase d'accroche (ent.acc.<catégorie>.<style>) a SA réponse, chaleureuse et froide (ent.acc_ans / ent.acc_ans_froid, même rang),
+//   pour que la personne réponde à ce qu'on lui a demandé (« Ton match de samedi ? » → pas « Vous avez fait vos devoirs ») ;
+let na = 0;
+for (const k of Object.keys(FR).filter(k => /^ent\.acc\.[a-z]+\.[a-z]+$/.test(k))) {
+  const L = FR[k], c = k.replace(/^ent\.acc\./, ''), A = FR['ent.acc_ans.' + c], F = FR['ent.acc_ans_froid.' + c];
+  if (!Array.isArray(A) || A.length !== L.length) fautes.push(`accroche ${c} : ${L.length} phrases, ${A ? A.length : 0} réponses (ent.acc_ans.${c})`);
+  if (!Array.isArray(F) || F.length !== L.length) fautes.push(`accroche ${c} : ${L.length} phrases, ${F ? F.length : 0} réponses froides (ent.acc_ans_froid.${c})`);
+  na += L.length;
+}
+//   5. une question liée à la situation du joueur (son agent qui répond, son père qui finit ses phrases…) n'existe que si la scène est racontée (PROFILS.intro.joueur) ;
+const PROFILS = vm.runInNewContext('(' + src.match(/^const PROFILS = (\{[\s\S]*?\n\});/m)[1] + ')', { tt: k => k });
+for (const [p, P] of Object.entries(PROFILS)) if ((P.q.joueur || []).length && !(P.intro && P.intro.joueur)) fautes.push(`profil ${p} : des questions au joueur sans scène racontée (intro.joueur)`);
+if (!/scene \? \(prof\.q\[pid\]/.test(src) && !/I\.id === 'joueur' && scene\)/.test(src)) fautes.push('les questions de situation du joueur ne dépendent plus de la scène (const scene dans l\'entretien)');
+//   6. une réaction ne juge pas la réponse (« tu as touché juste » après « Un coup de chance ») : elle réagit à la question ;
+for (const k of Object.keys(FR).filter(k => /^ent\.rea\./.test(k))) for (const x of [].concat(FR[k])) if (/touché juste|qui a vu\b/i.test(x)) fautes.push(`${k} : réaction qui juge la réponse : « ${x} »`);
+//   7. une remarque (TELL) dite par un proche nomme le joueur ({prenom}) : « une voix qui baisse quand on parle de lui » = de qui ?
+//      (sauf les remarques sur la personne elle-même : son téléphone, sa serviette)
+const TELL = vm.runInNewContext('(' + src.match(/^const TELL = [^\n]*\n\s*(\{.*\});$/m)[1] + ')');
+for (const [t, k] of Object.entries(TELL)) { const x = FR[k]; if (!x) { fautes.push(`remarque ${t} : texte manquant (${k})`); continue; } if (/\b(lui|ses|son|sa)\b/.test(x) && !/prenom/.test(x) && !['autres', 'prix', 'ent'].includes(t)) fautes.push(`remarque ${t} : « ${x} » ne dit pas de qui on parle ({prenom}) ; la version du joueur va dans ${k}@joueur`); }
+console.log(`${na} phrases d'accroche avec leur réponse, ${Object.keys(PROFILS).length} profils, ${Object.keys(TELL).length} remarques vérifiés.`);
 console.log(`${nq} questions de proches, ${nr} réponses, ${ne} couples enjeu × rôle vérifiés.`);
 if (fautes.length) { console.log(`${fautes.length} faute(s) :\n` + fautes.join('\n')); process.exitCode = 1; }
 else console.log('Chaque réponse va avec sa question, chaque enjeu est complet et jouable.');

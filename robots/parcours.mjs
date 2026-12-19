@@ -2,7 +2,7 @@
 // Chaque parcours part d'un appareil vierge, avance comme un joueur (boutons du bas, « Jour suivant »…) et vérifie
 // qu'il y a toujours quelque chose à faire : pas d'écran vide, pas de blocage, des missions là où il en faut.
 //   - recruteur : mercato d'été (missions), mercato d'hiver (nouvelles missions), fin de saison, saison 2 (missions)
-//   - recruteur hors mercato : mois par mois (4 actions), repérer et garder un joueur, ouverture du mercato (joueurs gardés)
+//   - recruteur hors mercato : mois par mois (2 actions par semaine), repérer et garder un joueur, ouverture du mercato (joueurs gardés)
 //   - carrière : fin de saison puis offre d'un AUTRE club, pour les 4 cas (recruteur/DS → recruteur/DS) : le nouveau poste a ses missions
 //   - sauvegarde : relancer le jeu → l'accueil montre la sauvegarde tout de suite (jamais « Quel métier ? »), un toucher la reprend
 //   - boutique : ouverte depuis le Bureau (recruteur et DS), puis retour au jeu
@@ -418,8 +418,8 @@ async function horsMercatoScout() {
   // jusqu'à la fin du mercato d'été (le résumé), puis la saison
   if (!(await avancerJusqua(page, P, () => { const D = window.FS_SCOUT_DBG; if (D.ECR === 'aujourdhui' && D.G.d < 63) D.sauter(63, 'repos'); return D.ECR === 'accelere'; }, 300, '(fin du mercato d\'été)'))) { await ctx.close(); return; }
   await page.click('#foot button'); await page.waitForTimeout(100);
-  const aj = await page.evaluate(() => ({ ecr: window.FS_SCOUT_DBG.ECR, mois: !!document.querySelector('[data-wait]'), jour: !!document.querySelector('[data-repos]'), rep: !!document.querySelector('[data-rep]'), act: (document.querySelector('.ajact') || {}).textContent || '' }));
-  if (aj.ecr !== 'aujourdhui' || !aj.mois || !aj.jour || !aj.rep || !/4 actions/.test(aj.act)) pb(P, `Aujourd'hui hors mercato incomplet (${JSON.stringify(aj)})`); else ok(P, 'Aujourd\'hui : 4 actions ce mois, Repérer, Jour suivant et Mois suivant');
+  const aj = await page.evaluate(() => ({ ecr: window.FS_SCOUT_DBG.ECR, mois: !!document.querySelector('[data-wait]'), jour: !!document.querySelector('[data-msuiv]'), rep: !!document.querySelector('[data-rep]'), act: (document.querySelector('.ajact') || {}).textContent || '' }));
+  if (aj.ecr !== 'aujourdhui' || !aj.mois || !aj.jour || !aj.rep || !/2 actions/.test(aj.act)) pb(P, `Aujourd'hui hors mercato incomplet (${JSON.stringify(aj)})`); else ok(P, 'Aujourd\'hui : 2 actions cette semaine, Repérer, Match suivant et Mois suivant');
   // repérer puis garder un joueur
   await page.click('[data-rep]'); await page.waitForTimeout(100);
   const n = await page.evaluate(() => document.querySelectorAll('[data-gd]').length);
@@ -427,9 +427,13 @@ async function horsMercatoScout() {
   const g = await page.evaluate(() => window.FS_SCOUT_DBG.mesSuivis().length);
   if (n < 3 || g !== 1) pb(P, `repérage : ${n} joueur(s) affiché(s), ${g} gardé(s)`); else ok(P, `repérage : ${n} joueurs, un gardé pour le mercato`);
   // mois suivant jusqu'au mercato d'hiver : l'écran d'ouverture montre le joueur gardé
+  // 19/12 : les numéros des demandes d'hiver déjà pris par d'anciens dossiers (vieille sauvegarde) : elles doivent arriver quand même
+  await page.evaluate(() => { const D = window.FS_SCOUT_DBG; for (const dm of D.G.demandes.filter(x => !x.ete && !x.joker)) D.DS[dm.id] = { id: dm.id, dem: { id: dm.id }, saison: 0, statut: 'rendu', actifs: [] }; });
   await page.click('#nav [data-tab=aujourdhui]'); await page.waitForTimeout(100);
   const fin = await avancerJusqua(page, P, () => window.FS_SCOUT_DBG.ECR === 'ouverture', 160, '(ouverture du mercato d\'hiver)');
-  if (fin) { const [d, h] = await page.evaluate(() => [window.FS_SCOUT_DBG.G.d, window.FS_SCOUT_DBG.hiv()]); if (d !== h) pb(P, `ouverture le jour ${d} (attendu ${h}, ouverture du mercato d'hiver du championnat)`); else ok(P, 'mois par mois jusqu\'au 4 janvier, puis « Tes joueurs gardés »'); }
+  if (fin) { const [d, h] = await page.evaluate(() => [window.FS_SCOUT_DBG.G.d, window.FS_SCOUT_DBG.hiv()]); if (d !== h) pb(P, `ouverture le jour ${d} (attendu ${h}, ouverture du mercato d'hiver du championnat)`); else ok(P, 'mois par mois jusqu\'au 4 janvier, puis « Tes joueurs gardés »');
+    const nh = await page.evaluate(() => { const D = window.FS_SCOUT_DBG; return D.G.dossiers.filter(x => !x.dem.perso && !x.dem.ete && !x.dem.joker && x.arr < D.hiv()).length; });
+    if (!nh) pb(P, 'aucune demande d\'hiver reçue avant l\'ouverture du mercato (« Mois suivant » les a sautées)'); else ok(P, `${nh} demande(s) d'hiver reçue(s) avant l'ouverture, même avec des numéros déjà pris`); }
   for (const e of erreurs) pb(P, 'erreur : ' + e);
   await ctx.close();
 }

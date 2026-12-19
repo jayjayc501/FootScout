@@ -164,7 +164,7 @@
   const TUI = { m: 'matchs', b: 'buts', pd: 'passes_d', duel: 'duels', aer: 'aeriens', cent: 'centres', pas: 'passes', dri: 'dribbles', tir: 'tirs', arr: 'arrets', sor: 'sorties', enc: 'encaisses', vit: 'vitesse' };
   const PCT = { duel: 1, aer: 1, cent: 1, pas: 1, dri: 1, tir: 1, arr: 1, sor: 1 };
   // toujours une rangée de tuiles (des tirets quand on n'a pas encore les stats) : toutes les cartes ont la même hauteur
-  const tuiles = (J, T) => (T || J.dataT || (J.m != null ? [['m', J.m], ['b', '–'], ['pd', '–']] : [['m', '–'], ['b', '–'], ['pd', '–']])).map(([k, v]) => `<span class="cjt"><b>${v}${PCT[k] ? '<i>%</i>' : k === 'vit' ? '<i>km/h</i>' : ''}</b><span>${tt('commun.tuiles.' + TUI[k])}</span></span>`).join('');
+  const tuiles = (J, T) => (T || J.dataT || (J.m != null ? [['m', J.m], ['b', '–'], ['pd', '–']] : [['m', '–'], ['b', '–'], ['pd', '–']])).map(([k, v]) => `<span class="cjt${k === 'aer' ? ' long' : ''}"><b>${v}${PCT[k] ? '<i>%</i>' : k === 'vit' ? '<i>km/h</i>' : ''}</b><span>${tt('commun.tuiles.' + TUI[k])}</span></span>`).join('');
   const ligueDe = J => { const L = window.FS_MONDE && J.lg && window.FS_MONDE.LIGUES[J.lg]; if (L) return L.nom; const r = carteJoueur[document.body.classList.contains('ds') ? 'ds' : 'scout']; return r && r.ligue ? r.ligue(J) : ''; };
   const natDe = J => typeof J.nat === 'string' ? J.nat : J.nk;
   // 08/12 nuit : la division en court sur la carte (« D2 🇧🇪 ») : la ligne du club tient toujours sur une ligne, toutes les cartes ont la même hauteur
