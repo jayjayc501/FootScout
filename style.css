@@ -1197,3 +1197,5 @@ button.rum{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .btab input:checked+label{background:var(--green);color:#102a1f}.btab input:focus-visible+label{outline:2px solid var(--amber)}
 .btab .btl{display:none}.btab input:nth-of-type(1):checked~.btl.b,.btab input:nth-of-type(2):checked~.btl.p{display:block}
 .btr{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.07);min-width:0}.btr .n{width:18px;text-align:right;color:var(--muted);font-size:13px}.btr .grow{min-width:0;flex:1}.btr b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.btr small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.btr .v{font:800 18px var(--cm-ttl);color:var(--ink);flex:none}.btr.nous b{color:var(--green)}
+/* 19/12 (lot C) : le style de l'entraîneur en premier (nom long : « Bloc médian et transitions »), le système passe à la ligne */
+.coachs{flex-wrap:wrap;row-gap:4px}.coachs .tag{flex:none;max-width:100%;white-space:nowrap}
