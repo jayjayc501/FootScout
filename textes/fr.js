@@ -4751,6 +4751,7 @@ window.FS_TEXTES.fr = {
  "scout.hm.jours": "{n} j",
  "scout.hm.fin_saison": "Fin de saison",
  "scout.hm.actions": "{n} {n|action|actions}",
+ "scout.hm.par_jour": "1 action par jour",
  "scout.hm.reperer": "Repérer",
  "scout.hm.gardes": "Gardés pour le mercato",
  "scout.hm.mois_suivant": "Mois suivant",

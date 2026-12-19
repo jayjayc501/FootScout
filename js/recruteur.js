@@ -300,7 +300,9 @@ const OUTILS = /test|capture/.test(location.hash);
 const ACT_SEM = 2;
 const moisK = d => G.saison + ':s' + sem(d);
 const actFaites = () => (G.actM || {})[moisK(G.d)] || 0;
-const actRest = () => fenetre(G.d) || jokerOuvert() ? 99 : Math.max(0, ACT_SEM - actFaites());
+// 19/12 : dès que les demandes du club sont arrivées (avant le mercato), une action par jour, comme pendant le mercato
+const preMercato = () => G.dossiers.some(D => !D.dem.perso && (D.statut === 'ouvert' || D.statut === 'nouveau'));
+const actRest = () => fenetre(G.d) || jokerOuvert() || preMercato() ? 99 : Math.max(0, ACT_SEM - actFaites());
 const phaseSaison = d => d < HIV() ? 1 : 2;
 const prochainMercatoJ = d => d < FENETRES[0].de ? FENETRES[0].de : d < HIV() ? HIV() : FIN;
 // le premier jour du mois suivant (jamais au-delà de l'ouverture du mercato ou de la fin de saison)
@@ -2088,7 +2090,7 @@ const VUES = {
     $('main').innerHTML = `${FS_COM.decor('metier-recruteur')}<div class="cmh" style="margin-bottom:6px"><span class="ic">${FS_COM.picto('calendrier', 46)}</span><span><h1>${tt('scout.ONGLETS.aujourd_hui')}</h1><span class="sw"></span></span></div>
     <div class="ajl"><span class="ajd">${jourLong(d).replace(/^\w/, c => c.toUpperCase())}</span></div>
     ${joursHtml()}
-    ${hm ? `<div class="cmc cmrow ajm"><span class="ic">${FS_COM.picto('transfert', 26)}</span><b class="grow">${F.a >= FIN ? tt('scout.hm.fin_saison') : tt('scout.hm.mercato_dans')}</b><span class="amb">${tt('scout.hm.jours', { n: F.a - d })}</span><span class="ajact${actRest() ? '' : ' z'}">${tt('scout.hm.actions', { n: actRest() })}</span></div>
+    ${hm ? `<div class="cmc cmrow ajm"><span class="ic">${FS_COM.picto('transfert', 26)}</span><b class="grow">${F.a >= FIN ? tt('scout.hm.fin_saison') : tt('scout.hm.mercato_dans')}</b><span class="amb">${tt('scout.hm.jours', { n: F.a - d })}</span><span class="ajact${actRest() ? '' : ' z'}">${actRest() >= 99 ? tt('scout.hm.par_jour') : tt('scout.hm.actions', { n: actRest() })}</span></div>
     ${tile('data-rep="1"', 'search', tt('scout.hm.reperer'), '')}` : `<div class="cmc cmrow ajm"><span class="ic">${FS_COM.picto('transfert', 26)}</span><b class="grow">${esc(F.nom)}${F.fin ? `<small class="ferme">${tt('cal.ferme_le', { d: F.fin })}</small>` : ''}</b><span class="amb">${F.a - d > 1 ? tt('scout.aujourdhui.jours', { n: F.a - d }) : tt('scout.VUES_innerHTML.dernier_jour')}</span></div>`}
     ${FS_COM.rapDus(G.rappels, moisS()).map(r => tile(`data-rapv="${r.id}"`, 'clock', tt('hist.rap.tuile', { nom: esc(r.J.nom) }), tt('hist.rap.tuile_s', { m: tt('hist.rap.il_y_a' + r.m) }))).join('')}
     ${flash.map(x => { const J = x[3] != null && ALLP[x[3]]; // 18/12 : le message dit de quel joueur on parle (visage + nom)
