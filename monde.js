@@ -249,6 +249,8 @@
   const pick = (W, a) => a[Math.floor(alea(W) * a.length)];
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const r1 = x => Math.round(x * 10) / 10;
+  // 19/12 (lot C) : le moteur de match commun (js/moteur.js), le même pour tous les matchs
+  const MOT = racine.FS_MATCH || (typeof require === 'function' ? require('./js/moteur.js') : null);
   const mediane = a => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 1; };
 
   /* ---------- le niveau qu'un club peut tenir, avec son argent, dans sa division ---------- */
@@ -313,28 +315,56 @@
   }
   const CALS = {};
   const clubsDe = (W, lg) => W.clubs.filter(c => c.lg === lg);
-  const club = (W, nom) => W.clubs.find(c => c.nom === nom) || null;
+  // retrouver un club par son nom : un index gardé à part (pas dans la sauvegarde), refait si la liste change
+  const IDX = new WeakMap();
+  const club = (W, nom) => { let I = IDX.get(W); if (!I || I.n !== W.clubs.length) { I = { n: W.clubs.length, m: new Map(W.clubs.map(c => [c.nom, c])) }; IDX.set(W, I); } const c = I.m.get(nom); return c && c.nom === nom ? c : (W.clubs.find(c => c.nom === nom) || null); };
   function nouvelleSaisonLigue(W, lg) {
     const cs = clubsDe(W, lg);
+    if (W.st) W.st[lg] = {};
     W.saisons[lg] = { j: 0, nbJ: (cs.length - 1 + cs.length % 2) * 2, t: cs.map(c => ({ nom: c.nom, pts: 0, j: 0, bp: 0, bc: 0, g: 0, n: 0, p: 0 })) };
   }
   const poisson = (W, l) => { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= alea(W); } while (p > L); return k - 1; };
-  // le même modèle de match que celui du directeur sportif : écart de force, avantage du terrain
-  function match(W, fa, fb) {
-    const d = fa + gauss(W) * 1.5 - (fb + gauss(W) * 1.5) + 1.2;
-    // buts attendus plafonnés en douceur (~3 au plus en moyenne) : jamais de 11-0 réguliers
-    const lam = x => 3.2 * Math.tanh(1.3 * Math.exp(x / 13) / 3.2);
-    return [poisson(W, lam(d)), poisson(W, lam(-d))];
+  /* ---------- 19/12 (lot C) : chaque match passe par le moteur commun (js/moteur.js) ----------
+     Une équipe du monde = son effectif (c.E) et un style tiré de son nom et de sa taille. Un rôle peut fournir sa propre équipe
+     (hooks[nom] : le club du recruteur, avec ses recrues). Les buts et passes de chaque division sont comptés (W.st) : meilleurs buteurs. */
+  const hooks = {};
+  const styleClub = (W, nom) => { const c = club(W, nom), lg = c ? c.lg.replace(/^res-/, '') : null; return MOT.styleDe(nom, c && medRev[lg] ? c.rev / medRev[lg] : 1); };
+  function equipe(W, nom, o = {}) {
+    const style = styleClub(W, nom);
+    if (hooks[nom]) { const T = hooks[nom](W, o); if (T) return { style, ...T }; }
+    const c = club(W, nom);
+    if (c && c.E) return MOT.equipeMonde(c, { r: () => alea(W), style, cale: o.cale });
+    return MOT.equipeForce(nom, (o.f != null ? o.f : forceDe(W, nom)) + (o.cale || 0), style);
+  }
+  const rW = W => () => alea(W);
+  // un match entre deux clubs, par leur nom ; f : une force imposée (le DS joue avec sa vraie force du moment)
+  function matchN(W, a, b, o = {}) {
+    const A = o.fa != null ? MOT.equipeForce(a, o.fa, styleClub(W, a)) : equipe(W, a), B = o.fb != null ? MOT.equipeForce(b, o.fb, styleClub(W, b)) : equipe(W, b);
+    return MOT.jouer(A, B, { r: rW(W), dom: o.neutre ? 0 : 1.2, notes: o.notes });
+  }
+  function match(W, fa, fb) { const R = MOT.jouer(MOT.equipeForce('a', fa), MOT.equipeForce('b', fb), { r: rW(W) }); return [R.ga, R.gb]; }
+  // compter les buts et passes décisives d'une division (W.st[lg][joueur] = buts × 256 + passes)
+  function noterStats(W, lg, R) {
+    const st = (W.st = W.st || {})[lg] = (W.st[lg] || {});
+    for (const L of R.J) if (L) for (const x of L) if (x.b || x.pd) st[x.k] = (st[x.k] || 0) + x.b * 256 + x.pd;
+  }
+  // les meilleurs buteurs (ou passeurs) d'une division : [{ k, b, pd, club }]
+  function buteurs(W, lg, par = 'b', n = 10) {
+    const st = (W.st || {})[lg] || {}, ou = {};
+    for (const c of clubsDe(W, lg)) for (const j of c.E || []) ou[j[0]] = [c.nom, j];
+    return Object.entries(st).map(([k, v]) => ({ k: isNaN(+k) ? k : +k, b: v >> 8, pd: v & 255, club: ou[k] ? ou[k][0] : null, j: ou[k] ? ou[k][1] : null }))
+      .filter(x => x[par] > 0).sort((a, b) => b[par] - a[par] || (par === 'b' ? b.pd - a.pd : b.b - a.b)).slice(0, n);
   }
   function jouerJournee(W, lg) {
     const S = W.saisons[lg]; if (S.j >= S.nbJ) return;
     const cal = CALS[S.t.length] || (CALS[S.t.length] = calendrier(S.t.length)); // pas sauvegardé : il se refait à l'identique
     for (const [a, b] of cal[S.j]) {
-      const A = S.t[a], B = S.t[b], fa = club(W, A.nom).f, fb = club(W, B.nom).f, [ga, gb] = match(W, fa, fb);
+      const A = S.t[a], B = S.t[b], suivi = W.suivi && (A.nom === W.suivi || B.nom === W.suivi), R = matchN(W, A.nom, B.nom, { notes: suivi }), ga = R.ga, gb = R.gb;
+      noterStats(W, lg, R);
       A.j++; B.j++; A.bp += ga; A.bc += gb; B.bp += gb; B.bc += ga;
       if (ga > gb) { A.pts += 3; A.g++; B.p++; } else if (ga < gb) { B.pts += 3; B.g++; A.p++; } else { A.pts++; B.pts++; A.n++; B.n++; }
       // 15/12 : les matchs du club suivi (celui du recruteur) sont gardés : score, adversaire, journée
-      if (W.suivi && (A.nom === W.suivi || B.nom === W.suivi)) { const dom = A.nom === W.suivi; W.resN = (W.resN || 0) + 1; (W.res = W.res || []).push({ n: W.resN, an: W.annee, lg, j: S.j + 1, dom, adv: dom ? B.nom : A.nom, bp: dom ? ga : gb, bc: dom ? gb : ga }); if (W.res.length > 60) W.res.shift(); }
+      if (W.suivi && (A.nom === W.suivi || B.nom === W.suivi)) { const dom = A.nom === W.suivi; W.resN = (W.resN || 0) + 1; const e = dom ? 0 : 1; (W.res = W.res || []).push({ n: W.resN, an: W.annee, lg, j: S.j + 1, dom, adv: dom ? B.nom : A.nom, bp: dom ? ga : gb, bc: dom ? gb : ga, pos: dom ? R.pos : 100 - R.pos, ti: [R.tirs[e], R.tirs[1 - e]], L: R.J[e] ? R.J[e].map(x => [x.k, x.n == null ? null : x.n, x.b, x.pd, x.in, x.out == null ? 90 : x.out]) : null }); if (W.res.length > 60) W.res.shift(); }
     }
     S.j++;
   }
@@ -386,7 +416,9 @@
         // 18/12 : le barrage est joué match par match (aller chez l'équipe d'en dessous, retour chez celle d'en haut) ; on garde les scores
         // pour le vivre à l'écran ; « nous » (DS) joue avec sa vraie force du moment
         const fH = opts.nous && opts.nous.nom === haut.nom && opts.nous.f || ch.f, fB = opts.nous && opts.nous.nom === bas_.nom && opts.nous.f || cb.f;
-        const [b1, a1] = match(W, fB, fH), [a2, b2] = match(W, fH, fB);
+        const oH = opts.nous && opts.nous.nom === haut.nom ? fH : null, oB = opts.nous && opts.nous.nom === bas_.nom ? fB : null;
+        const R1 = matchN(W, bas_.nom, haut.nom, { fa: oB, fb: oH }), R2 = matchN(W, haut.nom, bas_.nom, { fa: oH, fb: oB });
+        const [b1, a1] = [R1.ga, R1.gb], [a2, b2] = [R2.ga, R2.gb];
         const ga = a1 + a2, gb = b1 + b2, tab = ga === gb, gagnant = ga > gb || (tab && alea(W) < 0.55 + (fH - fB) / 40) ? haut.nom : bas_.nom;
         bilan.barrages.push({ lg, haut: haut.nom, bas: bas_.nom, aller: [b1, a1], retour: [a2, b2], tab, score: `${ga}-${gb}`, gagnant });
         if (gagnant !== haut.nom) { bouge.push([haut.nom, versBas(haut.nom)]); bouge.push([bas_.nom, lg]); }
@@ -546,8 +578,8 @@
   const lgDe = (W, nom) => { const c = club(W, nom); return c ? c.lg : null; };
   // un match de coupe : sur un seul match, prolongation puis tirs au but si égalité
   function matchCoupe(W, a, b, neutre) {
-    const fa = forceDe(W, a), fb = forceDe(W, b);
-    let [ga, gb] = match(W, fa - (neutre ? 1.2 : 0), fb); let tab = false;
+    const fa = forceDe(W, a), fb = forceDe(W, b), R = matchN(W, a, b, { neutre });
+    let ga = R.ga, gb = R.gb, tab = false;
     if (ga === gb) { tab = true; if (alea(W) < 0.5 + (fa - fb) / 50) ga++; else gb++; }
     return [ga, gb, tab];
   }
@@ -709,7 +741,7 @@
   const rayon = c => c ? Math.round(clamp(100 * Math.log(Math.max(c.b, BMIN) / BMIN) / Math.log(BMAX / BMIN), 1, 100)) : null;
   const annee = W => `${W.annee}-${String((W.annee + 1) % 100).padStart(2, '0')}`;
 
-  const M = { LIGUES, ORDRE, PAYS, groupes, zones, FIN_J, CAL, fenetres, ouvert, dateJ, PAYS_C, UE, COTONOU, etranger, topDe, CONT, jouerCoupes, parcours, matchsCoupe, completer, tableTriee, forceDe, creer, clubsDe, club, jouer, jouerJournee, classement, imposer, finSaison, etat, annee, cible: (rev, lg) => cible(rev, lg), rayon, valeur, nomDiv, calendrier };
+  const M = { MOT, hooks, equipe, matchN, styleClub, buteurs, noterStats, LIGUES, ORDRE, PAYS, groupes, zones, FIN_J, CAL, fenetres, ouvert, dateJ, PAYS_C, UE, COTONOU, etranger, topDe, CONT, jouerCoupes, parcours, matchsCoupe, completer, tableTriee, forceDe, creer, clubsDe, club, jouer, jouerJournee, classement, imposer, finSaison, etat, annee, cible: (rev, lg) => cible(rev, lg), rayon, valeur, nomDiv, calendrier };
   racine.FS_MONDE = M;
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);

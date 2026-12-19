@@ -325,7 +325,8 @@
   // 15/12 : Jérome ne veut plus de flèche de forme à l'écran ; la forme compte toujours dans les notes et les matchs
   const formeFleche = () => '';
   // la note d'un joueur sur un match (sur 10, par demi-points) : son niveau face à l'équipe, le score, sa forme, et sa régularité
-  const noteMatch = o => { const irr = o.irr ? 3.2 : 1.2, n = 5.9 + (o.niv - o.ref) / 7 + Math.max(-1, Math.min(1, o.diff * 0.3)) + (o.forme || 0) * 0.22 + (o.h - 0.5) * irr + (o.buts || 0) * 0.8 + (o.pd || 0) * 0.4; return Math.max(3, Math.min(9.5, Math.round(n * 2) / 2)); };
+  // 19/12 (lot C) : la formule vit dans le moteur commun (js/moteur.js), une seule fois
+  const noteMatch = o => window.FS_MATCH.note(o);
   const noteTxt = n => String(n).replace('.', ',');
   const noteCls = n => n >= 7 ? 'ok' : n >= 5.5 ? 'amb' : 'neg';
   // le dernier match : le score, puis les joueurs mis en avant (tes recrues) avec leur note ; « 1er match » pour des débuts
@@ -333,7 +334,24 @@
     const res = m.bp > m.bc ? 'v' : m.bp < m.bc ? 'd' : 'n';
     const g = m.dom ? [m.nous, m.adv] : [m.adv, m.nous], s = m.dom ? [m.bp, m.bc] : [m.bc, m.bp];
     const li = x => `<div class="mrow${x.premier ? ' deb' : ''}"><span class="ava mini2">${iniJ(x.J)}${window.FS_IMG(x.J)}</span><span class="grow"><b>${esc(nomCourt(x.J))}${x.entre ? ` <span class="tag">${tt('club.entre_min', { m: x.min || 60 })}</span>` : ''}</b><small>${posteB(x.J.poste)}${x.premier ? `<span class="tag gold">${tt('club.premier_match')}</span>` : ''}</small></span><span class="mev">${'⚽'.repeat(x.buts || 0)}${x.pd ? `<i>${tt('club.pd', { n: x.pd })}</i>` : ''}</span>${formeFleche(x.forme)}<span class="mnote ${noteCls(x.note)}">${noteTxt(x.note)}</span></div>`;
-    return `<div class="cmc cmatch ${res}"><div class="msc"><span class="mt">${esc(g[0])}</span><b>${s[0]}<i>-</i>${s[1]}</b><span class="mt">${esc(g[1])}</span></div><p class="mini mlab">${esc(m.lab || '')}</p>${(m.lignes || []).length ? `<div class="mrows">${m.lignes.map(li).join('')}</div>` : m.vide ? `<p class="mini" style="margin:6px 0 0">${m.vide}</p>` : ''}${m.eq != null ? `<div class="meq"><span>${tt('club.moy_equipe')}</span><span class="mnote">${noteTxt(m.eq)}</span></div>` : ''}</div>`;
+    return `<div class="cmc cmatch ${res}"><div class="msc"><span class="mt">${esc(g[0])}</span><b>${s[0]}<i>-</i>${s[1]}</b><span class="mt">${esc(g[1])}</span></div><p class="mini mlab">${esc(m.lab || '')}</p>${m.pos != null ? statsMatchHtml(m) : ''}${(m.lignes || []).length ? `<div class="mrows">${m.lignes.map(li).join('')}</div>` : m.vide ? `<p class="mini" style="margin:6px 0 0">${m.vide}</p>` : ''}${m.eq != null ? `<div class="meq"><span>${tt('club.moy_equipe')}</span><span class="mnote">${noteTxt(m.eq)}</span></div>` : ''}</div>`;
+  };
+  // 19/12 (lot C) : sous le score, la possession et les tirs, chaque chiffre sous son équipe
+  const statsMatchHtml = m => { const p = m.dom ? [m.pos, 100 - m.pos] : [100 - m.pos, m.pos], t = m.ti ? (m.dom ? m.ti : [m.ti[1], m.ti[0]]) : null;
+    return `<div class="mst"><span>${p[0]} %</span><small>${tt('club.possession')}</small><span>${p[1]} %</span>${t ? `<span>${t[0]}</span><small>${tt('club.tirs')}</small><span>${t[1]}</span>` : ''}</div>`; };
+  // 19/12 (lot C) : le nom d'un joueur du monde (le même tirage partout : son numéro et sa nationalité)
+  const nomMonde = (id, nat, NATS) => { const N = NATS[nat] || NATS.fr; return `${N.pre[(id * 7) % N.pre.length]} ${N.nom[(id * 13 + 5) % N.nom.length]}`; };
+  // 19/12 (lot C) : les meilleurs buteurs et passeurs d'une division (deux onglets, sans script : boutons radio)
+  // o.nom(k, j) : le nom d'un joueur (j : sa ligne dans l'effectif du monde), o.club(k) : son club quand le monde ne le connaît pas, o.nous : notre club
+  let idBut = 0;
+  const buteursHtml = (W, lg, o) => {
+    if (!W || !window.FS_MONDE || !FS_MONDE.buteurs) return '';
+    const id = 'bt' + (++idBut), court = n => window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(n) : n;
+    const liste = par => { const L = FS_MONDE.buteurs(W, lg, par, 10);
+      return L.length ? L.map((x, i) => { const club = x.club || o.club(x.k), nom = o.nom(x.k, x.j) || '?';
+        return `<div class="btr${club === o.nous ? ' nous' : ''}"><span class="n">${i + 1}</span>${window.FS_CLUBS && FS_CLUBS.ecusson && club ? FS_CLUBS.ecusson(club, 16) : ''}<span class="grow"><b>${esc(nom)}</b><small>${esc(court(club || ''))}</small></span><b class="v">${x[par]}</b></div>`; }).join('') : `<p class="mini" style="margin:4px 0">${tt('club.aucun_but')}</p>`; };
+    return `<div class="btab"><input type="radio" name="${id}" id="${id}b" checked><label for="${id}b">${tt('club.buteurs')}</label><input type="radio" name="${id}" id="${id}p"><label for="${id}p">${tt('club.passeurs')}</label>
+      <div class="btl b">${liste('b')}</div><div class="btl p">${liste('pd')}</div></div>`;
   };
   // l'équipe type sur un terrain : slots [{k, x, y, nom, niv, moi}] ; « moi » = arrivé grâce à toi (contour doré)
   const terrainXI = slots => `<div class="xit">${slots.map(s => `<div class="xis${s.moi ? ' moi' : ''}" style="left:${s.x}%;top:${s.y}%"><span class="xip">${s.k.replace('2', '')}</span><b>${esc(s.nom)}</b>${etoiles(s.niv, null, { taille: 'p' })}</div>`).join('')}</div>`;
@@ -391,5 +409,5 @@
     const m2 = { nous: c(nous), adv: c(adv), dom: haut, bp: haut ? br.retour[0] : br.retour[1], bc: haut ? br.retour[1] : br.retour[0], lab: tt('club.barrage_retour') + (br.tab ? ' · ' + tt('club.barrage_tab') : '') };
     return `<h1 class="hd">${tt('club.barrage_titre')}</h1>${carteMatch(m1)}${carteMatch(m2)}<div class="endcard ${gagne ? '' : 'bad'}" style="margin-top:14px"><h2>${tt(gagne ? (haut ? 'club.barrage_maintenu' : 'club.barrage_monte') : (haut ? 'club.barrage_descend' : 'club.barrage_reste'), { club: esc(c(nous)) })}</h2><p>${tt('club.barrage_score', { score: `${m1.bp + m2.bp}-${m1.bc + m2.bc}` })}</p></div>`; };
   const barrageDe = (b, nous) => b && (b.barrages || []).find(x => (x.haut === nous || x.bas === nous) && x.aller);
-  window.FS_COM = { zonesDe, barrageHtml, barrageDe, legendeZones, histoire, ambition, objectifClub, rayonDe, blocClub, rapSeg, rapPoser, rapDe, rapDus, rapEvol, rapHtml, appreciation, bilanCarriere, hashF, forme, formeSens, formeFleche, noteMatch, noteTxt, noteCls, carteMatch, terrainXI, classementCourt, objectifDe, objectifPlace, tuyChip, tuyBloc, tuyFil, tuyAppel, tuyTxt, parcoursHtml, coupeHtml, listeCoupesHtml, tourCourt, scoreData, evolGarde, celluleGarde, reperage, ouvertureHtml, noteRel, noteFiab, notesC, visageC, carteContact, enteteContact, telHaut, bulle, posteB, sig, SVG_DIA, jauge15, NIV0, NIVP, iniJ, bilanHaut, faits, drapeau, haut, decor, carteJoueur, enteteJoueur, nomCourt, gabarit, posteB, statut, ROLES, profil, profilData, stats, prix, lignesStats, panelStats, ROLE_VISE, roleTxt, roleTag, palier, decoupe, nomPalier, etoiles, etTexte, etoilesQ, METAUX, PICTOS, picto };
+  window.FS_COM = { statsMatchHtml, nomMonde, buteursHtml, zonesDe, barrageHtml, barrageDe, legendeZones, histoire, ambition, objectifClub, rayonDe, blocClub, rapSeg, rapPoser, rapDe, rapDus, rapEvol, rapHtml, appreciation, bilanCarriere, hashF, forme, formeSens, formeFleche, noteMatch, noteTxt, noteCls, carteMatch, terrainXI, classementCourt, objectifDe, objectifPlace, tuyChip, tuyBloc, tuyFil, tuyAppel, tuyTxt, parcoursHtml, coupeHtml, listeCoupesHtml, tourCourt, scoreData, evolGarde, celluleGarde, reperage, ouvertureHtml, noteRel, noteFiab, notesC, visageC, carteContact, enteteContact, telHaut, bulle, posteB, sig, SVG_DIA, jauge15, NIV0, NIVP, iniJ, bilanHaut, faits, drapeau, haut, decor, carteJoueur, enteteJoueur, nomCourt, gabarit, posteB, statut, ROLES, profil, profilData, stats, prix, lignesStats, panelStats, ROLE_VISE, roleTxt, roleTag, palier, decoupe, nomPalier, etoiles, etTexte, etoilesQ, METAUX, PICTOS, picto };
 })();

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const RAC = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ROLE = {
+  'moteur.js': "Le moteur de match COMMUN (window.FS_MATCH) : le même pour tous les matchs (monde, recruteur, DS, coupes, barrages) : 6 tranches de 15 min, 4 lignes, styles qui se contrent, 5 changements, rotation, notes, joueur du mois. Chargé avant monde.js (et requis par monde.js dans Node).",
   'textes.js': "Moteur des textes : tt('clé', {variables}), tt.l (variantes), langue. Les textes eux-mêmes sont dans textes/fr.js.",
   'histoire.js': "Histoire réelle des clubs (window.FS_HISTOIRE) : FABRIQUÉ par node outils/histoire.mjs depuis histoire/<pays>.json, ne pas modifier à la main.",
   'clubs.js': "N'importe quel club du monde : profil d'un club tiré de monde.js, écran de choix du club (window.FS_CLUBS).",
@@ -18,7 +19,7 @@ const ROLE = {
   'transitions.js': 'Transitions douces entre écrans (les deux rôles).',
   'son.js': "Musique d'ambiance et sons (window.FS_SON), commun aux deux rôles : style de musique ou coupée, bruitages, ambiance de stade en supervision, bouton du haut. Fichiers dans son/."
 };
-const ORDRE = ['textes.js', 'clubs.js', 'portraits.js', 'histoire.js', 'commun.js', 'son.js', 'recruteur.js', 'ds.js', 'carriere.js', 'transitions.js'];
+const ORDRE = ['moteur.js', 'textes.js', 'clubs.js', 'portraits.js', 'histoire.js', 'commun.js', 'son.js', 'recruteur.js', 'ds.js', 'carriere.js', 'transitions.js'];
 const coupe = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
 let md = `# Carte du code de Club Mercato
 
@@ -32,8 +33,9 @@ But : savoir quel fichier, et quelles lignes, lire avant de toucher à quelque c
 | \`index.html\` | La page : en-tête, zones #top #main #foot #nav #ov, et la liste des scripts. Plus aucun code. |
 | \`style.css\` | Tout le style (un seul fichier, chargé dans <head>). |
 | \`textes/fr.js\` | Tous les textes du jeu en français (clés → textes ; listes = variantes au hasard). |
+| \`js/moteur.js\` | ${ROLE['moteur.js']} |
 | \`monde.js\` | Le monde : championnats réels, clubs, revenus, nationalités par division (natsPour), calendrier, coupes (window.FS_MONDE). |
-${ORDRE.map(f => `| \`js/${f}\` | ${ROLE[f]} |`).join('\n')}
+${ORDRE.filter(f => f !== 'moteur.js').map(f => `| \`js/${f}\` | ${ROLE[f]} |`).join('\n')}
 
 Outils : \`robots/\` (robots testeurs, voir docs/robots-et-apk.md), \`cloudflare/\` (serveur, sauvegardes, connexion), \`outils/carte.mjs\` (cette carte).
 Au déploiement, cloudflare/scripts/preparer.mjs et .github/workflows/apk.yml copient index.html, style.css, js/, monde.js, textes/… : un nouveau fichier à la racine doit y être ajouté.

@@ -394,8 +394,21 @@ function genCoach(pr) {
     direct: tt('ds.mots_direct.veux_gagner_duels_deuxiemes')
   };
   const indice = q >= 4 ? tt('ds.genCoach_indice.anciens_joueurs_parlent_seances') : q <= 2 ? tt('ds.genCoach_indice.ancien_adjoint_glisse_seances') : tt('ds.genCoach_indice.seances_ont_bonne_reputation');
-  return { nom: `${pick(COACH_PRE)} ${pick(COACH_NOM)}`, age: 38 + Math.floor(rnd() * 22), pr, sys, plan, q, rigide, pref, rep, mot: mots[pr], indice,
+  const C = { nom: `${pick(COACH_PRE)} ${pick(COACH_NOM)}`, age: 38 + Math.floor(rnd() * 22), pr, sys, sys0: sys, plan, q, rigide, pref, rep, mot: mots[pr], indice,
     sal: G.D.rev * (0.015 + rep * 0.004), caractere: rigide ? tt('ds.genCoach_caractere.exigeant_change_principes') : tt('ds.genCoach_caractere.souple_adapte_effectif') };
+  // 19/12 (lot C) : il garde son style, mais choisit le système qui va à NOTRE effectif
+  if (G && G.squad && G.squad.length) { C.sys = systemePour(C); C.plan = planDe(C, C.sys); }
+  return C;
+}
+// le plan d'un système : à chaque poste le profil voulu par le style de l'entraîneur (le même profil d'un système à l'autre)
+function planDe(C, sys) {
+  return SYSTEMES[sys].map(p => {
+    if (sys === '3-5-2' && (p === 'DD' || p === 'DG')) return { p, role: tt('commun.ROLES_Piston.piston') };
+    const vu = (C.plan || []).find(x => x.p === p && x.role !== tt('commun.ROLES_Piston.piston'));
+    if (vu) return { p, role: vu.role };
+    const rs = Object.keys(ROLES[p]), pf = rs.filter(r => PRINCIPES[C.pr].pref.includes(r));
+    return { p, role: (pf.length ? pf : rs)[Math.floor(FS_COM.hashF('role', C.nom, p) * (pf.length || rs.length))] };
+  });
 }
 function genCoachs() { const st = shuffle(Object.keys(PRINCIPES)); return [genCoach(st[0]), genCoach(st[1]), genCoach(st[2])]; }
 const LIGNES_PLAN = [[tt('commun.FAM.defense'), ['DD', 'DC', 'DG']], [tt('ds.LIGNES_PLAN.milieu'), ['MC', 'MOC']], [tt('commun.FAM.attaque'), ['AD', 'AG', 'BU']]];
@@ -418,23 +431,49 @@ const enPlace = C => C.plan.filter(x => x.p !== 'G').filter(x => G.squad.some(J 
 
 /* ---------- l'équipe : composition, force, pourquoi ---------- */
 const dispo = () => G.squad.filter(J => !J.inj);
-function composer() {
-  const C = G.coach, pris = new Set(), onze = [];
-  for (const sl of C.plan) {
+/* 19/12 (lot C) : l'entraîneur a un STYLE (ses principes) et choisit lui-même le système qui va le mieux à ses joueurs
+   (un entraîneur exigeant garde son système préféré tant qu'il ne coûte pas trop). Il fait tourner : un joueur fatigué souffle,
+   un remplaçant proche du titulaire joue aussi. Il fait seul ses changements pendant le match (moteur commun js/moteur.js). */
+function onzePour(C, plan) {
+  const pris = new Set(), onze = []; let tot = 0;
+  for (const sl of plan) {
     const p = sl.p;
     let best = null, bs = -1e9;
     for (const J of dispo()) {
       if (pris.has(J.id)) continue;
       const pen = J.poste === p ? 0 : (POSTE2[J.poste] || []).includes(p) ? -8 : -30;
-      let s = J.niv + pen + 0.35 * fitRole(J, p, sl.role);
+      let s = J.niv + pen + 0.35 * fitRole(J, p, sl.role) - Math.max(0, (J.fat || 0) - 45) / 5;
       if (C.pref === 'jeunes' && J.age <= 22) s += 2.5;
       if (C.pref === tt('ds.genCoach_pref.confirmes') && J.age >= 28) s += 2.5;
       if (G.force && G.force.id === J.id) s += 50;
       if (s > bs) { bs = s; best = J; }
     }
-    if (best) { pris.add(best.id); onze.push({ p, role: sl.role, J: best, pen: best.poste === p ? 0 : (POSTE2[best.poste] || []).includes(p) ? 5 : 15 }); }
+    if (best) { pris.add(best.id); tot += bs; onze.push({ p, role: sl.role, J: best, pen: best.poste === p ? 0 : (POSTE2[best.poste] || []).includes(p) ? 5 : 15, s: bs }); }
+  }
+  return { onze, tot };
+}
+const coachSys = C => C.rigide ? tt('ds.coach.sys_fixe', { sys: C.sys0 || C.sys }) : tt('ds.coach.sys_adapte');
+function systemePour(C) {
+  if (!C.sys0) C.sys0 = C.sys;
+  let best = C.sys, bs = -1e9;
+  for (const sys of Object.keys(SYSTEMES)) {
+    const t = onzePour(C, planDe(C, sys)).tot + (sys === C.sys0 ? (C.rigide ? 12 : 2) : 0) + (sys === C.sys ? 1 : 0);
+    if (t > bs) { bs = t; best = sys; }
+  }
+  return best;
+}
+function composer(rot) {
+  const C = G.coach;
+  const sys = systemePour(C); if (sys !== C.sys || !C.plan || C.plan.length !== 11) { C.sys = sys; C.plan = planDe(C, sys); }
+  const { onze } = onzePour(C, C.plan);
+  // la rotation : à un poste, un remplaçant proche (ou un titulaire fatigué) ; jamais le joueur que le DS a demandé de faire jouer
+  if (rot) for (const o of onze) {
+    if (o.p === 'G' || (G.force && G.force.id === o.J.id)) continue;
+    const rem = dispo().filter(J => J.poste === o.p && !onze.some(x => x.J === J)).sort((a, b) => b.niv - a.niv)[0];
+    if (rem && rnd() < FS_MATCH.repos(o.J.niv - rem.niv, o.J.fat)) { o.J = rem; o.pen = 0; }
   }
   G.onze = onze;
+  G.banc = dispo().filter(J => !onze.some(o => o.J === J)).sort((a, b) => b.niv - a.niv).slice(0, 9).map(J => J.id);
   for (const o of onze) if (o.J.nouveau && !o.J.integre) { o.J.integre = true; G.coh = Math.max(0.88, G.coh - 0.012); }
   return onze;
 }
@@ -448,10 +487,12 @@ function jouerCoupesDS(jour) {
   W.nous = G.club.nom;
   const rev = ratio().rev;
   MONDE.jouerCoupes(W, jour == null ? jourDS(G.step) : jour, { joue: (m, C, T) => {
-    const dom = m.a === G.club.nom, adv = dom ? m.b : m.a, F = facteurs().F, fa = MONDE.forceDe(W, adv);
-    const d = F - fa + (C.type === 'cont' && T.n === 2 ? 0 : dom ? 1.2 : -1.2);
-    let bp = Math.min(8, poisson(lamBut(d))), bc = Math.min(8, poisson(lamBut(-d))), tab = false;
-    if (bp === bc && !T.ph) { tab = true; if (rnd() < 0.5 + d / 40) bp++; else bc++; }
+    const dom = m.a === G.club.nom, adv = dom ? m.b : m.a; composer(true);
+    const nous = equipeDS(), eux = MONDE.equipe(W, adv, { cale: G.cale || 0 }), neutre = C.type === 'cont' && T.n === 2;
+    const R = FS_MATCH.jouer(dom ? nous : eux, dom ? eux : nous, { r: rnd, dom: neutre ? 0 : 1.2, notes: true }), e = dom ? 0 : 1;
+    let bp = dom ? R.ga : R.gb, bc = dom ? R.gb : R.ga, tab = false;
+    apresMatch(R.J[e], true);
+    if (bp === bc && !T.ph) { tab = true; if (rnd() < 0.5 + (nous.bonus + avg(nous.J.map(x => x.niv)) - MONDE.forceDe(W, adv) - (G.cale || 0)) / 40) bp++; else bc++; }
     const gagne = bp > bc, fin = T.n === 2;
     const gain = (gagne ? 1 : bp === bc ? 0.4 : 0) * rev * (C.type === 'cont' ? 0.03 * C.k : 0.008) * (1 + C.i * 0.3) + (C.type === 'cont' && C.i === 0 ? rev * 0.02 * C.k : 0);
     if (gain) { G.budget += gain; G.rev = (G.rev || 0) + gain; }
@@ -480,49 +521,52 @@ function facteurs() {
   const Q = 1 + (C.q - 3) * 0.011;
   return { niv, A, C: G.coh, M, K, Q, F: niv * A * G.coh * M * K * Q, fits, blesses };
 }
-// buts attendus : l'écart de niveau compte, mais même un géant contre un petit marque environ 3 buts en moyenne (pas de 11-0)
-const lamBut = d => 3.2 * Math.tanh(1.3 * Math.exp(d / 13) / 3.2);
-const poisson = l => { let L = Math.exp(-l), k = 0, p = 1; do { k++; p *= rnd(); } while (p > L); return k - 1; };
+/* 19/12 (lot C) : nos matchs passent par le moteur commun (js/moteur.js), comme tous les matchs du monde.
+   Notre équipe = le onze du jour et le banc, chaque joueur avec son niveau du moment (forme, poste, intégration, moral) ;
+   le reste (adéquation au jeu, cohésion, vestiaire, staff, entraîneur) s'ajoute à toute l'équipe. Les adversaires = leur effectif du monde. */
+const nivMatch = (J, pen) => J.niv + FS_COM.forme('d' + J.id, tForme()) * 0.3 - (pen || 0) - (J.integ != null ? Math.max(0, 65 - J.integ) / 13 : 0) - (J.moral != null && J.moral < 35 ? 1.5 : 0);
+function equipeDS() {
+  if (!G.onze.length) composer();
+  const fx = facteurs(), x = (J, p, pen) => ({ k: 'd' + J.id, p, niv: nivMatch(J, pen), fin: J.v.fin, pas: J.v.pas, end: J.v.end, irr: irrJ(J), forme: FS_COM.forme('d' + J.id, tForme()), fat: J.fat || 0 });
+  return { nom: G.club.nom, style: G.coach.pr, J: G.onze.map(o => x(o.J, o.p, o.pen)), B: (G.banc || []).map(id => G.squad.find(J => J.id === id)).filter(J => J && !J.inj).map(J => x(J, J.poste, 0)), ch: 5, bonus: fx.F - fx.niv };
+}
+const equipeAdv = T => G.monde && MONDE.club(G.monde, T.nom) ? MONDE.equipe(G.monde, T.nom, { cale: G.cale || 0 }) : { nom: T.nom, f: T.f, style: FS_MATCH.styleDe(T.nom, 1) };
+// après un match : minutes, buts, passes, fatigue de chaque joueur qui a joué ; la note de chacun (titulaires ET entrés en jeu)
+function apresMatch(L, coupe) {
+  return (L || []).map(x => {
+    const id = +String(x.k).slice(1), J = G.squad.find(j => j.id === id); if (!J) return null;
+    J.min = (J.min || 0) + 1; J.mn = (J.mn || 0) + x.min; J.fat = Math.min(100, (J.fat || 0) + x.min * 0.16);
+    if (!coupe) { J.buts = (J.buts || 0) + x.b; J.pd = (J.pd || 0) + x.pd; }
+    return [id, x.n == null ? null : x.n, x.b, x.pd, x.in, x.out == null ? 90 : x.out];
+  }).filter(Boolean);
+}
 function jouerJournee() {
   const r = G.cal[G.journee]; if (!r) return;
-  const fx = facteurs();
+  composer(true);
+  const nous = equipeDS();
   for (const [a, b] of r) {
     const A = G.teams[a], B = G.teams[b];
-    const fa = A.us ? fx.F : A.f + gauss() * 1.5, fb = B.us ? fx.F : B.f + gauss() * 1.5;
-    const d = fa - fb + 1.2;
-    const ga = Math.min(8, poisson(lamBut(d))), gb = Math.min(8, poisson(lamBut(-d)));
+    const R = FS_MATCH.jouer(A.us ? nous : equipeAdv(A), B.us ? nous : equipeAdv(B), { r: rnd, notes: A.us || B.us }), ga = R.ga, gb = R.gb;
     A.j++; B.j++; A.bp += ga; A.bc += gb; B.bp += gb; B.bc += ga;
     if (ga > gb) A.pts += 3; else if (ga < gb) B.pts += 3; else { A.pts++; B.pts++; }
-    if (A.us || B.us) { const dom = A.us, avant = G.onze.map(o => [o.J.buts || 0, o.J.pd || 0]); G.resultats.push({ j: G.journee + 1, adv: dom ? B.nom : A.nom, dom, bp: dom ? ga : gb, bc: dom ? gb : ga }); statsMatch(dom ? ga : gb); notesDuMatch(G.resultats[G.resultats.length - 1], avant); }
+    if (G.monde && MONDE.noterStats) MONDE.noterStats(G.monde, G.D.lg, R);
+    if (A.us || B.us) { const dom = A.us, e = dom ? 0 : 1, res = { j: G.journee + 1, adv: dom ? B.nom : A.nom, dom, bp: dom ? ga : gb, bc: dom ? gb : ga, pos: dom ? R.pos : 100 - R.pos, ti: [R.tirs[e], R.tirs[1 - e]] }; G.resultats.push(res); res.notes = apresMatch(R.J[e]); }
   }
   G.journee++;
   const kJ = J_REF / (G.nbJ || J_REF); // plus de matchs dans la saison : chacun pèse un peu moins sur les jauges
   G.coh = Math.min(1.03, G.coh + 0.006 * kJ);
-  for (const o of G.onze) o.J.min = (o.J.min || 0) + 1;
+  for (const J of G.squad) J.fat = Math.max(0, (J.fat || 0) - 12); // une semaine : on récupère
   const last = G.resultats[G.resultats.length - 1], pts = last.bp > last.bc ? 3 : last.bp === last.bc ? 1 : 0;
   G.vest = clamp(G.vest + (pts - 1.3) * 1.0 * kJ, 0, 100);
   G.supp = clamp(G.supp + (pts - 1.3) * 1.2 * kJ, 0, 100);
 }
-// 15/12 : la note de chaque titulaire sur le match (même calcul que le recruteur : FS_COM.noteMatch)
-function notesDuMatch(r, avant) {
-  const ref = avg(G.onze.map(o => o.J.niv));
-  r.notes = G.onze.map((o, i) => { const J = o.J, b = (J.buts || 0) - avant[i][0], pd = (J.pd || 0) - avant[i][1];
-    return [J.id, FS_COM.noteMatch({ niv: J.niv, ref, diff: r.bp - r.bc, forme: FS_COM.forme('d' + J.id, tForme()), irr: irrJ(J), h: FS_COM.hashF('n', J.id, G.saison || 1, r.j), buts: b, pd }), b, pd]; });
-}
 // le dernier match : le score et les joueurs mis en avant (tes recrues de la saison, puis les mieux notés)
 function dernierMatchDS() {
   const r = G.resultats[G.resultats.length - 1]; if (!r) return '';
-  const L = (r.notes || []).map(([id, note, buts, pd]) => { const J = G.squad.find(x => x.id === id); return J ? { J, note, buts, pd, forme: FS_COM.forme('d' + id, tForme()), rec: J.recrueS === (G.saison || 1) } : null; }).filter(Boolean).sort((a, b) => b.rec - a.rec || b.note - a.note);
-  return FS_COM.carteMatch({ nous: G.club.court || G.club.nom, adv: window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(r.adv) : r.adv, dom: r.dom, bp: r.bp, bc: r.bc, lab: tt('club.journee', { j: r.j, lieu: tt(r.dom ? 'club.dom' : 'club.ext') }), lignes: L.slice(0, Math.max(3, L.filter(x => x.rec).length)), eq: (r.notes || []).length ? Math.round(r.notes.reduce((t, n) => t + n[1], 0) / r.notes.length * 10) / 10 : null });
+  const L = (r.notes || []).map(([id, note, buts, pd, i, o]) => { const J = G.squad.find(x => x.id === id); return J && note != null ? { J, note, buts, pd, forme: FS_COM.forme('d' + id, tForme()), rec: J.recrueS === (G.saison || 1), entre: i > 0, min: i } : null; }).filter(Boolean).sort((a, b) => b.rec - a.rec || b.note - a.note);
+  return FS_COM.carteMatch({ nous: G.club.court || G.club.nom, adv: window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(r.adv) : r.adv, dom: r.dom, bp: r.bp, bc: r.bc, lab: tt('club.journee', { j: r.j, lieu: tt(r.dom ? 'club.dom' : 'club.ext') }), lignes: L.slice(0, Math.max(3, L.filter(x => x.rec).length)), eq: FS_MATCH.moyEquipe((r.notes || []).map(n => ({ n: n[1] }))), pos: r.pos, ti: r.ti });
 }
-const WB = { BU: 5, AD: 2.5, AG: 2.5, MOC: 2.5, MC: 1, DC: 0.5, DD: 0.4, DG: 0.4, G: 0 }, WP = { MOC: 4, AD: 3, AG: 3, MC: 2, BU: 1.5, DD: 1.2, DG: 1.2, DC: 0.3, G: 0.05 };
 function tirage(poids) { const t = poids.reduce((a, x) => a + x[1], 0); let r = rnd() * t; for (const [J, x] of poids) { if ((r -= x) <= 0) return J; } return poids[0][0]; }
-function statsMatch(buts) {
-  for (let i = 0; i < buts; i++) {
-    const b = tirage(G.onze.map(o => [o.J, WB[o.p] * o.J.v.fin / 60])); b.buts++;
-    if (rnd() < 0.7) { const pd = tirage(G.onze.filter(o => o.J !== b).map(o => [o.J, WP[o.p] * o.J.v.pas / 60])); pd.pd++; }
-  }
-}
 const classement = () => [...G.teams].sort((a, b) => b.pts - a.pts || (b.bp - b.bc) - (a.bp - a.bc) || b.bp - a.bp);
 const rang = () => classement().findIndex(t => t.us) + 1;
 
@@ -1186,7 +1230,7 @@ function bilanCoach() {
   const cands = B.cands || (B.cands = [genCoach(C.pr), genCoach(pick(Object.keys(PRINCIPES).filter(k => k !== C.pr)))]);
   cadre({ titre: G.club.nom, sous: tt('ds.bilanCoach.sous'), back: objectifs, html: `
     <h1 class="hd">${tt('ds.bilanCoach.titre')}</h1>
-    <div class="coachw"><div class="coachc" style="cursor:default"><span class="ava coachp" aria-hidden="true">${esc(C.nom.split(' ').map(x => x[0]).join(''))}<img class="ph" src="portraits/i/${phCoach(C)}" alt="" onerror="this.remove()"></span><span class="coachb"><span class="coachn">${esc(C.nom)}<small>${tt('commun.carte.age', { age: C.age })}</small></span><span class="coachs"><span class="tag gold">${C.sys}</span><span>${PRINCIPES[C.pr].nom}</span></span><span class="coachr">${starsH(C.rep, C.rep)}<span>${mv(C.sal)}/an</span></span></span></div></div>
+    <div class="coachw"><div class="coachc" style="cursor:default"><span class="ava coachp" aria-hidden="true">${esc(C.nom.split(' ').map(x => x[0]).join(''))}<img class="ph" src="portraits/i/${phCoach(C)}" alt="" onerror="this.remove()"></span><span class="coachb"><span class="coachn">${esc(C.nom)}<small>${tt('commun.carte.age', { age: C.age })}</small></span><span class="coachs"><span class="tag gold">${PRINCIPES[C.pr].nom}</span><span>${coachSys(C)}</span></span><span class="coachr">${starsH(C.rep, C.rep)}<span>${mv(C.sal)}/an</span></span></span></div></div>
     <div class="panel lines"><div class="e"><span class="x">${tt('ds.bilanCoach.classement')}</span><b>${B.rang != null ? ord(B.rang) : '—'}</b></div><div class="e"><span class="x">${tt('ds.bilanCoach.objectif')}</span><b>${ord(B.obj)}</b></div><div class="e"><span class="x">${tt('ds.bilanCoach.verdict')}</span><b class="${ok ? 'pos' : 'neg'}">${ok ? '✓' : '✗'}</b></div><div class="e"><span class="x">${tt('ds.coach.indemnites')}</span><b>${mv(C.sal * 0.8)}</b></div></div>`,
     foot: `<div class="row duo"><button class="btn sec" id="chg">${tt('ds.bilanCoach.changer')}</button><button class="btn" id="grd">${tt('ds.bilanCoach.garder')}</button></div>` });
   $('grd').onclick = () => { B.fait = true; if (!ok) P('pres', -2); budgetEcran(); };
@@ -1201,7 +1245,7 @@ function choixCoach(apres) {
       <h1 class="hd">${tt('ds.draw_html.sur_banc')}</h1>
       ${liste.map((C, i) => `<div class="coachw ${sel === i ? 'on' : ''}"><button class="coachc" data-i="${i}" type="button"><span class="ava coachp" aria-hidden="true">${esc(C.nom.split(' ').map(x => x[0]).join(''))}<img class="ph" src="portraits/i/${phCoach(C)}" alt="" onerror="this.remove()"></span><span class="coachb">
         <span class="coachn">${esc(C.nom)}<small>${tt('commun.carte.age', { age: C.age })}</small></span>
-        <span class="coachs"><span class="tag gold">${C.sys}</span><span>${PRINCIPES[C.pr].nom}</span></span>
+        <span class="coachs"><span class="tag gold">${PRINCIPES[C.pr].nom}</span><span>${coachSys(C)}</span></span>
         <span class="coachm">« ${esc(C.mot)} »</span>
         <span class="coachr">${starsH(C.rep, C.rep)}<span>${mv(C.sal)}/an</span></span></span>${sel === i ? '<span class="cjck">✓</span>' : ''}</button>
         <details class="coachd"><summary>${tt('ds.coach.son_onze', { n: enPlace(C) })}</summary><p class="mini" style="margin:6px 0">${PRINCIPES[C.pr].desc} ${C.caractere}. ${tt('ds.draw_html.prefere_par_an', { x: C.pref === 'aucune' ? tt('ds.draw_html.meilleur_quel_soit_age') : 'les ' + C.pref, mv: mv(C.sal) })}</p><p class="mini" style="margin:0 0 6px">${esc(C.indice)}</p>${planHtml(C)}</details></div>`).join('')}`,
@@ -1955,11 +1999,11 @@ function ficheCoach() {
   const pr = G.prono ? G.prono.r : null, r = rang();
   const lecture = n < 3 ? tt('ds.ficheCoach_lecture.trop_tot_pour_juger') : pr ? (r <= pr - 2 ? tt('ds.ficheCoach_lecture.equipe_joue_dessus_vaut') : r >= pr + 2 ? tt('ds.ficheCoach_lecture.equipe_joue_dessous_vaut') : tt('ds.ficheCoach_lecture.equipe_joue_peu_pres')) : '';
   const jeunes = G.squad.filter(J => J.age <= 23 && J.niv0 != null), prog = jeunes.length ? avg(jeunes.map(J => J.niv - J.niv0)) : 0;
-  modal(`<div class="coachw" style="margin-top:28px"><div class="coachc" style="cursor:default"><span class="ava coachp" aria-hidden="true">${esc(C.nom.split(' ').map(x => x[0]).join(''))}<img class="ph" src="portraits/i/${phCoach(C)}" alt="" onerror="this.remove()"></span><span class="coachb"><span class="mini">${tt('commun.carnet_role.entraineur')}</span><h2 class="coachn" style="margin:0">${esc(C.nom)}<small>${tt('commun.carte.age', { age: C.age })}</small></h2><span class="coachs"><span class="tag gold">${C.sys}</span><span>${PRINCIPES[C.pr].nom}</span></span><span class="coachm">« ${esc(C.mot)} »</span></span></div></div>
+  modal(`<div class="coachw" style="margin-top:28px"><div class="coachc" style="cursor:default"><span class="ava coachp" aria-hidden="true">${esc(C.nom.split(' ').map(x => x[0]).join(''))}<img class="ph" src="portraits/i/${phCoach(C)}" alt="" onerror="this.remove()"></span><span class="coachb"><span class="mini">${tt('commun.carnet_role.entraineur')}</span><h2 class="coachn" style="margin:0">${esc(C.nom)}<small>${tt('commun.carte.age', { age: C.age })}</small></h2><span class="coachs"><span class="tag gold">${PRINCIPES[C.pr].nom}</span><span>${coachSys(C)}</span></span><span class="coachm">« ${esc(C.mot)} »</span></span></div></div>
     <p class="mini">${tt('ds.ficheCoach.prefere_par_an', { caractere: C.caractere, x: C.pref === 'aucune' ? tt('ds.draw_html.meilleur_quel_soit_age') : 'les ' + C.pref, mv: mv(C.sal) })}</p>
     <div class="grid2" style="margin:10px 0"><div class="metric"><b>${starsH(C.rep, C.rep)}</b><span>${tt('commun.VUES_innerHTML.reputation')}</span></div><div class="metric"><b>${starsH(clamp(c - w, 0, 5), clamp(c + w, 0, 5))}</b><span>${tt('ds.ficheCoach.vraie_qualite_apres_vois')}</span></div></div>
     <p class="mini">${tt('ds.ficheCoach.relation_avec_lui', { lecture, x2: n >= 3 && jeunes.length ? ` ${tt('ds.ficheCoach.jeunes', { x: prog >= 1 ? tt('ds.ficheCoach.progressent_bien_avec_lui') : prog >= 0.3 ? tt('ds.ficheCoach.progressent_peu') : tt('ds.ficheCoach.progressent') })}` : '', toLowerCase: CLIMAT[3][2][climIdx(G.rel)].toLowerCase() })}</p>
-    <div class="sh"><h2 class="h2" style="font-size:20px">${C.sys} · ${PRINCIPES[C.pr].nom}</h2></div>
+    <div class="sh"><h2 class="h2" style="font-size:20px">${PRINCIPES[C.pr].nom} · ${C.sys}</h2></div>
     <p class="mini" style="margin:-4px 0 8px">${PRINCIPES[C.pr].desc}</p>
     ${planHtml(C, onze)}
     <p class="hand" style="margin-top:10px">« ${esc(C.mot)} »</p>
@@ -2004,7 +2048,7 @@ function voirVerdict(i) {
 }
 /* ---------- le monde : les autres championnats, le palmarès, les transferts ailleurs ---------- */
 // un joueur du monde n'a pas de fiche : son nom se tire de sa nationalité et de son numéro, toujours le même
-const nomMonde = (id, nat) => { const N = NATS[nat] || NATS.fr; return `${N.pre[(id * 7) % N.pre.length]} ${N.nom[(id * 13 + 5) % N.nom.length]}`; };
+const nomMonde = (id, nat) => FS_COM.nomMonde(id, nat, NATS);
 const ligneTransfert = t => `<div class="e"><span class="x">${esc(nomMonde(t.id, t.nat))}<small>${t.age} ans · ${t.poste} · ${esc(t.de)} → <b>${esc(t.vers)}</b></small></span><b style="white-space:nowrap">${mv(t.prix)}</b></div>`;
 function ficheMonde(lg0) {
   if (!G.monde) return;
@@ -2020,6 +2064,7 @@ function ficheMonde(lg0) {
     <div class="panel scroll"><table><tr><th>#</th><th>Club</th><th class="n">J</th><th class="n">${tt('commun.ficheClassement_innerHTM.diff')}</th><th class="n">${tt('commun.ficheClassement_innerHTM.pts')}</th></tr>
     ${T.map((t, i) => `<tr class="${zone(i)}" style="${t.us || t.nom === G.club.nom ? 'color:var(--green);font-weight:800' : ''}"><td>${i + 1}</td><td>${esc(t.nom)}</td><td class="n">${t.j}</td><td class="n">${t.bp - t.bc > 0 ? '+' : ''}${t.bp - t.bc}</td><td class="n">${t.pts}</td></tr>`).join('')}</table>
     ${FS_COM.legendeZones(Z)}</div>
+    ${fin ? '' : `<div class="sh"><h2 class="h2" style="font-size:20px">${tt('club.buteurs_titre')}</h2></div>${FS_COM.buteursHtml(G.monde, lg, { nous: G.club.nom, nom: (k, j) => { const s = String(k); if (s[0] === 'd') { const J = G.squad.find(x => x.id === +s.slice(1)); return J ? J.nom : null; } return j ? nomMonde(j[0], j[5]) : null; }, club: k => String(k)[0] === 'd' ? G.club.nom : null })}`}
     ${hist.length ? `<div class="sh"><h2 class="h2" style="font-size:20px">${tt('ds.ficheMonde.palmares')}</h2></div><div class="panel lines">${hist.slice(0, 10).map(b => `<div class="e"><span class="d">${esc(b.lab)}</span><span class="x">${esc(b.champions[lg])}<small>${b.montees.filter(x => x.vers === L.nom).map(x => '↑ ' + esc(x.nom)).concat(b.descentes.filter(x => x.de === L.nom).map(x => '↓ ' + esc(x.nom))).join(' · ')}</small></span></div>`).join('')}</div>` : ''}
     ${G.monde.transferts.length ? `<div class="sh"><h2 class="h2" style="font-size:20px">${tt('ds.ficheMonde.gros_transferts_ete')}</h2></div><div class="panel lines">${G.monde.transferts.slice(0, 8).map(ligneTransfert).join('')}</div>` : ''}
     <div class="stick"><button class="btn" id="ok">${tt('commun.debug_innerHTML.fermer')}</button></div>`);
