@@ -149,7 +149,8 @@ function offres(C, garde, retour) {
     C.slot = S.nouveau(o.role, C.pid);
     ecrireC(C);
     if (ancien && ancien !== C.slot) S.effacer(ancien);
-    (o.role === 'ds' ? window.FS_DS_CLUB : window.FS_SCOUT_CLUB)(o.nom, { carriere: true });
+    // 19/12 : le nouveau club vit dans le MÊME monde (montées, descentes, saisons écoulées) : sinon tout repartait en saison 1
+    (o.role === 'ds' ? window.FS_DS_CLUB : window.FS_SCOUT_CLUB)(o.nom, { carriere: true, monde: MONDE_O ? JSON.parse(JSON.stringify(MONDE_O)) : null });
   });
 }
 // fin de saison d'une partie « carrière » : on note la saison, la réputation bouge, puis les offres (dont rester)

@@ -3567,18 +3567,20 @@ function resumeAccelere(ph, fin) {
   return A;
 }
 function remplirD(D, t) { const s = S; S = D; const r = remplir(t); S = s; return r; }
-function commencer(club) {
+function commencer(club, monde) {
   seed = ((Date.now() ^ (Math.random() * 1e9)) >>> 0) % 2147483646 + 1;
   // une nouvelle partie (ex. carrière : nouveau club) repart de zéro : sinon les dossiers de l'ancienne partie (mêmes numéros) bloquent les nouvelles demandes
   for (const c of Object.keys(ALLP)) delete ALLP[c];
   for (const c of Object.keys(DS)) delete DS[c];
   CARRIERE.length = 0; M = null; PILE.length = 0;
-  G = { club, saison: 1, d: 0, euros: 0, conf: 50, c0: 50, rep: 5, dossiers: [], anciens: [], fait: {}, hist: [], eff: {}, sig: [], sigAnciens: [], cred: {}, flash: [], acc: {}, revues: {}, calV: 1 };
+  // 19/12 : carrière, nouveau club : on garde le monde de la partie (et donc la saison en cours : 2029-30 = saison 4)
+  G = { club, saison: monde && monde.annee > 2026 ? monde.annee - 2025 : 1, d: 0, euros: 0, conf: 50, c0: 50, rep: 5, dossiers: [], anciens: [], fait: {}, hist: [], eff: {}, sig: [], sigAnciens: [], cred: {}, flash: [], acc: {}, revues: {}, calV: 1 };
   if (!club.pays && window.FS_CLUBS) { const pr = FS_CLUBS.profil(club.nom); if (pr) club.pays = pr.pays; }
   fixerFenetres();
   // le même monde que le directeur sportif : ton club joue sa vraie division, avec montées et descentes
-  G.monde = window.FS_MONDE ? window.FS_MONDE.creer(1 + seed % 2147483640) : null;
+  G.monde = monde || (window.FS_MONDE ? window.FS_MONDE.creer(1 + seed % 2147483640) : null);
   G.lgC = G.monde && window.FS_MONDE.club(G.monde, club.nom) ? window.FS_MONDE.club(G.monde, club.nom).lg : null;
+  if (monde) { for (const k in LIGUES) if (FM().LIGUES[k]) LIGUES[k].clubs = FM().clubsDe(G.monde, k).filter(c => !c.B).map(c => c.nom); for (const k in CAL) delete CAL[k]; }
   for (const p of POSTES) { const T = R(club.T0 + gauss() * 3), Rr = R(T - 4 - rnd() * 7); G.eff[p] = [T, Rr]; }
   for (const p of shuffle(POSTES.slice()).slice(0, 2)) G.eff[p][0] = Math.max(G.eff[p][1] + 2, G.eff[p][0] - 6); // titulaire en fin de contrat : poste à pourvoir
   G.demandes = genDemandes();
@@ -3776,5 +3778,5 @@ window.FS_MOTEUR = {
 };
 window.FS_SCOUT_REPRENDRE = pk => { document.body.classList.remove('ds'); return reprendreScout(pk); };
 window.FS_SCOUT = () => { document.body.classList.remove('ds'); ecran('accueil'); };
-window.FS_SCOUT_CLUB = (nom, o = {}) => { document.body.classList.remove('ds'); commencer(clubScout(FS_CLUBS.profil(nom))); G.carriere = !!o.carriere; };
+window.FS_SCOUT_CLUB = (nom, o = {}) => { document.body.classList.remove('ds'); commencer(clubScout((o.monde && FS_CLUBS.profilMonde(nom, o.monde)) || FS_CLUBS.profil(nom)), o.monde); G.carriere = !!o.carriere; };
 }

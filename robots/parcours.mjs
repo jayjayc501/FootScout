@@ -137,8 +137,12 @@ async function carriere() {
     await page.evaluate(de => window.FS_CARR.finSaison({ role: de, club: 'US Concarneau', div: '', lg: null, rep: 45, bilan: 'robot', continuer: null }), de);
     await page.waitForTimeout(100);
     if (!(await page.$('[data-of]'))) pb(P, 'pas d\'offre à la fin de saison');
-    await page.evaluate(vers => { if (window.FS_SAVE.nouveau) window.FS_SAVE.nouveau(vers); (vers === 'ds' ? window.FS_DS_CLUB : window.FS_SCOUT_CLUB)('FC Rouen 1899', { carriere: true }); }, vers);
+    // 19/12 : le nouveau club vit dans le même monde (2 saisons déjà jouées → saison 3, divisions après montées/descentes)
+    await page.evaluate(vers => { if (window.FS_SAVE.nouveau) window.FS_SAVE.nouveau(vers); const W = window.FS_MONDE.creer(7); window.FS_MONDE.finSaison(W); window.FS_MONDE.finSaison(W); window.__W = { annee: W.annee, lg: window.FS_MONDE.club(W, 'FC Rouen 1899').lg }; (vers === 'ds' ? window.FS_DS_CLUB : window.FS_SCOUT_CLUB)('FC Rouen 1899', { carriere: true, monde: W }); }, vers);
     await page.waitForTimeout(150);
+    { const m = await page.evaluate(vers => { const G = (vers === 'ds' ? window.FS_DS_DBG : window.FS_SCOUT_DBG).G; return { an: G.monde && G.monde.annee, s: vers === 'ds' ? (G.saison || 1) + (G.s0 || 0) : G.saison, lg: vers === 'ds' ? G.D.lg : G.lgC, W: window.__W }; }, vers);
+      if (m.an !== m.W.annee || m.s !== 3 || m.lg !== m.W.lg) pb(P, `monde remis à zéro au changement de club (année ${m.an}/${m.W.annee}, saison ${m.s}, division ${m.lg}/${m.W.lg})`);
+      else ok(P, 'même monde après le changement de club (saison 3, vraie division)'); }
     if (vers === 'scout') {
       if (await avancerJusqua(page, P, () => { const G = window.FS_SCOUT_DBG.G; if (G.d >= 7) throw new Error('semaine 1 passée sans mission'); return G.club.nom === 'FC Rouen 1899' && G.dossiers.filter(D => !D.dem.perso).length >= G.demandes.filter(d => d.s === 1).length; }, 30, '(missions de la 1re semaine au nouveau club)')) ok(P, 'missions au nouveau club');
     } else {

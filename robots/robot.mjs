@@ -19,7 +19,7 @@ const REJOUER = arg('rejouer', null);
 const CAPTURES = arg('captures', null); // dossier : une capture de chaque écran rencontré (taille téléphone 390 × 844)
 const capturesVues = new Set();
 const PAGE = pathToFileURL(arg('page', join(ICI, '..', 'index.html'))).href + '#rapide';
-const MAX_ACTIONS = +arg('actions', 12000); // au-delà, la partie est déclarée coincée
+const MAX_ACTIONS = +arg('actions', 20000); // au-delà, la partie est déclarée coincée
 const SANS_PROGRES = 500; // actions sans que la partie avance
 
 const ROLES = ['ds', 'scout'];
@@ -219,7 +219,8 @@ function choisir(cs, strat, r) {
       return choix[0];
     }
   }
-  const avancer = ov.length ? ov.filter(c => c.tag === 'button') : bas;
+  // « Revoir le rapport » et « Annuler » ne font pas avancer : sinon le robot boucle (Revoir › Enregistrer, Clôturer › Annuler…)
+  const avancer = (ov.length ? ov.filter(c => c.tag === 'button') : bas).filter(c => !/^(Revoir|Annuler)/.test(c.txt || ''));
   if (avancer.length && r() < (strat === 'avance' ? 0.75 : 0.45)) return avancer[0];
   return au(pool);
 }
