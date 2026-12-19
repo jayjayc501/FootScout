@@ -1158,7 +1158,7 @@ button.rum{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .cpt.ec1{margin-left:auto;cursor:pointer;color:#ffb4b4;border:1px solid rgba(255,140,140,.35);border-radius:999px;padding:2px 9px 2px 6px}
 .ecan{padding:8px 12px!important;margin:0 0 8px}.ecan .grow{font:600 15px var(--cm-ttl);color:var(--soft)}
 /* 17/12 : Comparer : les lignes des colonnes alignées (même hauteur partout), boutons identiques sur la même ligne */
-.cpg{grid-template-rows:repeat(8,auto);row-gap:0}.cpc{display:grid;grid-row:span 8;grid-template-rows:subgrid;align-items:stretch}
+.cpg{grid-template-rows:repeat(9,auto);row-gap:0}.cpc{display:grid;grid-row:span 9;grid-template-rows:subgrid;align-items:stretch}
 .btn.cpb{width:100%;white-space:nowrap;align-self:center;height:42px;font-size:14.5px}.cpt0 b{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .cpw{padding-bottom:18px}
 .cmmet.sansic{justify-content:center;text-align:center}
