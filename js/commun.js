@@ -415,10 +415,14 @@
     for (const [lg, v] of Object.entries(b.champions || {})) if (v === nous) L.push({ t: 'titre', x: (LG[lg] || {}).nom || lg });
     for (const C of b.coupes || []) if (C.v === nous) L.push({ t: 'coupe', x: C.nom });
     if (!br) { const m = (b.montees || []).find(x => x.nom === nous), d = (b.descentes || []).find(x => x.nom === nous); if (m) L.push({ t: 'montee', x: m.vers }); if (d) L.push({ t: 'descente', x: d.vers }); }
+    // un titre suivi d'une montée = une seule carte (« champion de Ligue 2 » + « la Ligue 1 au bout »), pas deux qui disent la même chose
+    const ti = L.find(e => e.t === 'titre'), mo = L.find(e => e.t === 'montee');
+    if (ti && mo) { ti.y = mo.x; L.splice(L.indexOf(mo), 1); }
     return L; };
+  const insec = t => esc(t).replace(/ /g, '\u00a0'); // « Ligue 2 » ne se coupe jamais en deux
   const feteHtml = (L, nom) => { const triste = L.every(e => e.t === 'descente');
     return `<div class="fete${triste ? ' triste' : ''}"><span class="feteic">${picto(triste ? 'pouceBas' : 'trophee', 64)}</span><h1>${tt(triste ? 'club.fete.dur' : 'club.fete.bravo')}</h1>
-      ${L.map(e => `<div class="endcard${e.t === 'descente' ? ' bad' : ''}"><h2>${tt('club.fete.' + e.t, { x: esc(e.x), club: esc(nom) })}</h2></div>`).join('')}
+      ${L.map(e => `<div class="endcard${e.t === 'descente' ? ' bad' : ''}"><h2>${tt('club.fete.' + e.t, { x: insec(e.x), club: esc(nom) })}</h2>${e.y ? `<p>${tt('club.fete.et_montee', { y: insec(e.y) })}</p>` : ''}</div>`).join('')}
       <p class="mini">${tt(triste ? 'club.fete.dur_txt' : 'club.fete.bravo_txt')}</p></div>`; };
   window.FS_COM = { fete, feteHtml, statsMatchHtml, nomMonde, buteursHtml, zonesDe, barrageHtml, barrageDe, legendeZones, histoire, ambition, objectifClub, rayonDe, blocClub, rapSeg, rapPoser, rapDe, rapDus, rapEvol, rapHtml, appreciation, bilanCarriere, hashF, forme, formeSens, formeFleche, noteMatch, noteTxt, noteCls, carteMatch, terrainXI, classementCourt, objectifDe, objectifPlace, tuyChip, tuyBloc, tuyFil, tuyAppel, tuyTxt, parcoursHtml, coupeHtml, listeCoupesHtml, tourCourt, scoreData, evolGarde, celluleGarde, reperage, ouvertureHtml, noteRel, noteFiab, notesC, visageC, carteContact, enteteContact, telHaut, bulle, posteB, sig, SVG_DIA, jauge15, NIV0, NIVP, iniJ, bilanHaut, faits, drapeau, haut, decor, carteJoueur, enteteJoueur, nomCourt, gabarit, posteB, statut, ROLES, profil, profilData, stats, prix, lignesStats, panelStats, ROLE_VISE, roleTxt, roleTag, palier, decoupe, nomPalier, etoiles, etTexte, etoilesQ, METAUX, PICTOS, picto };
 })();

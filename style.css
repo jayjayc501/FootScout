@@ -1206,4 +1206,4 @@ button.rum{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .fete{text-align:center;padding:18px 4px 8px}.fete h1{font:800 34px/1.1 var(--cm-ttl);margin:8px 0 16px;color:var(--gold,#f5c54a)}.fete.triste h1{color:#e8a593}
 .feteic{display:inline-flex;width:108px;height:108px;border-radius:50%;align-items:center;justify-content:center;color:var(--gold,#f5c54a);background:radial-gradient(circle,rgba(245,197,74,.28),rgba(245,197,74,0) 70%);box-shadow:0 0 36px rgba(245,197,74,.35)}
 .fete.triste .feteic{color:#e8a593;background:radial-gradient(circle,rgba(149,88,72,.35),rgba(149,88,72,0) 70%);box-shadow:none}
-.fete .endcard h2{margin:0;font-size:21px}.fete .mini{margin-top:10px}
+.fete .endcard h2{margin:0;font-size:21px}.fete .endcard p{margin-top:6px}.fete .mini{margin-top:10px}
