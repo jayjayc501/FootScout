@@ -1202,3 +1202,8 @@ button.rum{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 /* « Têtes gagnées » : libellé long, une seule ligne un peu plus serrée (toutes les cartes gardent la même hauteur) */
 .cjt.long{flex-grow:1.75}.cjt.long>span,.cj.std .cjt.long>span,.cj.std.l .cjt.long>span,.fhead .cj.std .cjt.long>span{font-size:8px;letter-spacing:-.3px;text-overflow:clip}
 .supl1 .srct{order:2;margin-left:auto;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.supl1 .srct svg{flex:none}
+/* 19/12 : la fête de fin de saison (titre, coupe, montée) ou le coup dur (descente) */
+.fete{text-align:center;padding:18px 4px 8px}.fete h1{font:800 34px/1.1 var(--cm-ttl);margin:8px 0 16px;color:var(--gold,#f5c54a)}.fete.triste h1{color:#e8a593}
+.feteic{display:inline-flex;width:108px;height:108px;border-radius:50%;align-items:center;justify-content:center;color:var(--gold,#f5c54a);background:radial-gradient(circle,rgba(245,197,74,.28),rgba(245,197,74,0) 70%);box-shadow:0 0 36px rgba(245,197,74,.35)}
+.fete.triste .feteic{color:#e8a593;background:radial-gradient(circle,rgba(149,88,72,.35),rgba(149,88,72,0) 70%);box-shadow:none}
+.fete .endcard h2{margin:0;font-size:21px}.fete .mini{margin-top:10px}

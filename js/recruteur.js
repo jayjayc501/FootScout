@@ -1808,7 +1808,7 @@ function suite() {
   if (G.d >= FIN) {
     // 18/12 : la saison ne finit qu'après le barrage, s'il nous concerne : on le vit d'abord (aller, retour, verdict)
     if (G.barVu !== G.saison) { G.barVu = G.saison; const br = FS_COM.barrageDe(mondeFinScout(), G.club.nom); if (br) return ecran('barrage', br); }
-    return ecran('finSaison');
+    return finOuFete();
   }
   if (!fenetre(G.d) && !(G.accVu || {})[phaseSaison(G.d)]) return ecran('accelere');
   if (fenetre(G.d)) {
@@ -2698,6 +2698,11 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
   },
   barrage(br) {
     $('main').innerHTML = FS_COM.barrageHtml(br, G.club.nom, n => FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(n) : n);
+    foot([[tt('commun.VUES.continuer'), () => finOuFete()]]);
+  },
+  fete(L) {
+    $('main').innerHTML = FS_COM.feteHtml(L, FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(G.club.nom) : G.club.nom);
+    if (window.FS_SON) FS_SON.jouer('bilan');
     foot([[tt('commun.VUES.continuer'), () => ecran('finSaison')]]);
   },
   finSaison() {
@@ -3329,6 +3334,8 @@ function ficheClassement(lg0) {
   document.querySelectorAll('#ov [data-lgc]').forEach(b => { b.onclick = () => ficheClassement(b.dataset.lgc); });
 }
 // la fin de saison du monde, une seule fois : montées, descentes, champions
+// 19/12 : avant le bilan, la fête (titre, coupe, montée) ou le coup dur (descente), une fois par saison
+function finOuFete() { if (G.feteVu !== G.saison) { G.feteVu = G.saison; const L = FS_COM.fete(mondeFinScout(), G.club.nom); if (L.length) return ecran('fete', L); } return ecran('finSaison'); }
 function mondeFinScout() {
   if (!G.monde || G.mondeBilan) return G.mondeBilan || null;
   forcerClub(); statsRecrues(); G.mondeBilan = FM().finSaison(G.monde);
