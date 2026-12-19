@@ -50,14 +50,21 @@ const MO = () => window.FS_MONDE;
 const divsPays = pays => MO().ORDRE.filter(k => MO().LIGUES[k].pays === pays && !k.startsWith('res-'));
 // le niveau d'un poste selon la réputation : 0 = D3, 1 = D2, 2 = bas de D1, 3 = haut de D1
 const palierRep = rep => rep >= 80 ? 3 : rep >= 55 ? 2 : rep >= 30 ? 1 : 0;
+// le palier d'une division : la 1re du pays = 2 (bas de D1), la 2e = 1, la dernière = 0
+const palierLg = lg => { const L = MO().LIGUES[lg]; if (!L) return 0; const d = divsPays(L.pays), i = d.indexOf(lg); return i <= 0 ? 2 : i === d.length - 1 && d.length > 2 ? 0 : 1; };
+const nivLg = lg => (MO().LIGUES[lg] || {}).niv || 55;
 function clubsDuPalier(pays, pal) {
   const d = divsPays(pays), lg = pal >= 2 ? d[0] : pal === 1 ? d[1] || d[0] : d[d.length - 1];
-  const L = MO().LIGUES[lg], cs = L.clubs.filter(c => c[2] !== 'B').slice().sort((a, b) => b[1] - a[1]);
+  // 20/12 : les clubs de la division AUJOURD'HUI dans le monde de la partie (montées, descentes), sinon la liste de départ
+  const W = MONDE_O && MO().clubsDe ? MO().clubsDe(MONDE_O, lg) : null;
+  const cs = W && W.length ? W.filter(c => !c.B).map(c => [c.nom, c.f]).sort((a, b) => b[1] - a[1]) : MO().LIGUES[lg].clubs.filter(c => c[2] !== 'B').slice().sort((a, b) => b[1] - a[1]);
   const moitie = Math.ceil(cs.length / 2), pool = pal === 3 ? cs.slice(0, moitie) : pal === 2 ? cs.slice(moitie) : cs;
   return pool.map(c => ({ nom: c[0], lg }));
 }
-function genOffres(C, garde) {
-  const rnd = () => Math.random(), pal = palierRep(C.rep), pays = C.pays;
+function genOffres(C, garde, ici) {
+  // 20/12 : après une montée ou un titre, les offres restent au niveau du club ou plus haut ;
+  // un club plus bas ne propose jamais un poste de recruteur (seulement directeur sportif)
+  const rnd = () => Math.random(), pays = C.pays, pal = Math.max(palierRep(C.rep), ici && C.monte ? palierLg(ici) : 0);
   const O = [];
   if (garde) O.push({ ...garde, reste: true });
   const pris = new Set(O.map(o => o.nom));
@@ -67,6 +74,7 @@ function genOffres(C, garde) {
   if (O.length < 3) ajoute(pal, 'scout');
   // 09/12 : avec une bonne réputation, un club d'un autre pays peut appeler (on peut changer de pays)
   if (C.rep >= 35) { const autres = ['fr', 'en', 'es', 'de', 'it', 'pt', 'nl', 'be'].filter(x => x !== pays), p2 = autres[Math.floor(rnd() * autres.length)], L = clubsDuPalier(p2, Math.max(0, pal - 1)).filter(c => !pris.has(c.nom)); if (L.length) { const c = L[Math.floor(rnd() * L.length)]; O.splice(Math.min(O.length, 2), O.length >= 3 ? 1 : 0, { role: C.rep >= 50 ? 'ds' : 'scout', nom: c.nom, lg: c.lg }); } }
+  if (ici) for (const o of O) if (!o.reste && o.role === 'scout' && nivLg(o.lg) < nivLg(ici) - 1) o.role = 'ds';
   return O.slice(0, 3);
 }
 // 09/12 : chaque offre dit tout pour choisir : classement prévu, budget, salaire, objectif
@@ -115,7 +123,8 @@ function carrPerso(retour) {
 }
 // l'écran des offres : au départ, et à la fin de chaque saison
 function offres(C, garde, retour) {
-  const O = genOffres(C, garde);
+  const ici0 = garde ? garde.lg : (C.poste && ((MONDE_O && FS_CLUBS.profilMonde ? FS_CLUBS.profilMonde(C.poste.nom, MONDE_O) : FS_CLUBS.profil(C.poste.nom)) || {}).lg) || null;
+  const O = genOffres(C, garde, ici0);
   $('ov').innerHTML = ''; $('phone').classList.add('nonav'); $('nav').hidden = true;
   $('top').innerHTML = `${retour ? `<button class="back" id="bk">${tt('commun.haut.retour')}</button>` : ''}<div class="tmain"><b>${tt('carr.carte')}</b></div>`;
   if (retour) $('bk').onclick = retour;
@@ -130,12 +139,12 @@ function offres(C, garde, retour) {
   const scenes = O.map(o => o.reste ? 'prolong' : null); for (let i = 0; i < O.length; i++) if (!scenes[i]) { const L = SC.filter(x => !scenes.includes(x)); scenes[i] = hasard(L.length ? L : SC); }
   const ecart = o => { if (o.reste) return ''; if (ici && MO().LIGUES[ici] && MO().LIGUES[o.lg].pays !== MO().LIGUES[ici].pays) return `<span class="ofd et">${tt('carr.of.etranger')}</span>`; const d = ici ? nivDe(o.lg) - nivDe(ici) : 0; return d > 3 ? `<span class="ofd up">${tt(d > 12 ? 'carr.of.deux_plus_haut' : 'carr.of.plus_haut')}</span>` : d < -3 ? `<span class="ofd">${tt('carr.of.plus_bas')}</span>` : ''; };
   const phrase = o => hasard(tt(`carr.q.${o.reste ? 'reste' : o.role}`).split('|'));
-  const kv = (o, I) => [I[4], I[1], I[2]].map(([k, v]) => `<span><small>${k}</small><b>${v}</b></span>`).join('');
+  const kv = (o, I) => [I[4], I[1], I[0]].map(([k, v]) => `<span><small>${k}</small><b>${v}</b></span>`).join('');
   $('main').innerHTML = `<div class="ofhero" style="background-image:linear-gradient(90deg,rgba(6,20,20,.96) 32%,rgba(6,20,20,.25)),url(decors/scene-president.webp)"><img class="ph" src="portraits/i/${C.ph}.webp" alt=""><span class="grow"><b>${h(C.nom)} ${FS_COM.drapeau(C.nat)}</b><span class="mini">${C.hist.length ? tt('carr.saisons', { n: C.hist.length }) : tt('carr.debut')}</span><span class="ofrep"><i style="width:${Math.round(C.rep)}%"></i></span><span class="mini">${tt('carr.rep', { n: Math.round(C.rep) })}</span></span></div>
     <h1 class="hd">${hasard(tt(C.hist.length ? 'carr.titres' : 'carr.titres_debut').split('|'))}</h1>
     ${O.map((o, i) => { const p = (MONDE_O && FS_CLUBS.profilMonde ? FS_CLUBS.profilMonde(o.nom, MONDE_O) : FS_CLUBS.profil(o.nom)) || {}, I = infoOffre(o, p), k = (FS_CLUBS.couleurs && FS_CLUBS.couleurs(o.nom)) || ['#4A5A5C', '#25302F'], lgx = MO().LIGUES[o.lg];
-      return `<button class="offre2 ${o.reste ? 'reste' : ''}" data-of="${i}" style="--k:${k[0]}">${o.reste ? `<span class="ofrib">${tt('carr.ton_club')}</span>` : ''}<span class="ofimg" style="background-image:url(decors/${img(o)}.webp)"><span class="ofhow">${tt('carr.sc.' + scenes[i])}</span>${o.reste ? '' : `<span class="ofrole ${o.role}">${o.role === 'ds' ? RL.ds : RL.scout}</span>`}<span class="ofec">${FS_CLUBS.ecusson(o.nom, 54)}</span></span>
-        <span class="ofbody"><span class="ofnom">${h(o.nom)}</span><span class="mini">${h(lgx.nom)} ${FS_COM.drapeau(lgx.pays)} ${ecart(o)}</span></span>
+      return `<button class="offre2 ${o.reste ? 'reste' : ''}" data-of="${i}" style="--k:${k[0]}">${o.reste ? `<span class="ofrib">${tt('carr.ton_club')}</span>` : ''}<span class="ofimg" style="background-image:url(decors/${img(o)}.webp)"><span class="ofhow">${tt('carr.sc.' + scenes[i])}</span><span class="ofec">${FS_CLUBS.ecusson(o.nom, 54)}</span></span>
+        <span class="ofbody"><span class="ofnom">${h(o.nom)}</span><span class="ofmet ${o.role}">${o.role === 'ds' ? RL.ds : RL.scout}</span><span class="mini">${h(lgx.nom)} ${FS_COM.drapeau(lgx.pays)} ${ecart(o)}</span></span>
         <span class="ofq">« ${h(phrase(o))} »</span><span class="ofkv">${kv(o, I)}</span></button>`; }).join('')}
     ${C.hist.length ? `<div class="sh"><h2 class="h2">${tt('carr.parcours')}</h2></div><div class="panel lines">${C.hist.slice().reverse().map(x => `<div class="e"><span class="x">${h(x.club)}<small>${RL[x.role]}${x.div ? ' · ' + h(x.div) : ''}</small>${x.bilan ? `<small class="cbil">${h(x.bilan)}</small>` : ''}</span></div>`).join('')}</div>` : ''}`;
   $('foot').innerHTML = '';
@@ -159,8 +168,16 @@ let MONDE_O = null;
 function finSaison(x) {
   const C = carr(); if (!C) return;
   MONDE_O = x.monde || null;
-  C.rep = Math.max(0, Math.min(100, x.rep));
-  C.hist.push({ role: x.role, club: x.club, div: x.div, bilan: x.bilan });
+  // 20/12 : UNE seule réputation, celle de la carrière : la saison ajoute ce qu'elle a gagné (x.gain), plus le titre, la coupe ou la montée du club
+  // (une seule fois par saison, même si l'écran des offres est rouvert)
+  const cle = `${x.club}:${x.monde ? x.monde.annee : C.hist.length}`;
+  if (C.fin !== cle) {
+    const e = window.FS_COM && FS_COM.exploits ? FS_COM.exploits(x.bilanMonde, x.club) : {};
+    const gain = x.gain != null ? x.gain : x.rep - C.rep;
+    C.rep = Math.max(0, Math.min(100, C.rep + gain + (FS_COM.repExploits ? FS_COM.repExploits(e) : 0)));
+    C.monte = e.monte || e.titre ? 1 : 0; C.fin = cle;
+    C.hist.push({ role: x.role, club: x.club, div: x.div, bilan: x.bilan });
+  }
   ecrireC(C);
   // un DS renvoyé (ou un club sorti du monde suivi) ne peut pas rester
   if (window.FS_SON) FS_SON.jouer('offre');
