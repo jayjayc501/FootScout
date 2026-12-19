@@ -1200,5 +1200,5 @@ button.rum{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 /* 19/12 (lot C) : le style de l'entraîneur en premier (nom long : « Bloc médian et transitions »), le système passe à la ligne */
 .coachs{flex-wrap:wrap;row-gap:4px}.coachs .tag{flex:none;max-width:100%;white-space:nowrap}
 /* « Têtes gagnées » : libellé long, une seule ligne un peu plus serrée (toutes les cartes gardent la même hauteur) */
-.cjt.long{flex-grow:1.45}.cjt.long>span,.cj.std .cjt.long>span,.cj.std.l .cjt.long>span,.fhead .cj.std .cjt.long>span{font-size:8.5px;letter-spacing:-.3px;text-overflow:clip}
-.supl1 .srct{order:2;margin-left:auto;display:inline-flex;align-items:center;gap:3px;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.supl1 .srct svg{flex:none}
+.cjt.long{flex-grow:1.75}.cjt.long>span,.cj.std .cjt.long>span,.cj.std.l .cjt.long>span,.fhead .cj.std .cjt.long>span{font-size:8px;letter-spacing:-.3px;text-overflow:clip}
+.supl1 .srct{order:2;margin-left:auto;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.supl1 .srct svg{flex:none}
