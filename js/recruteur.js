@@ -1739,7 +1739,10 @@ function ecarter(D, u) {
 // le scout rival a gagné la course : le joueur signe ailleurs
 function courses() {
   for (const D of ouverts()) {
-    const c = D.course; if (!c || c.fini || G.d <= c.d) continue;
+    const c = D.course; if (!c || c.fini) continue;
+    // 19/12 : mercato fermé, aucun club ne fait signer (sauf un joueur libre, pour un blessé à remplacer) : la course reprend à l'ouverture
+    if (!fenetre(G.d) && !D.dem.joker) { if (G.d >= c.d - 5) c.d = Math.max(c.d, prochainMercatoJ(G.d) + 6 + Math.floor(rnd() * 7)); continue; }
+    if (G.d <= c.d) continue;
     c.fini = 1; c.su = 1; D.parti[c.u] = c.club;
     const J = ALLP[c.u];
     if (D.actifs.includes(c.u)) ecarter(D, c.u);
@@ -3293,7 +3296,7 @@ function nouvelleSaison() {
   G.revues[G.saison] = { out, maj: G.majEff, avant, apres: G.conf, ans: 1 };
   G.c0 = G.conf;
   // 18/12 : les demandes d'été reçues en fin de saison passent dans la nouvelle saison
-  for (const D of gardes) if (D.prochaine) { D.prochaine = 0; D.avance = 1; D.arr = 0; D.ech -= 364; D.dem.ech = D.ech; }
+  for (const D of gardes) if (D.prochaine) { D.prochaine = 0; D.avance = 1; D.arr = 0; D.ech -= 364; D.dem.ech = D.ech; if (D.course && !D.course.fini) D.course.d = 6 + Math.floor(rnd() * 7); }
   G.demandes = [...(G.demEte || []), ...genDemandes(G.demEte ? { part: 'reste' } : {})]; G.demEte = null;
   ecran('revue', G.saison);
 }
