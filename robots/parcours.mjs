@@ -438,10 +438,10 @@ async function horsMercatoScout() {
   const fin = await avancerJusqua(page, P, () => window.FS_SCOUT_DBG.ECR === 'ouverture', 160, '(ouverture du mercato d\'hiver)');
   if (fin) { const [d, h] = await page.evaluate(() => [window.FS_SCOUT_DBG.G.d, window.FS_SCOUT_DBG.hiv()]); if (d !== h) pb(P, `ouverture le jour ${d} (attendu ${h}, ouverture du mercato d'hiver du championnat)`); else ok(P, 'mois par mois jusqu\'au 4 janvier, puis « Tes joueurs gardés »');
     const nh = await page.evaluate(() => { const D = window.FS_SCOUT_DBG; return D.G.dossiers.filter(x => !x.dem.perso && !x.dem.ete && !x.dem.joker && x.arr < D.hiv()).length; });
-    // 19/12 : la fête de fin de saison (même code recruteur + DS) : titre + coupe + montée → bravo ; descente seule → coup dur ; rien → pas de page
+    // 19/12 : la fête de fin de saison (même code recruteur + DS) : titre + coupe + montée → bravo (titre et montée sur une même carte) ; descente seule → coup dur ; rien → pas de page
     const ft = await page.evaluate(() => { const b = (m, d) => ({ champions: { L3: m ? 'X' : 'Y' }, coupes: [{ nom: 'Coupe de France', v: m ? 'X' : 'Z' }], montees: m ? [{ nom: 'X', vers: 'Ligue 2' }] : [], descentes: d ? [{ nom: 'X', vers: 'National 2' }] : [], barrages: [] });
-      return [FS_COM.fete(b(1, 0), 'X').length, /Bravo/.test(FS_COM.feteHtml(FS_COM.fete(b(1, 0), 'X'), 'X')), /Coup dur/.test(FS_COM.feteHtml(FS_COM.fete(b(0, 1), 'X'), 'X')), FS_COM.fete(b(0, 0), 'X').length]; });
-    if (ft[0] !== 3 || !ft[1] || !ft[2] || ft[3] !== 0) pb(P, `fête de fin de saison incohérente (${JSON.stringify(ft)})`); else ok(P, 'fin de saison : « Bravo à tous ! » (titre, coupe, montée), « Coup dur » (descente), rien sinon');
+      return [FS_COM.fete(b(1, 0), 'X').length, /Bravo/.test(FS_COM.feteHtml(FS_COM.fete(b(1, 0), 'X'), 'X')) && /au bout/.test(FS_COM.feteHtml(FS_COM.fete(b(1, 0), 'X'), 'X')), /Coup dur/.test(FS_COM.feteHtml(FS_COM.fete(b(0, 1), 'X'), 'X')), FS_COM.fete(b(0, 0), 'X').length]; });
+    if (ft[0] !== 2 || !ft[1] || !ft[2] || ft[3] !== 0) pb(P, `fête de fin de saison incohérente (${JSON.stringify(ft)})`); else ok(P, 'fin de saison : « Bravo à tous ! » (titre + montée sur une carte, coupe), « Coup dur » (descente), rien sinon');
     if (!nh) pb(P, 'aucune demande d\'hiver reçue avant l\'ouverture du mercato (« Mois suivant » les a sautées)'); else ok(P, `${nh} demande(s) d'hiver reçue(s) avant l'ouverture, même avec des numéros déjà pris`); }
   for (const e of erreurs) pb(P, 'erreur : ' + e);
   await ctx.close();
