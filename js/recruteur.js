@@ -2069,6 +2069,7 @@ const VUES = {
     // 19/12 : mes propres joueurs : une petite pastille à droite de la ligne du poste (« Repéré », ou le contact qui a donné le nom), pas de ligne en plus
     const srcTag = D => { const par = [...new Set(D.actifs.map(u => ALLP[u] && ALLP[u].par ? ALLP[u].par.replace(/ \(.*$/, '') : ''))];
       return `<span class="tag gold srct">${par.length === 1 && par[0] ? esc(par[0]) : FS_COM.picto('loupe', 13) + ' ' + tt('scout.perso.repere')}</span>`; };
+    // 19/12 : hors mercato, une demande du club (blessé à remplacer) reste sous « Supervisions en cours » ; « Gardés pour le mercato » = seulement mes joueurs
     // « Supervisions en cours » : une ligne par poste (poste, type de demande, jours restants, joueurs suivis) ; un repère si l'un d'eux joue aujourd'hui
     const ligneSup = D => {
       // tous les joueurs suivis de la recherche ; en doré ceux qui jouent aujourd'hui (clic → la fiche, d'où l'on va au match)
@@ -2087,8 +2088,7 @@ const VUES = {
     ${FS_COM.rapDus(G.rappels, moisS()).map(r => tile(`data-rapv="${r.id}"`, 'clock', tt('hist.rap.tuile', { nom: esc(r.J.nom) }), tt('hist.rap.tuile_s', { m: tt('hist.rap.il_y_a' + r.m) }))).join('')}
     ${flash.map(x => { const J = x[3] != null && ALLP[x[3]]; // 18/12 : le message dit de quel joueur on parle (visage + nom)
       return `<div class="panel ${x[2] === 'vocal' || x[2] === 'ok' ? 'on' : 'bad'}"><b>${x[2] === 'vocal' ? FS_COM.picto('message', 18) + ' ' : ''}${esc(x[0])}</b>${J ? `<span class="flj"><span class="ava s">${ini(J)}${FS_IMG(J)}</span><span>${tt('ent.vocal_sur', { nom: esc(J.nom), poste: J.poste })}</span></span>` : ''}<p class="mini" style="margin:4px 0 0">${esc(x[1])}</p></div>`; }).join('')}
-    ${ouv.length ? `<h2 class="cmsh ico"><span class="ic">${FS_COM.picto('jumelles', 28)}</span>${hm ? tt('scout.hm.gardes') : tt('scout.aujourdhui.supervisions_en_cours')}</h2>` : ''}
-    ${ouv.slice().sort((a, b) => a.ech - b.ech).map(ligneSup).join('')}
+    ${[[ouv.filter(D => !hm || !D.dem.perso), tt('scout.aujourdhui.supervisions_en_cours')], [hm ? ouv.filter(D => D.dem.perso) : [], tt('scout.hm.gardes')]].map(([L, titre]) => L.length ? `<h2 class="cmsh ico"><span class="ic">${FS_COM.picto('jumelles', 28)}</span>${titre}</h2>${L.slice().sort((a, b) => a.ech - b.ech).map(ligneSup).join('')}` : '').join('')}
     ${hm ? `<div class="row duo ajs2"><button class="btn sec ajs" data-msuiv="1">${tt(prochainMatchJ(d) != null ? 'scout.hm.match_suivant' : 'scout.aujourdhui.jour_suivant')}</button><button class="btn ajs" data-wait="1">${tt('scout.hm.mois_suivant')}</button></div>` : ouv.length ? `<button class="btn ajs" data-repos="1">${tt('scout.aujourdhui.jour_suivant')}</button>` : `<button class="btn ajs" data-wait="1">${prochaineDem ? tt('scout.VUES_innerHTML.attendre_prochaine_demande') : tt('scout.VUES_innerHTML.finir_mercato')}</button>`}
     ${OUTILS ? `<button class="ghostlink" id="dbg">${tt('scout.debug_innerHTML.outils_test')}</button>` : ''}`;
     on('[data-fm]', x => { const [di, u] = x.fm.split(':').map(Number); aller('fiche', { D: DS[di], u }); });
