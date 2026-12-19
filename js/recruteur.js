@@ -1745,7 +1745,9 @@ function courses() {
     if (G.d <= c.d) continue;
     c.fini = 1; c.su = 1; D.parti[c.u] = c.club;
     const J = ALLP[c.u];
-    if (D.actifs.includes(c.u)) ecarter(D, c.u);
+    // 19/12 : on ne prévient que si je suivais ce joueur (un nom proposé que je n'ai jamais suivi part sans message)
+    if (!D.actifs.includes(c.u)) continue;
+    ecarter(D, c.u);
     G.flash.push([tt('scout.courses.trop_tard_pour', { nom: J.nom }), tt('scout.courses.scout_fait_signer_chez', { club: c.club, x: D.actifs.length ? tt('scout.courses.continue_avec_autres_candidats') : tt('scout.courses.te_faut_autre_candidat') })]);
   }
 }
