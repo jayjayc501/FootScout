@@ -711,13 +711,10 @@ const ROLES_I = {
   epouse: { base: 'parents', cat: 'famille', face: 'femmes', f: 1 }, coequipier: { base: 'coach', cat: 'foot', face: 'copains' },
   formateur: { base: 'coach', cat: 'foot', face: 'staff' }, capitaine: { base: 'coach', cat: 'foot', face: 'copains' }, kine: { base: 'coach', cat: 'foot', face: 'staff' }
 };
-// l'origine de chaque visage de la banque (case par case, dans l'ordre des grilles) ; null = indifférent
-const FACES_I = { meres: 'eu mag afr br eu afr eu mag afr', peres: 'eu mag afr br eu afr eu mag afr', femmes: 'eu mag afr br eu afr eu mag afr', copains: 'eu afr afr br eu afr mag eu afr', staff: null, agents: null };
-const AGENTES = [5, 8]; // visages d'agents féminins
 // 13/12 : une agente a un prénom féminin et un visage féminin (et un agent, l'inverse)
 const AGENTES_NOMS = ['Sofia Mendes', 'Claire Dumas', 'Ana Ribeiro'];
-const PRENOMS_F = { eu: ['Sophie', 'Nathalie', 'Isabelle', 'Sandrine', 'Céline', 'Laura', 'Julie', 'Camille', 'Elena', 'Marta'], mag: ['Fatima', 'Nadia', 'Samira', 'Leïla', 'Karima', 'Yasmina', 'Amina', 'Salma'], afr: ['Aminata', 'Fatou', 'Awa', 'Mariama', 'Aïssatou', 'Grace', 'Esther', 'Ramatou'], br: ['Ana', 'Juliana', 'Fernanda', 'Camila', 'Larissa', 'Mariana', 'Patrícia', 'Renata'] };
-const PRENOMS_H = { eu: ['Philippe', 'Thierry', 'Laurent', 'Pascal', 'Marco', 'Jorge', 'Stefan', 'Luca'], mag: ['Rachid', 'Mustapha', 'Karim', 'Mehdi', 'Youssef', 'Hamid'], afr: ['Mamadou', 'Ousmane', 'Ibrahim', 'Joseph', 'Emmanuel', 'Moussa'], br: ['Carlos', 'Paulo', 'Marcos', 'Roberto', 'Sérgio', 'Fábio'] };
+const PRENOMS_F = { as: ['Yuko', 'Keiko', 'Naomi', 'Haruka', 'Emi', 'Akiko', 'Mayumi', 'Sakura'], kr: ['Ji-yeon', 'Min-ji', 'Soo-jin', 'Eun-ji', 'Hye-jin', 'Seo-yeon'], med: ['Lucía', 'Carmen', 'Giulia', 'Francesca', 'Inês', 'Rosa', 'Elif', 'Ayşe', 'Valeria', 'Sofía'], eu: ['Sophie', 'Nathalie', 'Isabelle', 'Sandrine', 'Céline', 'Laura', 'Julie', 'Camille', 'Elena', 'Marta'], mag: ['Fatima', 'Nadia', 'Samira', 'Leïla', 'Karima', 'Yasmina', 'Amina', 'Salma'], afr: ['Aminata', 'Fatou', 'Awa', 'Mariama', 'Aïssatou', 'Grace', 'Esther', 'Ramatou'], br: ['Ana', 'Juliana', 'Fernanda', 'Camila', 'Larissa', 'Mariana', 'Patrícia', 'Renata'] };
+const PRENOMS_H = { as: ['Hiroshi', 'Takeshi', 'Kenji', 'Masato', 'Yoshio', 'Akira'], kr: ['Jae-ho', 'Sung-min', 'Dong-hyun', 'Young-soo', 'Kwang-ho'], med: ['Antonio', 'Giuseppe', 'Rui', 'Javier', 'Mehmet', 'Diego', 'Nikos'], eu: ['Philippe', 'Thierry', 'Laurent', 'Pascal', 'Marco', 'Jorge', 'Stefan', 'Luca'], mag: ['Rachid', 'Mustapha', 'Karim', 'Mehdi', 'Youssef', 'Hamid'], afr: ['Mamadou', 'Ousmane', 'Ibrahim', 'Joseph', 'Emmanuel', 'Moussa'], br: ['Carlos', 'Paulo', 'Marcos', 'Roberto', 'Sérgio', 'Fábio'] };
 const CARAC = { joueur: ['bavard', 'chaleureux', 'presse', 'fier', 'blagueur', 'reserve'], coach: ['presse', 'cash', 'fier', 'chaleureux', 'blagueur'], pere: ['protecteur', 'mefiant', 'fier', 'cash'], mere: ['protecteur', 'chaleureux', 'bavard'], soeur: ['bavard', 'chaleureux', 'cash', 'reserve'], frere: ['bavard', 'chaleureux', 'cash', 'fier', 'blagueur'], epouse: ['protecteur', 'mefiant', 'chaleureux'], coequipier: ['bavard', 'chaleureux', 'cash', 'blagueur'], formateur: ['fier', 'bavard', 'chaleureux'], capitaine: ['cash', 'fier', 'bavard'], kine: ['mefiant', 'bavard', 'presse', 'reserve'] };
 // ce que chaque caractère aime en ouverture, ce qui le braque, et l'effet des types de question (D directe, I indirecte, A attentionnée)
 const PERSO_I = {
@@ -751,18 +748,13 @@ const ENJEUX = {
 };
 const enjeuQ = (I, q) => { const E = I && I.enjeu && ENJEUX[I.enjeu]; if (!E || q[0] === 'R') return [null, null]; const m = x => x.t.includes(q[2]) && (!x.ty || x.ty.includes(q[0])); return m(E.piege) ? ['piege', E.piege] : m(E.cle) ? ['cle', E.cle] : [null, null]; };
 const hashI = x => { let a = 2166136261; for (const c of String(x)) { a ^= c.charCodeAt(0); a = Math.imul(a, 16777619); } return a >>> 0; };
-function visageI(cat, look, cle, pris) {
-  const o = FACES_I[cat] ? FACES_I[cat].split(' ') : null;
-  let L = [...Array(9).keys()].filter(i => !o || o[i] === look || (look === 'med' && (o[i] === 'eu' || o[i] === 'mag')));
-  if (!L.length) L = [...Array(9).keys()];
-  const libres = L.filter(i => !pris.includes(cat + i)), C = libres.length ? libres : L, i = C[hashI(cle) % C.length];
-  pris.push(cat + i); return { f: `i/${cat}-${i + 1}.webp`, i };
-}
+// 18/12 : l'âge qu'on attend de chaque proche (par rapport au joueur) et la marge acceptée
+const AGE_I = { mere: [27, 10], pere: [29, 11], soeur: [0, 7], frere: [0, 7], epouse: [-1, 6], coequipier: [0, 6], capitaine: [31, 6, 1], formateur: [50, 16, 1], kine: [42, 16, 1], coach: [50, 16, 1] };
 function interDe(e, J) {
   J = J || S.k;
   if (e.inter && e.inter.length && e.interU === J.uid) return e.inter;
   e.vusI = [];
-  const look = (FS_PHOTO(J).split('/').pop() || 'eu').split('-')[0], lk = PRENOMS_F[look] ? look : look === 'med' ? 'eu' : 'eu';
+  const look = (FS_PHOTO(J).split('/').pop() || 'eu').split('-')[0], lk = PRENOMS_F[J.nk] ? J.nk : PRENOMS_F[look] ? look : 'eu';
   const nomF = J.nom.replace(J.prenom, '').trim() || J.nom, pris = [], seed = 'I' + J.uid;
   const fam = shuffle(['mere', 'pere', J.age >= 23 ? 'epouse' : 'soeur', 'frere', 'soeur'].filter((x, i, a) => a.indexOf(x) === i));
   const foot = shuffle(['coequipier', J.age < 26 ? 'formateur' : 'capitaine', 'kine', 'capitaine'].filter((x, i, a) => a.indexOf(x) === i));
@@ -772,13 +764,15 @@ function interDe(e, J) {
   const L = ids.map(id => {
     const R0 = ROLES_I[id], x = { id, base: R0.base };
     if (id === 'joueur') { x.nom = J.nom; x.ph = null; x.perso = prof === 'timide' || prof === 'blesse' ? 'mefiant' : prof === 'star' ? 'fier' : prof === 'exile' ? 'chaleureux' : prof === 'leader' ? 'cash' : pick(CARAC.joueur); return x; }
-    const v = visageI(R0.face, look, seed + id, pris); x.ph = v.f;
-    if (id === 'agent') { x.nom = e.noms.agent; x.f = AGENTES_NOMS.includes(x.nom);
-      if (AGENTES.includes(v.i + 1) !== x.f) { const ok = [...Array(9).keys()].filter(i => AGENTES.includes(i + 1) === x.f); x.ph = `i/${R0.face}-${ok[hashI(seed + 'ag') % ok.length] + 1}.webp`; } x.perso = AG.franc ? 'cash' : AG.cupide ? pick(['presse', 'fier']) : pick(['bavard', 'mefiant']); const gk = (G.gardes || []).find(c => c.type === 'agent' && c.nom === x.nom); if (gk) Object.assign(x, { ph: gk.ph, f: gk.f, perso: gk.perso }); return x; }
-    x.f = !!R0.f; x.perso = pick(CARAC[id]);
+    const ag = AGE_I[id], fem = id === 'agent' ? AGENTES_NOMS.includes(e.noms.agent) : id === 'kine' ? null : R0.f ? 1 : 0;
+    const [ph, vf] = FS_VISAGE_I(R0.face, { look: R0.face === 'agents' || R0.face === 'staff' ? null : look, age: ag ? (ag[2] ? 0 : J.age) + ag[0] : null, tol: ag && ag[1], f: fem == null ? null : fem ? 1 : 0, cle: seed + id, pris });
+    x.ph = ph;
+    if (id === 'agent') { x.nom = e.noms.agent; x.f = vf;
+      x.perso = AG.franc ? 'cash' : AG.cupide ? pick(['presse', 'fier']) : pick(['bavard', 'mefiant']); const gk = (G.gardes || []).find(c => c.type === 'agent' && c.nom === x.nom); if (gk) Object.assign(x, { ph: gk.ph, f: gk.f, perso: gk.perso }); return x; }
+    x.f = !!R0.f || vf; x.perso = pick(CARAC[id]);
     { const ej = Object.keys(ENJEUX).filter(k => ENJEUX[k].roles.includes(id)); if (ej.length && rnd() < 0.65) x.enjeu = pick(ej); }
     const pre = x.f ? pick(PRENOMS_F[lk]) : pick((NATS[J.nk] || NATS.fr).pre.filter(p => p !== J.prenom));
-    x.nom = id === 'coach' ? `${e.noms.coach} ${pick((NATS[J.nk] || NATS.fr).nom)}` : R0.cat === 'famille' ? `${pre} ${nomF}` : `${R0.face === 'staff' ? pick(PRENOMS_H[lk]) : pre} ${pick((NATS[J.nk] || NATS.fr).nom)}`;
+    x.nom = id === 'coach' ? `${e.noms.coach} ${pick((NATS[J.nk] || NATS.fr).nom)}` : R0.cat === 'famille' ? `${pre} ${nomF}` : `${R0.face === 'staff' ? pick((x.f ? PRENOMS_F : PRENOMS_H)[lk]) : pre} ${pick((NATS[J.nk] || NATS.fr).nom)}`;
     return x;
   });
   e.inter = L; e.interU = J.uid;
