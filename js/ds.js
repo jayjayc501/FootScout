@@ -290,7 +290,7 @@ const salBrut = J => { const v = valeur(J); return v * (0.12 + 0.24 / (1 + v / 2
 const setNiv = (J, n) => { const d = n - J.niv; for (const [k] of ATT) J.v[k] = clamp(J.v[k] + d, 15, 99); J.niv = n; };
 const vu = J => R(J.niv + J.biaisStaff); // ce que le staff voit d'un joueur de l'effectif
 
-function nouvellePartie(club) {
+function nouvellePartie(club, monde) {
   const D = CDS[club.id], T0 = club.T0, L = LIGUES[D.lg];
   G = { club, D, T0, step: 0, phase: 'debut', pres: 55, vest: 60, supp: 55, rel: 60, budget: D.env, env: D.env, rev: D.rev,
     profil: pick(Object.keys(PRES)), obj: D.obj, objH: D.obj, prio: 'resultats', objPoids: 1, objs: [], modele: D.modele, coach: null, coachNew: true, renvois: 0, staff: {}, acad: 0, chantier: false, chantierFait: false,
@@ -318,7 +318,9 @@ function nouvellePartie(club) {
   const ch = pick(G.squad.filter(J => !J.acad && J.nat === L.pays && J.niv > T0 - 4) .concat(cad).slice(0, 4)); ch.chouchou = true;
   G.valStart = G.squad.reduce((s, J) => s + valeur(J), 0);
   // le championnat : la vraie division du club, avec tous ses clubs, tirés du monde qui vit d'une saison à l'autre
-  G.monde = MONDE ? MONDE.creer(1 + Math.floor(rnd() * 2147483640)) : null;
+  // 19/12 : carrière, nouveau club : le même monde ; G.s0 = les saisons déjà jouées (affichage seulement : G.saison > 1 veut dire « même club »)
+  G.monde = monde || (MONDE ? MONDE.creer(1 + Math.floor(rnd() * 2147483640)) : null);
+  G.s0 = monde && monde.annee > 2026 ? monde.annee - 2026 : 0;
   if (G.monde && MONDE.club(G.monde, club.nom)) {
     syncLigues();
     // notre effectif vaut T0 ; le monde, lui, nous place à c.f : on cale les adversaires sur notre vraie place dans la division
@@ -973,7 +975,7 @@ function cadre(o) {
   ph.classList.toggle('nonav', !o.nav);
   const bl = G ? BLASON[G.club.id] : null;
   teinterHaut(bl);
-  $('top').innerHTML = FS_COM.haut({ back: !!o.back, saison: G ? (G.saison || 1) : 0, budget: G && G.phase === 'jeu' ? mv(Math.max(0, G.budget)) : null, titre: tt('ds.innerHTML_titre.budget_transferts') });
+  $('top').innerHTML = FS_COM.haut({ back: !!o.back, saison: G ? (G.saison || 1) + (G.s0 || 0) : 0, budget: G && G.phase === 'jeu' ? mv(Math.max(0, G.budget)) : null, titre: tt('ds.innerHTML_titre.budget_transferts') });
   if (o.back) $('bk').onclick = o.back;
   if ($('rzTop')) $('rzTop').onclick = () => confirmerRecommencer();
   // même écran redessiné (un choix, une option) : on garde la position dans la page ; autre écran : en haut
@@ -2936,6 +2938,8 @@ function bilan() {
   mondeFinSaison();
   // 18/12 : le barrage d'abord (aller, retour, verdict), le bilan ensuite
   if (G.barVu !== (G.saison || 1)) { G.barVu = G.saison || 1; const br = FS_COM.barrageDe(G.mondeBilan, G.club.nom); if (br) { cadre({ html: FS_COM.barrageHtml(br, G.club.nom, n => window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(n) : n), foot: `<button class="btn" id="brok">${tt('commun.VUES.continuer')}</button>` }); $('brok').onclick = bilan; return; } }
+  // 19/12 : la fête (titre, coupe, montée) ou le coup dur (descente), avant le bilan : même page que le recruteur
+  if (G.feteVu !== (G.saison || 1)) { G.feteVu = G.saison || 1; const L = FS_COM.fete(G.mondeBilan, G.club.nom); if (L.length) { if (window.FS_SON) FS_SON.jouer('bilan'); cadre({ html: FS_COM.feteHtml(L, window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(G.club.nom) : G.club.nom), foot: `<button class="btn" id="ftok">${tt('commun.VUES.continuer')}</button>` }); $('ftok').onclick = bilan; return; } }
   if (window.FS_SON) FS_SON.jouer('bilan');
   const cM = G.monde && MONDE.club(G.monde, G.club.nom), horsMonde = !!(cM && cM.lg.startsWith('res-'));
   const r = rang(), obj = G.obj, rt = ratio().r;
@@ -2958,7 +2962,7 @@ function bilan() {
   ];
   const ecartes = G.refuses.filter(x => x.J).slice(0, 6);
   cadre({ titre: G.club.nom, sous: tt('ds.bilan_sous.mai_bilan_saison'), html: `
-    ${FS_COM.bilanHaut(G.saison || 1, [['classement', ord(r), tt('ds.bilan_html.classement')], ['poignee', G.signes.length, tt('ds.bilan_html.recrues')], ['president', `<span style="color:${climCol(climIdx(pres))}">${CLIMAT[0][2][climIdx(pres)]}</span>`, tt('ds.bilan_html.president')]])}
+    ${FS_COM.bilanHaut((G.saison || 1) + (G.s0 || 0), [['classement', ord(r), tt('ds.bilan_html.classement')], ['poignee', G.signes.length, tt('ds.bilan_html.recrues')], ['president', `<span style="color:${climCol(climIdx(pres))}">${CLIMAT[0][2][climIdx(pres)]}</span>`, tt('ds.bilan_html.president')]])}
     <div class="endcard ${verdict[2]}"><div class="ic">${verdict[2] ? '!' : '✓'}</div><h2>${verdict[0]}</h2><p>${verdict[1]}</p><p class="mini" style="margin:4px 0 0">${tt('ds.bilan_html.objectif', { x: G.objH < obj ? ord(G.objH) + ' à ' + ord(obj) : ord(obj) })}</p></div>
     ${(() => { // faits marquants : des faits, pas de note
       const F = [], meil = G.squad.filter(J => J.buts).sort((a, b) => b.buts - a.buts)[0], rec = G.signes.slice().sort((a, b) => (b.min || 0) - (a.min || 0))[0];
@@ -3115,7 +3119,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-dtab
 window.FS_DS_REPRENDRE = pk => { document.body.classList.add('ds'); return reprendre(pk); };
 window.FS_DS = () => { document.body.classList.add('ds'); accueil(); };
 // mode carrière : prendre un poste de DS dans un club donné (nom du club), marqué « carrière »
-window.FS_DS_CLUB = (nom, o = {}) => { document.body.classList.add('ds'); nouvellePartie(clubDS(FS_CLUBS.profil(nom))); G.carriere = !!o.carriere; const m = window.FS_CARR ? FS_CARR.bonusBudget() : 1; G.budget *= m; G.env *= m; president(); };
+window.FS_DS_CLUB = (nom, o = {}) => { document.body.classList.add('ds'); nouvellePartie(clubDS((o.monde && FS_CLUBS.profilMonde(nom, o.monde)) || FS_CLUBS.profil(nom)), o.monde); G.carriere = !!o.carriere; const m = window.FS_CARR ? FS_CARR.bonusBudget() : 1; G.budget *= m; G.env *= m; president(); };
 // outils de capture (seulement avec #capture dans l'adresse) : planches et tests visuels
 if (/capture/.test(location.hash)) window.FS_DS_DBG = { get G() { return G; }, jouerJournee: () => { if (!G.onze.length) G.onze = composer(); jouerJournee(); }, steps: () => STEPS, alerteDeficit: (c, o) => alerteDeficit(c, o), deficitMax: () => deficitMax(), ficheContact, appelDS, demJoueursDS, enJeu, connusPar, hub, avancer, ficheRapport, ficheJ, ficheListe, ficheCoach, ficheScout, nouvelleRecherche, bilan, bilanCoach, cadre, modal, fermer, setTab: t => { TAB = t; hub(); }, ouvertureDS: () => ouvertureDS(), repererDS: st => repererDS(st), get HIVER0() { return HIVER0; }, evenements, ecranEvent, choixCoach, budgetEcran };
 }

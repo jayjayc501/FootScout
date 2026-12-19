@@ -2,7 +2,7 @@
 // Chaque parcours part d'un appareil vierge, avance comme un joueur (boutons du bas, « Jour suivant »…) et vérifie
 // qu'il y a toujours quelque chose à faire : pas d'écran vide, pas de blocage, des missions là où il en faut.
 //   - recruteur : mercato d'été (missions), mercato d'hiver (nouvelles missions), fin de saison, saison 2 (missions)
-//   - recruteur hors mercato : mois par mois (4 actions), repérer et garder un joueur, ouverture du mercato (joueurs gardés)
+//   - recruteur hors mercato : mois par mois (2 actions par semaine), repérer et garder un joueur, ouverture du mercato (joueurs gardés)
 //   - carrière : fin de saison puis offre d'un AUTRE club, pour les 4 cas (recruteur/DS → recruteur/DS) : le nouveau poste a ses missions
 //   - sauvegarde : relancer le jeu → l'accueil montre la sauvegarde tout de suite (jamais « Quel métier ? »), un toucher la reprend
 //   - boutique : ouverte depuis le Bureau (recruteur et DS), puis retour au jeu
@@ -118,7 +118,8 @@ async function barrageScout() {
   await page.waitForTimeout(150);
   const e1 = await page.evaluate(() => [window.FS_SCOUT_DBG.ECR, document.querySelectorAll('#main .cmatch').length]);
   await page.click('#foot button'); await page.waitForTimeout(200);
-  const e2 = await page.evaluate(() => window.FS_SCOUT_DBG.ECR);
+  let e2 = await page.evaluate(() => window.FS_SCOUT_DBG.ECR);
+  if (e2 === 'fete') { await page.click('#foot button'); await page.waitForTimeout(200); e2 = await page.evaluate(() => window.FS_SCOUT_DBG.ECR); } // un titre ou une coupe : la fête, puis le bilan
   if (e1[0] !== 'barrage' || e1[1] !== 2 || e2 !== 'bilan') pb(P, `écran ${e1[0]} (${e1[1]} match(s)), puis ${e2} (attendu barrage, 2 matchs, puis le bilan)`); else ok(P, 'aller, retour et verdict, puis le bilan de la saison');
   for (const e of erreurs) pb(P, 'erreur : ' + e);
   await ctx.close();
@@ -136,8 +137,12 @@ async function carriere() {
     await page.evaluate(de => window.FS_CARR.finSaison({ role: de, club: 'US Concarneau', div: '', lg: null, rep: 45, bilan: 'robot', continuer: null }), de);
     await page.waitForTimeout(100);
     if (!(await page.$('[data-of]'))) pb(P, 'pas d\'offre à la fin de saison');
-    await page.evaluate(vers => { if (window.FS_SAVE.nouveau) window.FS_SAVE.nouveau(vers); (vers === 'ds' ? window.FS_DS_CLUB : window.FS_SCOUT_CLUB)('FC Rouen 1899', { carriere: true }); }, vers);
+    // 19/12 : le nouveau club vit dans le même monde (2 saisons déjà jouées → saison 3, divisions après montées/descentes)
+    await page.evaluate(vers => { if (window.FS_SAVE.nouveau) window.FS_SAVE.nouveau(vers); const W = window.FS_MONDE.creer(7); window.FS_MONDE.finSaison(W); window.FS_MONDE.finSaison(W); window.__W = { annee: W.annee, lg: window.FS_MONDE.club(W, 'FC Rouen 1899').lg }; (vers === 'ds' ? window.FS_DS_CLUB : window.FS_SCOUT_CLUB)('FC Rouen 1899', { carriere: true, monde: W }); }, vers);
     await page.waitForTimeout(150);
+    { const m = await page.evaluate(vers => { const G = (vers === 'ds' ? window.FS_DS_DBG : window.FS_SCOUT_DBG).G; return { an: G.monde && G.monde.annee, s: vers === 'ds' ? (G.saison || 1) + (G.s0 || 0) : G.saison, lg: vers === 'ds' ? G.D.lg : G.lgC, W: window.__W }; }, vers);
+      if (m.an !== m.W.annee || m.s !== 3 || m.lg !== m.W.lg) pb(P, `monde remis à zéro au changement de club (année ${m.an}/${m.W.annee}, saison ${m.s}, division ${m.lg}/${m.W.lg})`);
+      else ok(P, 'même monde après le changement de club (saison 3, vraie division)'); }
     if (vers === 'scout') {
       if (await avancerJusqua(page, P, () => { const G = window.FS_SCOUT_DBG.G; if (G.d >= 7) throw new Error('semaine 1 passée sans mission'); return G.club.nom === 'FC Rouen 1899' && G.dossiers.filter(D => !D.dem.perso).length >= G.demandes.filter(d => d.s === 1).length; }, 30, '(missions de la 1re semaine au nouveau club)')) ok(P, 'missions au nouveau club');
     } else {
@@ -418,8 +423,8 @@ async function horsMercatoScout() {
   // jusqu'à la fin du mercato d'été (le résumé), puis la saison
   if (!(await avancerJusqua(page, P, () => { const D = window.FS_SCOUT_DBG; if (D.ECR === 'aujourdhui' && D.G.d < 63) D.sauter(63, 'repos'); return D.ECR === 'accelere'; }, 300, '(fin du mercato d\'été)'))) { await ctx.close(); return; }
   await page.click('#foot button'); await page.waitForTimeout(100);
-  const aj = await page.evaluate(() => ({ ecr: window.FS_SCOUT_DBG.ECR, mois: !!document.querySelector('[data-wait]'), jour: !!document.querySelector('[data-repos]'), rep: !!document.querySelector('[data-rep]'), act: (document.querySelector('.ajact') || {}).textContent || '' }));
-  if (aj.ecr !== 'aujourdhui' || !aj.mois || !aj.jour || !aj.rep || !/4 actions/.test(aj.act)) pb(P, `Aujourd'hui hors mercato incomplet (${JSON.stringify(aj)})`); else ok(P, 'Aujourd\'hui : 4 actions ce mois, Repérer, Jour suivant et Mois suivant');
+  const aj = await page.evaluate(() => ({ ecr: window.FS_SCOUT_DBG.ECR, mois: !!document.querySelector('[data-wait]'), jour: !!document.querySelector('[data-msuiv]'), rep: !!document.querySelector('[data-rep]'), act: (document.querySelector('.ajact') || {}).textContent || '' }));
+  if (aj.ecr !== 'aujourdhui' || !aj.mois || !aj.jour || !aj.rep || !/2 actions/.test(aj.act)) pb(P, `Aujourd'hui hors mercato incomplet (${JSON.stringify(aj)})`); else ok(P, 'Aujourd\'hui : 2 actions cette semaine, Repérer, Match suivant et Mois suivant');
   // repérer puis garder un joueur
   await page.click('[data-rep]'); await page.waitForTimeout(100);
   const n = await page.evaluate(() => document.querySelectorAll('[data-gd]').length);
@@ -427,9 +432,17 @@ async function horsMercatoScout() {
   const g = await page.evaluate(() => window.FS_SCOUT_DBG.mesSuivis().length);
   if (n < 3 || g !== 1) pb(P, `repérage : ${n} joueur(s) affiché(s), ${g} gardé(s)`); else ok(P, `repérage : ${n} joueurs, un gardé pour le mercato`);
   // mois suivant jusqu'au mercato d'hiver : l'écran d'ouverture montre le joueur gardé
+  // 19/12 : les numéros des demandes d'hiver déjà pris par d'anciens dossiers (vieille sauvegarde) : elles doivent arriver quand même
+  await page.evaluate(() => { const D = window.FS_SCOUT_DBG; for (const dm of D.G.demandes.filter(x => !x.ete && !x.joker)) D.DS[dm.id] = { id: dm.id, dem: { id: dm.id }, saison: 0, statut: 'rendu', actifs: [] }; });
   await page.click('#nav [data-tab=aujourdhui]'); await page.waitForTimeout(100);
   const fin = await avancerJusqua(page, P, () => window.FS_SCOUT_DBG.ECR === 'ouverture', 160, '(ouverture du mercato d\'hiver)');
-  if (fin) { const [d, h] = await page.evaluate(() => [window.FS_SCOUT_DBG.G.d, window.FS_SCOUT_DBG.hiv()]); if (d !== h) pb(P, `ouverture le jour ${d} (attendu ${h}, ouverture du mercato d'hiver du championnat)`); else ok(P, 'mois par mois jusqu\'au 4 janvier, puis « Tes joueurs gardés »'); }
+  if (fin) { const [d, h] = await page.evaluate(() => [window.FS_SCOUT_DBG.G.d, window.FS_SCOUT_DBG.hiv()]); if (d !== h) pb(P, `ouverture le jour ${d} (attendu ${h}, ouverture du mercato d'hiver du championnat)`); else ok(P, 'mois par mois jusqu\'au 4 janvier, puis « Tes joueurs gardés »');
+    const nh = await page.evaluate(() => { const D = window.FS_SCOUT_DBG; return D.G.dossiers.filter(x => !x.dem.perso && !x.dem.ete && !x.dem.joker && x.arr < D.hiv()).length; });
+    // 19/12 : la fête de fin de saison (même code recruteur + DS) : titre + coupe + montée → bravo ; descente seule → coup dur ; rien → pas de page
+    const ft = await page.evaluate(() => { const b = (m, d) => ({ champions: { L3: m ? 'X' : 'Y' }, coupes: [{ nom: 'Coupe de France', v: m ? 'X' : 'Z' }], montees: m ? [{ nom: 'X', vers: 'Ligue 2' }] : [], descentes: d ? [{ nom: 'X', vers: 'National 2' }] : [], barrages: [] });
+      return [FS_COM.fete(b(1, 0), 'X').length, /Bravo/.test(FS_COM.feteHtml(FS_COM.fete(b(1, 0), 'X'), 'X')), /Coup dur/.test(FS_COM.feteHtml(FS_COM.fete(b(0, 1), 'X'), 'X')), FS_COM.fete(b(0, 0), 'X').length]; });
+    if (ft[0] !== 3 || !ft[1] || !ft[2] || ft[3] !== 0) pb(P, `fête de fin de saison incohérente (${JSON.stringify(ft)})`); else ok(P, 'fin de saison : « Bravo à tous ! » (titre, coupe, montée), « Coup dur » (descente), rien sinon');
+    if (!nh) pb(P, 'aucune demande d\'hiver reçue avant l\'ouverture du mercato (« Mois suivant » les a sautées)'); else ok(P, `${nh} demande(s) d'hiver reçue(s) avant l'ouverture, même avec des numéros déjà pris`); }
   for (const e of erreurs) pb(P, 'erreur : ' + e);
   await ctx.close();
 }
