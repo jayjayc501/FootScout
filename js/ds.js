@@ -2993,9 +2993,9 @@ function bilan() {
   if ($('ns')) $('ns').onclick = saisonSuivante;
   // mode carrière : les offres de fin de saison (rester = la saison suivante ici)
   if (G.carriere && window.FS_CARR) {
-    const C = FS_CARR.carr() || { rep: 20 }, r = G.resultats.length ? rang() : G.obj, delta = (G.obj - r) * 4 + (G.pres - 50) / 4;
+    const r = G.resultats.length ? rang() : G.obj, delta = (G.obj - r) * 4 + (G.pres - 50) / 4;
     $('foot').innerHTML = `<button class="btn" id="cof">${tt('carr.mes_offres')}</button>`;
-    $('cof').onclick = () => FS_CARR.finSaison({ role: 'ds', monde: G.monde, club: G.club.nom, div: G.club.div, lg: G.club.lg, rep: C.rep + delta, bilan: FS_COM.bilanCarriere(G.pres), continuer: pres < 25 || horsMonde ? null : () => { document.body.classList.add('ds'); saisonSuivante(); } });
+    $('cof').onclick = () => FS_CARR.finSaison({ role: 'ds', monde: G.monde, club: G.club.nom, div: G.club.div, lg: G.club.lg, gain: delta, bilanMonde: G.mondeBilan, bilan: FS_COM.bilanCarriere(G.pres), continuer: pres < 25 || horsMonde ? null : () => { document.body.classList.add('ds'); saisonSuivante(); } });
   }
   on('[data-monde]', () => ficheMonde());
 }

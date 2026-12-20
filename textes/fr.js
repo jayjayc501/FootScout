@@ -456,12 +456,12 @@ window.FS_TEXTES.fr = {
  "commun.tuiles.tirs": "Cadrés",
  "commun.tuiles.vitesse": "Vitesse",
  "dec.m.cher_agent": [
-  "Ton estimation : {estim}. Le club vendeur en voulait {prix}, sans bouger. Notre plafond, c'était {plafond} : on s'est retirés.",
-  "Tu le voyais autour de {estim}. {vendeur} a fixé {prix} et n'a jamais baissé. Trop loin de nos {plafond}.",
-  "L'agent a fait monter les enchères : {prix} demandés, pour un joueur que tu estimais à {estim}. On ne suit pas au-delà de {plafond}.",
-  "{vendeur} ne voulait pas vendre : {prix} ou rien. Ton estimation ({estim}) était raisonnable, la leur non.",
-  "Un autre club a fait une offre et le prix est monté à {prix}. Ton estimation : {estim}. Notre limite : {plafond}.",
-  "Le transfert passait encore, mais son salaire et la prime de l'agent faisaient grimper l'affaire à {prix}. Ton estimation : {estim}. Trop cher."
+  "D'après ton rapport, il valait autour de {estim}. Le club vendeur en voulait {prix}, sans bouger. Notre plafond, c'était {plafond} : on s'est retirés.",
+  "Ton rapport le situait autour de {estim}. {vendeur} a fixé {prix} et n'a jamais baissé. Trop loin de nos {plafond}.",
+  "L'agent a fait monter les enchères : {prix} demandés, alors que ton rapport le situait autour de {estim}. On ne suit pas au-delà de {plafond}.",
+  "{vendeur} ne voulait pas vendre : {prix} ou rien. Ton rapport le situait autour de {estim} : c'était raisonnable, leur prix non.",
+  "Un autre club a fait une offre et le prix est monté à {prix}. D'après ton rapport, il valait autour de {estim}. Notre limite : {plafond}.",
+  "Le transfert passait encore, mais son salaire et la prime de l'agent faisaient grimper l'affaire à {prix}, pour une cote d'environ {estim} d'après ton rapport. Trop cher."
  ],
  "dec.m.avis2_refuse": [
   "On a demandé un deuxième avis sur {prenom}. Il n'a pas convaincu : on ne le prend pas.",
@@ -470,18 +470,18 @@ window.FS_TEXTES.fr = {
  "dec.m.cher_reste": [
   "Il nous reste {reste} pour la saison, avec les autres achats. À {prix}, on ne peut pas le prendre.",
   "Le joueur nous plaisait, mais à {prix} on dépassait ce qui reste dans la caisse ({reste})."
-  ,"Ton estimation était juste ({estim}), mais {vendeur} voulait {prix} et il ne nous reste que {reste} cette saison."
+  ,"Ton rapport le situait bien (autour de {estim}), mais {vendeur} voulait {prix} et il ne nous reste que {reste} cette saison."
  ],
  "dec.m.cher_info": [
-  "Grâce à ce que tu as appris de l'agent, on a négocié. Mais {vendeur} n'est pas descendu sous {prix}, pour un joueur que tu estimais à {estim}. Trop cher pour nous.",
-  "Tes infos nous ont aidés à négocier, mais {prix}, c'était encore au-dessus de nos {plafond}. Ton estimation : {estim}.",
-  "On savait où l'agent voulait aller, grâce à toi. {vendeur} a quand même tenu à {prix} (ton estimation : {estim}). On a lâché.",
-  "La négociation a bien commencé avec tes infos, puis {vendeur} a fermé la porte à {prix}. Toi, tu le voyais à {estim}."
+  "Grâce à ce que tu as appris de l'agent, on a négocié. Mais {vendeur} n'est pas descendu sous {prix}, alors que ton rapport le situait autour de {estim}. Trop cher pour nous.",
+  "Tes infos nous ont aidés à négocier, mais {prix}, c'était encore au-dessus de nos {plafond}. D'après ton rapport, il valait autour de {estim}.",
+  "On savait où l'agent voulait aller, grâce à toi. {vendeur} a quand même tenu à {prix} (ton rapport disait autour de {estim}). On a lâché.",
+  "La négociation a bien commencé avec tes infos, puis {vendeur} a fermé la porte à {prix}. Ton rapport le situait autour de {estim}."
  ],
  "dec.m.cher_mieux": [
-  "Il est meilleur que ton rapport : son agent l'a vendu comme tel. Tu l'estimais à {estim}, {vendeur} en voulait {prix}. Trop pour nous.",
-  "Tu l'as sous-estimé. Ton estimation : {estim} ; le prix est monté à {prix}. On a lâché.",
-  "{vendeur} savait ce qu'il valait, mieux que ton rapport : {prix}, loin de tes {estim}."
+  "Il est meilleur que ton rapport : son agent l'a vendu comme tel. Ton rapport le situait autour de {estim}, {vendeur} en voulait {prix}. Trop pour nous.",
+  "Tu l'as sous-estimé : ton rapport le situait autour de {estim}, le prix est monté à {prix}. On a lâché.",
+  "{vendeur} savait ce qu'il valait, mieux que ton rapport : {prix}, loin des {estim} de ton rapport."
  ],
  "dec.m.course": [
   "Trop tard : {club} l'a fait signer avant qu'on se décide.",
@@ -4527,6 +4527,7 @@ window.FS_TEXTES.fr = {
  "scout.certi.sur": "Sûr",
  "scout.compare.club": "Club",
  "scout.compare.potentiel_max": "Potentiel max",
+ "scout.compare.ecarter": "Écarter",
  "scout.compare.prix": "Prix",
  "scout.compare.profil": "Profil",
  "scout.compare.revoir_rapport": "Revoir le rapport",
@@ -4708,7 +4709,7 @@ window.FS_TEXTES.fr = {
  "scout.nv.tag.ecarte": "Écarté",
  "scout.nv.temps": "{nb} m · {min}'",
  "scout.perso.titre": "{x} repéré par moi",
- "scout.perso.role": "Mon repérage",
+ "scout.perso.role": "Repéré",
  "scout.perso.repere": "Repéré",
  "scout.perso.suivre_moi": "Suivre pour moi",
  "scout.perso.deja": "Dans mes suivis",
@@ -5631,13 +5632,14 @@ window.FS_TEXTES.fr = {
  "club.club": "Club",
  "club.zone_ch": "Titre",
  "club.barrage_titre": "Barrage",
- "club.fete.bravo": "Bravo à tous !",
- "club.fete.bravo_txt": "Tout le club fait la fête : joueurs, staff, supporters. Et toi.",
+ "club.fete.bravo": "Bravo à tous\u00a0!",
+ "club.fete.bravo_txt": "Joueurs, staff, supporters\u00a0: toute la ville fait la fête. Cette saison, c'est aussi la tienne.",
  "club.fete.dur": "Coup dur",
  "club.fete.dur_txt": "Tout le club est sonné. Il faudra rebondir la saison prochaine.",
- "club.fete.titre": "{club}, champion de {x} !",
- "club.fete.coupe": "{x} : {club} l'emporte !",
- "club.fete.montee": "{club} monte en {x} !",
+ "club.fete.titre": "{club}, champion\u00a0de\u00a0{x}\u00a0!",
+ "club.fete.coupe": "{x}\u00a0: {club} l'emporte\u00a0!",
+ "club.fete.montee": "{club} monte en {x}\u00a0!",
+ "club.fete.et_montee": "Et la montée en {y} au bout\u00a0!",
  "club.fete.descente": "{club} descend en {x}.",
  "club.barrage_aller": "Barrage · match aller",
  "club.barrage_retour": "Barrage · match retour",
@@ -5696,6 +5698,12 @@ window.FS_TEXTES.fr = {
  "club.stats": "{m} m · {b} b · {pd} p.d.",
  "club.classement": "Classement",
  "club.classement_complet": "Classement complet",
+ "club.cls.lien": "Tous les classements",
+ "club.cls.kick": "Classements",
+ "club.cls.titre": "Toutes les divisions",
+ "club.eff.titulaires": "Titulaires",
+ "club.eff.remplacants": "Remplaçants",
+ "club.eff.recrue": "ta recrue",
  "club.departs": "Départs de tes recrues",
  "club.debuts_kick": "Premier match",
  "club.debuts_titre": "Les débuts de {nom}",
