@@ -47,33 +47,41 @@ const BTQ = [
 const btq = () => lireJ(BTQ_K, {});
 const PORTRAITS_PERSO = ['staff-1', 'staff-3', 'staff-6', 'staff-7', 'staff-2', 'femmes-1', 'femmes-2', 'femmes-4'];
 const MO = () => window.FS_MONDE;
-const divsPays = pays => MO().ORDRE.filter(k => MO().LIGUES[k].pays === pays && !k.startsWith('res-'));
-// le niveau d'un poste selon la réputation : 0 = D3, 1 = D2, 2 = bas de D1, 3 = haut de D1
-const palierRep = rep => rep >= 80 ? 3 : rep >= 55 ? 2 : rep >= 30 ? 1 : 0;
-// le palier d'une division : la 1re du pays = 2 (bas de D1), la 2e = 1, la dernière = 0
-const palierLg = lg => { const L = MO().LIGUES[lg]; if (!L) return 0; const d = divsPays(L.pays), i = d.indexOf(lg); return i <= 0 ? 2 : i === d.length - 1 && d.length > 2 ? 0 : 1; };
 const nivLg = lg => (MO().LIGUES[lg] || {}).niv || 55;
-function clubsDuPalier(pays, pal) {
-  const d = divsPays(pays), lg = pal >= 2 ? d[0] : pal === 1 ? d[1] || d[0] : d[d.length - 1];
-  // 20/12 : les clubs de la division AUJOURD'HUI dans le monde de la partie (montées, descentes), sinon la liste de départ
+// 20/12 : UNE échelle pour tous les pays : le niveau réel d'un club = la force de son championnat (LIGUES[lg].niv)
+// plus ou moins 4 selon sa place dans ce championnat (1er ≈ niv + 4, dernier ≈ niv − 4).
+// Une D1 argentine (71) vaut ainsi à peu près le haut d'une Ligue 2 (64) ou le bas d'une Ligue 1 (75).
+const repNiv = rep => 54 + Math.max(0, Math.min(100, rep)) * 0.28;
+function clubsNiv(lg) {
   const W = MONDE_O && MO().clubsDe ? MO().clubsDe(MONDE_O, lg) : null;
-  const cs = W && W.length ? W.filter(c => !c.B).map(c => [c.nom, c.f]).sort((a, b) => b[1] - a[1]) : MO().LIGUES[lg].clubs.filter(c => c[2] !== 'B').slice().sort((a, b) => b[1] - a[1]);
-  const moitie = Math.ceil(cs.length / 2), pool = pal === 3 ? cs.slice(0, moitie) : pal === 2 ? cs.slice(moitie) : cs;
-  return pool.map(c => ({ nom: c[0], lg }));
+  const cs = W && W.length ? W.filter(c => !c.B).map(c => [c.nom, c.f]) : MO().LIGUES[lg].clubs.filter(c => c[2] !== 'B').map(c => [c[0], c[1]]);
+  cs.sort((a, b) => b[1] - a[1]);
+  return cs.map((c, i) => ({ nom: c[0], lg, e: nivLg(lg) + 4 - 8 * (cs.length > 1 ? i / (cs.length - 1) : 0.5) }));
 }
-function genOffres(C, garde, ici) {
-  // 20/12 : après une montée ou un titre, les offres restent au niveau du club ou plus haut ;
-  // un club plus bas ne propose jamais un poste de recruteur (seulement directeur sportif)
-  const rnd = () => Math.random(), pays = C.pays, pal = Math.max(palierRep(C.rep), ici && C.monte ? palierLg(ici) : 0);
+const nivClub = nom => { for (const lg of MO().ORDRE) { const c = clubsNiv(lg).find(x => x.nom === nom); if (c) return c.e; } return null; };
+// les clubs d'une liste de pays dont le niveau réel est proche de la cible (la marge s'élargit s'il n'y a personne)
+function clubsVers(paysL, cible, pris) {
+  const tous = MO().ORDRE.filter(k => !k.startsWith('res-') && paysL.includes(MO().LIGUES[k].pays)).flatMap(clubsNiv).filter(c => !pris.has(c.nom));
+  for (const tol of [2, 4, 7, 12, 99]) { const L = tous.filter(c => Math.abs(c.e - cible) <= tol); if (L.length) return L; }
+  return [];
+}
+function genOffres(C, garde, ici, alea) {
+  // 20/12 : les offres partent du pays du club ACTUEL (pas du pays choisi à la création) et se jugent sur le niveau réel
+  // des championnats : la même échelle pour tous les pays, donc une offre étrangère vaut vraiment le niveau du joueur.
+  // Après une montée ou un titre, les offres restent au niveau du club ou plus haut ; un club plus bas ne propose jamais
+  // un poste de recruteur (seulement directeur sportif).
+  const rnd = alea || Math.random, Lici = ici && MO().LIGUES[ici], pays = Lici ? Lici.pays : C.pays;
+  const ePoste = C.poste ? nivClub(C.poste.nom) : null;
+  const cible = Math.max(repNiv(C.rep), C.monte && ePoste != null ? ePoste : 0);
   const O = [];
   if (garde) O.push({ ...garde, reste: true });
   const pris = new Set(O.map(o => o.nom));
-  const ajoute = (pl, role) => { const L = clubsDuPalier(pays, pl).filter(c => !pris.has(c.nom)); if (!L.length) return; const c = L[Math.floor(rnd() * L.length)]; pris.add(c.nom); O.push({ role, nom: c.nom, lg: c.lg }); };
-  ajoute(pal, C.rep >= 25 && rnd() < 0.5 ? 'ds' : 'scout');
-  ajoute(Math.min(3, pal + (C.rep % 25 >= 15 ? 1 : 0)), C.rep >= 40 ? 'ds' : 'scout');
-  if (O.length < 3) ajoute(pal, 'scout');
-  // 09/12 : avec une bonne réputation, un club d'un autre pays peut appeler (on peut changer de pays)
-  if (C.rep >= 35) { const autres = ['fr', 'en', 'es', 'de', 'it', 'pt', 'nl', 'be'].filter(x => x !== pays), p2 = autres[Math.floor(rnd() * autres.length)], L = clubsDuPalier(p2, Math.max(0, pal - 1)).filter(c => !pris.has(c.nom)); if (L.length) { const c = L[Math.floor(rnd() * L.length)]; O.splice(Math.min(O.length, 2), O.length >= 3 ? 1 : 0, { role: C.rep >= 50 ? 'ds' : 'scout', nom: c.nom, lg: c.lg }); } }
+  const ajoute = (paysL, cb, role) => { const L = clubsVers(paysL, cb, pris); if (!L.length) return; const c = L[Math.floor(rnd() * L.length)]; pris.add(c.nom); O.push({ role, nom: c.nom, lg: c.lg }); };
+  ajoute([pays], cible, C.rep >= 25 && rnd() < 0.5 ? 'ds' : 'scout');
+  ajoute([pays], cible + (C.rep % 25 >= 15 ? 5 : 0), C.rep >= 40 ? 'ds' : 'scout');
+  // avec une bonne réputation, un club d'un autre pays peut appeler, au MÊME niveau réel (équivalence entre championnats)
+  if (C.rep >= 35) { const autres = MO().PAYS.map(p => p[0]).filter(x => x !== pays && MO().ORDRE.some(k => MO().LIGUES[k].pays === x)); ajoute(autres, cible, C.rep >= 50 ? 'ds' : 'scout'); }
+  if (O.length < 3) ajoute([pays], cible, 'scout');
   if (ici) for (const o of O) if (!o.reste && o.role === 'scout' && nivLg(o.lg) < nivLg(ici) - 1) o.role = 'ds';
   return O.slice(0, 3);
 }
@@ -157,7 +165,9 @@ function offres(C, garde, retour) {
     C.poste = { role: o.role, nom: o.nom };
     C.slot = S.nouveau(o.role, C.pid);
     ecrireC(C);
-    if (ancien && ancien !== C.slot) S.effacer(ancien);
+    // 20/12 : l'ancien emplacement (autre métier) n'est effacé qu'à la PREMIÈRE sauvegarde du nouveau (FS_SAVE.sauver) : sinon, quitter
+    // juste après avoir accepté l'offre faisait perdre la partie
+    if (ancien && ancien !== C.slot) { C.aEffacer = ancien; ecrireC(C); }
     // 19/12 : le nouveau club vit dans le MÊME monde (montées, descentes, saisons écoulées) : sinon tout repartait en saison 1
     (o.role === 'ds' ? window.FS_DS_CLUB : window.FS_SCOUT_CLUB)(o.nom, { carriere: true, monde: MONDE_O ? JSON.parse(JSON.stringify(MONDE_O)) : null });
   });

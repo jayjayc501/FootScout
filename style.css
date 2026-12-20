@@ -1139,7 +1139,7 @@ button.rum{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .tf{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-top:10px}.tf .tfm{flex:none;width:34px;font:800 17px var(--cm-ttl);color:#FFE08A}.tf .grow b{display:flex;align-items:center;gap:6px}.tf .grow>span{display:block;font-size:14px;color:var(--soft);margin-top:2px}.tf.but{border-color:rgba(124,227,161,.5)}.tf.rate .tfm{color:#ff8fa6}
 .debimp{margin:0 0 6px;color:#FFE08A;font-weight:600}
 .cltf{min-height:42px;margin:8px 0;font-size:16px}.cleff{margin:4px auto 0;min-height:36px}
-.cltabs~[data-cp] .xit{aspect-ratio:4/5}
+.cltabs~[data-clp] .xit{aspect-ratio:4/5}
 .deb1{padding:10px 14px}.deb1 .hand{margin:4px 0;font-size:17px}
 .cltabs{margin:8px 0 10px}.cltabs button{min-height:42px}.clhd{padding:8px 14px}
 .meq{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1);font-size:14px;color:var(--soft)}.meq .mnote{background:rgba(255,255,255,.1);color:#e8f1ec}
@@ -1150,7 +1150,7 @@ button.rum{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .clcal{margin:0 auto 6px;min-height:34px}
 .clcl .e{width:100%;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .clbt{display:flex;gap:8px;margin:8px 0}.clbt:empty{display:none}.clbt .cltf{flex:1;margin:0;width:auto}
-[data-cp="m"] details.more summary{min-height:36px;padding-top:6px;padding-bottom:6px}
+[data-clp="m"] details.more summary{min-height:36px;padding-top:6px;padding-bottom:6px}
 .mev{font-size:9px;line-height:1;opacity:.9}
 
 /* 17/12 : « Match aujourd’hui » en haut à droite de la carte du poste, à côté du J-8 */
@@ -1212,7 +1212,27 @@ button.rum{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .fete .endcard h2{margin:0;font-size:21px}.fete .endcard p{margin-top:6px}.fete .mini{margin-top:10px}
 
 /* 20/12 : repère de la fiche au-dessus des étoiles du rapport */
-.rproj{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:2px 0 10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px dashed rgba(245,197,74,.45)}.rproj span{display:flex;flex-direction:column;gap:3px}.rproj small{font-size:11px;color:#bcd3cf;text-transform:uppercase;letter-spacing:.04em}
+.rproj{display:grid;grid-template-columns:1fr;gap:8px;margin:0 0 8px}.rproj.deux{grid-template-columns:1fr 1fr}.rproj>span{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}.rproj small{font-size:11px;color:#bcd3cf;text-transform:uppercase;letter-spacing:.04em}.rproj .stmm{flex-wrap:nowrap;gap:3px}.rproj .stmm .s{width:11px!important;height:11px!important}
 .cpx{margin:8px auto 0;align-self:center;font-size:13px}
 .eff .efl{display:flex;align-items:center;gap:10px}.eff .efl .x{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eff .efl.moi b{color:#3ee08a}.eftag{color:#3ee08a;font-size:11px}.efs{flex:none}
 .clpays,.cldiv{gap:6px;margin:0 0 8px}.clall{display:block;margin:8px auto 0}
+/* 20/12 : postes secondaires, petites pastilles au contour de la couleur de la ligne, juste après le poste principal */
+.cjp2{display:inline-flex;gap:3px;margin-left:-4px;flex:none}.cjp2 span{font:700 11px/16px var(--cm-ttl);padding:0 4px;border-radius:5px;border:1.5px solid;color:#eafff2;background:rgba(0,0,0,.18)}
+.cjp2 .g{border-color:#F5A23A}.cjp2 .d{border-color:#3D8FE0}.cjp2 .m{border-color:#3FC06E}.cjp2 .a{border-color:#EA5A4E}
+/* 20/12 (lot D) : onglet Club commun : 4 sous-onglets, accordéon des compétitions, supporters, trophées, derby */
+.ftabs.t4{grid-template-columns:repeat(4,1fr);gap:5px}.ftabs.t4 button{font-size:13px;padding-left:2px;padding-right:2px;min-width:0}
+@media(max-width:380px){.ftabs.t4 button{font-size:12px}}
+details.acc{background:rgba(6,30,30,.55);border:1px solid rgba(125,235,174,.22);border-radius:14px;margin:0 0 10px;overflow:hidden}
+details.acc>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:11px 12px;cursor:pointer;min-height:48px}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary b{font:700 18px var(--cm-ttl);min-width:0}details.acc>summary small{color:#bcd3cf;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40%}
+details.acc>.in{padding:0 10px 10px}.acch{font:700 15px var(--cm-ttl);margin:12px 2px 6px;color:#d7eee6}
+.sup .suph{font:700 20px var(--cm-ttl)}.sup.s0 .suph{color:#ff8a7e}.sup.s1 .suph{color:#f4b26b}.sup.s2 .suph{color:#e9dfa0}.sup.s3 .suph{color:#8ef0b4}.sup.s4 .suph{color:#FFD976}
+.supbar{display:block;height:8px;border-radius:99px;background:rgba(255,255,255,.12);margin:8px 0 6px;overflow:hidden}.supbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#e25b4f,#e9c15a 50%,#4fd38a)}
+.supq{margin:4px 0 0;font-style:italic;color:#d3e2d9;font-size:14px}
+.tros{display:grid;gap:10px}.tro{display:flex;align-items:center;gap:10px}.tro .ic{flex:none;color:#FFD976}.tro small{display:block;color:#bcd3cf;font-size:12px}.tro b{display:block;font-size:16px}.tro .mini{display:block}
+.tag.derby{background:#7a1f2b;color:#ffd9dc;border:1px solid #c24a5a}
+.der .e{display:flex;align-items:center;justify-content:space-between;gap:8px}.der .cn{display:flex;align-items:center;gap:6px;min-width:0}.der .x.r{display:flex;gap:6px;flex:none}
+/* 20/12 : postes secondaires posés sur le bas du portrait (ne changent pas la hauteur de la carte) */
+.cj.std>.cjp2{position:absolute;left:3px;bottom:4px;margin:0;z-index:2;max-width:74px;flex-wrap:wrap}.cj.std>.cjp2 span{font-size:10px;line-height:14px;padding:0 3px;background:rgba(10,30,26,.82)}
+.fam .rv .stmm,.fam .rv .stmm .st{flex-wrap:nowrap;white-space:nowrap}.fam .rv .stmm .s{width:13px!important;height:13px!important}.fam .hd2>:first-child{min-width:0}

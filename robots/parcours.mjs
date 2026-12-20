@@ -14,6 +14,7 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
+import { mesurer } from './visuel.mjs';
 const ICI = dirname(fileURLToPath(import.meta.url));
 const PAGE = pathToFileURL(join(ICI, '..', 'index.html')).href + '#rapide-capture';
 
@@ -99,8 +100,8 @@ async function saisonScout() {
   await page.evaluate(() => { const D = window.FS_SCOUT_DBG; D.sauter(46 * 7 - 21, 'repos'); });
   if (await avancerJusqua(page, P, () => window.FS_SCOUT_DBG.G.dossiers.some(D => D.prochaine), 200, '(demandes d\'été reçues en avance)'))
     ok(P, 'demandes de l\'été suivant reçues avant la fin de saison');
-  // fin de saison puis saison 2
-  await page.evaluate(() => { const D = window.FS_SCOUT_DBG; D.sauter(46 * 7, 'repos'); });
+  // fin de saison puis saison 2 (le robot n'a rien rendu : sans confiance, le club le renverrait (20/12) ; on lui en donne pour aller en saison 2)
+  await page.evaluate(() => { const D = window.FS_SCOUT_DBG; D.G.conf = 60; D.sauter(46 * 7, 'repos'); });
   if (await avancerJusqua(page, P, () => window.FS_SCOUT_DBG.G.saison === 2 && window.FS_SCOUT_DBG.G.dossiers.some(D => D.statut === 'ouvert' && !D.dem.perso), 400, '(saison 2 avec missions)'))
     ok(P, 'fin de saison, puis saison 2 avec des missions');
   const av = await page.evaluate(() => window.FS_SCOUT_DBG.G.dossiers.filter(D => D.avance).map(D => D.ech));
@@ -281,7 +282,7 @@ async function boutique() {
     const { ctx, page, erreurs } = await nouvellePage(42);
     await debutDS(page);
     await avancerJusqua(page, P, () => !!document.querySelector('#nx'), 40, '(hub du club)');
-    await page.evaluate(() => { const b = document.querySelector('#nav [data-tab="club"]'); if (b) b.click(); }); await page.waitForTimeout(100);
+    await page.evaluate(() => { const b = document.querySelector('#nav [data-tab="bureau"]'); if (b) b.click(); }); await page.waitForTimeout(100);
     if (!(await page.$('[data-bur="btq"]'))) pb(P, 'pas de Boutique dans le Bureau');
     else {
       await page.click('[data-bur="btq"]'); await page.waitForTimeout(80);
@@ -320,6 +321,40 @@ async function monClub() {
   if (Math.abs(c.f - c.fs) > 0.05) pb(P, `le monde ne joue pas avec la force de l'effectif (${c.f} au lieu de ${c.fs})`);
   if (!c.cls) pb(P, 'classement : notre ligne absente');
   if (c.tabs === 5 && c.match && c.xi === 11 && c.cls) ok(P, `objectif « ${c.obj} », dernier match, équipe type (${c.moi} recrue(s) en doré), classement`);
+  for (const e of erreurs) pb(P, 'erreur : ' + e);
+  await ctx.close();
+}
+
+/* ---------- 4b. 20/12 : l'écran Rapport (étoiles en repère sur UNE ligne) et « La décision » (montants cohérents) ---------- */
+async function rapportDecision() {
+  const P = 'recruteur · rapport et décision';
+  const { ctx, page, erreurs } = await nouvellePage(61);
+  await page.setViewportSize({ width: 360, height: 780 });
+  await debutScout(page);
+  if (!(await avancerJusqua(page, P, () => !!document.querySelector('.ajd') && window.FS_SCOUT_DBG.G.dossiers.some(D => D.actifs.length && !D.dem.perso), 120, '(Aujourd\'hui, missions)'))) { await ctx.close(); return; }
+  // le rapport d'un jeune joueur vu jouer : repère Niveau / Potentiel au-dessus des étoiles à choisir
+  const r = await page.evaluate(() => { const D0 = window.FS_SCOUT_DBG, G = D0.G; const D = G.dossiers.find(x => x.actifs.length && !x.dem.perso && x.k); if (!D.vus.length) D.vus.push(D.actifs[0]); D0.ALLP[D.k.uid].age = 20; D0.ecran('rapport', { D, u: D.k.uid });
+    return { proj: document.querySelectorAll('.rproj .stmm').length, deux: !!document.querySelector('.rproj.deux') }; });
+  const pbs = (await page.evaluate(mesurer)).filter(p => p.type === 'étoiles empilées' || (p.type === 'chevauchement' && p.quoi.some(q => /rproj|pk2|stmm/.test(q))));
+  if (!r.proj) pb(P, 'rapport : pas de repère d\'étoiles (Niveau / Potentiel) au-dessus des étoiles à choisir');
+  else if (pbs.length) pb(P, `rapport : ${pbs.map(p => p.type + ' ' + p.quoi.join('/')).join(' ; ')}`);
+  else ok(P, `rapport : repère d'étoiles sur une ligne (${r.proj} groupe(s)${r.deux ? ', Niveau et Potentiel côte à côte' : ''}) à 360 px`);
+  // « La décision » quand le club trouve le joueur trop cher : prix demandé lisiblement AU-DESSUS de la limite, jamais de prix « de ton rapport »
+  const d = await page.evaluate(() => { const D0 = window.FS_SCOUT_DBG, G = D0.G, D = G.dossiers.find(x => x.k), val = t => { const m = t.match(/([\d,]+) (k|M)€/); return m ? parseFloat(m[1].replace(',', '.')) * (m[2] === 'M' ? 1000 : 1) : null; };
+    const out = [];
+    for (const [px, pl, lim] of [[0.1004, 0.1, 'env'], [0.12, 0.1, 'env'], [2.04, 2.0, 'valeur'], [0.31, 0.3, 'reste'], [15.2, 15, 'env']]) {
+      D.signe = 'rival'; D.sig = { cas: 'cher', prix: px, plafond: pl, limite: lim, nego: { agent: D.noms.agent }, val: D.k.val }; D.msgDS = null; D.avis2 = null;
+      D0.ecran('decision', D);
+      const t = (document.querySelector('.fil .msg p') || {}).textContent || '', [a, b] = FS_COM.mvEcart(px, pl);
+      out.push({ t, okA: t.includes(a), okB: t.includes(b), ordre: val(a) > val(b), rapport: /rapport|ton estimation/i.test(t), chez: (document.querySelector('.endcard h2') || {}).textContent || '' });
+    }
+    return out; });
+  const faux = d.filter(x => !x.okA || !x.okB || !x.ordre || x.rapport);
+  if (faux.length) pb(P, `décision : montants incohérents ou prix « de ton rapport » : ${faux.map(x => x.t).join(' | ').slice(0, 400)}`);
+  else ok(P, `décision : ${d.length} refus « trop cher », prix demandé toujours au-dessus de la limite, aucun prix attribué au recruteur`);
+  // un joueur signé chez nous : « signe chez nous ! »
+  const n = await page.evaluate(() => { const D0 = window.FS_SCOUT_DBG, D = D0.G.dossiers.find(x => x.k); D.signe = 'nous'; D.sig = { cas: 'offre', prix: D.k.val, plafond: D.k.val * 1.2, nego: { agent: D.noms.agent } }; D.msgDS = null; D0.ecran('decision', D); return (document.querySelector('.endcard h2') || {}).textContent || ''; });
+  if (!/chez nous/.test(n)) pb(P, `décision : signature chez nous mal annoncée (« ${n} »)`); else ok(P, `décision : « ${n} »`);
   for (const e of erreurs) pb(P, 'erreur : ' + e);
   await ctx.close();
 }
@@ -424,7 +459,7 @@ async function horsMercatoScout() {
   if (!(await avancerJusqua(page, P, () => { const D = window.FS_SCOUT_DBG; if (D.ECR === 'aujourdhui' && D.G.d < 63) D.sauter(63, 'repos'); return D.ECR === 'accelere'; }, 300, '(fin du mercato d\'été)'))) { await ctx.close(); return; }
   await page.click('#foot button'); await page.waitForTimeout(100);
   const aj = await page.evaluate(() => ({ ecr: window.FS_SCOUT_DBG.ECR, mois: !!document.querySelector('[data-wait]'), jour: !!document.querySelector('[data-msuiv]'), rep: !!document.querySelector('[data-rep]'), act: (document.querySelector('.ajact') || {}).textContent || '' }));
-  if (aj.ecr !== 'aujourdhui' || !aj.mois || !aj.jour || !aj.rep || !/2 actions/.test(aj.act)) pb(P, `Aujourd'hui hors mercato incomplet (${JSON.stringify(aj)})`); else ok(P, 'Aujourd\'hui : 2 actions cette semaine, Repérer, Match suivant et Mois suivant');
+  if (aj.ecr !== 'aujourdhui' || !aj.mois || !aj.jour || !aj.rep || !/1 action par jour/.test(aj.act)) pb(P, `Aujourd'hui hors mercato incomplet (${JSON.stringify(aj)})`); else ok(P, 'Aujourd\'hui : 1 action par jour, Repérer, Match suivant et Mois suivant');
   // repérer puis garder un joueur
   await page.click('[data-rep]'); await page.waitForTimeout(100);
   const n = await page.evaluate(() => document.querySelectorAll('[data-gd]').length);
@@ -459,7 +494,7 @@ async function graineNegative() {
   await ctx.close();
 }
 
-for (const f of [monClub, graineNegative, saisonScout, barrageScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, suivisRumeurs, bureauDS]) {
+for (const f of [rapportDecision, monClub, graineNegative, saisonScout, barrageScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, suivisRumeurs, bureauDS]) {
   try { await f(); } catch (e) { pb(f.name, 'le parcours a planté : ' + String(e.message || e).split('\n')[0]); }
 }
 await browser.close();

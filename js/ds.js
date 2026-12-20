@@ -443,14 +443,15 @@ function onzePour(C, plan) {
     let best = null, bs = -1e9;
     for (const J of dispo()) {
       if (pris.has(J.id)) continue;
-      const pen = J.poste === p ? 0 : (POSTE2[J.poste] || []).includes(p) ? -8 : -30;
+      // 20/12 : ses postes secondaires à lui (FS_COM.p2J) : il y joue presque aussi bien ; un poste voisin dépanne moins bien
+      const pen = J.poste === p ? 0 : FS_COM.p2J(J).includes(p) ? -1.5 : (POSTE2[J.poste] || []).includes(p) ? -8 : -30;
       let s = J.niv + pen + 0.35 * fitRole(J, p, sl.role) - Math.max(0, (J.fat || 0) - 45) / 5;
       if (C.pref === 'jeunes' && J.age <= 22) s += 2.5;
       if (C.pref === tt('ds.genCoach_pref.confirmes') && J.age >= 28) s += 2.5;
       if (G.force && G.force.id === J.id) s += 50;
       if (s > bs) { bs = s; best = J; }
     }
-    if (best) { pris.add(best.id); tot += bs; onze.push({ p, role: sl.role, J: best, pen: best.poste === p ? 0 : (POSTE2[best.poste] || []).includes(p) ? 5 : 15, s: bs }); }
+    if (best) { pris.add(best.id); tot += bs; onze.push({ p, role: sl.role, J: best, pen: best.poste === p ? 0 : FS_COM.p2J(best).includes(p) ? 1.5 : (POSTE2[best.poste] || []).includes(p) ? 5 : 15, s: bs }); }
   }
   return { onze, tot };
 }
@@ -529,7 +530,7 @@ function facteurs() {
 const nivMatch = (J, pen) => J.niv + FS_COM.forme('d' + J.id, tForme()) * 0.3 - (pen || 0) - (J.integ != null ? Math.max(0, 65 - J.integ) / 13 : 0) - (J.moral != null && J.moral < 35 ? 1.5 : 0);
 function equipeDS() {
   if (!G.onze.length) composer();
-  const fx = facteurs(), x = (J, p, pen) => ({ k: 'd' + J.id, p, niv: nivMatch(J, pen), fin: J.v.fin, pas: J.v.pas, end: J.v.end, irr: irrJ(J), forme: FS_COM.forme('d' + J.id, tForme()), fat: J.fat || 0 });
+  const fx = facteurs(), x = (J, p, pen) => ({ k: 'd' + J.id, p, p2: FS_COM.p2J(J), niv: nivMatch(J, pen), fin: J.v.fin, pas: J.v.pas, end: J.v.end, irr: irrJ(J), forme: FS_COM.forme('d' + J.id, tForme()), fat: J.fat || 0 });
   return { nom: G.club.nom, style: G.coach.pr, J: G.onze.map(o => x(o.J, o.p, o.pen)), B: (G.banc || []).map(id => G.squad.find(J => J.id === id)).filter(J => J && !J.inj).map(J => x(J, J.poste, 0)), ch: 5, bonus: fx.F - fx.niv };
 }
 const equipeAdv = T => G.monde && MONDE.club(G.monde, T.nom) ? MONDE.equipe(G.monde, T.nom, { cale: G.cale || 0 }) : { nom: T.nom, f: T.f, style: FS_MATCH.styleDe(T.nom, 1) };
@@ -561,12 +562,14 @@ function jouerJournee() {
   const last = G.resultats[G.resultats.length - 1], pts = last.bp > last.bc ? 3 : last.bp === last.bc ? 1 : 0;
   G.vest = clamp(G.vest + (pts - 1.3) * 1.0 * kJ, 0, 100);
   G.supp = clamp(G.supp + (pts - 1.3) * 1.2 * kJ, 0, 100);
+  // 20/12 (lot D) : un derby compte double pour les supporters
+  if (FS_COM.estDerby(G.club.nom, last.adv)) G.supp = clamp(G.supp + (pts - 1.3) * 3, 0, 100);
 }
 // le dernier match : le score et les joueurs mis en avant (tes recrues de la saison, puis les mieux notés)
 function dernierMatchDS() {
   const r = G.resultats[G.resultats.length - 1]; if (!r) return '';
   const L = (r.notes || []).map(([id, note, buts, pd, i, o]) => { const J = G.squad.find(x => x.id === id); return J && note != null ? { J, note, buts, pd, forme: FS_COM.forme('d' + id, tForme()), rec: J.recrueS === (G.saison || 1), entre: i > 0, min: i } : null; }).filter(Boolean).sort((a, b) => b.rec - a.rec || b.note - a.note);
-  return FS_COM.carteMatch({ nous: G.club.court || G.club.nom, adv: window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(r.adv) : r.adv, dom: r.dom, bp: r.bp, bc: r.bc, lab: tt('club.journee', { j: r.j, lieu: tt(r.dom ? 'club.dom' : 'club.ext') }), lignes: L.slice(0, Math.max(3, L.filter(x => x.rec).length)), eq: FS_MATCH.moyEquipe((r.notes || []).map(n => ({ n: n[1] }))), pos: r.pos, ti: r.ti });
+  return FS_COM.carteMatch({ nous: G.club.court || G.club.nom, adv: window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(r.adv) : r.adv, dom: r.dom, bp: r.bp, bc: r.bc, lab: tt('club.journee', { j: r.j, lieu: tt(r.dom ? 'club.dom' : 'club.ext') }), derby: FS_COM.estDerby(G.club.nom, r.adv), lignes: L.slice(0, Math.max(3, L.filter(x => x.rec).length)), eq: FS_MATCH.moyEquipe((r.notes || []).map(n => ({ n: n[1] }))), pos: r.pos, ti: r.ti });
 }
 function tirage(poids) { const t = poids.reduce((a, x) => a + x[1], 0); let r = rnd() * t; for (const [J, x] of poids) { if ((r -= x) <= 0) return J; } return poids[0][0]; }
 const classement = () => [...G.teams].sort((a, b) => b.pts - a.pts || (b.bp - b.bc) - (a.bp - a.bc) || b.bp - a.bp);
@@ -949,6 +952,7 @@ FS_COM.carteJoueur.ds = {
 // 15/12 : la forme du moment (commune avec le recruteur) : une série qui monte et descend ; l'irrégulier reste irrégulier
 const tForme = () => (G.saison || 1) * 60 + (G.journee || 0);
 const irrJ = J => J.trait === 'Irrégulier' || (J.traits || []).includes('Irrégulier');
+FS_COM.carteJoueur.ds.postes2 = J => FS_COM.p2J(J);
 FS_COM.carteJoueur.ds.forme = J => G && G.squad && G.squad.includes(J) ? FS_COM.forme('d' + J.id, tForme()) : null;
 const ecartTxt = e => Math.abs(e) <= 3 ? 'juste' : e > 0 ? (e > 6 ? tt('ds.ecartTxt.nettement_surestime') : tt('ds.ecartTxt.peu_surestime')) : (e < -6 ? tt('ds.ecartTxt.nettement_sous_estime') : tt('ds.ecartTxt.peu_sous_estime'));
 const ecartC = e => Math.abs(e) <= 3 ? 'p' : Math.abs(e) <= 6 ? 'z' : 'm';
@@ -965,7 +969,7 @@ function placeTxt(x, poste, exclu) {
 /* ================= écrans ================= */
 const $ = id => document.getElementById(id);
 const on = (sel, fn) => document.querySelectorAll(sel).forEach(b => b.onclick = ev => { ev.stopPropagation(); fn(b.dataset, b); });
-let TAB = 'club', VUE = null;
+let TAB = 'jour', VUE = null;
 function teinterHaut(bl) { const t = $('top'); t.classList.toggle('club', !!bl); if (bl) { t.style.setProperty('--k1', bl[1]); t.style.setProperty('--k2', bl[2]); } }
 let CADRE_CLE = '';
 function premiersOnglets(racine) { racine.querySelectorAll('.tabsw').forEach(w => { const b = w.querySelector('[data-dt]'); if (!b) return; TABS_DS[w.dataset.tw] = b.dataset.dt; w.querySelectorAll('[data-dt]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); w.querySelectorAll(':scope > [data-dp]').forEach(x => x.hidden = x.dataset.dp !== b.dataset.dt); }); }
@@ -989,9 +993,10 @@ function cadre(o) {
   const nav = $('nav');
   if (o.nav) {
     nav.hidden = false; nav.classList.add('n5');
-    // le menu du directeur sportif : Bureau, Club (effectif et staff), Mercato (recherches et rapports), Réseau, Saison
+    // 20/12 (lot D) : la MÊME barre que le recruteur (FS_COM.navHtml) : Aujourd'hui · Mercato · Club · Réseau · Bureau
     const merc = TAB === 'recrut' || TAB === 'rapports', neuf = G.rapports.some(r => r.etat === 'neuf');
-    nav.innerHTML = [['club', tt('commun.ONGLETS.bureau'), 'bureau'], ['effectif', 'Club', 'effectif'], ['mercato', tt('ds.cadre_innerHTML.mercato'), 'transfert'], ['reseau', tt('scout.ONGLETS.reseau'), 'reseau'], ['saison', tt('ds.cadre_innerHTML.saison'), 'saison']].map(([k, l, i]) => { const on1 = TAB === k || (k === 'mercato' && merc); return `<button data-tab="${k}" class="${on1 ? 'on' : ''}" ${on1 ? 'aria-current="page"' : ''}>${FS_COM.picto(i, 23)}<span>${l}${k === 'mercato' && neuf ? ` <b class="dot" aria-label="${tt('ds.cadre_innerHTML.nouveaux_rapports')}">•</b>` : ''}</span>${k === 'reseau' && signalDS() ? '<i class="rdot pulse"></i>' : ''}</button>`; }).join('');
+    nav.innerHTML = FS_COM.navHtml(merc ? 'mercato' : TAB, { mercato: tt('ds.cadre_innerHTML.mercato'), dots: { mercato: neuf }, pulse: { reseau: signalDS() } });
+    if (0) nav.innerHTML = [['club', tt('commun.ONGLETS.bureau'), 'bureau'], ['effectif', 'Club', 'effectif'], ['mercato', tt('ds.cadre_innerHTML.mercato'), 'transfert'], ['reseau', tt('scout.ONGLETS.reseau'), 'reseau'], ['saison', tt('ds.cadre_innerHTML.saison'), 'saison']].map(([k, l, i]) => { const on1 = TAB === k || (k === 'mercato' && merc); return `<button data-tab="${k}" class="${on1 ? 'on' : ''}" ${on1 ? 'aria-current="page"' : ''}>${FS_COM.picto(i, 23)}<span>${l}${k === 'mercato' && neuf ? ` <b class="dot" aria-label="${tt('ds.cadre_innerHTML.nouveaux_rapports')}">•</b>` : ''}</span>${k === 'reseau' && signalDS() ? '<i class="rdot pulse"></i>' : ''}</button>`; }).join('');
     on('[data-tab]', d => { TAB = d.tab === 'mercato' ? 'recrut' : d.tab; hub(); });
   } else nav.hidden = true;
 }
@@ -1294,7 +1299,7 @@ function budgetEcran() {
     $('go').onclick = () => {
       G.staff = o.staff; G.acad = o.acad; G.chantier = o.chantier; G.budget = reste; G.env0 = reste;
       if (o.chantier) { G.pres = clamp(G.pres + (G.profil === 'vitrine' ? 4 : 0), 0, 100); }
-      G.phase = 'jeu'; composer(); G.forceStart = facteurs().F; TAB = 'club';
+      G.phase = 'jeu'; composer(); G.forceStart = facteurs().F; TAB = 'jour';
       signerAccordsEte();
       evenementsDebut(); suite();
     };
@@ -1320,7 +1325,7 @@ function hub() {
     DERNIERE_ERREUR = `${e && e.message} · ${String(e && e.stack || '').split('\n').slice(1, 3).map(x => x.trim()).join(' · ')}`;
     console.error('hub', e);
     const onglet = TAB;
-    if (TAB !== 'club') { TAB = 'club'; try { hub0(); } catch (e2) { /* on affiche l'écran de secours plus bas */ } }
+    if (TAB !== 'bureau') { TAB = 'bureau'; try { hub0(); } catch (e2) { /* on affiche l'écran de secours plus bas */ } }
     const msg = tt('ds.hub_msg.onglet_plante_fais_capture', { onglet, DERNIERE_ERREUR });
     if (!document.querySelector('#main .hd') || TAB === onglet) {
       cadre({ titre: G.club.nom, sous: tt('ds.hub_sous.erreur'), html: `<p class="kick">${tt('ds.hub_html.erreur_prototype')}</p><h1 class="hd">${tt('ds.hub_html.ecran_plante')}</h1><p class="mini" id="errtxt"></p>`, foot: `<button class="btn" id="nx">${tt('ds.hub_foot.semaine_suivante')}</button>`, nav: true });
@@ -1338,9 +1343,12 @@ function hub0() {
   if (TAB === 'recrut' || TAB === 'rapports') G.merc = TAB;
   const nNeufs = G.rapports.filter(r => r.etat === 'neuf').length;
   const seg = `<div class="segtab" role="tablist">${[['recrut', tt('ds.hub0_seg.recherches')], ['rapports', tt('ds.hub0_seg.rapports', { x: nNeufs ? ` (${nNeufs})` : '' })]].map(([k, l]) => `<button role="tab" data-mtab="${k}" class="${TAB === k ? 'on' : ''}" aria-selected="${TAB === k}">${l}</button>`).join('')}</div>`;
-  const html = TAB === 'club' ? ongletClub() : TAB === 'effectif' ? ongletEffectif() : TAB === 'recrut' ? seg + ongletRecrut() : TAB === 'rapports' ? seg + ongletRapports() : TAB === 'reseau' ? ongletReseau() : ongletSaison();
+  // 20/12 (lot D) : anciens onglets Effectif et Saison → l'onglet Club commun
+  if (TAB === 'effectif' || TAB === 'saison') TAB = 'club';
+  if (!['jour', 'bureau', 'club', 'recrut', 'rapports', 'reseau'].includes(TAB)) TAB = 'jour';
+  const html = TAB === 'jour' ? ongletJour() : TAB === 'bureau' ? ongletClub() : TAB === 'club' ? ongletClubDS() : TAB === 'recrut' ? seg + ongletRecrut() : TAB === 'rapports' ? seg + ongletRapports() : ongletReseau();
   // 12/12 : même habillage que le recruteur, une image basse par onglet
-  const DEC = { club: 'scene-president', effectif: 'scene-vestiaire', recrut: 'scene-rapports', rapports: 'scene-rapports', reseau: 'connexion-2-globe', saison: 'scene-supporters' };
+  const DEC = { jour: 'scene-rapports', bureau: 'scene-president', club: 'scene-vestiaire', recrut: 'scene-rapports', rapports: 'scene-rapports', reseau: 'connexion-2-globe' };
   cadre({ titre: G.club.nom, sous: `${st.lab}${G.resultats && G.resultats.length ? ` · ${rang()}e` : ''}`, html: FS_COM.decor(DEC[TAB] || 'scene-supporters') + html, foot, nav: true });
   $('nx').onclick = avancer;
   brancher();
@@ -1409,10 +1417,10 @@ function aFaire() {
   const fdc = finsContrat().filter(J => !J.prolo);
   if (fdc.length) it.push(tile('id="fdc"', true, tt('ds.aFaire.contrat_trancher', { fdc: fdc.length }), tt('ds.aFaire.prolonger_vendre_ou_laisser', { join: fdc.slice(0, 2).map(J => esc(nomc(J))).join(', '), x: fdc.length > 2 ? '…' : '' })));
   const b = budSal();
-  if (b.reste < 0) it.push(tile('data-go="effectif"', true, tt('ds.aFaire.salaires_dessus_budget'), tt('ds.aFaire.par_an_trop_president', { mv: mv(-b.reste) })));
+  if (b.reste < 0) it.push(tile('data-go="club"', true, tt('ds.aFaire.salaires_dessus_budget'), tt('ds.aFaire.par_an_trop_president', { mv: mv(-b.reste) })));
   if (ouvert && !G.recherches.some(r => r.actif)) it.push(tile('data-newr="1"', false, tt('ds.aFaire.aucune_demande_scouts'), tt('ds.aFaire.dis_leur_quel_poste')));
   const vente = G.squad.filter(J => J.enVente);
-  if (vente.length && !ouvert) it.push(tile('data-go="effectif"', false, tt('ds.aFaire.vente', { vente: vente.length }), tt('ds.aFaire.offres_arriveront_prochain_mercato')));
+  if (vente.length && !ouvert) it.push(tile('data-go="club"', false, tt('ds.aFaire.vente', { vente: vente.length }), tt('ds.aFaire.offres_arriveront_prochain_mercato')));
   for (const r of FS_COM.rapDus(G.rappels, moisDS())) it.unshift(tile(`data-rapv="${r.id}"`, true, tt('hist.rap.tuile', { nom: esc(r.J.nom) }), tt('hist.rap.tuile_s', { m: tt('hist.rap.il_y_a' + r.m) })));
   const rest = it.length - 4;
   return `<div class="sh"><h2 class="h2">${tt('ds.aFaire.faire')}</h2>${it.length ? `<span class="mini">${tt('ds.aFaire.texte', { it: it.length })}</span>` : ''}</div>
@@ -1432,7 +1440,6 @@ function ongletClub() {
     <div class="grid2"><div class="cmc cmmet"><span class="ic">${FS_COM.picto('president', 40)}</span><span><span>${tt('ds.bureau.president')}</span><b style="font-size:21px;color:${climCol(pos)}">${place}</b></span></div><div class="cmc cmmet"><span class="ic">${FS_COM.picto('classement', 40)}</span><span><span>${tt('ds.bureau.supporters')}</span><b style="font-size:21px;color:${climCol(sp)}">${CLIMAT[2][2][sp]}</b></span></div></div>
     <button class="cmc bobj" data-bur="obj"><span class="crest" style="--c1:${bl[1]};--c2:${bl[2]};--ct:${bl[3] || '#fff'};height:38px;width:34px;font-size:11px">${bl[0]}</span><span class="grow"><b>${objTxt()}${G.objPoids > 1 ? ' <span class="tag gold">×2</span>' : ''}</b><small>${r ? tt('ds.ongletClub.es', { ord: ord(r) }) : tt('ds.ongletClub.championnat_commence')}${lg ? ' · ' + esc(lg.nom) : ''}</small></span>${r ? `<span class="${ok ? 'pos' : 'neg'}" style="font-weight:800;font-size:20px">${ok ? '✓' : '✗'}</span>` : ''}<span class="chev">›</span></button>
     <div class="cmc" style="display:grid;grid-template-columns:1fr 1px 1fr;gap:10px;align-items:center;padding:12px 14px"><div class="cmmet" style="padding:0"><span class="ic">${FS_COM.picto('budget', 34)}</span><span><span style="font-size:16px">${tt('ds.ongletClub.transferts')}</span><b style="font-size:25px">${G.budget < 0 ? '−' + mv(-G.budget) : mv(G.budget)}</b></span></div><span style="background:rgba(255,255,255,.18);align-self:stretch"></span><div class="cmmet" style="padding:0"><span class="ic">${FS_COM.picto('salaire', 34)}</span><span><span style="font-size:16px">${tt('ds.ongletClub.salaires_marge')}</span><b style="font-size:25px">${b.reste < 0 ? '−' + mv(-b.reste) : mv(b.reste)}<small style="font-size:14px">/an</small></b></span></div></div>
-    ${aFaire()}
     <div class="cmc cmlist" style="padding:2px 0;margin-top:10px">${li('obj', 'trophee', tt('ds.ongletClub.objectifs'), esc(PRIOS[G.prio].nom))}${li('bud', 'budget', tt('ds.ongletClub.budgets'))}${li('clim', 'president', tt('ds.ongletClub.climat'))}${li('btq', 'budget', tt('btq.titre'))}${li('hist', 'historique', tt('ds.bureau.historique'), (G.mvts || []).length ? tt('ds.ongletClub.mercato', { plurDS: plurDS(G.mvts.filter(x => x.s === 'in').length, tt('ds.ongletClub.arrivee')), plurDS2: plurDS(G.mvts.filter(x => x.s !== 'in').length, tt('ds.ongletClub.depart')) }) : '')}</div>`;
 }
 // le détail du bureau, d'un toucher : objectifs, budgets, climat, historique (transferts et nouvelles)
@@ -1444,7 +1451,7 @@ function ficheBureau(k) {
       <div class="row" style="gap:8px;justify-content:center;margin-top:8px"><span class="ic">${FS_COM.picto('bouclier', 20)}</span><span>${tt('ds.ongletClub.philosophie', { nom: esc(MODELES[G.modele].nom) })}</span></div>`
     : k === 'bud' ? `<h2>${tt('ds.ongletClub.budgets')}</h2>${budgetsHtml()}`
     : k === 'clim' ? `<h2>${tt('ds.ongletClub.climat')}</h2>${G.dernierMot ? `<div class="cmc hot" style="text-align:center"><p class="hand" style="margin:0 0 4px;font-size:20px">« ${esc(G.dernierMot.t)} »</p><span class="mini">${esc(G.dernierMot.qui)}</span></div>` : ''}${climatHtml()}`
-    : `<h2>${tt('ds.bureau.historique')}</h2>${(G.mvts || []).length ? `<button class="tile" data-go="saison"><span class="grow"><span class="lab">${tt('ds.ongletClub.mercato', { plurDS: plurDS(G.mvts.filter(x => x.s === 'in').length, tt('ds.ongletClub.arrivee')), plurDS2: plurDS(G.mvts.filter(x => x.s !== 'in').length, tt('ds.ongletClub.depart')) })}</span><span class="meta">${tt('ds.ongletClub.historique_transferts_saison_avec')}</span></span><span class="chev">›</span></button>` : ''}
+    : `<h2>${tt('ds.bureau.historique')}</h2>${(G.mvts || []).length ? `<button class="tile" data-go="club"><span class="grow"><span class="lab">${tt('ds.ongletClub.mercato', { plurDS: plurDS(G.mvts.filter(x => x.s === 'in').length, tt('ds.ongletClub.arrivee')), plurDS2: plurDS(G.mvts.filter(x => x.s !== 'in').length, tt('ds.ongletClub.depart')) })}</span><span class="meta">${tt('ds.ongletClub.historique_transferts_saison_avec')}</span></span><span class="chev">›</span></button>` : ''}
       ${(G.archives || []).slice().reverse().map(A => `<details class="acc"><summary class="tile"><span class="grow"><span class="lab">${tt('ds.archives.saison', { an: esc(A.an || String(A.saison)) })}</span><span class="meta">${A.rang != null ? tt('ds.archives.rang', { ord: ord(A.rang) }) + ' · ' : ''}${tt('ds.ongletClub.mercato', { plurDS: plurDS(A.mvts.filter(x => x.s === 'in').length, tt('ds.ongletClub.arrivee')), plurDS2: plurDS(A.mvts.filter(x => x.s !== 'in').length, tt('ds.ongletClub.depart')) })}</span></span><span class="chev">›</span></summary><div class="panel lines">${A.mvts.length ? A.mvts.map(m => `<div class="e"><span class="x"><span class="cjpo ${LGN(m.poste)}">${m.poste}</span> ${esc(m.nom)}<small>${m.s === 'in' ? '← ' : '→ '}${esc(m.club)}</small></span><b class="${m.s === 'in' ? 'neg' : 'pos'}" style="white-space:nowrap">${m.m ? mv(m.m) : tt('ds.archives.libre')}</b></div>`).join('') : `<div class="e"><span class="x">${tt('ds.archives.aucun')}</span></div>`}</div></details>`).join('')}
       ${news.length ? `<div class="sh"><h2 class="h2">${tt('ds.ongletClub.dernieres_nouvelles')}</h2></div><div class="panel lines">${news.map(n => `<div class="e"><span class="x ${n.c || ''}">${lier(n.t)}</span></div>`).join('')}</div>` : `<p class="mini">${tt('ds.bureau.rien_encore')}</p>`}`;
   modal(h + bas);
@@ -1452,7 +1459,7 @@ function ficheBureau(k) {
   on('#ov [data-go]', d => { fermer(); TAB = d.go; hub(); });
 }
 const ORDRE = ['G', 'DD', 'DC', 'DG', 'MC', 'MOC', 'AD', 'AG', 'BU'];
-function ongletEffectif() {
+function ongletEffectif(dansClub) {
   // maquette 13 : Effectif · Besoins · Équilibre
   const onze = G.onze.length ? G.onze : composer(), fx = facteurs();
   const ou = new Map(onze.map(o => [o.J.id, o]));
@@ -1461,7 +1468,7 @@ function ongletEffectif() {
       <p class="mini" style="margin:6px 0 0">${tt('ds.ongletEffectif_equil.relation_staff_academie', { toLowerCase: CLIMAT[3][2][climIdx(G.rel)].toLowerCase(), x: Object.keys(STAFF).filter(k => G.staff[k]).map(k => STAFF[k].nom.toLowerCase()).join(', ') || 'aucun', x2: ['minimum', tt('ds.ongletEffectif_equil.renforcee'), tt('ds.ongletEffectif_equil.priorite')][G.acad], x3: G.chantier ? (G.chantierFait ? ` ${tt('ds.ongletEffectif_equil.centre_entrainement_livre')}` : ` ${tt('ds.ongletEffectif_equil.centre_travaux')}`) : '' })}</p></div>
     <div class="cmc"><b style="font:700 19px var(--cm-ttl)">${tt('ds.ongletEffectif_equil.onze', { sys: G.coach.sys, nom: PRINCIPES[G.coach.pr].nom, planHtml: planHtml(G.coach, onze) })}<p class="mini" style="margin-top:8px">${tt('ds.ongletEffectif_equil.adequation_jeu_cohesion_moral', { pct: pct(fx.A - 1), pct2: pct(fx.C - 1), pct3: pct(fx.M - 1) })}</p></div>
     ${G.pretes.length ? `<div class="sh"><h2 class="h2">${tt('ds.ongletEffectif_equil.pretes')}</h2></div>${G.pretes.map(J => `<div class="panel"><b>${lienJ(J)}</b> <span class="mini">${tt('ds.ongletEffectif_equil.ans_prete', { age: J.age, poste: J.poste, pretClub: esc(J.pretClub) })}</span></div>`).join('')}` : ''}`;
-  return `<div class="supt"><span><h1>${tt('ds.ongletEffectif.effectif')}</h1><span class="sw"></span></span><span class="chip">${tt('ds.ongletEffectif.joueurs', { liste: liste.length })}</span></div>
+  return `${dansClub ? '' : `<div class="supt"><span><h1>${tt('ds.ongletEffectif.effectif')}</h1><span class="sw"></span></span><span class="chip">${tt('ds.ongletEffectif.joueurs', { liste: liste.length })}</span></div>`}
     ${onglets('eff', [['e', tt('ds.ongletEffectif.effectif'), liste.map(J => ligneP(J)).join('')], ['b', tt('ds.ongletEffectif.besoins'), listeCoach()], ['q', tt('ds.ongletEffectif.equilibre'), equil]])}`;
 }
 // onglets façon maquette (Effectif · Besoins · Équilibre, Nouveaux · À suivre · Classés) : bascule sans recharger
@@ -1545,6 +1552,30 @@ function mercatoHtml() {
     ${dep.length ? `<div class="panel"><b>${tt('ds.mercatoHtml.departs')}<div class="lines" style="margin-top:4px">${dep.map(ligne).join('')}</div></div>` : ''}`;
 }
 const plurDS = (n, m) => `${n} ${m}${n > 1 ? 's' : ''}`;
+// 20/12 (lot D) : « Aujourd'hui » du DS, comme celui du recruteur : la semaine, le prochain match, ce qui attend une décision
+function ongletJour() {
+  const st = STEPS[G.step], r = G.cal && G.cal[G.journee], i = r ? r.find(p => G.teams[p[0]].us || G.teams[p[1]].us) : null;
+  const adv = i ? (G.teams[i[0]].us ? G.teams[i[1]] : G.teams[i[0]]) : null, dom = i ? G.teams[i[0]].us : false;
+  const ct = n => window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(n) : n;
+  return `<div class="ajl"><span class="ajd">${esc(st.lab)}</span>${fermeDS() ? `<span class="mini">${tt('cal.ferme_le', { d: fermeDS() })}</span>` : ''}</div>
+    <div class="cmc cmrow"><span class="ic">${FS_COM.picto('sifflet', 26)}</span><span class="grow"><small class="mini" style="display:block">${tt('ds.jour.prochain')}</small><b>${adv ? `${esc(tt(dom ? 'club.cal.dom' : 'club.cal.ext', { adv: ct(adv.nom) }))} ${FS_COM.derbyTag(G.club.nom, adv.nom)}` : tt('ds.jour.pas_match')}</b></span>${adv ? `<span class="mini">J${G.journee + 1}</span>` : ''}</div>
+    ${aFaire()}`;
+}
+// 20/12 (lot D) : l'onglet Club COMMUN (FS_COM.clubHtml), le même que le recruteur : Match · Compétitions · Équipe · Supporters
+function ongletClubDS() {
+  const cl = classement(), rs = G.resultats.slice(-6).reverse(), r = G.resultats.length ? rang() : 0, lgN = G.D && LIGUES[G.D.lg] ? LIGUES[G.D.lg].nom : (G.club.div || '');
+  const matchs = G.resultats.map(x => ({ j: x.j, adv: x.adv, dom: x.dom, bp: x.bp, bc: x.bc, L: x.notes || [] }));
+  const nomJ = k => { const J = G.squad.find(x => x.id === +k) || (G.partis || []).find(x => x.id === +k); return J ? nomc(J) : '?'; };
+  const match = `${G.resultats.length ? dernierMatchDS() : `<div class="cmc"><p class="mini" style="margin:0">${tt('club.pas_de_match')}</p></div>`}
+    ${rs.length > 1 ? `<h2 class="cmsh">${tt('ds.ongletSaison.derniers_matchs')}</h2><div class="cmc lines">${rs.map(x => `<div class="e"><span class="d">J${x.j}</span><span class="x">${esc(tt(x.dom ? 'club.cal.dom' : 'club.cal.ext', { adv: window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(x.adv) : x.adv }))} ${FS_COM.derbyTag(G.club.nom, x.adv)}</span><span class="dl ${x.bp > x.bc ? 'p' : x.bp === x.bc ? 'z' : 'm'}">${x.bp}–${x.bc}</span></div>`).join('')}</div>` : ''}
+    ${G.squad.some(J => J.buts || J.pd) ? `<h2 class="cmsh">${tt('ds.ongletSaison.decisifs')}</h2><div class="cmc lines">${G.squad.filter(J => J.buts || J.pd).sort((a, b) => (b.buts * 2 + b.pd) - (a.buts * 2 + a.pd)).slice(0, 4).map(J => `<div class="e"><span class="fpb ${LGN(J.poste)}" style="min-width:36px">${J.poste}</span><span class="x">${lienJ(J)}</span><span class="mini">${tt('ds.ongletSaison.texte', { buts: J.buts, pd: J.pd })}</span></div>`).join('')}</div>` : ''}`;
+  const equipe = `${ongletEffectif(1)}<h2 class="cmsh">${tt('ds.ongletSaison.mercato_arrivees_departs')}</h2>${mercatoHtml()}`;
+  const T = (G.resultats.length ? cl : cl.slice().sort((a, b) => a.nom.localeCompare(b.nom)));
+  const butO = { nous: G.club.nom, nom: (k, j) => String(k)[0] === 'd' ? nomJ(String(k).slice(1)) : j ? FS_COM.nomMonde(j[0], j[5], NATS) : null, club: k => String(k)[0] === 'd' ? G.club.nom : null };
+  return FS_COM.clubHtml({ tete: FS_COM.clubTete({ nom: G.club.nom, court: G.club.court, div: lgN, rang: r, obj: G.obj, objTxt: objTxt() }),
+    match, equipe, nous: G.club.nom, W: G.monde, lg: G.D && G.D.lg, T, divNom: lgN, butO, ray: G.ray0, vie: FS_COM.vieClub(matchs, G.club.nom + (G.saison || 1)), fin: G.phase === 'fin', matchs, humeur: Math.round(G.supp), nomJ,
+    lienCls: G.monde ? `<button class="ghostlink clall" data-monde="1">${tt('club.cls.toutes')} ›</button>` : '', lienCoupes: G.monde ? `<button class="ghostlink clall" data-coupes="1">${tt('club.coupes.toutes')} ›</button>` : '' });
+}
 function ongletSaison() {
   const cl = classement(), rs = G.resultats.slice(-6).reverse();
   const ZS = FS_COM.zonesDe(G.D.lg, cl.length);
@@ -2239,6 +2270,8 @@ const FS_SAVE = (() => {
     pk.at = Date.now();
     try { localStorage.setItem('footscout-' + nom + '-partie', JSON.stringify(pk)); localStorage.setItem('footscout-' + nom + '-meta', JSON.stringify({ at: pk.at, club: pk.club, lab: pk.lab, carr: pk.carr || 0, pid: pidDe(nom) })); } catch (e) { /* pas de stockage local ici */ }
     stat(nom, pk);
+    // 20/12 : carrière qui change de métier : l'ancien emplacement part seulement maintenant, une fois le nouveau sauvé
+    try { const C = JSON.parse(localStorage.getItem('cm-carriere') || 'null'); if (C && C.aEffacer && C.slot === nom && C.aEffacer !== nom) { const a = C.aEffacer; delete C.aEffacer; const t = JSON.stringify(C); localStorage.setItem('cm-carriere', t); if (C.pid) localStorage.setItem('cm-carr-' + C.pid, t); effacer(a); } } catch (e) { /* rien à effacer */ }
     const f = file[nom] || (file[nom] = { en: null, suiv: null });
     f.suiv = pk;
     if (f.en) return;
@@ -2400,7 +2433,7 @@ const lireSauvegarde = () => FS_SAVE.lire('ds');
 const effacerSauvegarde = () => FS_SAVE.effacer('ds');
 function reprendre(pk) {
   const r = unpackG(pk.s); if (!r) return false;
-  G = r.g; UID = Math.max(UID, r.uid); if (!G.reseau) chargerReseau(); calDS(); syncLigues(); TAB = 'club'; VUE = null; MST = []; CUR = null; QUEUE.length = 0;
+  G = r.g; UID = Math.max(UID, r.uid); if (!G.reseau) chargerReseau(); calDS(); syncLigues(); TAB = 'jour'; VUE = null; MST = []; CUR = null; QUEUE.length = 0;
   hub(); return true;
 }
 function confirmerRecommencer() {
@@ -2986,6 +3019,8 @@ function bilan() {
       <p class="mini" style="margin:4px 0 0">${s.conf === s.biais ? tt('ds.bilan_html.avais_confirme_biais') : s.signes[s.biais] ? tt('ds.bilan_html.soupconnais') : tt('ds.bilan_html.avais_vu')}${Object.keys(s.faux).length ? ` ${tt('ds.bilan_html.fausse_piste', { join: Object.keys(s.faux).map(k => BIAIS[k].nom.toLowerCase()).join(', ') })}` : ''}</p></div>`; }).join('')}
     ${G.signes.length ? `<div class="sh"><h2 class="h2">${tt('commun.VUES_innerHTML.recrues')}</h2></div>${G.signes.map(J => blocVraiNiveau(J, J.avis, J.prix || 0)).join('')}` : ''}
     ${ecartes.length ? `<div class="sh"><h2 class="h2">${tt('ds.bilan_html.ceux_as_ecartes')}</h2></div>${ecartes.map(x => blocVraiNiveau(x.J, x.avis, null)).join('')}` : ''}
+    ${(() => { try { const matchs = G.resultats.map(x => ({ j: x.j, adv: x.adv, dom: x.dom, bp: x.bp, bc: x.bc, L: x.notes || [] })), nomJ = k => { const J = G.squad.find(x => x.id === +k); return J ? nomc(J) : '?'; };
+      return FS_COM.tropheesBilan({ vie: FS_COM.vieClub(matchs, G.club.nom + (G.saison || 1)), W: G.monde, lg: G.D && G.D.lg, T: classement(), nomJ, divNom: G.D && LIGUES[G.D.lg] ? LIGUES[G.D.lg].nom : '', butO: { nous: G.club.nom, nom: (k, j) => String(k)[0] === 'd' ? nomJ(String(k).slice(1)) : j ? FS_COM.nomMonde(j[0], j[5], NATS) : null, club: k => String(k)[0] === 'd' ? G.club.nom : null } }); } catch (e) { return ''; } })()}
     ${blocMondeBilan()}
     <button class="ghostlink" data-role-choice="1">${tt('commun.VUES_innerHTML.changer_role')}</button>`,
     foot: pres < 25 || horsMonde ? `<button class="btn" id="re">${tt('ds.bilan_foot.rejouer')}</button>` : `<button class="btn" id="ns" data-saison="${G.saison || 1}">${tt('ds.bilan_foot.saison_suivante', { lab: esc(anneeDS()) })}</button>` });
@@ -3119,7 +3154,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-dtab
 window.FS_DS_REPRENDRE = pk => { document.body.classList.add('ds'); return reprendre(pk); };
 window.FS_DS = () => { document.body.classList.add('ds'); accueil(); };
 // mode carrière : prendre un poste de DS dans un club donné (nom du club), marqué « carrière »
-window.FS_DS_CLUB = (nom, o = {}) => { document.body.classList.add('ds'); nouvellePartie(clubDS((o.monde && FS_CLUBS.profilMonde(nom, o.monde)) || FS_CLUBS.profil(nom)), o.monde); G.carriere = !!o.carriere; const m = window.FS_CARR ? FS_CARR.bonusBudget() : 1; G.budget *= m; G.env *= m; president(); };
+window.FS_DS_CLUB = (nom, o = {}) => { document.body.classList.add('ds'); nouvellePartie(clubDS((o.monde && FS_CLUBS.profilMonde(nom, o.monde)) || FS_CLUBS.profil(nom)), o.monde); G.carriere = !!o.carriere; const m = window.FS_CARR ? FS_CARR.bonusBudget() : 1; G.budget *= m; G.env *= m; president(); sauver(); }; // 20/12 : sauvé tout de suite (l'ancien emplacement vient d'être effacé)
 // outils de capture (seulement avec #capture dans l'adresse) : planches et tests visuels
 if (/capture/.test(location.hash)) window.FS_DS_DBG = { get G() { return G; }, jouerJournee: () => { if (!G.onze.length) G.onze = composer(); jouerJournee(); }, steps: () => STEPS, alerteDeficit: (c, o) => alerteDeficit(c, o), deficitMax: () => deficitMax(), ficheContact, appelDS, demJoueursDS, enJeu, connusPar, hub, avancer, ficheRapport, ficheJ, ficheListe, ficheCoach, ficheScout, nouvelleRecherche, bilan, bilanCoach, cadre, modal, fermer, setTab: t => { TAB = t; hub(); }, ouvertureDS: () => ouvertureDS(), repererDS: st => repererDS(st), get HIVER0() { return HIVER0; }, evenements, ecranEvent, choixCoach, budgetEcran };
 }

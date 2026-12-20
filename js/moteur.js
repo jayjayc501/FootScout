@@ -11,6 +11,13 @@
   const LGN = p => p === 'G' ? 'G' : p === 'DD' || p === 'DC' || p === 'DG' ? 'D' : p === 'MC' || p === 'MOC' ? 'M' : 'A';
   // un poste voisin : un joueur peut dépanner là (moins bien)
   const VOISIN = { G: [], DD: ['DG', 'DC'], DG: ['DD', 'DC'], DC: ['DD', 'DG', 'MC'], MC: ['MOC', 'DC'], MOC: ['MC', 'AD', 'AG'], AD: ['AG', 'MOC', 'BU'], AG: ['AD', 'MOC', 'BU'], BU: ['AD', 'AG', 'MOC'] };
+  // 20/12 : les postes SECONDAIRES d'un joueur, comme en vrai (latéral des deux côtés, ailier droit ou gauche, meneur qui joue
+  // attaquant…) : 0, 1 ou 2, tirés de son identifiant (stables, rien à sauver). Là, il joue presque aussi bien (−1,5).
+  const P2 = { G: [], DD: [['DG', 0.3], ['AD', 0.25], ['DC', 0.1]], DG: [['DD', 0.3], ['AG', 0.25], ['DC', 0.1]], DC: [['DD', 0.15], ['DG', 0.12], ['MC', 0.15]],
+    MC: [['MOC', 0.35], ['DC', 0.12]], MOC: [['MC', 0.35], ['BU', 0.2], ['AD', 0.15], ['AG', 0.15]], AD: [['AG', 0.4], ['MOC', 0.2], ['BU', 0.2]],
+    AG: [['AD', 0.4], ['MOC', 0.2], ['BU', 0.2]], BU: [['MOC', 0.2], ['AD', 0.15], ['AG', 0.15]] };
+  function postes2(cle, p) { const L = []; for (const [q, w] of P2[p] || []) if (L.length < 2 && hashF('p2', cle, q) < w) L.push(q); return L; }
+  const PEN2 = 1.5, aP2 = (x, p) => !!(x.p2 && x.p2.includes(p));
   const STYLES = ['pressing', 'possession', 'bloc', 'direct'];
   const BAT = { pressing: 'possession', possession: 'bloc', bloc: 'direct', direct: 'pressing' };
   const styleFx = (a, b) => !a || !b ? 0 : BAT[a] === b ? 1 : BAT[b] === a ? -1 : 0;
@@ -45,11 +52,12 @@
     const premier = p => { const t = parP[p]; if (t) for (const x of t) if (!pris.has(x.k)) return x; return null; };
     for (const p of form || FORM) {
       let best = premier(p), bs = best ? val(best) : -1e9;
+      for (const x of L) if (!pris.has(x.k) && x.p !== p && aP2(x, p) && val(x) - PEN2 > bs) { bs = val(x) - PEN2; best = x; }
       for (const v of VOISIN[p] || []) { const x = premier(v); if (x && val(x) - 6 > bs) { bs = val(x) - 6; best = x; } }
       if (!best) for (const x of L) { if (pris.has(x.k)) continue; const s = val(x) - (p === 'G' || x.p === 'G' ? 60 : 25); if (s > bs) { bs = s; best = x; } }
       if (!best) continue;
       pris.add(best.k);
-      J.push(best.p === p ? best : { ...best, p, horsPoste: 1, niv: best.niv - ((VOISIN[p] || []).includes(best.p) ? 4 : 12) });
+      J.push(best.p === p ? best : aP2(best, p) ? { ...best, p, p0: best.p, niv: best.niv - PEN2 } : { ...best, p, p0: best.p, horsPoste: 1, niv: best.niv - ((VOISIN[p] || []).includes(best.p) ? 4 : 12) });
     }
     // la rotation : à chaque poste, le remplaçant le plus proche commence parfois à la place du titulaire
     if (o.r) for (let i = 0; i < J.length; i++) {
@@ -64,7 +72,7 @@
   // une équipe du monde, depuis l'effectif du club (c.E : [id, âge, niveau, potentiel, poste, nationalité])
   function equipeMonde(c, o = {}) {
     if (!c || !c.E) return { nom: c && c.nom, style: o.style, L: null, f: c ? c.f : 60 };
-    const L = c.E.map(j => ({ k: j[0], p: j[4], niv: j[2] + (o.cale || 0), age: j[1], nat: j[5] }));
+    const L = c.E.map(j => ({ k: j[0], p: j[4], p2: j[6] || postes2(j[0], j[4]), niv: j[2] + (o.cale || 0), age: j[1], nat: j[5] }));
     const { J, B } = composer(L, FORM, { r: o.r });
     return { nom: c.nom, style: o.style, J, B, ch: 5 };
   }
@@ -102,10 +110,10 @@
       if (x.p === 'G') continue;
       const nx = nivJ(x, m), lx = LGN(x.p), vx = VOISIN[x.p];
       for (const y of S.banc) {
-        const meme = y.p === x.p, voisin = !meme && vx.includes(y.p), offensif = !meme && !voisin && diff < 0 && m >= 70 && lx !== 'A' && LGN(y.p) === 'A';
+        const sec = y.p !== x.p && aP2(y, x.p), meme = y.p === x.p || sec, voisin = !meme && vx.includes(y.p), offensif = !meme && !voisin && diff < 0 && m >= 70 && lx !== 'A' && LGN(y.p) === 'A';
         if (!meme && !voisin && !offensif) continue;
-        const g = (y.niv - (meme ? 0 : voisin ? 4 : 3)) - nx + (offensif ? 2 : 0);
-        if (g > -3) P.push([g, x, y, meme ? y.p : x.p]);
+        const g = (y.niv - (sec ? PEN2 : meme ? 0 : voisin ? 4 : 3)) - nx + (offensif ? 2 : 0);
+        if (g > -3) P.push([g, x, y, x.p]);
       }
     }
     P.sort((a, b) => b[0] - a[0]);
@@ -115,7 +123,7 @@
       if (sortis.has(x) || entres.has(y)) continue;
       sortis.add(x); entres.add(y);
       x.out = m;
-      const n = Object.assign({}, y, { p, in: m, niv: y.p === p ? y.niv : y.niv - 4 });
+      const n = Object.assign({}, y, { p, in: m, niv: y.p === p ? y.niv : aP2(y, p) ? y.niv - PEN2 : y.niv - 4 });
       S.on[S.on.indexOf(x)] = n; S.tous.push(n); S.n++;
       S.ch.push({ m, o: x.k, i: y.k });
     }
@@ -186,7 +194,7 @@
     return out;
   }
 
-  const M = { FORM, LGN, VOISIN, STYLES, BAT, styleFx, styleDe, repos, composer, equipeMonde, equipeForce, jouer, note, lam, moyEquipe, joueursDuMois, hashF };
+  const M = { postes2, P2, FORM, LGN, VOISIN, STYLES, BAT, styleFx, styleDe, repos, composer, equipeMonde, equipeForce, jouer, note, lam, moyEquipe, joueursDuMois, hashF };
   racine.FS_MATCH = M;
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);

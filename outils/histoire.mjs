@@ -18,6 +18,27 @@ for (const f of readdirSync(join(RAC, 'histoire')).filter(f => /^[a-z]{2}\.json$
       sur: c.surnom && c.surnom !== 'inconnu' ? c.surnom : null, r: c.resume && c.resume !== 'inconnu' ? c.resume : null };
   }
 }
+// 20/12 (lot D) : les VRAIS derbys : le rival de la fiche, retrouvé parmi les clubs de monde.js (même pays), dans les deux sens.
+// Un rival introuvable (club absent du jeu, nom ambigu) ne donne aucun derby : rien n'est inventé.
+globalThis.window = globalThis;
+await import(join(RAC, 'js', 'moteur.js')); await import(join(RAC, 'monde.js'));
+const MO = globalThis.FS_MONDE, CLUBS = MO.ORDRE.flatMap(k => MO.LIGUES[k].clubs.map(c => [c[0], MO.LIGUES[k].pays])).filter(c => !/ (B|II|U23|U21)$|^Jong /.test(c[0]));
+const VIDE = new Set(['fc', 'ac', 'as', 'sc', 'cf', 'cd', 'ud', 'sv', 'vfl', 'vfb', 'tsg', 'rc', 'rcd', 'sd', 'club', 'de', 'del', 'la', 'le', 'les', 'el', 'du', 'des', 'real', 'us', 'ss', 'ssc', 'afc', 'cfc', 'fk', 'kv', 'krc', 'kaa', 'rsc', 'royal', 'sporting', 'atletico', 'atlético', 'stade', 'olympique', 'racing', 'deportivo', 'calcio', 'football', 'futebol', 'clube', 'esporte', 'sport', 'city', 'united', 'town', 'athletic', '1', 'e', 'y', 'and', 'et', 'of', 'cp', 'ec', 'se', 'fbc', 'acf', 'us', 'usl', 'en', 'avant', 'association']);
+const norm = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+const cle = x => norm(x).filter(w => !VIDE.has(w)).join(' ');
+function trouver(riv, pays, soi) {
+  const out = [];
+  for (const part of riv.replace(/\([^)]*\)/g, '').split(/ \/ |, | et | and | e | y |;/)) {
+    const k = cle(part); if (k.length < 3 || /(^| )(b|ii|jong|u23|u21|sub)( |$)/.test(norm(part).join(' '))) continue;
+    const L = CLUBS.filter(c => c[1] === pays && c[0] !== soi), ex = L.filter(c => cle(c[0]) === k);
+    const res = ex.length ? ex : L.filter(c => { const q = cle(c[0]); return q.length >= 4 && (q.split(' ').includes(k) || (` ${q} `).includes(` ${k} `)); });
+    if (res.length === 1 && !out.includes(res[0][0])) out.push(res[0][0]);
+  }
+  return out;
+}
+for (const [nom, h] of Object.entries(H)) if (h.riv && !/ (B|II|U23|U21)$|^Jong /.test(nom)) { const d = trouver(h.riv, h.p, nom); if (d.length) h.der = d; }
+for (const [nom, h] of Object.entries(H)) for (const r of h.der || []) { if (!H[r]) continue; H[r].der = H[r].der || []; if (!H[r].der.includes(nom)) H[r].der.push(nom); }
+console.log(Object.values(H).filter(h => h.der).length + ' clubs avec un derby');
 writeFileSync(join(RAC, 'js', 'histoire.js'), `/* Fabriqué par node outils/histoire.mjs depuis histoire/*.json : ne pas modifier à la main.
    L'histoire réelle des clubs (titres, coupes, Europe, statut, rival, surnom, résumé) ; un club absent = profil neutre. */
 window.FS_HISTOIRE = ${JSON.stringify(H)};\n`);

@@ -456,12 +456,12 @@ window.FS_TEXTES.fr = {
  "commun.tuiles.tirs": "Cadrés",
  "commun.tuiles.vitesse": "Vitesse",
  "dec.m.cher_agent": [
-  "D'après ton rapport, il valait autour de {estim}. Le club vendeur en voulait {prix}, sans bouger. Notre plafond, c'était {plafond} : on s'est retirés.",
-  "Ton rapport le situait autour de {estim}. {vendeur} a fixé {prix} et n'a jamais baissé. Trop loin de nos {plafond}.",
-  "L'agent a fait monter les enchères : {prix} demandés, alors que ton rapport le situait autour de {estim}. On ne suit pas au-delà de {plafond}.",
-  "{vendeur} ne voulait pas vendre : {prix} ou rien. Ton rapport le situait autour de {estim} : c'était raisonnable, leur prix non.",
-  "Un autre club a fait une offre et le prix est monté à {prix}. D'après ton rapport, il valait autour de {estim}. Notre limite : {plafond}.",
-  "Le transfert passait encore, mais son salaire et la prime de l'agent faisaient grimper l'affaire à {prix}, pour une cote d'environ {estim} d'après ton rapport. Trop cher."
+  "{vendeur} en voulait {prix}, sans bouger. Notre limite, c'était {plafond} : on s'est retirés.",
+  "{vendeur} a fixé {prix} et n'a jamais baissé. Trop loin de nos {plafond}.",
+  "L'agent a fait monter les enchères jusqu'à {prix}. On ne va pas au-delà de {plafond}.",
+  "Coté autour de {cote}, mais {vendeur} en voulait {prix}. Au-dessus de nos {plafond}, on s'arrête.",
+  "Un autre club a fait une offre et le prix est monté à {prix}. Notre limite : {plafond}.",
+  "Avec son salaire et la prime de l'agent, l'affaire montait à {prix}. Notre limite était {plafond} : trop cher."
  ],
  "dec.m.avis2_refuse": [
   "On a demandé un deuxième avis sur {prenom}. Il n'a pas convaincu : on ne le prend pas.",
@@ -469,19 +469,19 @@ window.FS_TEXTES.fr = {
  ],
  "dec.m.cher_reste": [
   "Il nous reste {reste} pour la saison, avec les autres achats. À {prix}, on ne peut pas le prendre.",
-  "Le joueur nous plaisait, mais à {prix} on dépassait ce qui reste dans la caisse ({reste})."
-  ,"Ton rapport le situait bien (autour de {estim}), mais {vendeur} voulait {prix} et il ne nous reste que {reste} cette saison."
+  "Le joueur nous plaisait, mais à {prix} on dépassait ce qui reste dans la caisse ({reste}).",
+  "{vendeur} voulait {prix} et il ne nous reste que {reste} cette saison."
  ],
  "dec.m.cher_info": [
-  "Grâce à ce que tu as appris de l'agent, on a négocié. Mais {vendeur} n'est pas descendu sous {prix}, alors que ton rapport le situait autour de {estim}. Trop cher pour nous.",
-  "Tes infos nous ont aidés à négocier, mais {prix}, c'était encore au-dessus de nos {plafond}. D'après ton rapport, il valait autour de {estim}.",
-  "On savait où l'agent voulait aller, grâce à toi. {vendeur} a quand même tenu à {prix} (ton rapport disait autour de {estim}). On a lâché.",
-  "La négociation a bien commencé avec tes infos, puis {vendeur} a fermé la porte à {prix}. Ton rapport le situait autour de {estim}."
+  "Grâce à ce que tu as appris de l'agent, on a négocié. Mais {vendeur} n'est pas descendu sous {prix}. Notre limite : {plafond}.",
+  "Tes infos nous ont aidés à négocier, mais {prix}, c'était encore au-dessus de nos {plafond}.",
+  "On savait où l'agent voulait aller, grâce à toi. {vendeur} a quand même tenu à {prix}, plus que nos {plafond}. On a lâché.",
+  "La négociation a bien commencé avec tes infos, puis {vendeur} a fermé la porte à {prix}. On ne pouvait pas dépasser {plafond}."
  ],
  "dec.m.cher_mieux": [
-  "Il est meilleur que ton rapport : son agent l'a vendu comme tel. Ton rapport le situait autour de {estim}, {vendeur} en voulait {prix}. Trop pour nous.",
-  "Tu l'as sous-estimé : ton rapport le situait autour de {estim}, le prix est monté à {prix}. On a lâché.",
-  "{vendeur} savait ce qu'il valait, mieux que ton rapport : {prix}, loin des {estim} de ton rapport."
+  "Son agent le vend plus cher que sa cote ({cote}) : {prix} demandés, au-dessus de nos {plafond}. Il est peut-être meilleur que ce que tu as vu.",
+  "{vendeur} savait ce qu'il valait : {prix}, plus que nos {plafond}. Tu l'avais peut-être sous-estimé.",
+  "Le prix est monté à {prix}. Avec notre limite de {plafond}, on a lâché. Tout le monde le voulait : il vaut sans doute plus que ton estimation."
  ],
  "dec.m.course": [
   "Trop tard : {club} l'a fait signer avant qu'on se décide.",
@@ -497,7 +497,7 @@ window.FS_TEXTES.fr = {
   "Son agent a conclu avec {rival} avant notre offre."
  ],
  "dec.m.non": [
-  "Tu nous as conseillé de ne pas y aller : on t'a écouté. Il signe à {rival}.",
+  "Tu nous as conseillé de ne pas y aller : on t'a écouté. Il signe chez {rival}.",
   "Ton rapport était clair, on passe notre tour. {rival} l'a pris.",
   "Pas convaincu, pas de signature. C'est {rival} qui l'a."
  ],
@@ -517,9 +517,9 @@ window.FS_TEXTES.fr = {
   "Il voulait des garanties de temps de jeu que {rival} pouvait offrir. Il signe là-bas."
  ],
  "dec.m.perdu_famille": [
-  "Il a préféré rester proche des siens : il signe à {rival}.",
+  "Il a préféré rester proche des siens : il signe chez {rival}.",
   "Le choix de vie a pesé : {rival} l'emporte.",
-  "Il signe à {rival}, un choix d'abord familial."
+  "Il signe chez {rival}, un choix d'abord familial."
  ],
  "dec.m.range": [
   "Ton rapport est arrivé, mais en interne on n'y a pas cru. Il faudra regagner notre confiance.",
@@ -527,7 +527,7 @@ window.FS_TEXTES.fr = {
   "Honnêtement ? Tes derniers rapports nous ont refroidis. On a laissé filer."
  ],
  "dec.m.rupture": [
-  "La négociation avec {agent} n'a pas abouti. Il signe à {rival}.",
+  "La négociation avec {agent} n'a pas abouti. Il signe chez {rival}.",
   "{agent} a choisi l'offre de {rival}. On en reste là."
  ],
  "dec.m.signe": [
@@ -551,7 +551,7 @@ window.FS_TEXTES.fr = {
  "dec.non": "On ne recrute pas {prenom}",
  "dec.non_retenus": "{n} {n|joueur non retenu|joueurs non retenus}",
  "dec.perdu": "{prenom} part chez {club}",
- "dec.signe": "{prenom} signe chez nous",
+ "dec.signe": "{prenom} signe chez nous !",
  "dec.signe_prix": "Accord à {prix}",
  "dec.titre": "Message du directeur sportif",
  "ds.BIAIS_ind.se_laisse_seduire_par": "se laisse séduire par le physique",
@@ -4025,8 +4025,8 @@ window.FS_TEXTES.fr = {
  "scout.VUES.saison_temps_donne_tort": "Saison {sn} · « {x} » · le temps t'a donné tort.",
  "scout.VUES.sequences": "Séquences de {nom}",
  "scout.VUES.signalement": "Signalement : {nom}",
- "scout.VUES.signe": "{prenom} signe au {court}",
- "scout.VUES.signe_2": "{nom} signe au {court}",
+ "scout.VUES.signe": "{prenom} signe chez nous !",
+ "scout.VUES.signe_2": "{nom} signe chez nous !",
  "scout.VUES.six_mois": "Six mois : {nom}",
  "scout.VUES.superviser": "Superviser",
  "scout.VUES.talent_laisse_filer": "Le talent laissé filer : {nom}",
@@ -4411,6 +4411,9 @@ window.FS_TEXTES.fr = {
  "scout.VUES_poste.club_augmente_budget_25": "Le club augmente ton budget de 25 %.",
  "scout.VUES_poste.club_renouvelle_contrat": "Le club ne renouvelle pas ton contrat.",
  "scout.VUES_poste.club_te_garde_saison": "Le club te garde une saison de plus.",
+ "scout.VUES_poste.sous_surveillance": "Le club te garde, mais sous surveillance.",
+ "scout.bilan.vire": "Le club se sépare de toi",
+ "scout.bilan.vire_sous": "Trop de mauvais rapports cette saison : le président ne te fait plus confiance.",
  "scout.VUES_poste.club_te_propose_poste": "Le club te propose le poste de chef recruteur.",
  "scout.VUES_prio.aucun_candidat_suivi": "Aucun candidat suivi",
  "scout.VUES_statTag.candidat": "Candidat",
@@ -4556,7 +4559,7 @@ window.FS_TEXTES.fr = {
  "scout.decisionDe_Principal.principal": "Principal",
  "scout.decisionDe_Propos.propose_par_cellule_data": "Proposé par la cellule data",
  "scout.decisionDe_Rapportrendu.as_rendu_rapport_sur": "Tu as rendu ton rapport sur lui",
- "scout.decisionDe_Recrut.recrute": "Recruté au {court}",
+ "scout.decisionDe_Recrut.recrute": "Recruté chez nous",
  "scout.decisionDe_Repr.repere_match": "Repéré en match",
  "scout.decisionDe_Suivi.toujours_suivi": "Toujours suivi",
  "scout.decisionDe_cart.as_ecarte": "Tu l'as écarté",
@@ -5613,6 +5616,45 @@ window.FS_TEXTES.fr = {
  "son.oui": "Oui",
  "son.non": "Non",
  "club.onglet": "Club",
+ "nav.jour": "Aujourd'hui",
+ "nav.club": "Club",
+ "nav.reseau": "Réseau",
+ "nav.bureau": "Bureau",
+ "club.t_compet": "Compétitions",
+ "club.t_supp": "Supporters",
+ "club.derby": "Derby",
+ "club.a_venir": "à venir",
+ "club.acc.champ": "Championnat",
+ "club.acc.coupe": "Coupe nationale",
+ "club.acc.europe": "Coupe d'Europe",
+ "club.acc.pas_coupe": "Pas engagé cette saison.",
+ "club.acc.pas_europe": "Pas qualifié cette saison.",
+ "club.cls.toutes": "Toutes les divisions",
+ "club.coupes.toutes": "Toutes les coupes",
+ "club.sup.titre": "Humeur des supporters",
+ "club.sup.n0": "En colère",
+ "club.sup.n1": "Inquiets",
+ "club.sup.n2": "Partagés",
+ "club.sup.n3": "Contents",
+ "club.sup.n4": "Euphoriques",
+ "club.sup.p0": ["Démission ! On veut des joueurs qui mouillent le maillot.", "Le stade siffle à chaque passe en arrière.", "Banderole en tribune : « Réveillez-vous ! »"],
+ "club.sup.p1": ["On attend mieux que ça, et vite.", "Les tribunes se vident un peu à chaque défaite.", "Ça grogne au café du coin."],
+ "club.sup.p2": ["Une semaine on y croit, la suivante on doute.", "Pas de quoi s'enflammer, pas de quoi paniquer.", "On regarde le classement sans trop savoir quoi penser."],
+ "club.sup.p3": ["Ça joue bien, on a envie de venir au stade.", "Le public chante pendant tout le match.", "Les maillots se vendent bien à la boutique."],
+ "club.sup.p4": ["Toute la ville est derrière l'équipe !", "Le stade affiche complet, on refuse du monde.", "On n'a pas vu une ambiance pareille depuis des années."],
+ "club.tro.titre": "Trophées de l'équipe",
+ "club.tro.rien": "Les premiers trophées arrivent après quatre journées.",
+ "club.tro.mois": "Joueur du mois · J{a} à J{b}",
+ "club.tro.moy": "moyenne {n}",
+ "club.tro.elu": "Favori des supporters",
+ "club.tro.elu_fin": "Élu joueur de la saison par les supporters",
+ "club.tro.elu_s": "moyenne {moy} · {b} {b|but|buts} · {pd} {pd|passe déc.|passes déc.}",
+ "club.tro.annee": "En tête pour le joueur de l'année · {div}",
+ "club.tro.annee_fin": "Joueur de l'année · {div}",
+ "club.tro.bp": "{b} {b|but|buts} · {pd} {pd|passe déc.|passes déc.}",
+ "club.tro.tous_mois": "Tous les joueurs du mois",
+ "ds.jour.prochain": "Prochain match",
+ "ds.jour.pas_match": "Pas de match cette semaine",
  "club.forme.up": "En forme",
  "club.forme.down": "En méforme",
  "club.forme.eq": "Forme stable",
