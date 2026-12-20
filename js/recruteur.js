@@ -2793,7 +2793,7 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
     const suiteS = G.saison < NB_SAISONS ? [tt('scout.VUES.saison_sont_ils_devenus', { x: G.saison + 1 }), nouvelleSaison] : [tt('scout.VUES.deux_ans_apres'), () => ecran('revue', 'final')];
     // mode carrière : la fin de saison ouvre les offres (rester, ou partir : recruteur ou directeur sportif selon la réputation)
     if (G.carriere && window.FS_CARR) foot([[tt('carr.mes_offres'), () => { const p = FS_CLUBS.profil(G.club.nom); FS_CARR.finSaison({ role: 'scout', monde: G.monde, club: G.club.nom, div: G.club.div, lg: (c => c && !c.lg.startsWith('res-') ? c.lg : p ? p.lg : null)(G.monde && FM().club(G.monde, G.club.nom)), gain: Rp - (G.repB != null ? G.repB : 5), bilanMonde: mondeFinScout(), bilan: FS_COM.bilanCarriere(C), continuer: G.saison < NB_SAISONS && !vire ? () => { document.body.classList.remove('ds'); repCarriere(); nouvelleSaison(); } : null }); }]]);
-    else foot([vire ? [tt('ds.bilan_foot.rejouer'), () => confirmerRecommencerScout()] : suiteS]);
+    else { foot([vire ? [tt('ds.bilan_foot.rejouer'), () => confirmerRecommencerScout()] : suiteS]); if (vire) $('fb0').id = 're'; } // id « re » : fin de partie, comme le DS renvoyé
   },
   accelere() {
     const ph = G.d < HIV() ? 1 : 2, fin = ph === 1 ? HIV() : FIN;
