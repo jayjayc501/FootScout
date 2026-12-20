@@ -248,6 +248,8 @@ function mesurer() {
   for (let i = 0; i < pres.length; i++) for (let j = i + 1; j < pres.length && haut(pres[j]) < bas(pres[i]); j++) {
     const A = pres[i], B = pres[j];
     if ((A.graphique && B.graphique) || dedans(A.el, B.el) || calque(A.el) !== calque(B.el)) continue;
+    // pastilles des postes secondaires posées exprès sur le bas du portrait
+    if ((A.el.closest('.cjp2') && B.el.closest('.cjp')) || (B.el.closest('.cjp2') && A.el.closest('.cjp'))) continue;
     // un bouton qui contient l'autre élément visuellement (ex. étiquette posée dans une carte cliquable) : seulement si l'un est une commande et l'autre un texte hors de lui
     let hit = null;
     for (const ra of boites(A)) { for (const rb of boites(B)) {
@@ -260,6 +262,14 @@ function mesurer() {
     const ici = f => pile.some(p => p === f.el || f.el.contains(p)) || (st(f.el).pointerEvents === 'none' && pile.some(p => p.contains(f.el)));
     if (!ici(A) || !ici(B)) continue;
     ajoute('chevauchement', [A.el, B.el], [hit.ra, hit.rb], 'deux éléments affichés l\'un sur l\'autre');
+  }
+  // 7) 20/12 : des étoiles qui s'EMPILENT au lieu de tenir sur une ligne (un groupe min–max, ou les 5 étoiles d'un groupe, une par ligne)
+  for (const g of tous.filter(e => e.matches('.stmm, .st') && !e.parentElement.closest('.stmm, .st'))) {
+    const r = g.getBoundingClientRect(); if (!r.width || !dansVue(r) || !visible(g)) continue;
+    const ss = [...g.querySelectorAll('svg')].map(x => x.getBoundingClientRect()).filter(q => q.width > 1);
+    if (ss.length < 2) continue;
+    const h = Math.min(...ss.map(q => q.height)), tops = ss.map(q => q.top), ecart = Math.max(...tops) - Math.min(...tops);
+    if (ecart > h * 0.6) ajoute('étoiles empilées', [g], [r], `les étoiles tiennent sur ${Math.round(ecart / h) + 1} lignes au lieu d'une`);
   }
   return out;
 }
@@ -369,7 +379,7 @@ function rapport(trouve, journal, connus, sec) {
   const nouveaux = tous.filter(p => !connus.has(p.cle));
   L.push(`# Rapport du robot visuel`, '', `${journal.ecrans.size} écrans différents vus en ${LARGEURS.join(' et ')} px, en ${Math.round(sec)} s.`, '');
   L.push(nouveaux.length ? `**${nouveaux.length} nouveau(x) problème(s) d'affichage : le test échoue.**` : `Aucun nouveau problème d'affichage (${tous.length} déjà connu(s), listés dans robots/visuel-connus.txt).`, '');
-  const types = ['cartes de hauteurs différentes', 'portraits de tailles différentes', 'portrait déformé', 'étoiles hors de leur case', 'chevauchement', 'texte écrasé', 'texte peu lisible', 'texte coupé (…)', 'texte coupé (lignes)', 'texte rogné', 'texte qui déborde', 'hors écran', 'page trop large', 'bouton surdimensionné', 'texte décentré'];
+  const types = ['étoiles empilées', 'cartes de hauteurs différentes', 'portraits de tailles différentes', 'portrait déformé', 'étoiles hors de leur case', 'chevauchement', 'texte écrasé', 'texte peu lisible', 'texte coupé (…)', 'texte coupé (lignes)', 'texte rogné', 'texte qui déborde', 'hors écran', 'page trop large', 'bouton surdimensionné', 'texte décentré'];
   L.push('| Problème | Nombre |', '|---|---|', ...types.map(t => `| ${t} | ${tous.filter(p => p.type === t).length} |`), '');
   const parEcran = new Map(); for (const p of tous) { const k = p.ecranCourt; if (!parEcran.has(k)) parEcran.set(k, []); parEcran.get(k).push(p); }
   for (const [ec, ps] of [...parEcran].sort((a, b) => a[0].localeCompare(b[0]))) {
