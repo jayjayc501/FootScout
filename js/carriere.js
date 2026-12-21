@@ -29,7 +29,10 @@ function choixRole(retour) {
   // 21/12 soir : Carrière commence par le stage de recruteur (diplôme) tant qu'il n'est pas fait ; Recruteur et DS restent directs (tests de Jérome)
   $('main').querySelector('[data-carr]').onclick = () => window.FS_FORM && !FS_FORM.fait() ? FS_FORM.lancer() : carrPerso(() => choixRole(retour));
   $('btq').onclick = () => boutique(() => choixRole(retour));
-  if (window.FS_FORM) { $('main').insertAdjacentHTML('beforeend', `<button class="ghostlink" id="fstage">${FS_COM.picto('jumelles', 18)} ${tt('form.refaire')}</button>`); $('fstage').onclick = () => FS_FORM.refaire(); }
+  // 21/12 soir : le stage de recruteur = une vraie carte illustrée, juste sous Carrière (Jérome : « un visuel comme le reste »)
+  { $('main').querySelector('[data-carr]').insertAdjacentHTML('afterend', `<button class="tile hot role" id="fstage"><span class="rimg" style="background-image:url(decors/connexion-1-carnet.webp)"></span><span class="rbody"><span class="ib gold">${FS_COM.picto('rapport', 24)}</span><span class="grow"><span class="lab" style="font-size:22px">${tt('form.refaire')}</span></span><span class="chev">›</span></span></button>`); $('fstage').onclick = () => window.FS_FORM && FS_FORM.refaire(); }
+  // les 4 cartes en grille 2 × 2 : tout le choix tient sur un écran
+  const g = document.createElement('div'); g.className = 'roles4'; $('main').querySelectorAll('.tile.role').forEach(t => g.appendChild(t)); $('main').querySelector('h1.hd').after(g);
 }
 
 /* ================= MODE CARRIÈRE (08/12 nuit) =================

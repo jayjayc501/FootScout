@@ -265,7 +265,8 @@ function mesurer() {
     ajoute('chevauchement', [A.el, B.el], [hit.ra, hit.rb], 'deux éléments affichés l\'un sur l\'autre');
   }
   // 7) 20/12 : des étoiles qui s'EMPILENT au lieu de tenir sur une ligne (un groupe min–max, ou les 5 étoiles d'un groupe, une par ligne)
-  for (const g of tous.filter(e => e.matches('.stmm, .st') && !e.parentElement.closest('.stmm, .st'))) {
+  // (les colonnes de l'écran Comparer (.cpr) sont trop étroites : le min au-dessus du max y est voulu)
+  for (const g of tous.filter(e => e.matches('.stmm, .st') && !e.parentElement.closest('.stmm, .st') && !e.closest('.cpr'))) {
     const r = g.getBoundingClientRect(); if (!r.width || !dansVue(r) || !visible(g)) continue;
     const ss = [...g.querySelectorAll('svg')].map(x => x.getBoundingClientRect()).filter(q => q.width > 1);
     if (ss.length < 2) continue;
