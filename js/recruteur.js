@@ -2313,7 +2313,7 @@ const VUES = {
     <div class="fpane" data-fp="pr">
       <div class="cmc fniv"><div class="fnl"><span>${tt('scout.fiche.niveau_actuel')}</span>${est ? FS_COM.etoiles(est[0], est[1], { deux: 1 }) : FS_COM.etoiles(null, null, { inconnu: 1 })}</div>${pot ? `<div class="fnl"><span>${tt('scout.fiche.potentiel')}</span>${FS_COM.etoiles(pot[0], pot[1], { deux: 1 })}<small>${esc(tr.quand)}</small></div>` : ''}<p class="mini fcpt">${tt('scout.cand.supervisions', { n: S.vus.length })} · ${tt('scout.cand.entretiens', { n: S.entretiens.length })}</p></div>
       <div class="cmc fq"><b class="fqt">${FS_COM.picto('classement', 20)} ${tt('scout.fiche.qualites')}</b>${FAM.map(([f, nm]) => { const x = famille(f); return `<div class="fql"><span>${nm}</span>${jauge(x)}</div>`; }).join('')}</div>
-      <div class="ftr"><span class="ftrl">${FS_COM.picto('poignee', 16)}</span>${forts.map(t => `<span class="trt">${FS_COM.sig('dia', t)}${esc(t)}</span>`).join('') || ''}${aConf.map(t => `<span class="trt">${FS_COM.sig(TRAITS[t].pos ? 'loupe' : 'fele', t)}${esc(t)}</span>`).join('')}${!forts.length && !aConf.length ? `<span class="muted">${tt('scout.VUES_innerHTML.rien_pour_instant')}</span>` : ''}</div>
+      <div class="ftr">${forts.map(t => `<span class="trt">${FS_COM.sig('dia', t)}${esc(t)}</span>`).join('') || ''}${aConf.map(t => `<span class="trt">${FS_COM.sig(TRAITS[t].pos ? 'loupe' : 'fele', t)}${esc(t)}</span>`).join('')}${!forts.length && !aConf.length ? `<span class="muted">${tt('scout.VUES_innerHTML.rien_pour_instant')}</span>` : ''}</div>
       <div class="f4">${tile4('terrain', tt('scout.VUES_innerHTML.pied_fort'), S.piedVu ? K.fort[0].toUpperCase() + K.fort.slice(1) : '?')}${tile4('classement', tt('scout.VUES_innerHTML.taille'), gab.t)}${tile4('effectif', tt('scout.VUES_innerHTML.poids'), gab.p)}${tile4('transfert', tt('scout.VUES_innerHTML.marge'), marge[0], marge[1])}</div>
     </div>
     <div class="fpane" data-fp="ra" hidden>
@@ -2610,7 +2610,7 @@ const VUES = {
     D.ordre = D.ordre.filter(u => D.actifs.includes(u));
     for (const u of D.actifs) if (!D.rap[u]) D.rap[u] = { n: null, p: null, reco: null, hor: null };
     if (uF != null && !D.ordre.includes(uF)) D.ordre.push(uF);
-    const RECO4 = [['abs', 'coeur'], ['oui', 'pouceHaut'], ['revoir', 'jumelles'], ['non', 'pouceBas']];
+    const RECO4 = [['abs', 'coeur'], ['oui', 'etoile'], ['revoir', 'jumelles'], ['non', 'ecarter']];
     const HOR = [['renfort', tt('commun.VUES_HOR.renfort_immediat'), 'fusee'], ['pari', tt('scout.VUES_HOR.pari_sur_avenir'), 'pousse']];
     const jeune = u => ALLP[u].age < 26;
     const complet = u => { const r = D.rap[u]; if (r.reco === 'non') return true; return r.n != null && r.reco != null && (!jeune(u) || r.p != null) && (r.reco === 'non' || r.reco === 'revoir' || r.hor != null); };
@@ -2780,7 +2780,7 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
     const vire = C < 25;
     const poste = C >= 75 && Rp >= 30 ? tt('scout.VUES_poste.club_te_propose_poste') : vire ? tt('scout.VUES_poste.club_renouvelle_contrat') : C < 35 ? tt('scout.VUES_poste.sous_surveillance') : C >= 65 ? tt('scout.VUES_poste.club_augmente_budget_25') : tt('scout.VUES_poste.club_te_garde_saison');
     if (!G.carr) { G.carr = 1; CARRIERE.unshift({ club: G.club.nom, conf: C, rep: Rp, n: rendus.length, justes, poste }); }
-    $('main').innerHTML = `${FS_COM.bilanHaut(G.saison, [['rapport', rendus.length, tt('scout.VUES_innerHTML.rapports')], ['pouceHaut', justes, tt('scout.VUES_innerHTML.justes')], ['poignee', `${C} %`, tt('scout.VUES_innerHTML.confiance')]])}
+    $('main').innerHTML = `${FS_COM.bilanHaut(G.saison, [['rapport', rendus.length, tt('scout.VUES_innerHTML.rapports')], ['etoile', justes, tt('scout.VUES_innerHTML.justes')], ['president', `${C} %`, tt('scout.VUES_innerHTML.confiance')]])}
     ${vire ? `<div class="panel bad vire"><b>${tt('scout.bilan.vire')}</b><span class="mini" style="display:block">${tt('scout.bilan.vire_sous')}</span></div>` : ''}
     ${FS_COM.faits([...(vire ? [] : [[C >= 35, esc(poste)]]), [C >= G.c0, tt('scout.VUES_innerHTML.confiance_club_2', { c0: G.c0, C })], [signes > 0, tt('scout.VUES_innerHTML.sur_rapports', { plur: tt('scout.VUES_innerHTML.texte_7', { sig: signes }), sig: signes })]])}
     ${(() => { const sc = D => (D.six ? D.six.tot : 0) + (D.verdict ? D.verdict.tot : 0), T = rendus.slice().sort((a, b) => sc(b) - sc(a));
@@ -2897,8 +2897,8 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
       if (D.verdict) {
         if (K.pep && (D.signe === 'nous' || RANG[D.reco] >= 2)) H.reussites.push([tt('scout.VUES.pepite_decouverte', { nom: K.nom }), tt('scout.VUES.saison', { sn, x: D.signe === 'nous' ? tt('scout.VUES.as_fait_venir') : tt('scout.VUES.avais_recommande_club_ratee') }), 'etoile', K.uid]);
         else if (K.pep) H.regrets.push([tt('scout.VUES.pepite_echappe', { nom: K.nom }), tt('scout.VUES.saison_avais_ecrit', { sn, x: RECON[D.reco] }), 'ecarter']);
-        if (D.verdict.tot >= 6) H.reussites.push([tt('scout.VUES.vu_juste_sur', { nom: K.nom }), tt('scout.VUES.saison_club_donne_raison', { sn, x: RECON[D.reco] }), 'pouceHaut', K.uid]);
-        else if (D.verdict.tot <= -8) H.regrets.push([tt('scout.VUES.erreur_jugement_sur', { nom: K.nom }), tt('scout.VUES.saison_temps_donne_tort', { sn, x: RECON[D.reco] }), 'pouceBas', K.uid]);
+        if (D.verdict.tot >= 6) H.reussites.push([tt('scout.VUES.vu_juste_sur', { nom: K.nom }), tt('scout.VUES.saison_club_donne_raison', { sn, x: RECON[D.reco] }), 'etoile', K.uid]);
+        else if (D.verdict.tot <= -8) H.regrets.push([tt('scout.VUES.erreur_jugement_sur', { nom: K.nom }), tt('scout.VUES.saison_temps_donne_tort', { sn, x: RECON[D.reco] }), 'ecarter', K.uid]);
       }
       if (D.signe === 'nous' && D.prix && K.val > 0) { const r = Object.values(G.revues || {}).flatMap(v => v.out.recrues).find(x => x.J === K); if (r && r.cote >= D.prix * 1.8) H.reussites.push([tt('scout.VUES.belle_plus_value', { nom: K.nom }), tt('scout.VUES.achete_vaut_aujourd_hui', { mv: mv(D.prix), mv2: mv(r.cote) }), 'budget', K.uid]); }
     }

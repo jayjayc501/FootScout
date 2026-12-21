@@ -109,7 +109,6 @@
     contrat: '<path d="M6 3h9l4 4v8M6 3v18h7"/><path d="M9 9h6M9 13h4M14 20l2-4 5-5-2-2-5 5z"/>',
     transfert: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
     budget: '<ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"/>',
-    salaire: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/>',
     classement: '<path d="M5 20V12M12 20V5M19 20v-5"/><path d="M3 20h18"/>',
     historique: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5M12 7v5l3 2"/>',
     parametres: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>',
@@ -117,10 +116,7 @@
     effectif: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.9 0 5 2 5 5.3"/>',
     terrain: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M12 5v14"/><circle cx="12" cy="12" r="2.5"/><path d="M3 9.5h2.5v5H3M21 9.5h-2.5v5H21"/>',
     poste: '<path d="M8 3 5 5l-2 4 3 1v10h12V10l3-1-2-4-3-2c-1 1.5-2.3 2-4 2s-3-.5-4-2z"/>',
-    poignee: '<path d="m2 12 4-4 4 2 3-2 4 0 5 4M6 8l-4 4 6 6 2-1M22 12l-6 6-3-2"/><path d="m10 17 2 1.5M12.5 15l2.5 2"/>',
     coeur: '<path d="M12 20s-7.5-4.6-9-9.3C2 7.4 4.3 4.5 7.3 4.5c2 0 3.5 1.1 4.7 2.8 1.2-1.7 2.7-2.8 4.7-2.8 3 0 5.3 2.9 4.3 6.2C19.5 15.4 12 20 12 20z"/>',
-    pouceHaut: '<path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2.2 2.6L12.8 10H19a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 17.8 20H7"/>',
-    pouceBas: '<path d="M7 13V4H4v9zM7 13l4 7c1.5 0 2.5-1 2.2-2.6l-.4-3.4H19a2 2 0 0 0 2-2.3l-1.2-6A2 2 0 0 0 17.8 4H7"/>',
     fusee: '<path d="M12 15c3-2 6-5.5 7-11-5.5 1-9 4-11 7zM9 11l-4 .5L3 14l4 .5M13 15l-.5 4L10 21l-.5-4M7 17l-2 2"/>',
     pousse: '<path d="M12 21v-9M12 12c0-4-3-6-8-6 0 4 3 6 8 6zM12 14c0-3.5 2.5-6 8-6 0 3.5-2.5 6-8 6z"/>',
     ecarter: '<path d="M6 6l12 12M18 6 6 18"/>',
@@ -441,7 +437,7 @@
   const repExploits = e => (e.titre === 2 ? 10 : e.titre ? 5 : 0) + e.coupe * 4 + (e.monte ? 8 : 0);
   const insec = t => esc(t).replace(/ /g, '\u00a0'); // « Ligue 2 » ne se coupe jamais en deux
   const feteHtml = (L, nom) => { const triste = L.every(e => e.t === 'descente');
-    return `<div class="fete${triste ? ' triste' : ''}"><span class="feteic">${picto(triste ? 'pouceBas' : 'trophee', 64)}</span><h1>${tt(triste ? 'club.fete.dur' : 'club.fete.bravo')}</h1>
+    return `<div class="fete${triste ? ' triste' : ''}">${triste ? '' : `<span class="feteic">${picto('trophee', 64)}</span>`}<h1>${tt(triste ? 'club.fete.dur' : 'club.fete.bravo')}</h1>
       ${L.map(e => `<div class="endcard${e.t === 'descente' ? ' bad' : ''}"><h2>${tt('club.fete.' + e.t, { x: insec(e.x), club: esc(nom) })}</h2>${e.y ? `<p>${tt('club.fete.et_montee', { y: insec(e.y) })}</p>` : ''}</div>`).join('')}
       <p class="mini">${tt(triste ? 'club.fete.dur_txt' : 'club.fete.bravo_txt')}</p></div>`; };
   /* ---------- 20/12 (lot D) : le Club COMMUN au recruteur et au DS : la même barre d'onglets, le même onglet Club

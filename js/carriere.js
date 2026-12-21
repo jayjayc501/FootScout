@@ -39,10 +39,10 @@ const lireJ = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d;
 const ecrireJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* rien */ } };
 // 09/12 : la boutique est une rubrique à part, ouverte aussi en partie (Bureau), avec ce qui sert au métier en cours
 const BTQ = [
-  { id: 'oeil', ic: 'jumelles', prix: '1,99 €', role: 'scout' }, { id: 'conf', ic: 'poignee', prix: '0,99 €', role: 'scout', once: 1 },
+  { id: 'oeil', ic: 'jumelles', prix: '1,99 €', role: 'scout' }, { id: 'conf', ic: 'president', prix: '0,99 €', role: 'scout', once: 1 },
   { id: 'budget', ic: 'budget', prix: '1,99 €', role: 'ds' }, { id: 'pres', ic: 'president', prix: '0,99 €', role: 'ds', once: 1 },
   { id: 'd2', ic: 'fusee', prix: '1,99 €', role: 'carr' }, { id: 'd1', ic: 'trophee', prix: '3,99 €', role: 'carr' },
-  { id: 'rep', ic: 'pouceHaut', prix: '0,99 €', role: 'carr' }
+  { id: 'rep', ic: 'trophee', prix: '0,99 €', role: 'carr' }
 ];
 // 21/12 : achats réels (Google Play, dans l'APK) ou essai gratuit (navigateur, sans paiement possible).
 // cm-boutique = bonus allumés ; cm-achats = bonus permanents achetés. Dans l'APK, un bonus ne compte que s'il est acheté.
