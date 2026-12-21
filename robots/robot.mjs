@@ -56,7 +56,7 @@ function lirePage() {
   const texte = ((main && main.innerText) || '') + '\n' + ((ov && ov.innerText) || '') + '\n' + ((foot && foot.innerText) || '');
   // le directeur sportif enchaîne les saisons : le robot en joue deux (le passage d'une saison à l'autre est testé), puis s'arrête au deuxième bilan
   const ns = document.getElementById('ns');
-  const fin = !!(document.getElementById('re') && /Rejouer/.test(foot.innerText)) || /Nouvelle carrière/.test(foot ? foot.innerText : '') || /Saison ([3-9]|\d\d) : que sont-ils devenus/.test(foot ? foot.innerText : '') || !!(ns && +ns.dataset.saison >= 2);
+  const fin = !!(document.getElementById('re') && /Rejouer|Play again/.test(foot.innerText)) || /Nouvelle carrière|New career/.test(foot ? foot.innerText : '') || /Saison ([3-9]|\d\d) : que sont-ils devenus|Season ([3-9]|\d\d): where are they now/.test(foot ? foot.innerText : '') || !!(ns && +ns.dataset.saison >= 2);
   return {
     cibles: els.map((e, i) => ({ i, tag: e.tagName.toLowerCase(), type: e.type || '', bas: !!(foot && foot.contains(e)), ov: racine === ov,
       txt: (e.textContent || e.value || e.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 70), prix: prix(e.textContent || ''), et: etoiles(e) })),
