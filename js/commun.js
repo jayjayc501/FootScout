@@ -509,11 +509,11 @@
       + P.map(p => acc(0, p.C.type === 'cont' ? 'etoile' : 'trophee', esc(p.C.nom), coupeStatut(p), parcoursHtml(o.W, o.nous, C => C === p.C))).join('')
       + (o.lienCoupes || '');
   }
-  // l'onglet Club entier : l'en-tête du club, puis Match · Compétitions · Équipe · Supporters (s'ouvre toujours sur Match)
+  // l'onglet Club entier : l'en-tête du club, puis Équipe · Match · Compétitions · Supporters (s'ouvre toujours sur Équipe, 21/12)
   // 21/12 : + Académie (o.acad) : les jeunes du centre ; un point doré (o.acadDot) quand l'un d'eux perce
-  const clubHtml = o => { const T = [['m', 'club.t_match'], ['c', 'club.t_compet'], ['e', 'club.t_equipe'], ['s', 'club.t_supp']].concat(o.acad != null ? [['a', 'club.t_acad']] : []);
+  const clubHtml = o => { const T = [['e', 'club.t_equipe'], ['m', 'club.t_match'], ['c', 'club.t_compet'], ['s', 'club.t_supp']].concat(o.acad != null ? [['a', 'club.t_acad']] : []);
     return `${o.tete}<div class="clw"><div class="ftabs t2 t4 ${T.length > 4 ? 't5' : ''} cltabs" role="tablist">${T.map(([k, t], i) => `<button type="button" class="${i ? '' : 'on'}" data-clt="${k}" role="tab" aria-selected="${!i}">${tt(t)}${k === 'a' && o.acadDot ? '<i class="rdot"></i>' : ''}</button>`).join('')}</div>
-    <div data-clp="m">${o.match}</div><div data-clp="c" hidden>${competHtml(o)}</div><div data-clp="e" hidden>${o.equipe}</div><div data-clp="s" hidden>${supportersHtml(o)}</div>${o.acad != null ? `<div data-clp="a" hidden>${o.acad}</div>` : ''}</div>`; };
+    <div data-clp="e">${o.equipe}</div><div data-clp="m" hidden>${o.match}</div><div data-clp="c" hidden>${competHtml(o)}</div><div data-clp="s" hidden>${supportersHtml(o)}</div>${o.acad != null ? `<div data-clp="a" hidden>${o.acad}</div>` : ''}</div>`; };
   document.addEventListener('click', e => { const b = e.target.closest('.clw [data-clt]'); if (!b) return; const w = b.closest('.clw'); w.querySelectorAll('[data-clt]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); w.querySelectorAll(':scope > [data-clp]').forEach(x => x.hidden = x.dataset.clp !== b.dataset.clt); const bar = b.parentNode; if (bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); });
   // l'en-tête du club (écusson, nom, division, place, objectif) : le même dans les deux métiers
   const clubTete = o => `<div class="cmc clhd"><span class="ic">${window.FS_CLUBS && FS_CLUBS.ecusson ? FS_CLUBS.ecusson(o.nom, 40) : ''}</span><span class="grow"><b>${esc(o.court || o.nom)}</b><small>${esc(o.div || '')}</small></span><span class="clpl"><b class="${o.rang && o.obj ? (o.rang <= o.obj ? 'pos' : o.rang > o.obj + 3 ? 'neg' : 'amb') : ''}">${o.rang ? o.rang + (o.rang === 1 ? 'er' : 'e') : '—'}</b><small>${tt('club.obj_court', { o: o.objTxt })}</small></span></div>`;
