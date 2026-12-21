@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 const lg = process.argv[2] || 'en';
 const charger = l => { const window = {}; new Function('window', readFileSync(new URL(`../textes/${l}.js`, import.meta.url), 'utf8'))(window); return window.FS_TEXTES[l]; };
 const FR = charger('fr'), T = charger(lg);
-const vars = s => [...String(s).matchAll(/\{([A-Za-z0-9_]+)(?:\|[^}]*)?\}/g)].map(m => m[1]).sort().join(',');
+const vars = s => [...new Set([...String(s).matchAll(/\{([A-Za-z0-9_]+)(?:\|[^}]*)?\}/g)].map(m => m[1]))].sort().join(',');
 const tags = s => [...String(s).matchAll(/<\/?([a-z0-9]+)/gi)].map(m => m[1].toLowerCase()).sort().join(',');
 const manque = Object.keys(FR).filter(k => !(k in T)), trop = Object.keys(T).filter(k => !(k in FR)), pb = [];
 for (const k of Object.keys(T)) {
