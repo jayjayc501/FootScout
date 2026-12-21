@@ -28,6 +28,18 @@
   };
   tt.l = k => { k = parVoix(k); if (tt.trace) tt.trace(k); const m = D[k] != null ? D[k] : FR[k]; return Array.isArray(m) ? m.slice() : m == null ? [] : [m]; };
   tt.langue = langue; tt.voix = null; tt.GROUPE = GROUPE;
+  tt.LANGUES = { fr: 'Français', en: 'English' }; // celles qu'on peut choisir dans Mon compte (chaque fichier n'est chargé que s'il est choisi)
+  // nombres selon la langue : virgule décimale, montants (45 M€ / €45M), rangs (1er, 2e / 1st, 2nd)
+  const fr = langue === 'fr';
+  tt.virg = x => fr ? String(x).replace('.', ',') : String(x);
+  tt.argent = (n, u) => fr ? `${n} ${u}€` : `€${n}${u}`;
+  // mois et jours dans la langue (0 = janvier ; 0 = lundi) : « mardi » / « Tuesday »
+  const loc = fr ? 'fr-FR' : langue === 'en' ? 'en-GB' : langue, cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  tt.mois = i => new Intl.DateTimeFormat(loc, { month: 'long' }).format(new Date(2026, i, 15));
+  tt.jourL = i => { const s = new Intl.DateTimeFormat(loc, { weekday: 'long' }).format(new Date(2026, 5, 1 + i)); return fr ? s : cap(s); };
+  tt.jourC = i => cap(new Intl.DateTimeFormat(loc, { weekday: 'short' }).format(new Date(2026, 5, 1 + i)).replace('.', ''));
+  tt.loc = loc;
+  tt.ord = (n, fem) => { if (fr) return n === 1 ? (fem ? '1re' : '1er') : n + 'e'; const d = n % 100; return n + (d > 10 && d < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); };
   window.tt = tt;
   document.documentElement.lang = langue;
 })();

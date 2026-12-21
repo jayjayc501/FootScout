@@ -20,6 +20,9 @@
 </div>
 <div id="ov"></div>
 <script src="textes/fr.js"></script>
+<script>/* la langue du téléphone (ou celle choisie dans Mon compte) : seul son fichier est chargé ; le français sert de secours */
+(function () { var L = ['en'], v; try { v = localStorage.getItem('cm-langue'); } catch (e) {} v = v || (navigator.language || 'fr').slice(0, 2);
+  if (L.indexOf(v) >= 0) document.write('<script src="textes/' + v + '.js"><\/script>'); })();</script>
 <script src="js/textes.js"></script>
 <script src="js/moteur.js"></script>
 <script src="monde.js"></script>

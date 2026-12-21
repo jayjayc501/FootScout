@@ -36,9 +36,11 @@
     brandt: { id: 'brandt', uid: 91003, prenom: 'Noah', nom: 'Noah Brandt', age: 19, nat: 'de', poste: 'DD', club: 'Borussia Dortmund', est: [8, 9], pot: 15 }
   };
   const DEFENSE = [['DG', 'Kane Adeyemi', 13], ['DC', 'Jack Hart', 13], ['DC', 'Moses Okafor', 13], ['DD', 'Tom Wilson', 10]];
+  // 21/12 soir : un seul joueur par match, comme une vraie supervision ; [minute, signe, but (a = domicile, b = extérieur), x, y sur le terrain]
   const MATCHS = {
-    m1: { a: 'Benfica', b: 'Olympique Lyonnais', L: [[8, 'faria', 'dia', 'a'], [23, 'lemaire', 'pos'], [41, 'lemaire', 'neg'], [57, 'faria', 'pos'], [74, 'lemaire', 'pos', 'b'], [88, 'faria', 'dia', 'a']] },
-    m2: { a: 'Borussia Dortmund', b: 'Bayer Leverkusen', L: [[12, 'brandt', 'dia'], [30, 'brandt', 'neg', 'b'], [52, 'brandt', 'pos', 'a'], [67, 'brandt', 'neg'], [80, 'brandt', 'pos']] }
+    m1: { j: 'faria', a: 'Benfica', b: 'Sporting CP', L: [[8, 'dia', 'a', 330, 214], [33, 'pos', '', 150, 205], [50, '', 'b', 0, 0], [57, 'pos', '', 110, 220], [71, 'neg', '', 300, 200], [88, 'dia', 'a', 340, 214]] },
+    m2: { j: 'lemaire', a: 'Olympique Lyonnais', b: 'OGC Nice', L: [[15, '', '', 170, 210], [23, 'pos', '', 130, 214], [41, 'neg', '', 120, 225], [62, 'neg', 'b', 90, 205], [74, 'pos', 'a', 320, 214]] },
+    m3: { j: 'brandt', a: 'Borussia Dortmund', b: 'Bayer Leverkusen', L: [[12, 'dia', '', 260, 214], [30, 'neg', 'b', 100, 220], [52, 'pos', 'a', 330, 214], [67, 'neg', '', 140, 225], [80, 'pos', '', 280, 205]] }
   };
 
   // ---------- l'habillage commun des écrans du stage ----------
@@ -49,6 +51,9 @@
   const moi = t => { dernier = 'moi'; return FS_COM.bulle({ nom: S.nom }, t, true); };
   const fil = L => `<div class="fbul">${L.join('')}</div>`;
   const etoiles = (a, b) => FS_COM.etoiles(niv(a), niv(b == null ? a : b), { taille: 'p' });
+  // 21/12 soir : le contexte avant chaque choix (budget, latéraux en place, salaires…), en lignes courtes
+  const ctx = R => `<div class="fctx">${R.map(([l, v]) => `<div class="e"><span class="x">${tt('form.ctx.' + l)}</span><b>${v}</b></div>`).join('')}</div>`;
+  const ar = n => tt.argent(n, 'M');
   const carte = (J, o = {}) => FS_COM.carteJoueur(J, { meta: `${tt('commun.carte.age', { age: J.age })} · ${esc(FS_CLUBS.court ? FS_CLUBS.court(J.club) : J.club)}`, sous: `<span class="fet">${o.vu ? etoiles(J.est[0], J.est[1]) : FS_COM.etoiles(null, null, { inconnu: 1, taille: 'p' })}${o.vu && J.pot ? `<span class="fpot">${tt('form.potentiel')} ${etoiles(J.pot)}</span>` : ''}</span>`, attrs: o.attrs, cl: o.on ? 'on' : '' });
   function ecran(o) {
     if (window.FS_SON) FS_SON.ambiance('');
@@ -76,7 +81,7 @@
     },
     coach() {
       const C = COACHS();
-      ecran({ date: tt('form.d.15'), decor: 'scene-entretien', html: fil([bulle('ds', tt('form.coach.b1')), bulle('ds', tt('form.coach.b2'))]) + C.map((c, i) => `<div class="coachw ${S.coach === i ? 'on' : S.coach == null ? 'att' : ''}"><button class="coachc" data-c="${i}" type="button"><span class="ava coachp" aria-hidden="true">${esc(c.nom.split(' ').map(x => x[0]).join(''))}<img class="ph" src="portraits/i/${c.ph}.webp" alt=""></span><span class="coachb"><span class="coachn">${esc(c.nom)}<small>${tt('commun.carte.age', { age: c.age })}</small></span><span class="coachs"><span class="tag gold">${esc(c.st)}</span><span>${c.sys}</span></span><span class="coachm">« ${esc(c.mot)} »</span></span></button></div>`).join(''),
+      ecran({ date: tt('form.d.15'), decor: 'scene-entretien', html: fil([bulle('ds', tt('form.coach.b1')), bulle('ds', tt('form.coach.b2'))]) + ctx([['effectif', tt('form.ctx.effectif_v')], ['systeme', '4-3-3'], ['objectif', tt('form.ctx.objectif_v')]]) + C.map((c, i) => `<div class="coachw ${S.coach === i ? 'on' : S.coach == null ? 'att' : ''}"><button class="coachc" data-c="${i}" type="button"><span class="ava coachp" aria-hidden="true">${esc(c.nom.split(' ').map(x => x[0]).join(''))}<img class="ph" src="portraits/i/${c.ph}.webp" alt=""></span><span class="coachb"><span class="coachn">${esc(c.nom)}<small>${tt('commun.carte.age', { age: c.age })}</small></span><span class="coachs"><span class="tag gold">${esc(c.st)}</span><span>${c.sys}</span></span><span class="coachm">« ${esc(c.mot)} »</span></span></button></div>`).join(''),
         boutons: [{ id: 'fgo', lab: tt('form.coach.go'), off: S.coach == null, fn: () => aller('coach2') }] });
       document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { S.coach = +b.dataset.c; sauver(); ETAPES.coach(); });
     },
@@ -92,12 +97,14 @@
       ecran({ date: tt('form.d.16'), titre: tt('form.demande.titre'), html: `<div class="fdem">${FS_COM.posteB('DD')}<b>${tt('form.demande.type')}</b><span class="tag">${tt('form.demande.budget')}</span><span class="tag">${tt('form.demande.quand')}</span></div>${Object.values(JOUEURS).map(J => carte(J)).join('')}` + fil([bulle('ds', tt('form.demande.b1'))]),
         boutons: [{ id: 'fgo', lab: tt('form.demande.go'), fn: () => aller('m1') }] });
     },
-    m1() { match('m1', tt('form.d.17'), 'm2v'); },
-    m2v() { apres('m1', tt('form.d.17'), 'm2'); },
-    m2() { match('m2', tt('form.d.21'), 'm3v'); },
-    m3v() { apres('m2', tt('form.d.21'), 'rapport'); },
+    m1() { match('m1', tt('form.d.17'), 'm1v'); },
+    m1v() { apres('m1', tt('form.d.17'), 'm2'); },
+    m2() { match('m2', tt('form.d.19'), 'm2v'); },
+    m2v() { apres('m2', tt('form.d.19'), 'm3'); },
+    m3() { match('m3', tt('form.d.21'), 'm3v'); },
+    m3v() { apres('m3', tt('form.d.21'), 'rapport'); },
     rapport() {
-      ecran({ date: tt('form.d.22'), titre: tt('form.rapport.titre'), html: `<p class="fsub">${tt('form.rapport.q')}${S.rec ? '' : dot}</p>${Object.values(JOUEURS).map(J => carte(J, { vu: 1, on: S.rec === J.id, attrs: `data-j="${J.id}"` })).join('')}`,
+      ecran({ date: tt('form.d.22'), titre: tt('form.rapport.titre'), html: ctx([['demande', tt('form.demande.type')], ['budget', ar(45)], ['en_place', `Tom Wilson ${etoiles(10)}`]]) + `<p class="fsub">${tt('form.rapport.q')}${S.rec ? '' : dot}</p>${Object.values(JOUEURS).map(J => carte(J, { vu: 1, on: S.rec === J.id, attrs: `data-j="${J.id}"` })).join('')}`,
         boutons: [{ id: 'fgo', lab: tt('form.rapport.go'), off: !S.rec, fn: () => aller('avis') }] });
       document.querySelectorAll('[data-j]').forEach(b => b.onclick = () => { S.rec = b.dataset.j; sauver(); ETAPES.rapport(); });
     },
@@ -108,17 +115,17 @@
     },
     nego() {
       const O = [35, 40, 45];
-      ecran({ date: tt('form.d.23'), decor: 'scene-negociation', titre: tt('form.sem2'), html: fil([bulle('ds', tt('form.nego.b1')), bulle('ds', tt('form.nego.q'))]) + `<div class="fch ${S.offre ? '' : 'att'}">${O.map(x => `<button class="chip ${S.offre === x ? 'on' : ''}" data-o="${x}">${x} M€</button>`).join('')}</div>` + (S.offre ? fil([bulle('ds', tt('form.nego.r' + S.offre))]) + `<div class="fok">${FS_COM.picto('contrat', 20)} ${tt('form.nego.signe')}</div>` : ''),
+      ecran({ date: tt('form.d.23'), decor: 'scene-negociation', titre: tt('form.sem2'), html: fil([bulle('ds', tt('form.nego.b1'))]) + ctx([['budget', ar(45)], ['valeur', `${ar(38)} – ${ar(42)}`], ['contrat', tt('form.ctx.contrat_v')]]) + fil([bulle('ds', tt('form.nego.q'))]) + `<div class="fch ${S.offre ? '' : 'att'}">${O.map(x => `<button class="chip ${S.offre === x ? 'on' : ''}" data-o="${x}">${tt.argent(x, 'M')}</button>`).join('')}</div>` + (S.offre ? fil([bulle('ds', tt('form.nego.r' + S.offre))]) + `<div class="fok">${FS_COM.picto('contrat', 20)} ${tt('form.nego.signe')}</div>` : ''),
         boutons: S.offre ? [suite('vente')] : [] });
       document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { if (S.offre) return; S.offre = +b.dataset.o; sauver(); ETAPES.nego(); });
     },
     vente() {
-      ecran({ date: tt('form.d.25'), decor: 'scene-appel', html: fil([bulle('ds', tt('form.vente.b1'))]) + `<div class="fch ${S.vente ? '' : 'att'}">${['v', 'g'].map(x => `<button class="chip ${S.vente === x ? 'on' : ''}" data-v="${x}">${tt('form.vente.' + x)}</button>`).join('')}</div>` + (S.vente ? fil([bulle('ds', tt('form.vente.r' + S.vente))]) + `<div class="fok">${FS_COM.picto('budget', 20)} ${tt('form.vente.solde')}</div>` : ''),
+      ecran({ date: tt('form.d.25'), decor: 'scene-appel', html: fil([bulle('ds', tt('form.vente.b1'))]) + ctx([['lateraux', `Faria (${tt('form.ctx.titulaire')}) · Wilson (${tt('form.ctx.remplacant')})`], ['budget_reste', ar(4)], ['valeur_w', ar(15)]]) + `<div class="fch ${S.vente ? '' : 'att'}">${['v', 'g'].map(x => `<button class="chip ${S.vente === x ? 'on' : ''}" data-v="${x}">${tt('form.vente.' + x)}</button>`).join('')}</div>` + (S.vente ? fil([bulle('ds', tt('form.vente.r' + S.vente))]) + `<div class="fok">${FS_COM.picto('budget', 20)} ${tt('form.vente.solde')}</div>` : ''),
         boutons: S.vente ? [suite('pres')] : [] });
       document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { if (S.vente) return; S.vente = b.dataset.v; sauver(); ETAPES.vente(); });
     },
     pres() {
-      ecran({ date: tt('form.d.26'), decor: 'scene-president', html: fil([bulle('pr', tt('form.pres.b1'))]) + `<div class="fch ${S.pres ? '' : 'att'}">${['o', 'n'].map(x => `<button class="chip ${S.pres === x ? 'on' : ''}" data-p="${x}">${tt('form.pres.' + x)}</button>`).join('')}</div>` + (S.pres ? fil([bulle('ds', tt('form.pres.r' + S.pres)), bulle('ds', tt('form.pres.metier'))]) : ''),
+      ecran({ date: tt('form.d.26'), decor: 'scene-president', html: fil([bulle('pr', tt('form.pres.b1'))]) + ctx([['budget_reste', ar(22)], ['salaires', tt('form.ctx.salaires_v')], ['star', tt('form.ctx.star_v')]]) + `<div class="fch ${S.pres ? '' : 'att'}">${['o', 'n'].map(x => `<button class="chip ${S.pres === x ? 'on' : ''}" data-p="${x}">${tt('form.pres.' + x)}</button>`).join('')}</div>` + (S.pres ? fil([bulle('ds', tt('form.pres.r' + S.pres)), bulle('ds', tt('form.pres.metier'))]) : ''),
         boutons: S.pres ? [suite('debut')] : [] });
       document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { if (S.pres) return; S.pres = b.dataset.p; sauver(); ETAPES.pres(); });
     },
@@ -135,18 +142,55 @@
         boutons: [{ id: 'fgo', lab: tt('form.dip.go'), fn: () => propositions(m) }] });
     }
   };
-  // un match : les temps forts arrivent un par un (« Suite du match »), le score avec
+  // un match : le même écran que la supervision (terrain, score, minute, Pause / » / Fin), un seul joueur suivi ; le temps file seul
+  let tok = 0;
   function match(id, date, ensuite) {
-    const M = MATCHS[id], L = M.L.slice(0, S.k), sc = [0, 0];
-    L.forEach(x => { if (x[3] === 'a') sc[0]++; if (x[3] === 'b') sc[1]++; });
-    const fin = S.k >= M.L.length;
-    ecran({ date, decor: 'scene-supervision', html: `<div class="fmh">${FS_CLUBS.ecusson(M.a, 40)}<span class="fmn">${esc(FS_CLUBS.court ? FS_CLUBS.court(M.a) : M.a)}</span><b>${sc[0]} – ${sc[1]}</b><span class="fmn">${esc(FS_CLUBS.court ? FS_CLUBS.court(M.b) : M.b)}</span>${FS_CLUBS.ecusson(M.b, 40)}</div>
-      <div class="fml">${L.length ? L.map(([mn, j, s]) => { const J = JOUEURS[j]; return `<div class="fmo"><span class="fmm">${mn}'</span><span class="ava fma">${window.FS_IMG(J)}</span><span class="grow"><b>${FS_COM.nomCourt(J)}</b> ${tt('form.' + id + '.' + mn)}</span>${FS_COM.sig(s)}</div>`; }).join('') : `<p class="fsub">${tt('form.match.coup_envoi')}</p>`}</div>`,
-      boutons: [fin ? { id: 'fgo', lab: tt('form.match.fin'), fn: () => aller(ensuite) } : { id: 'fgo', lab: tt('form.match.suite'), fn: () => { S.k++; sauver(); match(id, date, ensuite); } }] });
+    const M = MATCHS[id], J = JOUEURS[M.j], n = Object.keys(MATCHS).indexOf(id) + 1, mon = ++tok;
+    const abr = c => esc(String(FS_CLUBS.court ? FS_CLUBS.court(c) : c).replace(/[^A-Za-zÀ-ÿ]/g, '').slice(0, 3).toUpperCase());
+    ecran({ date, html: `<div class="supt"><span><h1>${tt('scout.VUES_innerHTML.supervision')}</h1><span class="sw"></span></span><span class="chipm">${tt('form.match.n', { n, t: Object.keys(MATCHS).length })}</span></div>
+      ${FS_COM.enteteJoueur(J, { div: '' })}
+      <div class="pitch"><div class="pbar">${FS_CLUBS.ecusson(M.a, 28)}<span class="pt">${abr(M.a)}</span><strong id="fsc" class="psc">0 – 0</strong><span class="pt">${abr(M.b)}</span>${FS_CLUBS.ecusson(M.b, 28)}<span class="ptm" id="fmn">0'</span></div>
+      <svg id="fpitch" viewBox="0 0 400 262" role="img" aria-label="${tt('commun.VUES_innerHTML.terrain_seul_joueur_observe')}"></svg>
+      <div class="pctl"><button class="pbtn" id="fpause"><span class="ppic">❚❚</span> <span id="fpl">${tt('scout.VUES_innerHTML.pause')}</span></button><button class="pbtn sm" id="fvite" title="${tt('commun.VUES_innerHTML.accelerer')}">»</button><span class="pprog"><i id="fprog"></i></span><button class="pbtn" id="fgo">${tt('scout.VUES_innerHTML.tout')}</button></div></div>
+      <div class="cmc obsm"><h2 class="obst">${FS_COM.picto('rapport', 26)} ${tt('scout.VUES_innerHTML.observations_match')}</h2><div class="lines feed" id="fnt"><div class="e"><span class="d">…</span><span class="x muted">${tt('form.match.coup_envoi')}</span></div></div></div>` });
+    const P = $('fpitch');
+    let placer = null;
+    if (window.FS_SUP) { FS_SUP.terrain(P); placer = FS_SUP.marqueur(P, 2); placer([150, 214]); }
+    // 90 minutes en ~7 s, 2,5 s de lecture après chaque action ; » accélère, Fin montre tout
+    let t = 0, last = performance.now(), pause = false, vite = 1, tout = false, attente = 0, k = 0;
+    const sc = [0, 0], vus = [];
+    const ligne = ([mn, sg, , x]) => `<div class="e"><span class="d">${mn}'</span><span class="x">${x ? `<b>${FS_COM.nomCourt(J)}</b> ` : ''}${tt('form.' + id + '.' + mn)}</span>${FS_COM.sig(sg)}</div>`;
+    const fin = () => {
+      $('fmn').textContent = "90'"; $('fprog').style.width = '100%';
+      const b = $('fgo'); b.removeAttribute('id'); b.disabled = true; $('fpause').disabled = true; $('fvite').disabled = true;
+      $('foot').innerHTML = `<button class="btn" id="fgo">${tt('form.match.fin')}${dot}</button>`;
+      $('fgo').onclick = () => aller(ensuite);
+    };
+    $('fpause').onclick = () => { pause = !pause; last = performance.now(); $('fpl').textContent = pause ? tt('scout.setPause_textContent.reprendre') : tt('scout.VUES_innerHTML.pause'); };
+    $('fvite').onclick = () => { vite = vite > 1 ? 1 : 2.5; $('fvite').classList.toggle('on', vite > 1); };
+    $('fgo').onclick = () => { tout = true; };
+    const tick = now => {
+      if (mon !== tok || !$('fpitch')) return;
+      const dt = (now - last) / 1000 * vite; last = now;
+      if (tout) t = 90; else if (!pause) { if (attente > 0) attente -= dt; else t = Math.min(90, t + dt * 13); }
+      while (k < M.L.length && M.L[k][0] <= t && (tout || attente <= 0)) {
+        const x = M.L[k++]; vus.unshift(x);
+        if (x[2] === 'a') sc[0]++; if (x[2] === 'b') sc[1]++;
+        if (placer && x[3]) placer([x[3], x[4]], tout ? 0 : 0.8);
+        $('fsc').textContent = sc[0] + ' – ' + sc[1];
+        $('fnt').innerHTML = vus.slice(0, 3).map(ligne).join('');
+        attente = 2.5;
+      }
+      const mn = Math.floor(k < M.L.length || attente <= 0 ? t : Math.min(t, M.L[k - 1][0]));
+      $('fmn').textContent = mn + "'"; $('fprog').style.width = (mn / 90 * 100) + '%';
+      if (t >= 90 && k >= M.L.length && (tout || attente <= 0)) { fin(); return; }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
   }
   // après un match : ce que tu en retiens (les étoiles de ceux que tu as vus)
   function apres(id, date, ensuite) {
-    const vus = [...new Set(MATCHS[id].L.map(x => x[1]))].map(j => JOUEURS[j]);
+    const vus = [JOUEURS[MATCHS[id].j]];
     ecran({ date, decor: 'stade-grand', titre: tt('form.match.retiens'), html: vus.map(J => carte(J, { vu: 1 })).join('') + fil([bulle('ds', tt('form.' + id + '.ds'))]), boutons: [suite(ensuite)] });
   }
   // la fin : les premières propositions (carrière), avec une réputation selon la mention

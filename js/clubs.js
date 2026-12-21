@@ -49,7 +49,7 @@
       cont.innerHTML = `<button class="btn sec" data-hasard="1" style="width:100%;margin:4px 0 12px">${tt('club.draw_innerHTML.club_hasard')}</button>
         <div class="row wrap" style="gap:6px;margin-bottom:8px">${M.PAYS.map(([k, nm]) => chip(`data-pays="${k}"`, k === st.pays, nm)).join('')}</div>
         <div class="row wrap" style="gap:6px;margin-bottom:10px">${divs.map(k => chip(`data-lgx="${k}"`, k === st.lg, M.LIGUES[k].nom)).join('')}</div>
-        ${cs.map(([nom]) => { const p = profil(nom); return `<button class="tile" data-club="${esc(nom)}"><span class="crest" style="--c1:${p.bl[1]};--c2:${p.bl[2]};--ct:${p.bl[3] || '#fff'}">${esc(p.bl[0])}</span><span class="grow"><span class="lab">${esc(nom)}</span>${o.meta(p)}</span></button>`; }).join('')}`;
+        ${cs.map(([nom]) => { const p = profil(nom); return `<button class="tile" data-club="${esc(nom)}">${ecusson(nom, 52)}<span class="grow"><span class="lab">${esc(nom)}</span>${o.meta(p)}</span></button>`; }).join('')}`;
       cont.querySelectorAll('[data-pays]').forEach(b => { b.onclick = () => { st.pays = b.dataset.pays; st.lg = null; draw(); }; });
       cont.querySelectorAll('[data-lgx]').forEach(b => { b.onclick = () => { st.lg = b.dataset.lgx; draw(); }; });
       cont.querySelectorAll('[data-club]').forEach(b => { b.onclick = () => o.choisir(profil(b.dataset.club)); });

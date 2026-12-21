@@ -15,6 +15,7 @@ const PAGE = pathToFileURL(join(ICI, '..', 'index.html')).href + '#rapide-captur
 const b = await chromium.launch();
 const p = await b.newPage({ viewport: { width: 390, height: 844 } });
 const erreurs = []; p.on('pageerror', e => erreurs.push(e.message));
+await p.addInitScript(() => localStorage.setItem('cm-langue', 'fr')); // français : le navigateur du robot est en anglais
 await p.addInitScript(() => { let s = 4242; Math.random = () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x6D2B79F5 | 0) >>> 0) / 4294967296; });
 await p.goto(PAGE); await p.waitForTimeout(300);
 const res = await p.evaluate(async N => {

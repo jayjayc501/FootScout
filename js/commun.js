@@ -2,9 +2,9 @@
    (règle du projet : tout ce qui est commun aux deux rôles reste identique ; on l'améliore ici, une fois) */
 (() => {
   const R = Math.round, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), avg = a => a.reduce((s, x) => s + x, 0) / a.length;
-  const virg = x => String(x).replace('.', ',');
+  const virg = x => tt.virg(x);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const mv = x => x < 1 ? `${R(x * 100) * 10} k€` : x < 10 ? `${virg(x.toFixed(1))} M€` : `${R(x)} M€`;
+  const mv = x => x < 1 ? tt.argent(R(x * 100) * 10, 'k') : x < 10 ? tt.argent(virg(x.toFixed(1)), 'M') : tt.argent(R(x), 'M');
   // 20/12 : un prix demandé et une limite, arrondis de façon à ce que le prix se lise TOUJOURS au-dessus de la limite
   const mvEcart = (a, b) => { if (a > b && mv(a) !== mv(b)) return [mv(a), mv(b)]; const st = b < 1 ? 0.01 : b < 10 ? 0.1 : 1, hb = Math.floor(b / st + 1e-9) * st; let ha = Math.ceil(a / st - 1e-9) * st; if (ha <= hb + 1e-9) ha = hb + st; return [mv(ha), mv(hb)]; };
   // les profils de jeu par poste (ce que l'entraîneur demande, ce que la data annonce)
@@ -153,11 +153,12 @@
   const sig = (k, titre = '') => k === 'dia' ? `<span class="sign dia" title="${esc(titre)}">${SVG_DIA}</span>` : k === 'fele' ? `<span class="sign fele" title="${esc(titre)}">${SVG_FELE}</span>` : k === 'loupe' ? `<span class="sign loupe" title="${esc(titre)}">${SVG_LOUPE}</span>` : k === 'pos' ? '<span class="sign pos">▲</span>' : k === 'neg' ? '<span class="sign neg">▼</span>' : '<span class="sign"></span>';
   // jauges sur la même échelle que les étoiles (15 paliers bronze / argent / or) : pleine = sûr, hachurée = possible (scout et DS)
   const jauge15 = x => `<span class="jg15">${Array.from({ length: 15 }, (_, i) => { const c = NIV0 + (i + 0.5) * NIVP; return `<i class="${i < 5 ? 'b' : i < 10 ? 'a' : 'o'} ${!x ? '' : c <= x.lo ? 'f' : c <= x.hi ? 'h' : ''}"></i>`; }).join('')}</span>`;
-  const posteB = p => p ? `<span class="cjpo ${ligneP(p)}">${esc(p)}</span>` : '';
+  const pc = p => p ? tt('poste.c.' + p) : ''; // le code de poste affiché (AG / LW)
+  const posteB = p => p ? `<span class="cjpo ${ligneP(p)}">${esc(pc(p))}</span>` : '';
   // 20/12 : les postes secondaires d'un joueur (0 à 2), comme en vrai ; DS : toujours connus (son effectif, la cellule data) ;
   // recruteur : seulement ceux qu'il a appris (en entretien), le poste caché d'une pépite reste caché
   const p2J = J => { if (!J || !J.poste || J.poste === 'G' || J.poste === 'GB') return []; if (!J.postes2) J.postes2 = window.FS_MATCH ? FS_MATCH.postes2('d' + (J.id != null ? J.id : J.uid), J.poste) : []; return J.postes2; };
-  const postes2B = L => L && L.length ? `<span class="cjp2">${L.map(p => `<span class="${ligneP(p)}">${esc(p)}</span>`).join('')}</span>` : '';
+  const postes2B = L => L && L.length ? `<span class="cjp2">${L.map(p => `<span class="${ligneP(p)}">${esc(pc(p))}</span>`).join('')}</span>` : '';
   // taille et poids : infos publiques, tirées une fois pour toutes du joueur (même valeur partout)
   const gabarit = J => { const n = (+J.uid || String(J.nom).length) * 2654435761 >>> 0, b = { G: 189, DC: 186, DD: 178, DG: 177, MC: 180, MOC: 176, AD: 175, AG: 175, BU: 183 }[J.poste] || 180, t = b + (n % 11) - 5, p = Math.round((t - 100) * 0.92 + ((n >> 5) % 7) - 3); return { t: (t / 100).toFixed(2).replace('.', ',') + ' m', p: p + ' kg' }; };
   // l'en-tête joueur des maquettes (supervision, rapport, entretien, négociation) : photo, nom, âge, poste | club | pays
@@ -376,7 +377,7 @@
     return `<table class="clt"><tr><th>#</th><th>${tt('club.club')}</th><th class="n">J</th><th class="n">${tt('commun.ficheClassement_innerHTM.pts')}</th></tr>${rows.join('')}</table>${tout ? legendeZones(Z) : ''}`;
   };
   // l'objectif d'une saison, cohérent avec la force réelle de l'équipe dans sa vraie division : la place attendue → un objectif lisible
-  const objectifDe = (place, n, desc) => place <= 1 ? tt('carr.of.titre') : place <= Math.max(3, Math.round(n / 4)) ? tt('carr.of.top', { n: Math.max(2, place) }) : place >= n - (desc || 3) - 1 ? tt('carr.of.maintien') : tt('carr.of.finir', { n: Math.min(n - (desc || 3) - 1, place + 1) });
+  const objectifDe = (place, n, desc) => place <= 1 ? tt('carr.of.titre') : place <= Math.max(3, Math.round(n / 4)) ? tt('carr.of.top', { n: Math.max(2, place) }) : place >= n - (desc || 3) - 1 ? tt('carr.of.maintien') : tt('carr.of.finir', { n: Math.min(n - (desc || 3) - 1, place + 1), o: tt.ord(Math.min(n - (desc || 3) - 1, place + 1)) });
   const objectifPlace = (place, n, desc) => place <= 1 ? 1 : place <= Math.max(3, Math.round(n / 4)) ? Math.max(2, place) : place >= n - (desc || 3) - 1 ? n - (desc || 3) : Math.min(n - (desc || 3) - 1, place + 1);
   // 17/12 : l'historique de carrière dit la saison en mots, avec la confiance de fin de saison (recruteur et DS : même règle)
   const appreciation = c => tt('carr.app.' + (c >= 80 ? 4 : c >= 65 ? 3 : c >= 45 ? 2 : c >= 30 ? 1 : 0));
@@ -395,7 +396,7 @@
     const h = histoire(nom), ray = rayonDe(W, nom), d = ray != null && r0 != null ? ray - r0 : 0;
     const pal = h ? [[h.t, 'hist.ch'], [h.c, 'hist.cp'], [h.e, 'hist.eu']].filter(x => x[0] > 0).map(([n, k]) => `<span class="tag gray">🏆 ${tt(k, { n })}</span>`).join('') : '';
     return `<div class="panel hclub"><div class="row between" style="gap:8px"><b>${esc(h && h.sur ? h.sur : nom)}</b>${h && h.s ? `<span class="tag gold">${tt('hist.s.' + h.s)}</span>` : ''}</div>
-      ${pal ? `<div class="hpal">${pal}</div>` : ''}${h && h.r ? `<p class="mini" style="margin:6px 0 0">${esc(h.r)}</p>` : ''}
+      ${pal ? `<div class="hpal">${pal}</div>` : ''}${h && (h['r_' + tt.langue] || (tt.langue === 'fr' && h.r)) ? `<p class="mini" style="margin:6px 0 0">${esc(h['r_' + tt.langue] || h.r)}</p>` : ''}
       ${h && h.riv ? `<p class="mini" style="margin:4px 0 0">${tt('hist.rival', { r: esc(h.rivN || h.riv) })}</p>` : ''}
       ${ray != null ? `<div class="hray"><span>${tt('hist.rayonnement')}</span><span class="hbar"><i style="width:${ray}%"></i></span><b>${ray}</b>${d ? `<small class="${d > 0 ? 'pos' : 'neg'}">${d > 0 ? '+' : ''}${d}</small>` : ''}</div>` : ''}</div>`;
   };
@@ -516,11 +517,11 @@
     <div data-clp="e">${o.equipe}</div><div data-clp="m" hidden>${o.match}</div><div data-clp="c" hidden>${competHtml(o)}</div><div data-clp="s" hidden>${supportersHtml(o)}</div>${o.acad != null ? `<div data-clp="a" hidden>${o.acad}</div>` : ''}</div>`; };
   document.addEventListener('click', e => { const b = e.target.closest('.clw [data-clt]'); if (!b) return; const w = b.closest('.clw'); w.querySelectorAll('[data-clt]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); w.querySelectorAll(':scope > [data-clp]').forEach(x => x.hidden = x.dataset.clp !== b.dataset.clt); const bar = b.parentNode; if (bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); });
   // l'en-tête du club (écusson, nom, division, place, objectif) : le même dans les deux métiers
-  const clubTete = o => `<div class="cmc clhd"><span class="ic">${window.FS_CLUBS && FS_CLUBS.ecusson ? FS_CLUBS.ecusson(o.nom, 40) : ''}</span><span class="grow"><b>${esc(o.court || o.nom)}</b><small>${esc(o.div || '')}</small></span><span class="clpl"><b class="${o.rang && o.obj ? (o.rang <= o.obj ? 'pos' : o.rang > o.obj + 3 ? 'neg' : 'amb') : ''}">${o.rang ? o.rang + (o.rang === 1 ? 'er' : 'e') : '—'}</b><small>${tt('club.obj_court', { o: o.objTxt })}</small></span></div>`;
+  const clubTete = o => `<div class="cmc clhd"><span class="ic">${window.FS_CLUBS && FS_CLUBS.ecusson ? FS_CLUBS.ecusson(o.nom, 40) : ''}</span><span class="grow"><b>${esc(o.court || o.nom)}</b><small>${esc(o.div || '')}</small></span><span class="clpl"><b class="${o.rang && o.obj ? (o.rang <= o.obj ? 'pos' : o.rang > o.obj + 3 ? 'neg' : 'amb') : ''}">${o.rang ? tt.ord(o.rang) : '—'}</b><small>${tt('club.obj_court', { o: o.objTxt })}</small></span></div>`;
   // en fin de saison, au bilan : les trophées de l'équipe en une carte
   const tropheesBilan = o => { const V = o.vie, ja = joueurAnnee(o.W, o.lg, o.T, o.butO), L = [V.elu ? [tt('club.tro.elu_fin'), o.nomJ(V.elu.k)] : null, ja ? [tt('club.tro.annee_fin', { div: o.divNom }), `${ja.nom}${ja.club ? ' · ' + (window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(ja.club) : ja.club) : ''}`] : null].filter(Boolean);
     return L.length ? `<div class="cmc tros">${L.map(([l, n]) => `<div class="tro"><span class="ic">${picto('trophee', 24)}</span><span class="grow"><small>${l}</small><b>${esc(n)}</b></span></div>`).join('')}</div>` : ''; };
   // 21/12 : quand on dépense, les deux budgets restent sous les yeux (barre collée en haut de la page), mis à jour à chaque choix
   const barreBudgets = (t, s) => `<div class="bstk" role="status"><span><small>${tt('bud.transferts')}</small><b class="${t < 0 ? 'neg' : ''}">${t < 0 ? '−' + mv(-t) : mv(t)}</b></span><span><small>${tt('bud.marge_sal')}</small><b class="${s < 0 ? 'neg' : ''}">${s < 0 ? '−' + mv(-s) : mv(s)}</b></span></div>`;
-  window.FS_COM = { barreBudgets, navHtml, nomRival, derbysDe, estDerby, derbyTag, vieClub, humeur, humeurIdx, joueurAnnee, supportersHtml, competHtml, clubHtml, clubTete, tropheesBilan, p2J, postes2B, mv, mvEcart, fete, feteHtml, exploits, repExploits, statsMatchHtml, nomMonde, buteursHtml, zonesDe, barrageHtml, barrageDe, legendeZones, histoire, ambition, objectifClub, rayonDe, blocClub, rapSeg, rapPoser, rapDe, rapDus, rapEvol, rapHtml, appreciation, bilanCarriere, hashF, forme, formeSens, formeFleche, noteMatch, noteTxt, noteCls, carteMatch, terrainXI, classementCourt, objectifDe, objectifPlace, tuyChip, tuyBloc, tuyFil, tuyAppel, tuyTxt, parcoursHtml, coupeHtml, listeCoupesHtml, tourCourt, scoreData, evolGarde, celluleGarde, reperage, ouvertureHtml, noteRel, noteFiab, notesC, visageC, carteContact, enteteContact, telHaut, bulle, posteB, sig, SVG_DIA, jauge15, NIV0, NIVP, iniJ, bilanHaut, faits, drapeau, haut, decor, decorStade, carteJoueur, enteteJoueur, nomCourt, gabarit, posteB, statut, ROLES, profil, profilData, stats, prix, lignesStats, panelStats, ROLE_VISE, roleTxt, roleTag, palier, decoupe, nomPalier, etoiles, etTexte, etoilesQ, METAUX, PICTOS, picto };
+  window.FS_COM = { pc, barreBudgets, navHtml, nomRival, derbysDe, estDerby, derbyTag, vieClub, humeur, humeurIdx, joueurAnnee, supportersHtml, competHtml, clubHtml, clubTete, tropheesBilan, p2J, postes2B, mv, mvEcart, fete, feteHtml, exploits, repExploits, statsMatchHtml, nomMonde, buteursHtml, zonesDe, barrageHtml, barrageDe, legendeZones, histoire, ambition, objectifClub, rayonDe, blocClub, rapSeg, rapPoser, rapDe, rapDus, rapEvol, rapHtml, appreciation, bilanCarriere, hashF, forme, formeSens, formeFleche, noteMatch, noteTxt, noteCls, carteMatch, terrainXI, classementCourt, objectifDe, objectifPlace, tuyChip, tuyBloc, tuyFil, tuyAppel, tuyTxt, parcoursHtml, coupeHtml, listeCoupesHtml, tourCourt, scoreData, evolGarde, celluleGarde, reperage, ouvertureHtml, noteRel, noteFiab, notesC, visageC, carteContact, enteteContact, telHaut, bulle, posteB, sig, SVG_DIA, jauge15, NIV0, NIVP, iniJ, bilanHaut, faits, drapeau, haut, decor, decorStade, carteJoueur, enteteJoueur, nomCourt, gabarit, posteB, statut, ROLES, profil, profilData, stats, prix, lignesStats, panelStats, ROLE_VISE, roleTxt, roleTag, palier, decoupe, nomPalier, etoiles, etTexte, etoilesQ, METAUX, PICTOS, picto };
 })();

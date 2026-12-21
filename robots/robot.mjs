@@ -14,6 +14,7 @@ import { dirname, join } from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const ICI = dirname(fileURLToPath(import.meta.url));
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
+const LANGUE = arg('langue', 'fr'); // --langue en : le jeu en anglais (cm-langue) ; français par défaut (le navigateur du robot est en anglais)
 const MINUTES = +arg('minutes', 5), PARTIES = +arg('parties', 1e9), PARA = +arg('paralleles', 4), GRAINE = +arg('graine', Date.now() % 100000);
 const REJOUER = arg('rejouer', null);
 const CAPTURES = arg('captures', null); // dossier : une capture de chaque écran rencontré (taille téléphone 390 × 844)
@@ -41,7 +42,7 @@ function lirePage() {
   const vis = el => { if (!el.isConnected) return false; const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false; const st = getComputedStyle(el); return st.visibility !== 'hidden' && st.display !== 'none'; };
   const interdit = el => {
     const t = (el.textContent || '').trim();
-    return el.closest('#top') && /↺|Recommencer/.test(t) || el.matches('[data-role-choice],[data-reset],#rz,#rzok,#fsblocb,#sonb') || !!el.closest('#sonp') || /Recommencer|Changer de rôle|Rejouer|Nouvelle carrière/.test(t) && !el.closest('#ov');
+    return el.closest('#top') && /↺|Recommencer|Start again/.test(t) || el.matches('[data-role-choice],[data-reset],#rz,#rzok,#fsblocb,[data-lg],#sonb') || !!el.closest('#sonp') || /Recommencer|Changer de rôle|Rejouer|Nouvelle carrière|Start again|Change role|Play again|New career/.test(t) && !el.closest('#ov');
   };
   const ov = document.getElementById('ov'), main = document.getElementById('main'), foot = document.getElementById('foot');
   const racine = ov && ov.innerHTML.trim() ? ov : document;
@@ -55,7 +56,7 @@ function lirePage() {
   const texte = ((main && main.innerText) || '') + '\n' + ((ov && ov.innerText) || '') + '\n' + ((foot && foot.innerText) || '');
   // le directeur sportif enchaîne les saisons : le robot en joue deux (le passage d'une saison à l'autre est testé), puis s'arrête au deuxième bilan
   const ns = document.getElementById('ns');
-  const fin = !!(document.getElementById('re') && /Rejouer/.test(foot.innerText)) || /Nouvelle carrière/.test(foot ? foot.innerText : '') || /Saison ([3-9]|\d\d) : que sont-ils devenus/.test(foot ? foot.innerText : '') || !!(ns && +ns.dataset.saison >= 2);
+  const fin = !!(document.getElementById('re') && /Rejouer|Play again/.test(foot.innerText)) || /Nouvelle carrière|New career/.test(foot ? foot.innerText : '') || /Saison ([3-9]|\d\d) : que sont-ils devenus|Season ([3-9]|\d\d): where are they now/.test(foot ? foot.innerText : '') || !!(ns && +ns.dataset.saison >= 2);
   return {
     cibles: els.map((e, i) => ({ i, tag: e.tagName.toLowerCase(), type: e.type || '', bas: !!(foot && foot.contains(e)), ov: racine === ov,
       txt: (e.textContent || e.value || e.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 70), prix: prix(e.textContent || ''), et: etoiles(e) })),
@@ -142,6 +143,7 @@ async function jouer(ctx, role, strat, graine) {
   page.on('pageerror', e => erreurs.push(String(e.message || e).slice(0, 300)));
   page.on('console', m => { if (m.type() === 'error' && !/fonts|ERR_|Failed to load/.test(m.text())) erreurs.push('console : ' + m.text().slice(0, 300)); });
   await page.addInitScript(initScript, graine);
+  if (LANGUE) await page.addInitScript(l => localStorage.setItem('cm-langue', l), LANGUE);
   const t0 = new Date(2026, 6, 1).getTime() + graine * 1000;
   await page.clock.install({ time: t0 });
   await page.clock.pauseAt(t0 + 60000); // l'horloge n'avance plus que quand le robot le décide

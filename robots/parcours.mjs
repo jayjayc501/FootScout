@@ -28,6 +28,7 @@ async function nouvellePage(graine = 7) {
   await ctx.route(/^https?:/, rt => rt.abort());
   const page = await ctx.newPage(), erreurs = [];
   page.on('pageerror', e => erreurs.push(String(e.message || e).slice(0, 300)));
+  await page.addInitScript(() => localStorage.setItem('cm-langue', 'fr')); // français : le navigateur du robot est en anglais
   await page.addInitScript(g => { window.FS_SANS_FORMATION = true; if (sessionStorage.getItem('graine')) g = +sessionStorage.getItem('graine') + 1; sessionStorage.setItem('graine', g); let s = g; Math.random = () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x6D2B79F5 | 0) >>> 0) / 4294967296; }, graine);
   await page.goto(PAGE); await page.waitForTimeout(300);
   return { ctx, page, erreurs };
@@ -425,7 +426,7 @@ async function visagesSexe() {
   await ctx.close();
 }
 
-/* 21/12 : le stage de recruteur (js/formation.js), obligatoire à la première partie : on le joue en entier, deux fois
+/* 21/12 : le stage de recruteur (js/formation.js), au début de la Carrière : on le joue en entier, deux fois
    (bonne réponse puis le jeune), chaque écran tient sur le téléphone, une seule action proposée, le diplôme, puis 3 offres dans 3 pays */
 async function formationStage() {
   const P = 'stage de recruteur';
@@ -433,7 +434,10 @@ async function formationStage() {
     const { ctx, page, erreurs } = await nouvellePage(pick === 'faria' ? 81 : 82);
     await page.waitForTimeout(600);
     await page.evaluate(() => { window.FS_SANS_FORMATION = false; localStorage.clear(); window.FS_CHOIX_ROLE(); }); await page.waitForTimeout(200);
-    if (!(await page.$('#fnom'))) { pb(P, 'la première partie ne commence pas par le stage'); await ctx.close(); continue; }
+    // 21/12 soir : Recruteur et DS restent directs ; Carrière commence par le stage tant qu'il n'est pas fait
+    if (!(await page.$('[data-role="scout"]')) || !(await page.$('[data-role="ds"]'))) pb(P, 'le choix du métier ne propose plus Recruteur et DS');
+    await page.click('[data-carr]'); await page.waitForTimeout(200);
+    if (!(await page.$('#fnom'))) { pb(P, 'Carrière ne commence pas par le stage'); await ctx.close(); continue; }
     const vus = new Set(), longs = [];
     let fini = false;
     for (let i = 0; i < 60 && !fini; i++) {
