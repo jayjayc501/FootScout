@@ -237,7 +237,9 @@
   const groupes = L => L.bas ? [].concat(L.bas) : [];
   const ORDRE = ['L1', 'L2', 'N', 'PL', 'E2', 'E3', 'LL', 'LL2', 'PF1', 'PF2', 'BL', 'BL2', 'BL3', 'SA', 'SB', 'SC1', 'SC2', 'SC3', 'LP', 'LP2', 'LP3A', 'LP3B', 'NL', 'NL2', 'NL3', 'BE', 'BE2', 'BE3V', 'BE3F', 'BR', 'BR2', 'BR3', 'AR', 'AR2A', 'AR2B', 'AR3', 'J1', 'J2', 'J3'];
   // les pays, dans l'ordre du choix du club, et leurs divisions de haut en bas
-  const PAYS = [['fr', 'France'], ['en', 'Angleterre'], ['es', 'Espagne'], ['de', 'Allemagne'], ['it', 'Italie'], ['pt', 'Portugal'], ['nl', 'Pays-Bas'], ['be', 'Belgique'], ['br', 'Brésil'], ['ar', 'Argentine'], ['jp', 'Japon']];
+  // le nom affiché suit la langue du jeu (textes « monde.pays.xx ») ; dans Node (robots), le nom français
+  const PAYS = [['fr', 'France'], ['en', 'Angleterre'], ['es', 'Espagne'], ['de', 'Allemagne'], ['it', 'Italie'], ['pt', 'Portugal'], ['nl', 'Pays-Bas'], ['be', 'Belgique'], ['br', 'Brésil'], ['ar', 'Argentine'], ['jp', 'Japon']]
+    .map(([k, n]) => [k, racine.tt ? racine.tt('monde.pays.' + k) : n]);
   const POSTES = ['G', 'G', 'DD', 'DD', 'DC', 'DC', 'DC', 'DG', 'DG', 'MC', 'MC', 'MC', 'MOC', 'MOC', 'AD', 'AD', 'AG', 'AG', 'BU', 'BU', 'MC', 'DC'];
   // un club qui gagne e fois plus que le club médian de sa division vaut 7 points de plus en première division (08/12 nuit : 3,8 écrasait les géants,
   // le PSG partait à ~1 étoile d'or). Pas de plafond par division : seul un plancher, et le maximum absolu de l'échelle (95 = 5 étoiles d'or).

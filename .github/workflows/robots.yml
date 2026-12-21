@@ -44,6 +44,8 @@ jobs:
         run: node robots/dialogues.mjs
       - name: Textes anglais (clés en trop, variables)
         run: node outils/langue.mjs en
+      - name: Textes japonais (clés en trop, variables)
+        run: node outils/langue.mjs ja
 
       - name: Entretiens, chaque interlocuteur parle avec ses propres répliques
         working-directory: robots
