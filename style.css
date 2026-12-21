@@ -1311,3 +1311,5 @@ details.acc>.in{padding:0 10px 10px}.acch{font:700 15px var(--cm-ttl);margin:12p
 .form .fctx{display:grid;gap:2px;margin:0 0 10px;padding:6px 12px;border-radius:14px;background:rgba(8,22,24,.72);border:1px solid rgba(132,237,175,.25)}.form .fctx .e{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:28px;font-size:14px}.form .fctx .x{color:#cfe3db}.form .fctx b{text-align:right;display:flex;align-items:center;gap:6px}
 /* japonais : les petites étiquettes des tuiles (« アシスト ») tiennent dans la case */
 html[lang=ja] .cjt,html[lang=ja] .cjt.long{flex:1 1 0;padding-left:0;padding-right:0}html[lang=ja] .cjt>span{font-size:9px;letter-spacing:-.05em}
+/* choix du métier : Carrière, Stage, Recruteur, DS en grille 2 × 2 (tout sur un écran) */
+.roles4{display:grid;grid-template-columns:1fr 1fr;gap:10px}.roles4 .tile.role{margin:0}.roles4 .role .rimg{height:clamp(110px,24vh,190px)}.roles4 .role .rbody{flex-direction:column;gap:4px;padding:2px 10px 12px;align-items:flex-start}.roles4 .role .lab{font-size:17px!important;line-height:1.15}.roles4 .role .chev{display:none}.roles4 .role .ib{width:34px;height:34px}
