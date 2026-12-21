@@ -5982,6 +5982,7 @@ window.FS_TEXTES.fr = {
  "ds.log.coach_trahi": "Pas de renfort en janvier : l'entraîneur se sent trahi.",
  "scout.match_amical": "match amical",
  "poste.c.G": "G",
+ "poste.c.GB": "G",
  "poste.c.DD": "DD",
  "poste.c.DC": "DC",
  "poste.c.DG": "DG",

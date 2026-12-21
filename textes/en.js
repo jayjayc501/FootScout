@@ -4347,6 +4347,7 @@ window.FS_TEXTES.en = {
  "scout.y_ta.plan": "Your plan B",
  "scout.match_amical": "friendly",
  "poste.c.G": "GK",
+ "poste.c.GB": "GK",
  "poste.c.DD": "RB",
  "poste.c.DC": "CB",
  "poste.c.DG": "LB",
