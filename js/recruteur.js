@@ -250,7 +250,7 @@ function matchDe(J, d) {
   if (s > 3 && officiel(s - 1) && officiel(s + 1)) return null;
   const autres = L.clubs.filter(c => c !== J.club); if (!autres.length) return null;
   const h = hs(J.club + s), adv = autres[h % autres.length], dom = h % 3 ? J.club : adv;
-  return mk(dom, dom === J.club ? adv : J.club, adv, (h >>> 4) % 2 ? 5 : 6, 'match amical', false);
+  return mk(dom, dom === J.club ? adv : J.club, adv, (h >>> 4) % 2 ? 5 : 6, tt('scout.match_amical'), false);
 }
 
 /* ---------- les demandes du club : beaucoup au mercato, peu mais longues en saison ---------- */
@@ -875,7 +875,7 @@ function questionsDossier(pid) {
     else Q.push(['I', pid === 'joueur' ? tt('scout.questionsDossier.ai_note_ca_arrive', { quand, txt: n.txt }) : tt('scout.questionsDossier.ai_note_habituel_chez', { replace: quand.replace(tt('scout.questionsDossier.agent'), tt('scout.questionsDossier.agent_2')), txt: n.txt }), 'note', n.k, n.ti]);
   }
   const tp = Object.keys(S.tr).filter(t => TRAITQ[t] && statutTrait(t) === 'possible');
-  if (tp.length) { const t = pick(tp); Q.push(['D', pid === 'joueur' ? tt('scout.questionsDossier.ai_cru_voir_quelque', { x: TRAITQ[t][0] }) : `${TRAITQ[t][1]}. C'est fréquent ?`, 'trait', t]); }
+  if (tp.length) { const t = pick(tp); Q.push(['D', pid === 'joueur' ? tt('scout.questionsDossier.ai_cru_voir_quelque', { x: TRAITQ[t][0] }) : tt('scout.questionsDossier.frequent', { x: TRAITQ[t][1] }), 'trait', t]); }
   return Q;
 }
 
@@ -2449,7 +2449,7 @@ const VUES = {
     if (vid) D.vuVid[p.uid] = 1;
     barre();
     $('main').innerHTML = `${FS_COM.decor('scene-supervision')}<p class="kick" id="kk">${vid ? tt('scout.VUES_innerHTML.sequences_piste') : tt('scout.VUES_innerHTML.voir_jouer_piste')}</p><h1 class="hd">${esc(p.nom)}</h1>
-    <div class="row between"><span class="mini">${p.age} ans · ${p.poste} · ${esc(p.club)}</span><span class="tag" id="mn">${vid ? tt('scout.VUES_innerHTML.sequence_1') : "0'"}</span></div>
+    <div class="row between"><span class="mini">${tt('commun.ans', { age: p.age })} · ${FS_COM.pc(p.poste)} · ${esc(p.club)}</span><span class="tag" id="mn">${vid ? tt('scout.VUES_innerHTML.sequence_1') : "0'"}</span></div>
     <div class="pitch"><svg id="pitch" viewBox="0 0 ${PW} ${PH}" role="img" aria-label="${tt('commun.VUES_innerHTML.terrain_seul_joueur_observe')}"></svg></div>
     <div id="res"></div>${SH(tt('scout.VUES_innerHTML.notes'))}<div class="lines feed" id="nt"><div class="e"><span class="x muted">${vid ? tt('scout.VUES_innerHTML.video_se_charge') : tt('scout.VUES_innerHTML.coup_envoi')}</span></div></div><svg id="goal" viewBox="0 0 400 118"></svg>`;
     const P = $('pitch'), Gs = $('goal');
@@ -3697,7 +3697,7 @@ function reponse(pid, q) {
   if (topic === 'pitch') {
     const ks = Object.keys(POIDS[K.poste]).sort((a, b) => K.v[b] - K.v[a]), k = ks[0];
     S.obs[k].push(K.v[k] + 8 + gauss() * 4);
-    let a = `${AN[k]}. Le meilleur de son championnat, demandez à n'importe qui.`, info = tt('scout.reponse_info.vante_sans_doute_vrai', { x: AN[k] });
+    let a = tt('scout.reponse_a.meilleur_championnat', { x: AN[k] }), info = tt('scout.reponse_info.vante_sans_doute_vrai', { x: AN[k] });
     if (!AG.franc && rnd() < 0.6) { const k2 = ks[ks.length - 1]; S.obs[k2].push(K.v[k2] + 16 + gauss() * 4); a += ` ${tt('scout.reponse.enormement_progresse_cette_annee', { toLowerCase: AN[k2].toLowerCase() })}`; info += ` ${tt('scout.reponse.ajoute_verifier_match', { toLowerCase: AN[k2].toLowerCase() })}`; }
     return { a, info };
   }
