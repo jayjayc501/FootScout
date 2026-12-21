@@ -28,7 +28,7 @@ async function nouvellePage(graine = 7) {
   await ctx.route(/^https?:/, rt => rt.abort());
   const page = await ctx.newPage(), erreurs = [];
   page.on('pageerror', e => erreurs.push(String(e.message || e).slice(0, 300)));
-  await page.addInitScript(g => { if (sessionStorage.getItem('graine')) g = +sessionStorage.getItem('graine') + 1; sessionStorage.setItem('graine', g); let s = g; Math.random = () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x6D2B79F5 | 0) >>> 0) / 4294967296; }, graine);
+  await page.addInitScript(g => { window.FS_SANS_FORMATION = true; if (sessionStorage.getItem('graine')) g = +sessionStorage.getItem('graine') + 1; sessionStorage.setItem('graine', g); let s = g; Math.random = () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x6D2B79F5 | 0) >>> 0) / 4294967296; }, graine);
   await page.goto(PAGE); await page.waitForTimeout(300);
   return { ctx, page, erreurs };
 }
@@ -425,6 +425,49 @@ async function visagesSexe() {
   await ctx.close();
 }
 
+/* 21/12 : le stage de recruteur (js/formation.js), obligatoire à la première partie : on le joue en entier, deux fois
+   (bonne réponse puis le jeune), chaque écran tient sur le téléphone, une seule action proposée, le diplôme, puis 3 offres dans 3 pays */
+async function formationStage() {
+  const P = 'stage de recruteur';
+  for (const pick of ['faria', 'brandt']) {
+    const { ctx, page, erreurs } = await nouvellePage(pick === 'faria' ? 81 : 82);
+    await page.waitForTimeout(600);
+    await page.evaluate(() => { window.FS_SANS_FORMATION = false; localStorage.clear(); window.FS_CHOIX_ROLE(); }); await page.waitForTimeout(200);
+    if (!(await page.$('#fnom'))) { pb(P, 'la première partie ne commence pas par le stage'); await ctx.close(); continue; }
+    const vus = new Set(), longs = [];
+    let fini = false;
+    for (let i = 0; i < 60 && !fini; i++) {
+      const st = await page.evaluate(() => { const S = JSON.parse(localStorage.getItem('cm-formation') || '{}'), m = document.getElementById('main'); return { S, trop: Math.max(m.scrollHeight - m.clientHeight, document.scrollingElement.scrollHeight - innerHeight) }; });
+      const e = st.S.e || 'intro'; vus.add(e); if (st.trop > 40) longs.push(`${e} (+${st.trop} px)`);
+      const S = st.S;
+      if (e === 'coach' && S.coach == null) { await page.click('[data-c="0"]'); continue; }
+      if (e === 'rapport' && !S.rec) { await page.click(`[data-j="${pick}"]`); continue; }
+      if (e === 'nego' && !S.offre) { await page.click('[data-o="40"]'); continue; }
+      if (e === 'vente' && !S.vente) { await page.click('[data-v="v"]'); continue; }
+      if (e === 'pres' && !S.pres) { await page.click('[data-p="n"]'); continue; }
+      const go = await page.$('#fgo:not([disabled])'); if (!go) { pb(P, `${pick} : bloqué à l'étape ${e}`); break; }
+      await go.click(); await page.waitForTimeout(80);
+      fini = await page.evaluate(() => !!document.querySelector('[data-of]'));
+    }
+    if (fini) {
+      const r = await page.evaluate(() => ({ d: JSON.parse(localStorage.getItem('cm-diplome') || 'null'), n: document.querySelectorAll('[data-of]').length, pays: new Set([...document.querySelectorAll('[data-of] .ofbody .mini')].map(x => x.textContent.trim().split(' ').pop())).size }));
+      if (!r.d) pb(P, `${pick} : pas de diplôme enregistré`);
+      else if (r.n !== 3 || r.pays !== 3) pb(P, `${pick} : ${r.n} offres dans ${r.pays} pays (attendu 3 et 3)`);
+      else {
+        await page.click('[data-of="0"]'); await page.waitForTimeout(400);
+        const ok2 = await page.evaluate(() => !document.querySelector('[data-of]') && !document.querySelector('.form') && !!document.querySelector('#main').textContent.trim());
+        if (!ok2) pb(P, `${pick} : l'offre acceptée ne lance pas la partie`);
+        else ok(P, `${pick === 'faria' ? 'bonne réponse' : 'le jeune'} : ${vus.size} étapes, mention ${r.d.mention}, 3 offres dans 3 pays, la partie démarre`);
+      }
+      await page.evaluate(() => window.FS_CHOIX_ROLE());
+      if (await page.$('#fnom') || !(await page.$('#fstage'))) pb(P, `${pick} : après le diplôme, le stage revient au lieu du choix du métier`);
+    }
+    if (longs.length) pb(P, `${pick} : écran plus haut que le téléphone : ${longs.join(', ')}`);
+    for (const e of erreurs) pb(P, 'erreur : ' + e);
+    await ctx.close();
+  }
+}
+
 /* ---------- 6. directeur sportif : toujours quelque chose à faire ---------- */
 async function bureauDS() {
   const P = 'directeur sportif · début de saison';
@@ -520,7 +563,7 @@ async function graineNegative() {
   await ctx.close();
 }
 
-for (const f of [rapportDecision, monClub, graineNegative, saisonScout, barrageScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, suivisRumeurs, bureauDS, financesDS, visagesSexe]) {
+for (const f of [rapportDecision, monClub, graineNegative, saisonScout, barrageScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, suivisRumeurs, bureauDS, financesDS, visagesSexe, formationStage]) {
   try { await f(); } catch (e) { pb(f.name, 'le parcours a planté : ' + String(e.message || e).split('\n')[0]); }
 }
 await browser.close();

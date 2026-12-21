@@ -132,7 +132,7 @@ const roleVoulu = poste => { const sl = G.coach && G.coach.plan.find(x => x.p ==
 const fitJ = J => { const r = roleVoulu(J.poste); return r ? fitRole(J, J.poste, r) : -99; };
 const fitCls = f => f >= 1 ? 'p' : f >= -5 ? 'z' : 'm';
 const fitTxt = f => f <= -90 ? tt('ds.fitTxt.place_dans_systeme') : f >= 1 ? tt('ds.fitTxt.profil_voulu') : f >= -5 ? tt('ds.fitTxt.peut_faire_affaire') : tt('ds.fitTxt.profil_voulu_2');
-const QUAL = { vit: 'Vitesse', end: 'Endurance', pui: 'Puissance', dri: 'Dribble', pas: 'Passe', vis: 'Vision', fin: 'Finition', tet: 'Jeu de tête', app: 'Appels', mar: 'Marquage', tac: 'Tacle', sf: 'Sang-froid' };
+const QUAL = new Proxy({}, { get: (o, k) => tt('ds.qual.' + String(k)) }); // 21/12 : les qualités, dans textes/fr.js
 function qualites(J, bruit = 0) {
   const ks = ATT.map(a => a[0]).map(k => ({ k, v: J.v[k] + gauss() * bruit }));
   const forts = [...ks].sort((a, b) => b.v - a.v).slice(0, 2);
@@ -810,7 +810,7 @@ function tickMois(mois) {
   for (const J of G.squad) if (J.promis && !G.onze.some(o => o.J === J) && !J.inj) { J.moral -= 15; G.vest = clamp(G.vest - 3, 0, 100); J.rompue = (J.rompue || 0) + 1; }
   // verdicts : le staff voit les recrues tous les jours
   for (const J of G.signes.concat(G.aJuger || [])) { if (!J.verdict && semDepuis(J) >= 4) verdictRecrue(J); }
-  if (G.chantier && !G.chantierFait && mois >= 5) { G.chantierFait = true; log('Le nouveau centre d\'entraînement est livré.', 'pos'); G.supp = clamp(G.supp + 4, 0, 100); }
+  if (G.chantier && !G.chantierFait && mois >= 5) { G.chantierFait = true; log(tt('ds.log.centre_livre'), 'pos'); G.supp = clamp(G.supp + 4, 0, 100); }
   G.fatigue = 0;
 }
 // le staff voit une recrue tous les jours : au bout d'un mois, son vrai niveau juge les scouts qui l'ont recommandée
@@ -2705,7 +2705,7 @@ function evenements(st) {
     log(`L'entraîneur réclame un ${pire.role.toLowerCase()}.`);
     evMiSaison();
   }
-  if (G.promesseCoach && st.hiver && st.fin) { G.promesseCoach = false; if (!G.signes.some(J => STEPS[J.arrive].hiver)) { P('rel', -15); log('Pas de renfort en janvier : l\'entraîneur se sent trahi.', 'neg'); } }
+  if (G.promesseCoach && st.hiver && st.fin) { G.promesseCoach = false; if (!G.signes.some(J => STEPS[J.arrive].hiver)) { P('rel', -15); log(tt('ds.log.coach_trahi'), 'neg'); } }
   // l'entraîneur veut se séparer d'un joueur : en fin d'été et au début de l'hiver
   if ((i === 3 || (nst && nst.hiver && STEPS[i - 1].t !== 'sem')) && G.evVente !== i) evVenteCoach(i);
   if (st.t !== 'mois' && !(st.t === 'sem' && st.fin && st.mois === 1)) return;

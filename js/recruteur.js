@@ -240,7 +240,7 @@ function matchDe(J, d) {
     joue = true;
     const dom = x.dom ? J.club : x.adv, ext = x.dom ? x.adv : J.club, h = hs(dom + ext + s);
     const jour = t.jour != null ? t.jour : h % 2 ? 5 : 6; // samedi ou dimanche, le même pour les deux clubs
-    const m = mk(dom, ext, x.adv, jour, s <= 3 ? 'match amical' : tt('scout.matchDe_comp.journee', { nom: L.nom, j: t.j, x: t.sem ? ` ${tt('scout.matchDe_comp.semaine')}` : '' }), s > 3 && (h >>> 9) % 7 === 0);
+    const m = mk(dom, ext, x.adv, jour, s <= 3 ? tt('scout.match_amical') : tt('scout.matchDe_comp.journee', { nom: L.nom, j: t.j, x: t.sem ? ` ${tt('scout.matchDe_comp.semaine')}` : '' }), s > 3 && (h >>> 9) % 7 === 0);
     if (m) return m;
   }
   if (joue) return null;

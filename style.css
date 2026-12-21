@@ -1288,3 +1288,23 @@ details.acc>.in{padding:0 10px 10px}.acch{font:700 15px var(--cm-ttl);margin:12p
 .edlx{margin:0;border-radius:14px;border:1px solid rgba(246,195,94,.4);background:rgba(246,195,94,.08)}.edlx summary{list-style:none;cursor:pointer;padding:10px 14px;color:#FFE2A8;font-weight:700;display:flex;justify-content:space-between}.edlx summary::-webkit-details-marker{display:none}.edlx summary:after{content:"›";transition:transform .15s}.edlx[open] summary:after{transform:rotate(90deg)}.edlx .lines{padding:0 12px 8px}
 .obp{margin:8px 2px 0;align-items:center}.obl{padding:2px 14px}.obi{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14.5px;line-height:1.25;border-top:1px solid rgba(132,237,175,.12)}.obi:first-child{border-top:0}
 .obw{flex:none;min-width:30px;text-align:center;padding:3px 6px;border-radius:8px;background:rgba(255,255,255,.08);font-weight:800;font-size:13px}.obw.on{background:linear-gradient(180deg,#FFE29A,#F6C35E);color:#3a2a05}
+/* 21/12 : le stage de recruteur (js/formation.js) */
+.form .fbul{display:grid;gap:8px;margin:0 0 12px}
+.form .fsub{margin:0 0 12px;color:#cfe3db;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.form .fnom{display:flex;flex-direction:column;gap:4px;padding:12px 14px}
+.form .fdef{margin:0 0 12px}.form .fdef .e{display:flex;align-items:center;justify-content:space-between;padding:7px 12px}.form .fdef .x{display:flex;align-items:center;gap:8px}
+.form .fdef .fpb{background:rgba(245,197,74,.12);border-radius:10px;box-shadow:inset 0 0 0 1px rgba(245,197,74,.6)}
+.form .fdem{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:10px 12px;border-radius:14px;background:rgba(8,22,24,.7);border:1px solid rgba(132,237,175,.3)}.form .fdem span{color:#cfe3db;font-size:14px}
+.form .fch{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.form .fch .chip{flex:1;justify-content:center;min-height:44px;font-size:16px}
+.form .fok{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:10px 12px;border-radius:14px;background:rgba(30,110,80,.35);border:1px solid rgba(132,237,175,.5);font-weight:700}
+.form .fmh{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px}.form .fmh b{font-size:26px;color:var(--cm-amb);min-width:64px;text-align:center}.form .fmn{font-size:13px;color:#cfe3db;max-width:80px;text-align:center;line-height:1.15}
+.form .fml{display:grid;gap:6px;margin:0 0 12px}.form .fmo{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:rgba(8,22,24,.7);font-size:15px;line-height:1.3}.form .fmm{color:var(--cm-amb);font-weight:700;min-width:30px}.form .fma{width:32px;height:32px;flex:none}
+.form .fpot{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#cfe3db}
+.form .fnote{font-size:20px;color:var(--cm-amb)}
+.form .fdip{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 0 14px;padding:18px 16px;border-radius:18px;text-align:center;background:linear-gradient(180deg,rgba(60,48,22,.55),rgba(12,24,22,.9));border:1.5px solid #f5c54a;box-shadow:0 0 18px rgba(245,197,74,.3)}.form .fdip h1{margin:0;font-size:22px;color:#FFE7A3}.form .fdn{font-size:24px}.form .fdm{color:#cfe3db}.form .fdm b{color:var(--cm-amb)}.form .fds{font-style:italic;color:#9fb9b0;font-size:14px;margin-top:4px}
+.form .fwho{display:block;font-size:12px;font-weight:700;color:var(--cm-amb);margin:0 0 2px}
+.form .fet{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
+.form .fdem b{flex:1 1 auto}
+.form .fch.att .chip,.form .coachw.att{box-shadow:0 0 0 1.5px rgba(245,197,74,.75),0 0 12px rgba(245,197,74,.35)}
+.btqc .btn.sm[aria-pressed]{width:auto;min-width:104px;padding:4px 18px;align-self:center}
+.modal .fhead .cj .cjn{padding-right:40px}

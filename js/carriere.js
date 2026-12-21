@@ -8,6 +8,8 @@ const LOGO = (slogan = tt('accueil.LOGO.jeu_recrutement')) => `<div class="cmlog
 const GOOGLE = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6C6.6 42.6 14.6 48 24 48z"/></svg>';
 // une nouvelle partie : le choix du métier
 function choixRole(retour) {
+  // 21/12 : la toute première partie commence par le stage de recruteur (js/formation.js) ; ensuite, il se repasse depuis ici
+  if (window.FS_FORM && !FS_FORM.fait()) { FS_FORM.lancer(); return; }
   if (window.FS_SON) FS_SON.ambiance('');
   document.body.classList.remove('ds'); $('phone').classList.remove('login');
   $('ov').innerHTML = '';
@@ -28,6 +30,7 @@ function choixRole(retour) {
   $('main').insertAdjacentHTML('beforeend', `<button class="ghostlink" id="btq">${FS_COM.picto('budget', 18)} ${tt('btq.titre')}</button>`);
   $('main').querySelector('[data-carr]').onclick = () => carrPerso(() => choixRole(retour));
   $('btq').onclick = () => boutique(() => choixRole(retour));
+  if (window.FS_FORM) { $('main').insertAdjacentHTML('beforeend', `<button class="ghostlink" id="fstage">${FS_COM.picto('jumelles', 18)} ${tt('form.refaire')}</button>`); $('fstage').onclick = () => FS_FORM.refaire(); }
 }
 
 /* ================= MODE CARRIÈRE (08/12 nuit) =================
@@ -83,6 +86,8 @@ function genOffres(C, garde, ici, alea) {
   if (garde) O.push({ ...garde, reste: true });
   const pris = new Set(O.map(o => o.nom));
   const ajoute = (paysL, cb, role) => { const L = clubsVers(paysL, cb, pris); if (!L.length) return; const c = L[Math.floor(rnd() * L.length)]; pris.add(c.nom); O.push({ role, nom: c.nom, lg: c.lg }); };
+  // 21/12 : au sortir du stage de recruteur, trois clubs de trois pays différents (postes de recruteur)
+  if (C.stage) { const L = MO().PAYS.map(p => p[0]).filter(x => MO().ORDRE.some(k => MO().LIGUES[k].pays === x)); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } for (const x of L) { if (O.length >= 3) break; ajoute([x], cible, 'scout'); } return O; }
   ajoute([pays], cible, C.rep >= 25 && rnd() < 0.5 ? 'ds' : 'scout');
   ajoute([pays], cible + (C.rep % 25 >= 15 ? 5 : 0), C.rep >= 40 ? 'ds' : 'scout');
   // avec une bonne réputation, un club d'un autre pays peut appeler, au MÊME niveau réel (équivalence entre championnats)
@@ -168,7 +173,7 @@ function offres(C, garde, retour) {
     // une carrière = UNE partie = UN identifiant (C.pid) : nouveau club → même emplacement ; nouveau métier → l'emplacement de l'autre métier est effacé
     const S = window.FS_SAVE, ancien = C.slot;
     if (!C.pid) C.pid = (ancien && S.pidDe(ancien)) || S.idPartie();
-    C.poste = { role: o.role, nom: o.nom };
+    C.poste = { role: o.role, nom: o.nom }; delete C.stage;
     C.slot = S.nouveau(o.role, C.pid);
     ecrireC(C);
     // 20/12 : l'ancien emplacement (autre métier) n'est effacé qu'à la PREMIÈRE sauvegarde du nouveau (FS_SAVE.sauver) : sinon, quitter
@@ -423,6 +428,7 @@ function choix() {
   }
 }
 window.FS_CHOIX = choix;
+window.FS_CHOIX_ROLE = () => choixRole(false);
 window.FS_LOGO = LOGO;
 window.FS_CONNEXION = () => connexionObligatoire(); // pour les captures et les tests
 document.addEventListener('click', e => { if (e.target.closest('[data-role-choice]')) { e.preventDefault(); choix(); } });
