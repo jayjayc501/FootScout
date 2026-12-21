@@ -108,7 +108,7 @@
     },
     nego() {
       const O = [35, 40, 45];
-      ecran({ date: tt('form.d.23'), decor: 'scene-negociation', titre: tt('form.sem2'), html: fil([bulle('ds', tt('form.nego.b1')), bulle('ds', tt('form.nego.q'))]) + `<div class="fch ${S.offre ? '' : 'att'}">${O.map(x => `<button class="chip ${S.offre === x ? 'on' : ''}" data-o="${x}">${x} M€</button>`).join('')}</div>` + (S.offre ? fil([bulle('ds', tt('form.nego.r' + S.offre))]) + `<div class="fok">${FS_COM.picto('contrat', 20)} ${tt('form.nego.signe')}</div>` : ''),
+      ecran({ date: tt('form.d.23'), decor: 'scene-negociation', titre: tt('form.sem2'), html: fil([bulle('ds', tt('form.nego.b1')), bulle('ds', tt('form.nego.q'))]) + `<div class="fch ${S.offre ? '' : 'att'}">${O.map(x => `<button class="chip ${S.offre === x ? 'on' : ''}" data-o="${x}">${tt.argent(x, 'M')}</button>`).join('')}</div>` + (S.offre ? fil([bulle('ds', tt('form.nego.r' + S.offre))]) + `<div class="fok">${FS_COM.picto('contrat', 20)} ${tt('form.nego.signe')}</div>` : ''),
         boutons: S.offre ? [suite('vente')] : [] });
       document.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { if (S.offre) return; S.offre = +b.dataset.o; sauver(); ETAPES.nego(); });
     },

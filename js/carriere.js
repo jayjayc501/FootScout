@@ -97,7 +97,7 @@ function genOffres(C, garde, ici, alea) {
   return O.slice(0, 3);
 }
 // 09/12 : chaque offre dit tout pour choisir : classement prévu, budget, salaire, objectif
-const mvA = x => x >= 1 ? `${Math.round(x * 10) / 10} M€` : `${Math.round(x * 1000)} k€`;
+const mvA = x => x >= 1 ? tt.argent(tt.virg(Math.round(x * 10) / 10), 'M') : tt.argent(Math.round(x * 1000), 'k');
 function infoOffre(o, p) {
   const rev = p.rev || 5, n = p.n || 18, obj = p.obj || 10;
   const sal = o.role === 'ds' ? 0.06 + rev * 0.0012 : 0.025 + rev * 0.00035;

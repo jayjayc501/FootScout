@@ -91,10 +91,10 @@ const CLUBS = [
    Une saison complète : prise de fonction, projet, mercato d'été semaine par semaine,
    saison mois par mois, mercato d'hiver, bilan. Le DS ne voit jamais les vrais niveaux. */
 const eur = x => x.toLocaleString('fr-FR');
-const virg = x => String(x).replace('.', ',');
+const virg = x => tt.virg(x);
 const zoneTxt = c => c.feed.map(f => LIGUES[f[0]].nom).filter((x, i, a) => a.indexOf(x) === i).join(', ');
 const BLASON = { rouen: ['FCR', '#c8102e', '#5a0a16'], grenoble: ['GF38', '#1d75ae', '#0d304b'], famalicao: ['FCF', '#2a5bb8', '#0b1f45'], lille: ['LOSC', '#d0102a', '#1a2350'], liverpool: ['LFC', '#c8102e', '#4a0610'] };
-const mv = x => x < 1 ? `${Math.max(10, R(x * 100) * 10)} k€` : x < 10 ? `${virg(x.toFixed(1))} M€` : `${R(x)} M€`;
+const mv = x => x < 1 ? tt.argent(Math.max(10, R(x * 100) * 10), 'k') : x < 10 ? tt.argent(virg(x.toFixed(1)), 'M') : tt.argent(R(x), 'M');
 const pct = x => `${x >= 0 ? '+' : '−'}${Math.abs(R(x * 100))} %`;
 const avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0;
 const ini = J => esc(J.prenom[0] + J.nom.split(' ').pop()[0]);
@@ -139,7 +139,7 @@ function qualites(J, bruit = 0) {
   const faibles = ks.filter(x => w(J.poste, x.k) >= 2).sort((a, b) => a.v - b.v).slice(0, 1).filter(x => x.v < J.niv - 2);
   return { forts: forts.map(x => QUAL[x.k]), faibles: faibles.map(x => QUAL[x.k]) };
 }
-const CARACTERES = ['Leader', 'Professionnel', 'Travailleur', 'Ambitieux', 'Discret', 'Caractériel', 'Irrégulier', 'Joyeux'];
+const CARACTERES = ['Leader', 'Professionnel', 'Travailleur', 'Ambitieux', 'Discret', 'Caractériel', tt('scout.TRAITS_Irrgulier.irregulier'), 'Joyeux'];
 
 /* ---------- les clubs vus du bureau du DS ---------- */
 const CDS = {
@@ -955,7 +955,7 @@ FS_COM.carteJoueur.ds = {
 };
 // 15/12 : la forme du moment (commune avec le recruteur) : une série qui monte et descend ; l'irrégulier reste irrégulier
 const tForme = () => (G.saison || 1) * 60 + (G.journee || 0);
-const irrJ = J => J.trait === 'Irrégulier' || (J.traits || []).includes('Irrégulier');
+const irrJ = J => J.trait === tt('scout.TRAITS_Irrgulier.irregulier') || (J.traits || []).includes(tt('scout.TRAITS_Irrgulier.irregulier'));
 FS_COM.carteJoueur.ds.postes2 = J => FS_COM.p2J(J);
 FS_COM.carteJoueur.ds.forme = J => G && G.squad && G.squad.includes(J) ? FS_COM.forme('d' + J.id, tForme()) : null;
 const ecartTxt = e => Math.abs(e) <= 3 ? 'juste' : e > 0 ? (e > 6 ? tt('ds.ecartTxt.nettement_surestime') : tt('ds.ecartTxt.peu_surestime')) : (e < -6 ? tt('ds.ecartTxt.nettement_sous_estime') : tt('ds.ecartTxt.peu_sous_estime'));
@@ -1113,8 +1113,8 @@ function posteFaible() {
   const ps = ['DD', 'DC', 'DG', 'MC', 'MOC', 'AD', 'AG', 'BU'];
   return ps.map(p => ({ p, n: Math.max(...G.squad.filter(J => J.poste === p && !J.acad).map(J => J.niv), 0) })).sort((a, b) => a.n - b.n)[0].p;
 }
-const ord = n => n === 1 ? '1er' : n + 'e';
-const ordF = n => n === 1 ? '1re' : n + 'e'; // devant « place »
+const ord = n => tt.ord(n);
+const ordF = n => tt.ord(n, 1); // devant « place »
 const objTxt = () => G.objH < G.obj ? tt('ds.objTxt.finir_entre', { ord: ord(G.objH), ord2: ord(G.obj) }) : tt('ds.objTxt.finir_ou_mieux', { ord: ord(G.obj) });
 /* le staff estime la force des équipes : la nôtre par ce qu'il voit, les autres par la réputation */
 function pronostic() {
@@ -1336,7 +1336,7 @@ function hub0() {
   const html = TAB === 'boutique' ? '' : TAB === 'jour' ? ongletJour() : TAB === 'bureau' ? ongletClub() : TAB === 'club' ? ongletClubDS() : TAB === 'recrut' ? seg + ongletRecrut() : TAB === 'rapports' ? seg + ongletRapports() : ongletReseau();
   // 12/12 : même habillage que le recruteur, une image basse par onglet
   const DEC = { jour: 'scene-rapports', bureau: 'scene-president', club: '', recrut: 'scene-rapports', rapports: 'scene-rapports', reseau: 'scene-reseau' };
-  cadre({ titre: G.club.nom, sous: `${st.lab}${G.resultats && G.resultats.length ? ` · ${rang()}e` : ''}`, html: (TAB === 'club' ? FS_COM.decorStade(G.D.lg) : FS_COM.decor(DEC[TAB] || 'scene-supporters', TAB === 'reseau' ? { pos: 'center 65%' } : {})) + html, foot, nav: true });
+  cadre({ titre: G.club.nom, sous: `${st.lab}${G.resultats && G.resultats.length ? ` · ${tt.ord(rang())}` : ''}`, html: (TAB === 'club' ? FS_COM.decorStade(G.D.lg) : FS_COM.decor(DEC[TAB] || 'scene-supporters', TAB === 'reseau' ? { pos: 'center 65%' } : {})) + html, foot, nav: true });
   $('nx').onclick = avancer;
   brancher();
   // 21/12 : l'onglet Boutique, le même que le recruteur (FS_CARR.ongletBoutique) ; un bonus agit tout de suite

@@ -2,9 +2,9 @@
    (règle du projet : tout ce qui est commun aux deux rôles reste identique ; on l'améliore ici, une fois) */
 (() => {
   const R = Math.round, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), avg = a => a.reduce((s, x) => s + x, 0) / a.length;
-  const virg = x => String(x).replace('.', ',');
+  const virg = x => tt.virg(x);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const mv = x => x < 1 ? `${R(x * 100) * 10} k€` : x < 10 ? `${virg(x.toFixed(1))} M€` : `${R(x)} M€`;
+  const mv = x => x < 1 ? tt.argent(R(x * 100) * 10, 'k') : x < 10 ? tt.argent(virg(x.toFixed(1)), 'M') : tt.argent(R(x), 'M');
   // 20/12 : un prix demandé et une limite, arrondis de façon à ce que le prix se lise TOUJOURS au-dessus de la limite
   const mvEcart = (a, b) => { if (a > b && mv(a) !== mv(b)) return [mv(a), mv(b)]; const st = b < 1 ? 0.01 : b < 10 ? 0.1 : 1, hb = Math.floor(b / st + 1e-9) * st; let ha = Math.ceil(a / st - 1e-9) * st; if (ha <= hb + 1e-9) ha = hb + st; return [mv(ha), mv(hb)]; };
   // les profils de jeu par poste (ce que l'entraîneur demande, ce que la data annonce)
@@ -395,7 +395,7 @@
     const h = histoire(nom), ray = rayonDe(W, nom), d = ray != null && r0 != null ? ray - r0 : 0;
     const pal = h ? [[h.t, 'hist.ch'], [h.c, 'hist.cp'], [h.e, 'hist.eu']].filter(x => x[0] > 0).map(([n, k]) => `<span class="tag gray">🏆 ${tt(k, { n })}</span>`).join('') : '';
     return `<div class="panel hclub"><div class="row between" style="gap:8px"><b>${esc(h && h.sur ? h.sur : nom)}</b>${h && h.s ? `<span class="tag gold">${tt('hist.s.' + h.s)}</span>` : ''}</div>
-      ${pal ? `<div class="hpal">${pal}</div>` : ''}${h && h.r ? `<p class="mini" style="margin:6px 0 0">${esc(h.r)}</p>` : ''}
+      ${pal ? `<div class="hpal">${pal}</div>` : ''}${h && (h['r_' + tt.langue] || (tt.langue === 'fr' && h.r)) ? `<p class="mini" style="margin:6px 0 0">${esc(h['r_' + tt.langue] || h.r)}</p>` : ''}
       ${h && h.riv ? `<p class="mini" style="margin:4px 0 0">${tt('hist.rival', { r: esc(h.rivN || h.riv) })}</p>` : ''}
       ${ray != null ? `<div class="hray"><span>${tt('hist.rayonnement')}</span><span class="hbar"><i style="width:${ray}%"></i></span><b>${ray}</b>${d ? `<small class="${d > 0 ? 'pos' : 'neg'}">${d > 0 ? '+' : ''}${d}</small>` : ''}</div>` : ''}</div>`;
   };
@@ -516,7 +516,7 @@
     <div data-clp="e">${o.equipe}</div><div data-clp="m" hidden>${o.match}</div><div data-clp="c" hidden>${competHtml(o)}</div><div data-clp="s" hidden>${supportersHtml(o)}</div>${o.acad != null ? `<div data-clp="a" hidden>${o.acad}</div>` : ''}</div>`; };
   document.addEventListener('click', e => { const b = e.target.closest('.clw [data-clt]'); if (!b) return; const w = b.closest('.clw'); w.querySelectorAll('[data-clt]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); w.querySelectorAll(':scope > [data-clp]').forEach(x => x.hidden = x.dataset.clp !== b.dataset.clt); const bar = b.parentNode; if (bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); });
   // l'en-tête du club (écusson, nom, division, place, objectif) : le même dans les deux métiers
-  const clubTete = o => `<div class="cmc clhd"><span class="ic">${window.FS_CLUBS && FS_CLUBS.ecusson ? FS_CLUBS.ecusson(o.nom, 40) : ''}</span><span class="grow"><b>${esc(o.court || o.nom)}</b><small>${esc(o.div || '')}</small></span><span class="clpl"><b class="${o.rang && o.obj ? (o.rang <= o.obj ? 'pos' : o.rang > o.obj + 3 ? 'neg' : 'amb') : ''}">${o.rang ? o.rang + (o.rang === 1 ? 'er' : 'e') : '—'}</b><small>${tt('club.obj_court', { o: o.objTxt })}</small></span></div>`;
+  const clubTete = o => `<div class="cmc clhd"><span class="ic">${window.FS_CLUBS && FS_CLUBS.ecusson ? FS_CLUBS.ecusson(o.nom, 40) : ''}</span><span class="grow"><b>${esc(o.court || o.nom)}</b><small>${esc(o.div || '')}</small></span><span class="clpl"><b class="${o.rang && o.obj ? (o.rang <= o.obj ? 'pos' : o.rang > o.obj + 3 ? 'neg' : 'amb') : ''}">${o.rang ? tt.ord(o.rang) : '—'}</b><small>${tt('club.obj_court', { o: o.objTxt })}</small></span></div>`;
   // en fin de saison, au bilan : les trophées de l'équipe en une carte
   const tropheesBilan = o => { const V = o.vie, ja = joueurAnnee(o.W, o.lg, o.T, o.butO), L = [V.elu ? [tt('club.tro.elu_fin'), o.nomJ(V.elu.k)] : null, ja ? [tt('club.tro.annee_fin', { div: o.divNom }), `${ja.nom}${ja.club ? ' · ' + (window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(ja.club) : ja.club) : ''}`] : null].filter(Boolean);
     return L.length ? `<div class="cmc tros">${L.map(([l, n]) => `<div class="tro"><span class="ic">${picto('trophee', 24)}</span><span class="grow"><small>${l}</small><b>${esc(n)}</b></span></div>`).join('')}</div>` : ''; };

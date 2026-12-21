@@ -117,7 +117,7 @@ const periode = s => { const d = (s - 1) * 7, f = fenetre(d); return f ? f.nom :
 const DIST = { region: [tt('scout.DIST_region.region'), 80], pays: [tt('scout.DIST_pays.meme_pays'), 220], europe: [tt('scout.DIST_europe.etranger'), 450] };
 const H = (a, b) => { let x = (Math.imul(a, 73856093) ^ Math.imul(b + 7, 19349663)) >>> 0; x = Math.imul(x ^ (x >>> 13), 1274126177) >>> 0; return (x ^ (x >>> 16)) >>> 0; };
 const quand = d => { const n = d - G.d; return n <= 0 ? (n === 0 ? tt('scout.quand.aujourd_hui') : tt('scout.quand.retard', { x: -n })) : tt('scout.quand.dans', { n, x: JL[d % 7], sem: sem(d) }); };
-const mv = x => x < 1 ? `${R(x * 100) * 10} k€` : x < 10 ? `${virg(x.toFixed(1))} M€` : `${R(x)} M€`;
+const mv = x => x < 1 ? tt.argent(R(x * 100) * 10, 'k') : x < 10 ? tt.argent(virg(x.toFixed(1)), 'M') : tt.argent(R(x), 'M');
 
 /* ---------- âge : la question du rapport et la vérité ---------- */
 const declin = a => [1, 2, 3].reduce((s, i) => s + 1.5 * Math.max(0, a + i - 29), 0) / 3;
@@ -152,10 +152,10 @@ function genJoueur(o) {
   const pot = age < 22 ? clamp(R(nv + gap), nv + 1, 97) : age < 26 ? R(nv + gap) : nv;
   const traits = [];
   if (rnd() < 0.5) traits.push(pick([tt('commun.genJoueur.costaud'), tt('commun.genJoueur.magicien'), tt('commun.genJoueur.renard_surfaces'), tt('commun.genJoueur.pied_magique'), tt('commun.genJoueur.guerrier'), tt('commun.genJoueur.maitre_airs'), tt('commun.genJoueur.capitaine'), tt('scout.genJoueur.se_transcende')]));
-  if (rnd() < 0.4) { let t; do t = pick(['Fragile', 'Violent', 'Fébrile', 'Maladroit', 'Irrégulier', 'Perso']); while (t === tt('scout.genJoueur.febrile') && traits.includes('Se transcende')); traits.push(t); }
+  if (rnd() < 0.4) { let t; do t = pick([tt('commun.TRAITS_Fragile.fragile'), tt('commun.TRAITS_Violent.violent'), tt('scout.genJoueur.febrile'), tt('scout.TRAITS_Maladroit.maladroit'), tt('scout.TRAITS_Irrgulier.irregulier'), tt('commun.TRAITS_Perso.perso')]); while (t === tt('scout.genJoueur.febrile') && traits.includes(tt('scout.genJoueur.se_transcende'))); traits.push(t); }
   const h = {};
   for (const [k] of HORS) h[k] = R(clamp(60 + gauss() * 16, 20, 95));
-  if (traits.includes('Violent')) h.dis = Math.min(h.dis, 35);
+  if (traits.includes(tt('commun.TRAITS_Violent.violent'))) h.dis = Math.min(h.dis, 35);
   const r = rnd(), moral = r < 0.3 ? 'doute' : r < 0.38 ? 'deprime' : r < 0.5 ? 'confiance' : 'ok';
   const gaucher = rnd() < 0.3;
   const J = { nk, uid: ++UID, prenom, nom: `${prenom} ${nomF}`, age, poste, poste2: rnd() < 0.5 ? pick(POSTE2[poste]) : null, nat: N, lg: o.lg,
@@ -697,7 +697,7 @@ const SECRETS = {
     () => ({ txt: tt('scout.SECRETS_txt.veut_reste_serieux_si'), info: tt('scout.SECRETS_info.atout_famille_veut_club'), atout: 1 }),
     () => ({ txt: tt('scout.SECRETS_txt.p_loin'), info: tt('scout.SECRETS_info.atout_famille_veut_club'), atout: 1 }),
     () => ({ txt: tt('scout.SECRETS_txt.p_rival_peur'), info: tt('scout.SECRETS_info.connais_offre_club_pourra'), atout: 1 })],
-  coach: [() => S.k.traits.includes('Fragile')
+  coach: [() => S.k.traits.includes(tt('commun.TRAITS_Fragile.fragile'))
     ? { txt: tt('scout.SECRETS_txt.entre_nous_ete_opere'), info: tt('scout.SECRETS_info.trait_confirme_fragile'), fx: () => noterTrait(tt('commun.TRAITS_Fragile.fragile'), 1) }
     : { txt: tt('scout.SECRETS_txt.entre_nous_doit_vendre'), info: tt('scout.SECRETS_info.atout_besoin_argent'), atout: 1 },
     () => ({ txt: tt('scout.SECRETS_txt.c_president'), info: tt('scout.SECRETS_info.atout_besoin_argent'), atout: 1 }),
@@ -722,7 +722,7 @@ const PERS = {
 };
 // chaque agent a sa nature, la même toute la partie : gourmand ou non, franc ou non
 const agentDe = nom => { G.agents = G.agents || {}; return G.agents[nom] = G.agents[nom] || { cupide: rnd() < 0.5, franc: rnd() < 0.4 }; };
-const NEGT = ['Fragile', 'Violent', 'Fébrile', 'Maladroit', 'Irrégulier', 'Perso'];
+const NEGT = [tt('commun.TRAITS_Fragile.fragile'), tt('commun.TRAITS_Violent.violent'), tt('scout.genJoueur.febrile'), tt('scout.TRAITS_Maladroit.maladroit'), tt('scout.TRAITS_Irrgulier.irregulier'), tt('commun.TRAITS_Perso.perso')];
 // parler à l'agent ne compte pas comme parler au joueur ou à son entourage
 const aParle = e => e.entretiens.some(p => p !== 'agent');
 /* ---------- les interlocuteurs d'un joueur : toujours lui, son entraîneur, son agent (presque toujours), puis trois proches qui varient ----------
@@ -855,7 +855,7 @@ const PROFILS = {
     imp: { joueur: [tt('scout.PROFILS_joueur.telephone_sonne_decroche_oui'), 0.1], coach: [tt('scout.PROFILS_coach.adjoint_passe_tete_coach'), -0.1] } }
 };
 function profilDe(J) {
-  if (J.traits.includes('Fragile') && rnd() < 0.7) return 'blesse';
+  if (J.traits.includes(tt('commun.TRAITS_Fragile.fragile')) && rnd() < 0.7) return 'blesse';
   if (J.age <= 20 && rnd() < 0.55) return 'timide';
   if (J.age >= 19 && J.h.hum < 52 && rnd() < 0.7) return 'star';
   if (J.nk !== LIGUES[J.lg].pays && rnd() < 0.7) return 'exile';
@@ -923,9 +923,9 @@ function probasMatch(dom, ext, lg) {
 }
 function preparerMatch(def) {
   const K = S.k, poste = !def.video && K.poste2 && rnd() < 0.2 ? K.poste2 : K.poste, VID = def.video ? 0.7 : 1, FLATTE = def.video ? 6 : 0;
-  const formeSd = K.traits.includes('Irrégulier') ? 12 : 5;
+  const formeSd = K.traits.includes(tt('scout.TRAITS_Irrgulier.irregulier')) ? 12 : 5;
   // 15/12 : la forme du moment déplace la moyenne ; l'irrégulier garde ses écarts d'un match à l'autre
-  const formeJour = FS_COM.forme('s' + K.uid, semF()) + gauss() * (K.traits.includes('Irrégulier') ? 8 : 2);
+  const formeJour = FS_COM.forme('s' + K.uid, semF()) + gauss() * (K.traits.includes(tt('scout.TRAITS_Irrgulier.irregulier')) ? 8 : 2);
   const notes = [], tireur = ATTQ.includes(K.poste), tierOf = tierCtx(def, K.lg);
   S.vuMatch = [];
   S.prev = Object.fromEntries(ATT.map(a => [a[0], fourchette(a[0])]));
@@ -933,8 +933,8 @@ function preparerMatch(def) {
     if (!(k === 'fin' && tireur && (def.video || rnd() < 0.85)) && rnd() > chanceVu(poste, k) * VID) continue;
     let fx = 0;
     for (const t of K.traits) fx += TRAITS[t].fx[k] || 0;
-    if (def.gros && K.traits.includes('Se transcende')) fx += 6;
-    if (def.gros && K.traits.includes('Fébrile')) fx -= 6;
+    if (def.gros && K.traits.includes(tt('scout.genJoueur.se_transcende'))) fx += 6;
+    if (def.gros && K.traits.includes(tt('scout.genJoueur.febrile'))) fx -= 6;
     if (K.pf <= 2 && (k === 'pas' || k === 'fin')) fx -= 2.5;
     const ind = K.v[k] + moralFx() + fx + FLATTE + formeJour + gauss() * formeSd + gauss() * BRUIT;
     const ti = def.video && k === 'fin' ? Math.max(2, tierOf(ind)) : tierOf(ind);
@@ -1493,8 +1493,8 @@ function nouvelle(D, i) {
   let q = (vu - D.R) / Math.max(3, D.T - D.R) + gauss() * 0.35 + (K.age < 22 ? -0.1 : 0);
   if (K.moral === 'deprime') q -= 0.25; else if (K.moral === 'confiance') q += 0.15;
   let sit;
-  if (rnd() < (K.traits.includes('Fragile') ? 0.4 : 0.07) && i > 0) sit = 'blesse';
-  else if (i > 0 && K.traits.includes('Violent') && rnd() < 0.3) sit = 'suspendu';
+  if (rnd() < (K.traits.includes(tt('commun.TRAITS_Fragile.fragile')) ? 0.4 : 0.07) && i > 0) sit = 'blesse';
+  else if (i > 0 && K.traits.includes(tt('commun.TRAITS_Violent.violent')) && rnd() < 0.3) sit = 'suspendu';
   else if (q > 1.35 && rnd() < 0.6) sit = 'revelation';
   else if (q > 0.85) sit = 'titulaire';
   else if (q > 0.45) sit = 'rotation';
@@ -1664,7 +1664,7 @@ Object.assign(IC, {
   archive: '<rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9M10 13h4"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>'
 });
 const $ = id => document.getElementById(id);
-const virg = x => String(x).replace('.', ',');
+const virg = x => tt.virg(x);
 const ini = J => esc(J.prenom[0] + J.nom.split(' ').pop()[0]);
 const lignesHtml = L => `<div class="lines">${L.map(l => `<div class="e"><span class="x">${esc(l[0])}</span>${dl(l[1])}</div>`).join('')}</div>`;
 const cap = s => s[0].toUpperCase() + s.slice(1);
@@ -2571,7 +2571,7 @@ const VUES = {
       // ce qu'elle dit du joueur, faussé par son enjeu (sauf sur la clé, où elle est franche)
       const biais = EJ && EJ.biais && ejK !== 'cle' ? EJ.biais : 0;
       if (!bloque && HN[q[2]] && S.hobs[q[2]].length > nH) { const o = S.hobs[q[2]][S.hobs[q[2]].length - 1]; o.v += biais; if (ejK === 'cle' && ejX.exact) { o.v = K.h[q[2]] + gauss() * 3; o.sd = 4; r.info = tt('ent.enjeu.info_vrai'); } }
-      if (!bloque && ejK === 'cle' && ejX.medical) { const f = K.traits.includes('Fragile'); if (f) noterTrait(tt('commun.TRAITS_Fragile.fragile'), 0.9); r.a = pickV(`ent.enjeu.medical.${f ? 'cle_oui' : 'cle_non'}`); r.info = tt(f ? 'ent.enjeu.info_fragile' : 'ent.enjeu.info_solide'); }
+      if (!bloque && ejK === 'cle' && ejX.medical) { const f = K.traits.includes(tt('commun.TRAITS_Fragile.fragile')); if (f) noterTrait(tt('commun.TRAITS_Fragile.fragile'), 0.9); r.a = pickV(`ent.enjeu.medical.${f ? 'cle_oui' : 'cle_non'}`); r.info = tt(f ? 'ent.enjeu.info_fragile' : 'ent.enjeu.info_solide'); }
       if (!bloque && ejK === 'cle' && ejX.exact && q[2] === 'moral') S.moralSu = true;
       // 14/12 : une question propre à ce proche reçoit SA réponse (écrite pour cette question), selon la vérité du joueur
       if (!bloque && q[5] && !(ejK === 'cle' && ejX.medical)) { const ra = repRole(q[5], q[2], biais); if (ra) r.a = ra; }
@@ -3251,7 +3251,7 @@ function niveauApres(J, ans) {
   let n = J.niveau; for (let i = 1; i <= Math.ceil(ans); i++) n -= 1.5 * Math.max(0, J.age + i - 29); return R(n + bruit);
 }
 const coteApres = (J, nv, ans) => { const a = J.age + ans, N = nv + (a < 22 ? 5 : 0); return Math.max(0.05, 0.091 * Math.exp((N - 50) / 6) * (a < 22 ? 1.3 : a >= 30 ? 0.5 : a >= 27 ? 0.8 : 1)); };
-const ieme = n => n === 1 ? '1er' : n + 'e';
+const ieme = n => tt.ord(n);
 function ouEst(J, nv, nous, chez) {
   if (nous) return G.club.court;
   const L = LIGUES[J.lg];
@@ -3498,8 +3498,8 @@ function equipeScout(W) {
   if (!G || !G.monde || W !== G.monde || !G.eff || !G.eff.DC) return null;
   const slots = slotsXI(), miens = mesRecrues(), parNom = new Map(miens.map(x => [x.J.nom, x])), n = (G.monde.resN || 0) + 1;
   const N = NATS[G.club.pays] || NATS.fr, BN = G.bancN = G.bancN || {};
-  const rec = (x, p) => ({ k: 'u' + x.J.uid, p, p2: x.J.poste2 ? [x.J.poste2] : [], niv: nivRecrue(x) + CAL_F, fin: x.J.v && x.J.v.fin, pas: x.J.v && x.J.v.pas, end: x.J.v && x.J.v.end, irr: x.J.traits.includes('Irrégulier'), forme: FS_COM.forme('s' + x.J.uid, semF()) });
-  const absent = x => x.J.traits.includes('Fragile') && FS_COM.hashF('m', x.J.uid, n) < 0.1;
+  const rec = (x, p) => ({ k: 'u' + x.J.uid, p, p2: x.J.poste2 ? [x.J.poste2] : [], niv: nivRecrue(x) + CAL_F, fin: x.J.v && x.J.v.fin, pas: x.J.v && x.J.v.pas, end: x.J.v && x.J.v.end, irr: x.J.traits.includes(tt('scout.TRAITS_Irrgulier.irregulier')), forme: FS_COM.forme('s' + x.J.uid, semF()) });
+  const absent = x => x.J.traits.includes(tt('commun.TRAITS_Fragile.fragile')) && FS_COM.hashF('m', x.J.uid, n) < 0.1;
   const J = slots.map(sl => { const p = sl.k === 'GB' ? 'G' : sl.k.replace('2', ''), x = parNom.get(G.xi[sl.k]); return x && !absent(x) ? rec(x, x.J.poste === 'GB' ? 'G' : p) : { k: 'x' + sl.k, p, niv: sl.niv + CAL_F }; });
   const dans = new Set(J.map(x => x.k)), B = [];
   for (const p of BANC_P) { while (!BN[p] || Object.values(G.xi || {}).includes(BN[p])) BN[p] = `${pick(N.pre)} ${pick(N.nom)}`; B.push({ k: 'b' + p, p, niv: (p === 'G' ? (G.club.T0 || G.eff.DC[0]) - 5 : G.eff[p][1]) + CAL_F }); }
@@ -3533,13 +3533,13 @@ function joueDans(x, r) {
   // 19/12 (lot C) : le match a été joué par le moteur avec ta recrue dedans : on lit ce qu'elle a vraiment fait
   if (r.L) { const z = r.L.find(y => y[0] === 'u' + J.uid); if (!z || z[1] == null) return null; return { J, note: z[1], buts: z[2], pd: z[3], entre: z[4] > 0, min: z[4], mn: z[5] - z[4], forme: FS_COM.forme('s' + J.uid, semRes(r)) }; }
   const p = J.poste, tit = Object.entries(G.xi || {}).some(([k, v]) => k.replace('2', '') === p && v === J.nom), niv = nivRecrue(x), h = FS_COM.hashF('m', J.uid, r.n);
-  if (J.traits.includes('Fragile') && h < 0.1) return null;
+  if (J.traits.includes(tt('commun.TRAITS_Fragile.fragile')) && h < 0.1) return null;
   if (!tit && (niv < G.eff[p][1] - 0.5 || h > 0.45)) return null;
   const k = tit ? 1 : 0.35, ref = forceScout() - CAL_F, fac = clamp(niv / Math.max(40, ref), 0.8, 1.25);
   let buts = 0, pd = 0;
   for (let i = 0; i < r.bp; i++) { if (FS_COM.hashF('b', J.uid, r.n, i) < WBUT[p] / 16 * k * fac) buts++; else if (FS_COM.hashF('p', J.uid, r.n, i) < WPD[p] / 18 * k * fac) pd++; }
   const forme = FS_COM.forme('s' + J.uid, semRes(r));
-  const note = FS_COM.noteMatch({ niv, ref, diff: r.bp - r.bc, forme, irr: J.traits.includes('Irrégulier'), h: FS_COM.hashF('n', J.uid, r.n), buts, pd });
+  const note = FS_COM.noteMatch({ niv, ref, diff: r.bp - r.bc, forme, irr: J.traits.includes(tt('scout.TRAITS_Irrgulier.irregulier')), h: FS_COM.hashF('n', J.uid, r.n), buts, pd });
   return { J, note, buts, pd, entre: !tit, min: tit ? 0 : 46 + Math.floor(FS_COM.hashF('min', J.uid, r.n) * 40), forme };
 }
 // la note moyenne de toute l'équipe sur un match (repère pour juger l'apport d'une recrue)
@@ -3656,7 +3656,7 @@ function classement(justes, n) {
 function repRole(cle, topic, biais = 0) {
   const K = S.k, L = tt.l('ent.r.' + cle);
   if (!Array.isArray(L) || L.length < 3) return null;
-  const t = topic === 'fragile' ? (K.traits.includes('Fragile') ? 0 : 2) : topic === 'moral' ? (K.moral === 'deprime' || K.moral === 'doute' ? 0 : 2) : K.h[topic] != null ? htier(K.h[topic] + biais + gauss() * 5) : null;
+  const t = topic === 'fragile' ? (K.traits.includes(tt('commun.TRAITS_Fragile.fragile')) ? 0 : 2) : topic === 'moral' ? (K.moral === 'deprime' || K.moral === 'doute' ? 0 : 2) : K.h[topic] != null ? htier(K.h[topic] + biais + gauss() * 5) : null;
   return t == null ? null : remplir(L[t]);
 }
 function reponse(pid, q) {
@@ -3743,13 +3743,13 @@ function reponse(pid, q) {
     return { a: tt.l('scout.reponse_a.arrive_retard_boude_quand')[htier(K.h.hum)], info: tt('scout.reponse_info.humilite_indice_note') };
   }
   if (topic === 'boite') {
-    const f = K.traits.includes('Fragile');
+    const f = K.traits.includes(tt('commun.TRAITS_Fragile.fragile'));
     if (!f) return { a: tt('scout.reponse_a.coup_recu_samedi_regarde'), info: tt('scout.reponse_info.simple_coup_apparemment') };
     if (franc) { noterTrait(tt('commun.TRAITS_Fragile.fragile'), 0.9); return { a: tt('scout.reponse_a.dechirure_club_annoncee_repete'), info: tt('scout.reponse_info.trait_confirme_fragile_club') }; }
     noterTrait(tt('commun.TRAITS_Fragile.fragile'), 0.4); return { a: tt('scout.reponse_a.coup_rien_tout_parle'), info: tt('scout.reponse_info.minimise_verifier_aupres_entraineur') };
   }
   if (topic === 'infirmerie') {
-    const f = K.traits.includes('Fragile');
+    const f = K.traits.includes(tt('commun.TRAITS_Fragile.fragile'));
     if (f && rnd() < 0.7) { noterTrait(tt('commun.TRAITS_Fragile.fragile'), 0.9); return { a: tt('scout.reponse_a.trois_fois_cette_saison'), info: tt('scout.SECRETS_info.trait_confirme_fragile') }; }
     return { a: f ? tt('scout.reponse_a.non_non_va_bien') : tt('scout.reponse_a.jamais_solide_comme_roc'), info: f ? tt('scout.reponse_info.entraineur_protege_peut_etre') : tt('scout.reponse_info.blessure_apres_lui') };
   }
@@ -3795,7 +3795,7 @@ function reponse(pid, q) {
     return { a: P.moi ? EXIGS[K.exig][1] : tt.l(EXK[K.exig])[2], info: tt('scout.reponse_info.exigence_connue_club_pourra', { x: EXIGS[K.exig][0] }) };
   }
   if (topic === 'fragile') {
-    const f = K.traits.includes('Fragile');
+    const f = K.traits.includes(tt('commun.TRAITS_Fragile.fragile'));
     if (!f) return { a: P.moi ? tt('scout.reponse_a.jamais_blesse_touche_bois') : tt('scout.reponse_a.non_solide'), info: '' };
     const cache = S.iCur === 'kine' && tr >= 2.5 ? false : pid === 'parents' ? rnd() < 0.5 && !franc : !franc;
     if (cache) return { a: P.moi ? tt('scout.reponse_a.rien_grave_quelques_petits') : tt('scout.reponse_a.non_solide'), info: '' };

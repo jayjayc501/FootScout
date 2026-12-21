@@ -28,6 +28,11 @@
   };
   tt.l = k => { k = parVoix(k); if (tt.trace) tt.trace(k); const m = D[k] != null ? D[k] : FR[k]; return Array.isArray(m) ? m.slice() : m == null ? [] : [m]; };
   tt.langue = langue; tt.voix = null; tt.GROUPE = GROUPE;
+  // nombres selon la langue : virgule décimale, montants (45 M€ / €45M), rangs (1er, 2e / 1st, 2nd)
+  const fr = langue === 'fr';
+  tt.virg = x => fr ? String(x).replace('.', ',') : String(x);
+  tt.argent = (n, u) => fr ? `${n} ${u}€` : `€${n}${u}`;
+  tt.ord = (n, fem) => { if (fr) return n === 1 ? (fem ? '1re' : '1er') : n + 'e'; const d = n % 100; return n + (d > 10 && d < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); };
   window.tt = tt;
   document.documentElement.lang = langue;
 })();
