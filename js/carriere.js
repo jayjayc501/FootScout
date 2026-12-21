@@ -311,7 +311,7 @@ function compte(o = {}) {
       <h2 class="cmsh">${tt('compte.google')}</h2>
       <div class="cmc cmlist" style="padding:2px 0">${moi ? li('cd', 'porte', tt('accueil.choix_innerHTML.se_deconnecter')) + li('cg', 'google', tt('compte.gerer_google')) : e && e.google ? li('cc', 'google', tt('accueil.connexionObligatoire_inn.se_connecter_avec_google')) : ''}${li('cp', 'cadenas', tt('compte.confidentialite'))}</div>
       <h2 class="cmsh">${tt('compte.langue')}</h2>
-      <div class="cmc cmlist" style="padding:2px 0">${Object.keys(window.FS_TEXTES).filter(l => window.FS_TEXTES[l]['langue.nom']).map(l => `<button class="cmli" data-lg="${l}"><span class="grow">${window.FS_TEXTES[l]['langue.nom']}</span>${l === tt.langue ? '<span class="chev">✓</span>' : ''}</button>`).join('')}</div>
+      <div class="cmc cmlist" style="padding:2px 0">${Object.keys(tt.LANGUES).map(l => `<button class="cmli" data-lg="${l}"><span class="grow">${tt.LANGUES[l]}</span>${l === tt.langue ? '<span class="chev">✓</span>' : ''}</button>`).join('')}</div>
       ${moi ? `<div class="cmc cmlist" style="padding:2px 0;margin-top:14px">${li('cx', 'poubelle', tt('compte.supprimer'), 'neg')}</div>` : ''}`;
     $('foot').innerHTML = '';
     const go = (id, f) => { if ($(id)) $(id).onclick = f; };

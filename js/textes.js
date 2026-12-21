@@ -28,6 +28,7 @@
   };
   tt.l = k => { k = parVoix(k); if (tt.trace) tt.trace(k); const m = D[k] != null ? D[k] : FR[k]; return Array.isArray(m) ? m.slice() : m == null ? [] : [m]; };
   tt.langue = langue; tt.voix = null; tt.GROUPE = GROUPE;
+  tt.LANGUES = { fr: 'Français', en: 'English' }; // celles qu'on peut choisir dans Mon compte (chaque fichier n'est chargé que s'il est choisi)
   // nombres selon la langue : virgule décimale, montants (45 M€ / €45M), rangs (1er, 2e / 1st, 2nd)
   const fr = langue === 'fr';
   tt.virg = x => fr ? String(x).replace('.', ',') : String(x);

@@ -33,7 +33,7 @@ Le moteur de match COMMUN (window.FS_MATCH) : le même pour tous les matchs (mon
 Sections :
 - 133 · jouer un match
 
-## js/textes.js (45 lignes)
+## js/textes.js (46 lignes)
 
 Moteur des textes : tt('clé', {variables}), tt.l (variantes), langue. Les textes eux-mêmes sont dans textes/fr.js.
 
