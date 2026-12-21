@@ -310,6 +310,8 @@ function compte(o = {}) {
       <div class="cmc cmlist" style="padding:2px 0">${o.enPartie ? li('cq', 'porte', tt('compte.quitter')) : li('cs', 'historique', tt('accueil.choix_innerHTML.mes_sauvegardes'))}</div>
       <h2 class="cmsh">${tt('compte.google')}</h2>
       <div class="cmc cmlist" style="padding:2px 0">${moi ? li('cd', 'porte', tt('accueil.choix_innerHTML.se_deconnecter')) + li('cg', 'google', tt('compte.gerer_google')) : e && e.google ? li('cc', 'google', tt('accueil.connexionObligatoire_inn.se_connecter_avec_google')) : ''}${li('cp', 'cadenas', tt('compte.confidentialite'))}</div>
+      <h2 class="cmsh">${tt('compte.langue')}</h2>
+      <div class="cmc cmlist" style="padding:2px 0">${Object.keys(window.FS_TEXTES).filter(l => window.FS_TEXTES[l]['langue.nom']).map(l => `<button class="cmli" data-lg="${l}"><span class="grow">${window.FS_TEXTES[l]['langue.nom']}</span>${l === tt.langue ? '<span class="chev">✓</span>' : ''}</button>`).join('')}</div>
       ${moi ? `<div class="cmc cmlist" style="padding:2px 0;margin-top:14px">${li('cx', 'poubelle', tt('compte.supprimer'), 'neg')}</div>` : ''}`;
     $('foot').innerHTML = '';
     const go = (id, f) => { if ($(id)) $(id).onclick = f; };
@@ -319,6 +321,7 @@ function compte(o = {}) {
     go('cd', () => window.FS_SAVE.deconnecter().then(() => location.reload()));
     go('cg', () => ouvrirWeb('https://myaccount.google.com/connections'));
     go('cc', allerVersGoogle);
+    document.querySelectorAll('[data-lg]').forEach(b => b.onclick = () => { if (b.dataset.lg === tt.langue) return; try { localStorage.setItem('cm-langue', b.dataset.lg); } catch (er) {} location.reload(); });
     go('cp', () => ouvrirWeb((enLigne() ? location.origin : SITE) + '/confidentialite'));
     go('cx', () => {
       $('ov').innerHTML = `<div class="ov"><div class="modal"><h2>${tt('compte.supprimer_q')}</h2><p>${tt('compte.supprimer_p', { e: h(moi.email || '') })}</p><div class="row"><button class="btn sec" id="xn">${tt('commun.confirmerRecommencerScou.annuler')}</button><button class="btn danger" id="xo">${tt('accueil.onclick_innerHTML.supprimer_2')}</button></div></div></div>`;

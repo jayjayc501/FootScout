@@ -1539,6 +1539,8 @@ window.FS_TEXTES.fr = {
  "btq.echec": "Google Play ne répond pas. Réessaie plus tard.",
  "btq.rien_a_restaurer": "Aucun achat à restaurer.",
  "btq.restaures": "Achats restaurés : {n}.",
+ "langue.nom": "Français",
+ "compte.langue": "Langue · Language",
  "compte.titre": "Mon compte",
  "compte.invite": "Pas connecté",
  "compte.sur_appareil": "Parties sur cet appareil",
