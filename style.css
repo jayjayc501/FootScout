@@ -1236,3 +1236,75 @@ details.acc>.in{padding:0 10px 10px}.acch{font:700 15px var(--cm-ttl);margin:12p
 /* 20/12 : postes secondaires posés sur le bas du portrait (ne changent pas la hauteur de la carte) */
 .cj.std>.cjp2{position:absolute;left:3px;bottom:4px;margin:0;z-index:2;max-width:74px;flex-wrap:wrap}.cj.std>.cjp2 span{font-size:10px;line-height:14px;padding:0 3px;background:rgba(10,30,26,.82)}
 .fam .rv .stmm,.fam .rv .stmm .st{flex-wrap:nowrap;white-space:nowrap}.fam .rv .stmm .s{width:13px!important;height:13px!important}.fam .hd2>:first-child{min-width:0}
+/* 21/12 : barre du bas à 6 onglets (… Boutique · Bureau), la même pour les deux métiers */
+.nav.n6{grid-template-columns:repeat(6,minmax(0,1fr));margin-left:4px;margin-right:4px;padding:4px;gap:2px}.nav.n6 button{font-size:11px;padding:0;letter-spacing:-.1px;white-space:nowrap}.nav.n6 button svg{width:23px;height:23px}
+@media (max-width:370px){.nav.n6 button{font-size:10.5px}}
+/* 21/12 : la boutique (onglet et page) */
+.btqh{position:relative;margin:-4px 0 6px}.btqh .decor{border-radius:16px;opacity:.75}.btqhx{position:absolute;left:14px;right:14px;bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}.btqhx .hd{margin:0;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.btqg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 6px}
+.btqc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:14px 10px 12px;border-radius:18px;background:linear-gradient(180deg,rgba(32,64,62,.92),rgba(12,32,34,.96));border:1.5px solid rgba(132,237,175,.22);min-width:0}
+.btqc.on{border-color:#f5c54a;box-shadow:0 0 14px rgba(245,197,74,.35)}
+.btqc b{font-size:15px;line-height:1.2}.btqc .mini{font-size:12.5px;line-height:1.3;color:var(--soft);flex:1}.btqc s{font-size:12px}
+.btqic{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe7a3,#c98a24);color:#3a2306;box-shadow:0 0 14px rgba(246,195,94,.35);margin-bottom:2px}
+.btqc .btn{width:100%;margin-top:6px;min-height:40px;font-size:14px;padding:4px 8px}
+.btn.gold{background:linear-gradient(180deg,#FFE7A3,#E8A93E);color:#3a2306;border-color:#f5c54a}
+.btqmsg{text-align:center;margin:4px 0 0}.btqconf{text-align:center}.btqconf .btqic{margin:0 auto 6px}.btqprix{font:700 26px Barlow,sans-serif;color:#FFE2A8;margin:4px 0 12px}
+/* 21/12 : Mon compte */
+.acct.cpt{margin:0 0 6px}.acct img.ava{width:40px;height:40px;border-radius:50%;object-fit:cover}.cmli.neg{color:#ff9b93}
+/* 21/12 : l'état des lieux du DS : une grille alignée (ligne · titulaires · remplaçants), le point faible sur sa propre ligne */
+.edl{display:grid;grid-template-columns:minmax(64px,auto) 1fr 1fr;align-items:center;column-gap:10px;row-gap:8px}
+.edl>small{font-size:12px;color:var(--soft);text-transform:uppercase;letter-spacing:.4px}
+.edlt{font-size:15px;color:#cfe3dc;padding-top:8px;border-top:1px solid rgba(132,237,175,.14)}.edls{padding-top:8px;border-top:1px solid rgba(132,237,175,.14);min-width:0}
+.edl>b:nth-child(4),.edl>span:nth-child(5),.edl>span:nth-child(6){border-top:0;padding-top:0}
+.edlpf{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;gap:6px;margin-top:-2px;padding:3px 10px;border-radius:999px;background:rgba(246,195,94,.14);border:1px solid rgba(246,195,94,.5);color:#FFE2A8;font-size:13px;font-weight:600}
+/* 21/12 : l'écusson des deux équipes sur la carte du match (recruteur et DS) */
+.msc .mt{display:flex;align-items:center;gap:6px;min-width:0}.msc .mt:first-child{justify-content:flex-end}.msc .mt .crest{flex:none}
+/* 21/12 : les deux budgets collés en haut quand on dépense */
+.bstk{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px;padding:8px 10px;border-radius:14px;background:linear-gradient(180deg,rgba(60,48,24,.97),rgba(34,28,14,.97));border:1px solid rgba(246,195,94,.55);box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.bstk span{display:flex;flex-direction:column;min-width:0}.bstk small{font-size:12px;color:#e9c98f}.bstk b{font:700 22px Barlow,sans-serif;color:#fff;line-height:1.1}.bstk b.neg{color:#ff9b93}
+/* 21/12 : Club à 5 sous-onglets (… Académie) : défilent de côté à 360 px */
+.ftabs.t5{display:flex;overflow-x:auto;scrollbar-width:none;gap:5px}.ftabs.t5::-webkit-scrollbar{display:none}.ftabs.t5 button{flex:1 0 auto;padding:0 8px;font-size:12.5px;white-space:nowrap}
+.ftabs button .rdot{margin-left:4px;vertical-align:2px}.gold{color:#FFD23F}
+
+/* 21/12 : Aujourd'hui DS : titre puis « Ferme le… » dessous ; prochain match = les deux écussons */
+.ajl.col{flex-direction:column;align-items:flex-start;gap:2px}.ajl.col .ajd{white-space:normal}
+.pmx{padding:10px 12px}.pmx>small{display:block;text-align:center;margin-bottom:6px}
+.pmxl{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.pmxc{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;min-width:0}.pmxc b{font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+.pmxv{font:700 15px var(--cm-ttl);color:#FFD976}
+
+/* 21/12 : « Nouvelle demande » DS sur un seul écran */
+.ndh{margin:0 0 6px}.ndl{font:700 14px var(--cm-ttl);color:#cfe9dc;margin:10px 0 5px;text-transform:uppercase;letter-spacing:.04em;font-size:12px;opacity:.85}
+.ndp{display:grid;grid-template-columns:repeat(9,1fr);gap:3px}.ndp button,.ndx button{min-height:34px;border-radius:10px;border:1px solid rgba(160,230,190,.25);background:rgba(10,40,32,.7);color:#e8f3ee;font:700 12.5px var(--cm-ttl);padding:4px 2px;cursor:pointer}
+.ndp button.on,.ndx button.on,.ndpr.on .ndsw{background:linear-gradient(180deg,#CFFFE3,#7EEDAA 45%,#3CC27A);color:#05281a;border-color:#B9FFD8}
+.ndx{display:flex;flex-wrap:wrap;gap:5px}.ndx button{padding:6px 10px;font-size:13px;flex:1 1 auto}.ndx.n3{display:grid;grid-template-columns:repeat(3,1fr)}.ndx small{display:block;font-weight:500;font-size:11px;opacity:.8}
+.ndc{margin:5px 2px 0;font-size:12.5px;color:#a9c9bb;line-height:1.35}.ndc b{color:#e8f3ee}.ndj{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px}.ndj b:first-letter{text-transform:uppercase}.ndj span{white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.ndco{display:inline-block;width:7px;height:7px;border-radius:50%;background:#FFD23F;vertical-align:2px;box-shadow:0 0 6px #FFD23F}
+.ndpr{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 0;padding:8px 12px;border-radius:12px;border:1px solid rgba(160,230,190,.25);background:rgba(10,40,32,.6);color:#e8f3ee;text-align:left;cursor:pointer}.ndpr small{display:block;font-size:11.5px;opacity:.75}
+.ndsw{flex:none;width:38px;height:22px;border-radius:11px;background:rgba(255,255,255,.15);position:relative}.ndsw:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}.ndpr.on .ndsw:after{left:19px}
+
+/* 21/12 : état des lieux et objectifs DS sur un écran */
+.k3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 0}.k3 .metric{padding:9px 6px;text-align:center}.k3 .metric b{font-size:22px}.k3 .metric span{font-size:12px}
+.edlx{margin:0;border-radius:14px;border:1px solid rgba(246,195,94,.4);background:rgba(246,195,94,.08)}.edlx summary{list-style:none;cursor:pointer;padding:10px 14px;color:#FFE2A8;font-weight:700;display:flex;justify-content:space-between}.edlx summary::-webkit-details-marker{display:none}.edlx summary:after{content:"›";transition:transform .15s}.edlx[open] summary:after{transform:rotate(90deg)}.edlx .lines{padding:0 12px 8px}
+.obp{margin:8px 2px 0;align-items:center}.obl{padding:2px 14px}.obi{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14.5px;line-height:1.25;border-top:1px solid rgba(132,237,175,.12)}.obi:first-child{border-top:0}
+.obw{flex:none;min-width:30px;text-align:center;padding:3px 6px;border-radius:8px;background:rgba(255,255,255,.08);font-weight:800;font-size:13px}.obw.on{background:linear-gradient(180deg,#FFE29A,#F6C35E);color:#3a2a05}
+/* 21/12 : le stage de recruteur (js/formation.js) */
+.form .fbul{display:grid;gap:8px;margin:0 0 12px}
+.form .fsub{margin:0 0 12px;color:#cfe3db;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.form .fnom{display:flex;flex-direction:column;gap:4px;padding:12px 14px}
+.form .fdef{margin:0 0 12px}.form .fdef .e{display:flex;align-items:center;justify-content:space-between;padding:7px 12px}.form .fdef .x{display:flex;align-items:center;gap:8px}
+.form .fdef .fpb{background:rgba(245,197,74,.12);border-radius:10px;box-shadow:inset 0 0 0 1px rgba(245,197,74,.6)}
+.form .fdem{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:10px 12px;border-radius:14px;background:rgba(8,22,24,.7);border:1px solid rgba(132,237,175,.3)}.form .fdem span{color:#cfe3db;font-size:14px}
+.form .fch{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.form .fch .chip{flex:1;justify-content:center;min-height:44px;font-size:16px}
+.form .fok{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:10px 12px;border-radius:14px;background:rgba(30,110,80,.35);border:1px solid rgba(132,237,175,.5);font-weight:700}
+.form .fmh{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 12px}.form .fmh b{font-size:26px;color:var(--cm-amb);min-width:64px;text-align:center}.form .fmn{font-size:13px;color:#cfe3db;max-width:80px;text-align:center;line-height:1.15}
+.form .fml{display:grid;gap:6px;margin:0 0 12px}.form .fmo{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:rgba(8,22,24,.7);font-size:15px;line-height:1.3}.form .fmm{color:var(--cm-amb);font-weight:700;min-width:30px}.form .fma{width:32px;height:32px;flex:none}
+.form .fpot{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#cfe3db}
+.form .fnote{font-size:20px;color:var(--cm-amb)}
+.form .fdip{display:flex;flex-direction:column;align-items:center;gap:6px;margin:0 0 14px;padding:18px 16px;border-radius:18px;text-align:center;background:linear-gradient(180deg,rgba(60,48,22,.55),rgba(12,24,22,.9));border:1.5px solid #f5c54a;box-shadow:0 0 18px rgba(245,197,74,.3)}.form .fdip h1{margin:0;font-size:22px;color:#FFE7A3}.form .fdn{font-size:24px}.form .fdm{color:#cfe3db}.form .fdm b{color:var(--cm-amb)}.form .fds{font-style:italic;color:#9fb9b0;font-size:14px;margin-top:4px}
+.form .fwho{display:block;font-size:12px;font-weight:700;color:var(--cm-amb);margin:0 0 2px}
+.form .fet{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
+.form .fdem b{flex:1 1 auto}
+.form .fch.att .chip,.form .coachw.att{box-shadow:0 0 0 1.5px rgba(245,197,74,.75),0 0 12px rgba(245,197,74,.35)}
+.btqc .btn.sm[aria-pressed]{width:auto;min-width:104px;padding:4px 18px;align-self:center}
+.modal .fhead .cj .cjn{padding-right:40px}

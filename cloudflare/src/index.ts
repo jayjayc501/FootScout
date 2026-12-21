@@ -7,6 +7,7 @@
  */
 import { creerConnexion, gererConnexion, lireSession, methodesActives, type Connexion } from 'app-modules/connexion/serveur';
 import { pageAdmin } from './admin.ts';
+import { pageConfidentialite, pageSupprimer, effacerCompte } from './pages.ts';
 
 export type Env = {
   DB: D1Database;
@@ -18,7 +19,17 @@ export type Env = {
   ADMINS?: string;
   /** « 1 » : connexion e-mail + mot de passe, pour les tests automatiques seulement. */
   MODE_TEST?: string;
+  /** Adresse de contact affichée sur la politique de confidentialité (variable facultative). */
+  CONTACT?: string;
 };
+
+/** Après la suppression d'un compte : les cookies de session de l'appareil sont effacés aussi. */
+function sansCookies(requete: Request, entetes: Headers): Headers {
+  const securise = new URL(requete.url).protocol === 'https:' ? '; Secure' : '';
+  for (const m of (requete.headers.get('cookie') ?? '').matchAll(/((?:__Secure-)?better-auth\.[\w.]+)=/g))
+    entetes.append('set-cookie', `${m[1]}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${securise}`);
+  return entetes;
+}
 
 // « scout », « ds », « reseau » (anciens noms) ou une carrière parmi d'autres : « scout-xxxx », « ds-xxxx ».
 const NOM_PARTIE = /^(?:reseau|(?:scout|ds)(?:-[a-z0-9]{1,12})?)$/;
@@ -199,7 +210,8 @@ export default {
     const origine = url.origin;
 
     // Le jeu lui-même : fichiers statiques, sans toucher à la base.
-    if (!pathname.startsWith('/api/') && !pathname.startsWith('/admin') && !pathname.startsWith('/connexion/') && !pathname.startsWith('/test-connexion')) {
+    if (pathname === '/confidentialite') return pageConfidentialite(env.CONTACT);
+    if (!pathname.startsWith('/api/') && !pathname.startsWith('/admin') && !pathname.startsWith('/connexion/') && !pathname.startsWith('/test-connexion') && pathname !== '/compte/supprimer') {
       return env.ASSETS.fetch(requete);
     }
 
@@ -241,6 +253,21 @@ export default {
       if (!NOM_PARTIE.test(m[1])) return json({ erreur: 'partie inconnue' }, 404);
       if (!moi) return json({ erreur: 'pas connecté' }, 401);
       return partie(requete, env, moi.id, m[1]);
+    }
+
+    // 21/12 : supprimer son compte (Google Play) : depuis le jeu (Mon compte) ou depuis la page web /compte/supprimer
+    if (pathname === '/api/compte/supprimer' && requete.method === 'POST') {
+      if (!moi) return json({ erreur: 'pas connecté' }, 401);
+      await effacerCompte(env.DB, moi.id);
+      return new Response(JSON.stringify({ ok: true }), { headers: sansCookies(requete, new Headers({ 'content-type': 'application/json', 'cache-control': 'no-store' })) });
+    }
+    if (pathname === '/compte/supprimer') {
+      if (requete.method === 'POST' && moi) {
+        await effacerCompte(env.DB, moi.id);
+        const r = pageSupprimer({ connecte: null, fait: true, adresse: env.CONTACT });
+        return new Response(r.body, { status: 200, headers: sansCookies(requete, new Headers(r.headers)) });
+      }
+      return pageSupprimer({ connecte: moi ? { nom: moi.name, email: moi.email } : null, adresse: env.CONTACT });
     }
 
     if (pathname === '/api/stat' && requete.method === 'POST') return stat(requete, env, moi?.id ?? null);

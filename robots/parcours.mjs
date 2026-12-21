@@ -5,7 +5,7 @@
 //   - recruteur hors mercato : mois par mois (2 actions par semaine), repérer et garder un joueur, ouverture du mercato (joueurs gardés)
 //   - carrière : fin de saison puis offre d'un AUTRE club, pour les 4 cas (recruteur/DS → recruteur/DS) : le nouveau poste a ses missions
 //   - sauvegarde : relancer le jeu → l'accueil montre la sauvegarde tout de suite (jamais « Quel métier ? »), un toucher la reprend
-//   - boutique : ouverte depuis le Bureau (recruteur et DS), puis retour au jeu
+//   - boutique : onglet de la barre du bas (recruteur et DS) ; Mon compte depuis le Bureau
 //   - suivis et bruits de couloir : suivre un joueur pour moi, le voir dans « Mes joueurs suivis », le retirer ; un contact doré donne son bruit de couloir
 //   - directeur sportif : le bureau, le mercato et le bouton « Avancer » sont là
 // Lancer : node robots/parcours.mjs   (rapport : robots/rapport-parcours.md ; code de sortie 1 au moindre problème)
@@ -28,7 +28,7 @@ async function nouvellePage(graine = 7) {
   await ctx.route(/^https?:/, rt => rt.abort());
   const page = await ctx.newPage(), erreurs = [];
   page.on('pageerror', e => erreurs.push(String(e.message || e).slice(0, 300)));
-  await page.addInitScript(g => { if (sessionStorage.getItem('graine')) g = +sessionStorage.getItem('graine') + 1; sessionStorage.setItem('graine', g); let s = g; Math.random = () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x6D2B79F5 | 0) >>> 0) / 4294967296; }, graine);
+  await page.addInitScript(g => { window.FS_SANS_FORMATION = true; if (sessionStorage.getItem('graine')) g = +sessionStorage.getItem('graine') + 1; sessionStorage.setItem('graine', g); let s = g; Math.random = () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x6D2B79F5 | 0) >>> 0) / 4294967296; }, graine);
   await page.goto(PAGE); await page.waitForTimeout(300);
   return { ctx, page, erreurs };
 }
@@ -257,39 +257,34 @@ const t0 = Date.now();
   }
 }
 
-/* ---------- 4. boutique depuis le jeu ---------- */
+/* ---------- 4. boutique : un onglet de la barre du bas (recruteur et DS) ; Mon compte depuis le Bureau ---------- */
 async function boutique() {
-  {
-    const P = 'boutique · recruteur';
-    const { ctx, page, erreurs } = await nouvellePage(41);
-    await debutScout(page);
-    await avancerJusqua(page, P, () => !!document.querySelector('.ajd'), 80, '(Aujourd\'hui)');
-    await page.evaluate(() => window.FS_SCOUT_DBG.ecran('bureau'));
-    if (!(await page.$('#btqs'))) pb(P, 'pas de Boutique dans le Bureau');
+  for (const role of ['scout', 'ds']) {
+    const P = 'boutique et compte · ' + (role === 'ds' ? 'directeur sportif' : 'recruteur');
+    const { ctx, page, erreurs } = await nouvellePage(role === 'ds' ? 42 : 41);
+    if (role === 'ds') { await debutDS(page); await avancerJusqua(page, P, () => !!document.querySelector('#nx'), 40, '(hub du club)'); }
+    else { await debutScout(page); await avancerJusqua(page, P, () => !!document.querySelector('.ajd'), 80, '(Aujourd\'hui)'); }
+    if (!(await page.$('#nav [data-tab="boutique"]'))) pb(P, 'pas d\'onglet Boutique dans la barre du bas');
     else {
-      await page.click('#btqs'); await page.waitForTimeout(80);
+      await page.click('#nav [data-tab="boutique"]'); await page.waitForTimeout(120);
       const n = await page.$$eval('[data-bq]', x => x.length);
-      if (n < 2) pb(P, `boutique vide (${n} article)`);
-      await page.click('[data-bq="oeil"]'); await page.click('#bko'); await page.waitForTimeout(80);
-      const r = await page.evaluate(() => ({ bureau: !!document.querySelector('#btqs'), nav: !document.querySelector('#nav').hidden }));
-      if (!r.bureau || !r.nav) pb(P, 'Fermer ne ramène pas au Bureau du jeu'); else ok(P, `${n} articles, retour au Bureau`);
-    }
-    for (const e of erreurs) pb(P, 'erreur : ' + e);
-    await ctx.close();
-  }
-  {
-    const P = 'boutique · directeur sportif';
-    const { ctx, page, erreurs } = await nouvellePage(42);
-    await debutDS(page);
-    await avancerJusqua(page, P, () => !!document.querySelector('#nx'), 40, '(hub du club)');
-    await page.evaluate(() => { const b = document.querySelector('#nav [data-tab="bureau"]'); if (b) b.click(); }); await page.waitForTimeout(100);
-    if (!(await page.$('[data-bur="btq"]'))) pb(P, 'pas de Boutique dans le Bureau');
-    else {
-      await page.click('[data-bur="btq"]'); await page.waitForTimeout(80);
-      const n = await page.$$eval('[data-bq]', x => x.length);
-      await page.click('#bko'); await page.waitForTimeout(80);
-      const r = await page.evaluate(() => !!document.querySelector('#nx'));
-      if (!r) pb(P, 'Fermer ne ramène pas au jeu'); else ok(P, `${n} articles, retour au jeu`);
+      if (n < 4) pb(P, `boutique vide (${n} articles)`);
+      const id = role === 'ds' ? 'budget' : 'oeil';
+      await page.click(`[data-bq="${id}"]`); await page.waitForTimeout(80);
+      const r = await page.evaluate(k => ({ on: !!document.querySelector(`.btqc.on [data-bq="${k}"]`), nav: !document.querySelector('#nav').hidden, actif: (document.querySelector('#nav button.on') || {}).dataset?.tab, B: JSON.parse(localStorage.getItem('cm-boutique') || '{}')[k] }), id);
+      if (!r.on || !r.B) pb(P, `l'achat d'essai « ${id} » ne s'allume pas`);
+      else if (!r.nav || r.actif !== 'boutique') pb(P, 'la barre du bas disparaît ou n\'est pas sur Boutique');
+      else ok(P, `${n} articles, achat d'essai allumé, barre du bas visible`);
+      // Mon compte depuis le Bureau
+      await page.click('#nav [data-tab="bureau"]'); await page.waitForTimeout(120);
+      const b = await page.$(role === 'ds' ? '[data-bur="cpt"]' : '#cpts');
+      if (!b) pb(P, 'pas de « Mon compte » dans le Bureau');
+      else {
+        await b.click(); await page.waitForTimeout(120);
+        const c = await page.evaluate(() => ({ q: !!document.querySelector('#cq'), p: !!document.querySelector('#cp'), h1: (document.querySelector('#main h1') || {}).textContent }));
+        if (!c.q || !c.p) pb(P, `Mon compte incomplet (quitter ${c.q}, confidentialité ${c.p})`);
+        else { await page.click('#bk'); await page.waitForTimeout(120); ok(P, 'Mon compte : quitter la partie, confidentialité, retour'); }
+      }
     }
     for (const e of erreurs) pb(P, 'erreur : ' + e);
     await ctx.close();
@@ -314,7 +309,7 @@ async function monClub() {
   await avancerJusqua(page, P, () => { const D0 = window.FS_SCOUT_DBG; return D0.ECR === 'aujourdhui' && (D0.G.monde.res || []).length >= 3; }, 300, '(quelques matchs joués)');
   const c = await page.evaluate(() => { const D0 = window.FS_SCOUT_DBG; D0.ecran('club'); const W = D0.G.monde, cl = window.FS_MONDE.club(W, D0.G.club.nom);
     return { tabs: document.querySelectorAll('#nav [data-tab]').length, match: !!document.querySelector('.cmatch .msc'), obj: (document.querySelector('.clpl small') || {}).textContent || '', xi: document.querySelectorAll('.xis').length, moi: document.querySelectorAll('.xis.moi').length, f: cl && cl.f, fs: D0.forceScout(), cls: !!document.querySelector('.clt tr.nous') }; });
-  if (c.tabs !== 5) pb(P, `${c.tabs} onglets en bas (attendu 5 avec Club)`);
+  if (c.tabs !== 6) pb(P, `${c.tabs} onglets en bas (attendu 6 : … Club · Réseau · Boutique · Bureau)`);
   if (!c.match) pb(P, 'pas de dernier match dans l\'onglet Club');
   if (!c.obj || c.obj === '—') pb(P, 'objectif de la saison absent');
   if (c.xi !== 11) pb(P, `équipe type : ${c.xi} joueurs`);
@@ -397,6 +392,80 @@ async function suivisRumeurs() {
   else ok(P, 'bruit de couloir : contact doré → Appeler → il le donne');
   for (const e of erreurs) pb(P, 'erreur : ' + e);
   await ctx.close();
+}
+
+/* ---------- 21/12 : finances DS cohérentes : la masse salariale des joueurs ≈ 45-62 % des revenus, pour des clubs de tous les pays et niveaux ---------- */
+async function financesDS() {
+  const P = 'directeur sportif · salaires et revenus';
+  const { ctx, page, erreurs } = await nouvellePage(71);
+  const L = await page.evaluate(() => ['Manchester City', 'Ipswich Town', 'Amiens SC', 'US Concarneau', 'Boca Juniors', 'Bayern Munich', 'Kochi United', 'KVK Tienen'].map(n => {
+    window.FS_DS_CLUB(n); const G = window.FS_DS_DBG.G, sal = G.squad.reduce((s, J) => s + J.sal, 0);
+    return { n, r: sal / G.rev };
+  }));
+  const mauvais = L.filter(x => !(x.r >= 0.45 && x.r <= 0.62));
+  if (mauvais.length) for (const x of mauvais) pb(P, `${x.n} : salaires des joueurs = ${Math.round(x.r * 100)} % des revenus (attendu 45-62 %)`);
+  else ok(P, L.map(x => `${x.n} ${Math.round(x.r * 100)} %`).join(', '));
+  for (const e of erreurs) pb(P, 'erreur : ' + e);
+  await ctx.close();
+}
+
+/* 21/12 : le sexe du visage suit le prénom (un « Julien » avait un visage de femme : drapeau faux dans FS_FACES_I) */
+async function visagesSexe() {
+  const P = 'visages · sexe du visage = prénom';
+  const { ctx, page, erreurs } = await nouvellePage(73);
+  const r = await page.evaluate(() => {
+    const F = window.FS_FACES_I, fem = ph => { const k = String(ph).split('/').pop().replace('.webp', ''); for (const c in F) { const x = F[c].find(y => y[0] === k); if (x) return !!x[3]; } return null; }, faux = [];
+    for (const c of ['staff', 'agents', 'copains']) for (let i = 0; i < 300; i++) { const [ph, f] = window.FS_VISAGE_I(c, { f: 0, cle: 'h' + i }); if (f || fem(ph)) faux.push(`${c} homme → ${ph}`); }
+    for (const c of ['staff', 'agents']) for (let i = 0; i < 100; i++) { const [ph, f] = window.FS_VISAGE_I(c, { f: 1, cle: 'f' + i }); if (!f) { faux.push(`${c} femme → ${ph}`); break; } }
+    for (const n of ['Amiens SC', 'Manchester City', 'Boca Juniors']) { window.FS_DS_CLUB(n); const D = window.FS_DS_DBG; for (let k = 0; k < 10; k++) { const L = D.genCoachs(); L.forEach(C => D.phCoach(C)); L.forEach(C => { if (fem(C.ph)) faux.push(`entraîneur ${C.nom} → ${C.ph}`); }); const noms = L.map(C => C.nom.split(' ').slice(1).join(' ')); if (new Set(noms).size < noms.length) faux.push('deux entraîneurs au même nom : ' + noms.join(', ')); } }
+    return faux;
+  });
+  if (r.length) r.slice(0, 8).forEach(x => pb(P, x)); else ok(P, 'hommes, femmes et entraîneurs : visages cohérents, pas deux noms de famille pareils');
+  for (const e of erreurs) pb(P, 'erreur : ' + e);
+  await ctx.close();
+}
+
+/* 21/12 : le stage de recruteur (js/formation.js), obligatoire à la première partie : on le joue en entier, deux fois
+   (bonne réponse puis le jeune), chaque écran tient sur le téléphone, une seule action proposée, le diplôme, puis 3 offres dans 3 pays */
+async function formationStage() {
+  const P = 'stage de recruteur';
+  for (const pick of ['faria', 'brandt']) {
+    const { ctx, page, erreurs } = await nouvellePage(pick === 'faria' ? 81 : 82);
+    await page.waitForTimeout(600);
+    await page.evaluate(() => { window.FS_SANS_FORMATION = false; localStorage.clear(); window.FS_CHOIX_ROLE(); }); await page.waitForTimeout(200);
+    if (!(await page.$('#fnom'))) { pb(P, 'la première partie ne commence pas par le stage'); await ctx.close(); continue; }
+    const vus = new Set(), longs = [];
+    let fini = false;
+    for (let i = 0; i < 60 && !fini; i++) {
+      const st = await page.evaluate(() => { const S = JSON.parse(localStorage.getItem('cm-formation') || '{}'), m = document.getElementById('main'); return { S, trop: Math.max(m.scrollHeight - m.clientHeight, document.scrollingElement.scrollHeight - innerHeight) }; });
+      const e = st.S.e || 'intro'; vus.add(e); if (st.trop > 40) longs.push(`${e} (+${st.trop} px)`);
+      const S = st.S;
+      if (e === 'coach' && S.coach == null) { await page.click('[data-c="0"]'); continue; }
+      if (e === 'rapport' && !S.rec) { await page.click(`[data-j="${pick}"]`); continue; }
+      if (e === 'nego' && !S.offre) { await page.click('[data-o="40"]'); continue; }
+      if (e === 'vente' && !S.vente) { await page.click('[data-v="v"]'); continue; }
+      if (e === 'pres' && !S.pres) { await page.click('[data-p="n"]'); continue; }
+      const go = await page.$('#fgo:not([disabled])'); if (!go) { pb(P, `${pick} : bloqué à l'étape ${e}`); break; }
+      await go.click(); await page.waitForTimeout(80);
+      fini = await page.evaluate(() => !!document.querySelector('[data-of]'));
+    }
+    if (fini) {
+      const r = await page.evaluate(() => ({ d: JSON.parse(localStorage.getItem('cm-diplome') || 'null'), n: document.querySelectorAll('[data-of]').length, pays: new Set([...document.querySelectorAll('[data-of] .ofbody .mini')].map(x => x.textContent.trim().split(' ').pop())).size }));
+      if (!r.d) pb(P, `${pick} : pas de diplôme enregistré`);
+      else if (r.n !== 3 || r.pays !== 3) pb(P, `${pick} : ${r.n} offres dans ${r.pays} pays (attendu 3 et 3)`);
+      else {
+        await page.click('[data-of="0"]'); await page.waitForTimeout(400);
+        const ok2 = await page.evaluate(() => !document.querySelector('[data-of]') && !document.querySelector('.form') && !!document.querySelector('#main').textContent.trim());
+        if (!ok2) pb(P, `${pick} : l'offre acceptée ne lance pas la partie`);
+        else ok(P, `${pick === 'faria' ? 'bonne réponse' : 'le jeune'} : ${vus.size} étapes, mention ${r.d.mention}, 3 offres dans 3 pays, la partie démarre`);
+      }
+      await page.evaluate(() => window.FS_CHOIX_ROLE());
+      if (await page.$('#fnom') || !(await page.$('#fstage'))) pb(P, `${pick} : après le diplôme, le stage revient au lieu du choix du métier`);
+    }
+    if (longs.length) pb(P, `${pick} : écran plus haut que le téléphone : ${longs.join(', ')}`);
+    for (const e of erreurs) pb(P, 'erreur : ' + e);
+    await ctx.close();
+  }
 }
 
 /* ---------- 6. directeur sportif : toujours quelque chose à faire ---------- */
@@ -494,7 +563,7 @@ async function graineNegative() {
   await ctx.close();
 }
 
-for (const f of [rapportDecision, monClub, graineNegative, saisonScout, barrageScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, suivisRumeurs, bureauDS]) {
+for (const f of [rapportDecision, monClub, graineNegative, saisonScout, barrageScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, suivisRumeurs, bureauDS, financesDS, visagesSexe, formationStage]) {
   try { await f(); } catch (e) { pb(f.name, 'le parcours a planté : ' + String(e.message || e).split('\n')[0]); }
 }
 await browser.close();

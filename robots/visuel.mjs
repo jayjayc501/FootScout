@@ -35,7 +35,7 @@ const TOUT = process.argv.includes('--tout-capturer'); // une capture de chaque 
 const prng = s => () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x6D2B79F5 | 0) >>> 0) / 4294967296;
 
 // avant le jeu : hasard fixé par la graine ; on note les textes manquants du fichier textes/fr.js
-const initScript = g => {
+const initScript = g => { window.FS_SANS_FORMATION = true; // le stage de recruteur : capturé à part
   Object.defineProperty(navigator, 'webdriver', { get: () => false });
   let s = g * 7919 + 13;
   Math.random = () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x6D2B79F5 | 0) >>> 0) / 4294967296;

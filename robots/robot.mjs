@@ -30,7 +30,7 @@ const STRATS = ['hasard', 'avance', 'moins-cher', 'mieux-note'];
 const prng = s => () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x6D2B79F5 | 0) >>> 0) / 4294967296;
 
 // ce que la page doit avoir avant de démarrer : un hasard du jeu fixé par la graine
-const initScript = g => {
+const initScript = g => { window.FS_SANS_FORMATION = true; // le stage de recruteur se joue dans parcours.mjs
   Object.defineProperty(navigator, 'webdriver', { get: () => false });
   let s = g * 7919 + 13;
   Math.random = () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x6D2B79F5 | 0) >>> 0) / 4294967296;
@@ -211,7 +211,10 @@ function choisir(cs, strat, r) {
   const au = a => a[Math.floor(r() * a.length)];
   if (strat === 'hasard') return au(cs);
   // une fenêtre ouverte : on y répond
-  const pool = ov.length ? ov : cs;
+  // 21/12 : la boutique (onglet + boutons) ne fait pas avancer la partie : le robot y passe rarement, sinon il s'y perd
+  const BTQ = /^(Boutique|Activé|Désactivé|Obtenir|Restaurer mes achats)$/;
+  const pool0 = ov.length ? ov : cs, horsBtq = pool0.filter(c => !BTQ.test((c.txt || '').trim()));
+  const pool = horsBtq.length && r() < 0.9 ? horsBtq : pool0;
   if (strat === 'moins-cher' || strat === 'mieux-note') {
     const choix = pool.filter(c => strat === 'moins-cher' ? c.prix != null : c.et > 0);
     if (choix.length >= 2 && r() < 0.5) {
@@ -220,7 +223,7 @@ function choisir(cs, strat, r) {
     }
   }
   // « Revoir le rapport » et « Annuler » ne font pas avancer : sinon le robot boucle (Revoir › Enregistrer, Clôturer › Annuler…)
-  const avancer = (ov.length ? ov.filter(c => c.tag === 'button') : bas).filter(c => !/^(Revoir|Annuler)/.test(c.txt || ''));
+  const avancer = (ov.length ? ov.filter(c => c.tag === 'button') : bas).filter(c => !/^(Revoir|Annuler|Restaurer)/.test(c.txt || '')); // 21/12 : « Restaurer mes achats » (boutique) ne fait pas avancer non plus
   if (avancer.length && r() < (strat === 'avance' ? 0.75 : 0.45)) return avancer[0];
   return au(pool);
 }

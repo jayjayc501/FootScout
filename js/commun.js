@@ -93,6 +93,11 @@
   const etoilesQ = (a, b) => { const x = Math.round(a), y = Math.max(x, Math.round(b == null ? a : b)); return `<span class="st q" role="img" aria-label="${tt('com.etoilesQ.sur_5', { x: x === y ? x : x + ' à ' + y })}" title="${tt('com.etoilesQ.sur_5_2', { x2: x === y ? x : x + ' à ' + y })}">${[0, 1, 2, 3, 4].map(i => etoile(i < x ? 'f' : i < y ? 'o' : 'g')).join('')}</span>`; };
   /* ---------- pictogrammes Club Mercato : même trait arrondi, lisibles en petit (recréés en SVG d'après la bibliothèque validée) ---------- */
   const PICTOS = {
+    boutique: '<path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>',
+    porte: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h8M10 12h11m-3-3 3 3-3 3"/>',
+    poubelle: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6m4-6v6"/>',
+    cadenas: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>',
+    restaurer: '<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/>',
     bureau: '<path d="M3 20h18M5 20v-7h14v7M8 13V9h8v4M10 9V6h4v3"/>',
     calendrier: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2"/>',
     demande: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4"/>',
@@ -104,7 +109,6 @@
     contrat: '<path d="M6 3h9l4 4v8M6 3v18h7"/><path d="M9 9h6M9 13h4M14 20l2-4 5-5-2-2-5 5z"/>',
     transfert: '<path d="M4 8h14l-3-3M20 16H6l3 3"/>',
     budget: '<ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"/>',
-    salaire: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v.01M18 15v.01"/>',
     classement: '<path d="M5 20V12M12 20V5M19 20v-5"/><path d="M3 20h18"/>',
     historique: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5M12 7v5l3 2"/>',
     parametres: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>',
@@ -112,10 +116,7 @@
     effectif: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.6 2.7-6 6-6s6 2.4 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.9 0 5 2 5 5.3"/>',
     terrain: '<rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M12 5v14"/><circle cx="12" cy="12" r="2.5"/><path d="M3 9.5h2.5v5H3M21 9.5h-2.5v5H21"/>',
     poste: '<path d="M8 3 5 5l-2 4 3 1v10h12V10l3-1-2-4-3-2c-1 1.5-2.3 2-4 2s-3-.5-4-2z"/>',
-    poignee: '<path d="m2 12 4-4 4 2 3-2 4 0 5 4M6 8l-4 4 6 6 2-1M22 12l-6 6-3-2"/><path d="m10 17 2 1.5M12.5 15l2.5 2"/>',
     coeur: '<path d="M12 20s-7.5-4.6-9-9.3C2 7.4 4.3 4.5 7.3 4.5c2 0 3.5 1.1 4.7 2.8 1.2-1.7 2.7-2.8 4.7-2.8 3 0 5.3 2.9 4.3 6.2C19.5 15.4 12 20 12 20z"/>',
-    pouceHaut: '<path d="M7 11v9H4v-9zM7 11l4-7c1.5 0 2.5 1 2.2 2.6L12.8 10H19a2 2 0 0 1 2 2.3l-1.2 6A2 2 0 0 1 17.8 20H7"/>',
-    pouceBas: '<path d="M7 13V4H4v9zM7 13l4 7c1.5 0 2.5-1 2.2-2.6l-.4-3.4H19a2 2 0 0 0 2-2.3l-1.2-6A2 2 0 0 0 17.8 4H7"/>',
     fusee: '<path d="M12 15c3-2 6-5.5 7-11-5.5 1-9 4-11 7zM9 11l-4 .5L3 14l4 .5M13 15l-.5 4L10 21l-.5-4M7 17l-2 2"/>',
     pousse: '<path d="M12 21v-9M12 12c0-4-3-6-8-6 0 4 3 6 8 6zM12 14c0-3.5 2.5-6 8-6 0 3.5-2.5 6-8 6z"/>',
     ecarter: '<path d="M6 6l12 12M18 6 6 18"/>',
@@ -136,6 +137,8 @@
   // le dessin de l'étoile, une seule fois dans la page
   document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="cm-st" viewBox="0 0 24 24"><path d="M12 2.6l2.85 5.9 6.5.85-4.75 4.45 1.2 6.45L12 17.1l-5.8 3.15 1.2-6.45L2.65 9.35l6.5-.85z" stroke-width="1.6" stroke-linejoin="round"/></symbol></svg>');
   // décors (images Kling, dossier decors/) : un bandeau photo, assombri vers le bas pour que le texte reste lisible
+  // 21/12 : bandeau de l'onglet Club (les deux rôles) : le stade selon le niveau du championnat (l'ancien vestiaire était laid)
+  const decorStade = lg => { const n = (window.FS_MONDE && FS_MONDE.LIGUES && FS_MONDE.LIGUES[lg] || {}).niv || 55; return decor(n >= 72 ? 'stade-grand' : n >= 62 ? 'stade-moyen' : 'stade-petit'); };
   const decor = (id, o = {}) => `<div class="decor${o.cl ? ' ' + o.cl : ''}" style="background-image:url(decors/${id}.webp)${o.h ? ';height:' + o.h + 'px' : ''}${o.pos ? ';background-position:' + o.pos : ''}" role="img" aria-hidden="true"></div>`;
   // LA carte joueur : une seule pour tout le jeu (scout et DS), comme sur les maquettes
   // portrait arrondi bordé menthe · nom · badge de poste + âge/club · à droite : étoiles, statut, chevron
@@ -208,7 +211,7 @@
   // le drapeau d'un pays à partir de sa clé (fr, pt, en…)
   const drapeau = k => { k = String(k || ''); if (k === 'en') return '🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}'; if (k === 'sc') return '🏴\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}'; return k.length === 2 ? String.fromCodePoint(...[...k.toUpperCase()].map(c => 0x1F1E6 + c.charCodeAt(0) - 65)) : ''; };
   // bilan de saison façon trophée (maquette 16), commun scout et DS : trophée + 3 chiffres, puis faits marquants
-  const bilanHaut = (saison, L) => `<div class="supt"><span><h1>${tt('commun.bilanHaut.bilan_saison')}</h1><span class="sw"></span></span></div><div class="bilh"><div class="bilt">${tt('com.bilanHaut.saison', { picto: picto('trophee', 58), saison })}<span>${tt('com.bilanHaut.bilan')}</span></div>${L.map(([ic, v, lab]) => `<div class="bils">${picto(ic, 26)}<b>${v}</b><span>${lab}</span></div>`).join('')}</div>`;
+  const bilanHaut = (saison, L) => `${decor('scene-bilan')}<div class="supt"><span><h1>${tt('commun.bilanHaut.bilan_saison')}</h1><span class="sw"></span></span></div><div class="bilh"><div class="bilt">${tt('com.bilanHaut.saison', { picto: picto('trophee', 58), saison })}<span>${tt('com.bilanHaut.bilan')}</span></div>${L.map(([ic, v, lab]) => `<div class="bils">${picto(ic, 26)}<b>${v}</b><span>${lab}</span></div>`).join('')}</div>`;
   const faits = (L, titre = tt('com.faits.faits_marquants')) => L.length ? `<div class="faits"><h3>${titre}</h3>${L.map(([ok, t]) => `<div class="fait ${ok === false ? 'non' : ok === 'et' ? 'et' : ''}"><i>${ok === false ? '✕' : ok === 'et' ? '★' : '✓'}</i><span>${t}</span></div>`).join('')}</div>` : '';
   // les deux notes lisibles d'un contact (scout et DS) : Relation (ton lien) et Fiabilité (ses tuyaux), sur 10
   const c10 = x => Math.max(1, Math.min(10, x));
@@ -340,7 +343,8 @@
     const res = m.bp > m.bc ? 'v' : m.bp < m.bc ? 'd' : 'n';
     const g = m.dom ? [m.nous, m.adv] : [m.adv, m.nous], s = m.dom ? [m.bp, m.bc] : [m.bc, m.bp];
     const li = x => `<div class="mrow${x.premier ? ' deb' : ''}"><span class="ava mini2">${iniJ(x.J)}${window.FS_IMG(x.J)}</span><span class="grow"><b>${esc(nomCourt(x.J))}${x.entre ? ` <span class="tag">${tt('club.entre_min', { m: x.min || 60 })}</span>` : ''}</b><small>${posteB(x.J.poste)}${x.premier ? `<span class="tag gold">${tt('club.premier_match')}</span>` : ''}</small></span><span class="mev">${'⚽'.repeat(x.buts || 0)}${x.pd ? `<i>${tt('club.pd', { n: x.pd })}</i>` : ''}</span>${formeFleche(x.forme)}<span class="mnote ${noteCls(x.note)}">${noteTxt(x.note)}</span></div>`;
-    return `<div class="cmc cmatch ${res}"><div class="msc"><span class="mt">${esc(g[0])}</span><b>${s[0]}<i>-</i>${s[1]}</b><span class="mt">${esc(g[1])}</span></div><p class="mini mlab">${esc(m.lab || '')}${m.derby ? ` <span class="tag derby">${tt('club.derby')}</span>` : ''}</p>${m.pos != null ? statsMatchHtml(m) : ''}${(m.lignes || []).length ? `<div class="mrows">${m.lignes.map(li).join('')}</div>` : m.vide ? `<p class="mini" style="margin:6px 0 0">${m.vide}</p>` : ''}${m.eq != null ? `<div class="meq"><span>${tt('club.moy_equipe')}</span><span class="mnote">${noteTxt(m.eq)}</span></div>` : ''}</div>`;
+    const ec = n => n && window.FS_CLUBS && FS_CLUBS.ecusson ? FS_CLUBS.ecusson(n, 26) : '', gn = m.dom ? [m.nousNom, m.advNom] : [m.advNom, m.nousNom];
+    return `<div class="cmc cmatch ${res}"><div class="msc"><span class="mt">${ec(gn[0])}${esc(g[0])}</span><b>${s[0]}<i>-</i>${s[1]}</b><span class="mt">${esc(g[1])}${ec(gn[1])}</span></div><p class="mini mlab">${esc(m.lab || '')}${m.derby ? ` <span class="tag derby">${tt('club.derby')}</span>` : ''}</p>${m.pos != null ? statsMatchHtml(m) : ''}${(m.lignes || []).length ? `<div class="mrows">${m.lignes.map(li).join('')}</div>` : m.vide ? `<p class="mini" style="margin:6px 0 0">${m.vide}</p>` : ''}${m.eq != null ? `<div class="meq"><span>${tt('club.moy_equipe')}</span><span class="mnote">${noteTxt(m.eq)}</span></div>` : ''}</div>`;
   };
   // 19/12 (lot C) : sous le score, la possession et les tirs, chaque chiffre sous son équipe
   const statsMatchHtml = m => { const p = m.dom ? [m.pos, 100 - m.pos] : [100 - m.pos, m.pos], t = m.ti ? (m.dom ? m.ti : [m.ti[1], m.ti[0]]) : null;
@@ -392,7 +396,7 @@
     const pal = h ? [[h.t, 'hist.ch'], [h.c, 'hist.cp'], [h.e, 'hist.eu']].filter(x => x[0] > 0).map(([n, k]) => `<span class="tag gray">🏆 ${tt(k, { n })}</span>`).join('') : '';
     return `<div class="panel hclub"><div class="row between" style="gap:8px"><b>${esc(h && h.sur ? h.sur : nom)}</b>${h && h.s ? `<span class="tag gold">${tt('hist.s.' + h.s)}</span>` : ''}</div>
       ${pal ? `<div class="hpal">${pal}</div>` : ''}${h && h.r ? `<p class="mini" style="margin:6px 0 0">${esc(h.r)}</p>` : ''}
-      ${h && h.riv ? `<p class="mini" style="margin:4px 0 0">${tt('hist.rival', { r: esc(h.riv) })}</p>` : ''}
+      ${h && h.riv ? `<p class="mini" style="margin:4px 0 0">${tt('hist.rival', { r: esc(h.rivN || h.riv) })}</p>` : ''}
       ${ray != null ? `<div class="hray"><span>${tt('hist.rayonnement')}</span><span class="hbar"><i style="width:${ray}%"></i></span><b>${ray}</b>${d ? `<small class="${d > 0 ? 'pos' : 'neg'}">${d > 0 ? '+' : ''}${d}</small>` : ''}</div>` : ''}</div>`;
   };
   // le rappel « À suivre » : non, dans 6 mois, dans 1 an ; le moment venu, ce qui a changé (club, âge, valeur). Le temps se compte en mois depuis
@@ -433,18 +437,20 @@
   const repExploits = e => (e.titre === 2 ? 10 : e.titre ? 5 : 0) + e.coupe * 4 + (e.monte ? 8 : 0);
   const insec = t => esc(t).replace(/ /g, '\u00a0'); // « Ligue 2 » ne se coupe jamais en deux
   const feteHtml = (L, nom) => { const triste = L.every(e => e.t === 'descente');
-    return `<div class="fete${triste ? ' triste' : ''}"><span class="feteic">${picto(triste ? 'pouceBas' : 'trophee', 64)}</span><h1>${tt(triste ? 'club.fete.dur' : 'club.fete.bravo')}</h1>
+    return `<div class="fete${triste ? ' triste' : ''}">${triste ? '' : `<span class="feteic">${picto('trophee', 64)}</span>`}<h1>${tt(triste ? 'club.fete.dur' : 'club.fete.bravo')}</h1>
       ${L.map(e => `<div class="endcard${e.t === 'descente' ? ' bad' : ''}"><h2>${tt('club.fete.' + e.t, { x: insec(e.x), club: esc(nom) })}</h2>${e.y ? `<p>${tt('club.fete.et_montee', { y: insec(e.y) })}</p>` : ''}</div>`).join('')}
       <p class="mini">${tt(triste ? 'club.fete.dur_txt' : 'club.fete.bravo_txt')}</p></div>`; };
   /* ---------- 20/12 (lot D) : le Club COMMUN au recruteur et au DS : la même barre d'onglets, le même onglet Club
      (Match · Compétitions · Équipe · Supporters), les supporters, les trophées, les vrais derbys ---------- */
-  // la barre du bas, la même pour les deux métiers : Aujourd'hui · Rapports (recruteur) / Mercato (DS) · Club · Réseau · Bureau
-  const NAV_K = ['jour', 'mercato', 'club', 'reseau', 'bureau'], NAV_IC = { jour: 'calendrier', mercato: 'rapport', club: 'terrain', reseau: 'reseau', bureau: 'bureau' };
+  // la barre du bas, la même pour les deux métiers : Aujourd'hui · Rapports (recruteur) / Mercato (DS) · Club · Réseau · Boutique · Bureau
+  const NAV_K = ['jour', 'mercato', 'club', 'reseau', 'bureau', 'boutique'], NAV_IC = { jour: 'calendrier', mercato: 'rapport', club: 'terrain', reseau: 'reseau', boutique: 'boutique', bureau: 'bureau' };
   const navHtml = (actif, o = {}) => NAV_K.map(k => { const on1 = actif === k, id = (o.ids || {})[k] || k;
-    return `<button data-tab="${id}" class="${on1 ? 'on' : ''}" ${on1 ? 'aria-current="page"' : ''}>${picto(NAV_IC[k], 25)}<span>${k === 'mercato' ? o.mercato : tt('nav.' + k)}</span>${(o.pulse || {})[k] ? '<i class="rdot pulse"></i>' : (o.dots || {})[k] ? '<i class="rdot"></i>' : ''}</button>`; }).join('');
+    return `<button data-tab="${id}" class="${on1 ? 'on' : ''}" ${on1 ? 'aria-current="page"' : ''}>${picto(NAV_IC[k], 25)}<span>${k === 'mercato' ? o.mercato : tt('nav.' + k)}</span>${(o.pulse || {})[k] ? '<i class="rdot pulse"></i>' : (o.dots || {})[k] ? '<i class="rdot pulse"></i>' : ''}</button>`; }).join('');
   // les vrais derbys : le rival de l'histoire du club (js/histoire.js, h.der), seulement s'il joue dans la même division cette saison
   const derbysDe = (nom, W, lg) => { const h = histoire(nom); if (!h || !h.der) return []; const M = window.FS_MONDE; if (!W || !M || !lg) return h.der.slice(); const ici = new Set(M.clubsDe(W, lg).map(c => c.nom)); return h.der.filter(x => ici.has(x)); };
   const estDerby = (a, b) => { const h = histoire(a); return !!(h && h.der && h.der.includes(b)); };
+  // le nom d'un rival à l'écran : le nom long quand le court se confond avec le nôtre (Quilmes ↔ Argentino de Quilmes ; h.derN, outils/histoire.mjs)
+  const nomRival = (nous, r) => { const h = histoire(nous), L = h && h.derN && h.derN[r]; return L || (window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(r) : r); };
   const derbyTag = (a, b) => estDerby(a, b) ? `<span class="tag derby">${tt('club.derby')}</span>` : '';
   // la saison de notre équipe, match par match : matchs = [{ j, adv, dom, bp, bc, L: [[clé, note, buts, passes, entrée, sortie]] }]
   // → joueur du mois (toutes les 4 journées, au moins 2 matchs), élu des supporters (pas toujours le mieux noté : note, forme du moment,
@@ -480,7 +486,7 @@
     const V = o.vie, hi = humeurIdx(o.humeur), court = n => window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(n) : n, ec = (n, t) => window.FS_CLUBS && FS_CLUBS.ecusson ? FS_CLUBS.ecusson(n, t) : '';
     const phr = tt.l('club.sup.p' + hi), ph = phr[Math.floor(hashF(o.nous, o.matchs.length) * phr.length)];
     const der = derbysDe(o.nous, o.W, o.lg);
-    const derL = der.map(r => { const M = o.matchs.filter(m => m.adv === r); return `<div class="e"><span class="cn">${ec(r, 18)}<b>${esc(court(r))}</b></span><span class="x r">${M.length ? M.map(m => `<span class="dl ${m.bp > m.bc ? 'pos' : m.bp < m.bc ? 'neg' : ''}">${m.bp}-${m.bc}</span>`).join(' ') : `<span class="mini">${tt('club.a_venir')}</span>`}</span></div>`; }).join('');
+    const derL = der.map(r => { const M = o.matchs.filter(m => m.adv === r); return `<div class="e"><span class="cn">${ec(r, 18)}<b>${esc(nomRival(o.nous, r))}</b></span><span class="x r">${M.length ? M.map(m => `<span class="dl ${m.bp > m.bc ? 'pos' : m.bp < m.bc ? 'neg' : ''}">${m.bp}-${m.bc}</span>`).join(' ') : `<span class="mini">${tt('club.a_venir')}</span>`}</span></div>`; }).join('');
     const tro = (ic, lab, nom, sous) => `<div class="tro"><span class="ic">${picto(ic, 26)}</span><span class="grow"><small>${lab}</small><b>${esc(nom)}</b>${sous ? `<span class="mini">${sous}</span>` : ''}</span></div>`;
     const dm = V.mois[V.mois.length - 1], ja = joueurAnnee(o.W, o.lg, o.T, o.butO);
     const tros = [
@@ -493,23 +499,28 @@
       ${V.mois.length > 1 ? `<details class="more"><summary>${tt('club.tro.tous_mois')}</summary><div class="in lines">${V.mois.slice().reverse().map(x => `<div class="e"><span class="d">J${x.a}-${x.b}</span><span class="x">${esc(o.nomJ(x.k))}</span><b>${noteTxt(x.moy)}</b></div>`).join('')}</div></details>` : ''}
       ${blocClub(o.nous, o.W, o.ray)}`;
   }
-  // l'onglet Compétitions : un accordéon Championnat (ouvert) · Coupe nationale · Coupe d'Europe
+  // l'onglet Compétitions : un accordéon Championnat (ouvert), puis une ligne par coupe OÙ LE CLUB JOUE, sous son vrai nom
+  // (Coupe de France, FA Cup, Copa Argentina… ; Ligue des champions, Copa Libertadores, Ligue des champions AFC… selon le continent)
   function competHtml(o) {
-    const M = window.FS_MONDE, P = o.W && M ? M.parcours(o.W, o.nous) : [], nat = P.filter(p => p.C.type !== 'cont'), eu = P.filter(p => p.C.type === 'cont');
+    const M = window.FS_MONDE, P = o.W && M ? M.parcours(o.W, o.nous) : [];
     const acc = (ouvert, ic, titre, sous, corps) => `<details class="acc"${ouvert ? ' open' : ''}><summary><span class="ic">${picto(ic, 22)}</span><b class="grow">${titre}</b>${sous || ''}</summary><div class="in">${corps}</div></details>`;
+    P.sort((a, b) => (a.C.type === 'cont') - (b.C.type === 'cont'));
     return acc(1, 'classement', tt('club.acc.champ'), `<small>${esc(o.divNom || '')}</small>`, `${o.T.length ? classementCourt(o.T, o.nous, true, o.lg) : `<p class="mini">${tt('club.pas_de_match')}</p>`}${o.W ? `<h3 class="acch">${tt('club.buteurs_titre')}</h3>${buteursHtml(o.W, o.lg, o.butO)}` : ''}${o.lienCls || ''}`)
-      + acc(0, 'trophee', tt('club.acc.coupe'), nat[0] ? coupeStatut(nat[0]) : '', nat.length ? parcoursHtml(o.W, o.nous, C => C.type !== 'cont') : `<p class="mini">${tt('club.acc.pas_coupe')}</p>`)
-      + acc(0, 'etoile', tt('club.acc.europe'), eu[0] ? coupeStatut(eu[0]) : '', eu.length ? parcoursHtml(o.W, o.nous, C => C.type === 'cont') : `<p class="mini">${tt('club.acc.pas_europe')}</p>`)
+      + P.map(p => acc(0, p.C.type === 'cont' ? 'etoile' : 'trophee', esc(p.C.nom), coupeStatut(p), parcoursHtml(o.W, o.nous, C => C === p.C))).join('')
       + (o.lienCoupes || '');
   }
-  // l'onglet Club entier : l'en-tête du club, puis Match · Compétitions · Équipe · Supporters (s'ouvre toujours sur Match)
-  const clubHtml = o => `${o.tete}<div class="clw"><div class="ftabs t2 t4 cltabs" role="tablist">${[['m', 'club.t_match'], ['c', 'club.t_compet'], ['e', 'club.t_equipe'], ['s', 'club.t_supp']].map(([k, t], i) => `<button type="button" class="${i ? '' : 'on'}" data-clt="${k}" role="tab" aria-selected="${!i}">${tt(t)}</button>`).join('')}</div>
-    <div data-clp="m">${o.match}</div><div data-clp="c" hidden>${competHtml(o)}</div><div data-clp="e" hidden>${o.equipe}</div><div data-clp="s" hidden>${supportersHtml(o)}</div></div>`;
-  document.addEventListener('click', e => { const b = e.target.closest('.clw [data-clt]'); if (!b) return; const w = b.closest('.clw'); w.querySelectorAll('[data-clt]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); w.querySelectorAll(':scope > [data-clp]').forEach(x => x.hidden = x.dataset.clp !== b.dataset.clt); });
+  // l'onglet Club entier : l'en-tête du club, puis Équipe · Match · Compétitions · Supporters (s'ouvre toujours sur Équipe, 21/12)
+  // 21/12 : + Académie (o.acad) : les jeunes du centre ; un point doré (o.acadDot) quand l'un d'eux perce
+  const clubHtml = o => { const T = [['e', 'club.t_equipe'], ['m', 'club.t_match'], ['c', 'club.t_compet'], ['s', 'club.t_supp']].concat(o.acad != null ? [['a', 'club.t_acad']] : []);
+    return `${o.tete}<div class="clw"><div class="ftabs t2 t4 ${T.length > 4 ? 't5' : ''} cltabs" role="tablist">${T.map(([k, t], i) => `<button type="button" class="${i ? '' : 'on'}" data-clt="${k}" role="tab" aria-selected="${!i}">${tt(t)}${k === 'a' && o.acadDot ? '<i class="rdot"></i>' : ''}</button>`).join('')}</div>
+    <div data-clp="e">${o.equipe}</div><div data-clp="m" hidden>${o.match}</div><div data-clp="c" hidden>${competHtml(o)}</div><div data-clp="s" hidden>${supportersHtml(o)}</div>${o.acad != null ? `<div data-clp="a" hidden>${o.acad}</div>` : ''}</div>`; };
+  document.addEventListener('click', e => { const b = e.target.closest('.clw [data-clt]'); if (!b) return; const w = b.closest('.clw'); w.querySelectorAll('[data-clt]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); w.querySelectorAll(':scope > [data-clp]').forEach(x => x.hidden = x.dataset.clp !== b.dataset.clt); const bar = b.parentNode; if (bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); });
   // l'en-tête du club (écusson, nom, division, place, objectif) : le même dans les deux métiers
   const clubTete = o => `<div class="cmc clhd"><span class="ic">${window.FS_CLUBS && FS_CLUBS.ecusson ? FS_CLUBS.ecusson(o.nom, 40) : ''}</span><span class="grow"><b>${esc(o.court || o.nom)}</b><small>${esc(o.div || '')}</small></span><span class="clpl"><b class="${o.rang && o.obj ? (o.rang <= o.obj ? 'pos' : o.rang > o.obj + 3 ? 'neg' : 'amb') : ''}">${o.rang ? o.rang + (o.rang === 1 ? 'er' : 'e') : '—'}</b><small>${tt('club.obj_court', { o: o.objTxt })}</small></span></div>`;
   // en fin de saison, au bilan : les trophées de l'équipe en une carte
   const tropheesBilan = o => { const V = o.vie, ja = joueurAnnee(o.W, o.lg, o.T, o.butO), L = [V.elu ? [tt('club.tro.elu_fin'), o.nomJ(V.elu.k)] : null, ja ? [tt('club.tro.annee_fin', { div: o.divNom }), `${ja.nom}${ja.club ? ' · ' + (window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(ja.club) : ja.club) : ''}`] : null].filter(Boolean);
     return L.length ? `<div class="cmc tros">${L.map(([l, n]) => `<div class="tro"><span class="ic">${picto('trophee', 24)}</span><span class="grow"><small>${l}</small><b>${esc(n)}</b></span></div>`).join('')}</div>` : ''; };
-  window.FS_COM = { navHtml, derbysDe, estDerby, derbyTag, vieClub, humeur, humeurIdx, joueurAnnee, supportersHtml, competHtml, clubHtml, clubTete, tropheesBilan, p2J, postes2B, mv, mvEcart, fete, feteHtml, exploits, repExploits, statsMatchHtml, nomMonde, buteursHtml, zonesDe, barrageHtml, barrageDe, legendeZones, histoire, ambition, objectifClub, rayonDe, blocClub, rapSeg, rapPoser, rapDe, rapDus, rapEvol, rapHtml, appreciation, bilanCarriere, hashF, forme, formeSens, formeFleche, noteMatch, noteTxt, noteCls, carteMatch, terrainXI, classementCourt, objectifDe, objectifPlace, tuyChip, tuyBloc, tuyFil, tuyAppel, tuyTxt, parcoursHtml, coupeHtml, listeCoupesHtml, tourCourt, scoreData, evolGarde, celluleGarde, reperage, ouvertureHtml, noteRel, noteFiab, notesC, visageC, carteContact, enteteContact, telHaut, bulle, posteB, sig, SVG_DIA, jauge15, NIV0, NIVP, iniJ, bilanHaut, faits, drapeau, haut, decor, carteJoueur, enteteJoueur, nomCourt, gabarit, posteB, statut, ROLES, profil, profilData, stats, prix, lignesStats, panelStats, ROLE_VISE, roleTxt, roleTag, palier, decoupe, nomPalier, etoiles, etTexte, etoilesQ, METAUX, PICTOS, picto };
+  // 21/12 : quand on dépense, les deux budgets restent sous les yeux (barre collée en haut de la page), mis à jour à chaque choix
+  const barreBudgets = (t, s) => `<div class="bstk" role="status"><span><small>${tt('bud.transferts')}</small><b class="${t < 0 ? 'neg' : ''}">${t < 0 ? '−' + mv(-t) : mv(t)}</b></span><span><small>${tt('bud.marge_sal')}</small><b class="${s < 0 ? 'neg' : ''}">${s < 0 ? '−' + mv(-s) : mv(s)}</b></span></div>`;
+  window.FS_COM = { barreBudgets, navHtml, nomRival, derbysDe, estDerby, derbyTag, vieClub, humeur, humeurIdx, joueurAnnee, supportersHtml, competHtml, clubHtml, clubTete, tropheesBilan, p2J, postes2B, mv, mvEcart, fete, feteHtml, exploits, repExploits, statsMatchHtml, nomMonde, buteursHtml, zonesDe, barrageHtml, barrageDe, legendeZones, histoire, ambition, objectifClub, rayonDe, blocClub, rapSeg, rapPoser, rapDe, rapDus, rapEvol, rapHtml, appreciation, bilanCarriere, hashF, forme, formeSens, formeFleche, noteMatch, noteTxt, noteCls, carteMatch, terrainXI, classementCourt, objectifDe, objectifPlace, tuyChip, tuyBloc, tuyFil, tuyAppel, tuyTxt, parcoursHtml, coupeHtml, listeCoupesHtml, tourCourt, scoreData, evolGarde, celluleGarde, reperage, ouvertureHtml, noteRel, noteFiab, notesC, visageC, carteContact, enteteContact, telHaut, bulle, posteB, sig, SVG_DIA, jauge15, NIV0, NIVP, iniJ, bilanHaut, faits, drapeau, haut, decor, decorStade, carteJoueur, enteteJoueur, nomCourt, gabarit, posteB, statut, ROLES, profil, profilData, stats, prix, lignesStats, panelStats, ROLE_VISE, roleTxt, roleTag, palier, decoupe, nomPalier, etoiles, etTexte, etoilesQ, METAUX, PICTOS, picto };
 })();
