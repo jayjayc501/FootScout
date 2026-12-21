@@ -3022,7 +3022,7 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
     const ligneG = c => { const kn = connusDe(c); return FS_COM.carteContact(c, { attrs: `data-cg="${esc(c.id)}"`, tuy: (G.tuy || {})[c.id], connait: kn.length ? FS_COM.nomCourt(kn[0]) : '' }); };
     const onglet = window.RESO_TAB === 'j' ? 'j' : 'c';
     gens.sort((a, b) => ((G.tuy || {})[b.id] ? 1 : 0) - ((G.tuy || {})[a.id] ? 1 : 0));
-    $('main').innerHTML = `${FS_COM.decor('connexion-2-globe')}<div class="supt"><span><h1>${tt('scout.ONGLETS.reseau')}</h1><span class="sw"></span></span></div>
+    $('main').innerHTML = `${FS_COM.decor('scene-reseau', { pos: 'center 65%' })}<div class="supt"><span><h1>${tt('scout.ONGLETS.reseau')}</h1><span class="sw"></span></span></div>
     <div class="ftabs t2" role="tablist"><button class="${onglet === 'c' ? 'on' : ''}" data-rt="c">${tt('scout.VUES_innerHTML.mes_contacts')}${signalReseau() ? ' <i class="rdot pulse"></i>' : ''}</button><button class="${onglet === 'j' ? 'on' : ''}" data-rt="j">${tt('commun.VUES_innerHTML.joueurs')}</button></div>
     <div data-rp="c" ${onglet === 'c' ? '' : 'hidden'}>${gens.map(ligneG).join('') || `<p class="mini">${tt('scout.VUES_innerHTML.personne_encore')}</p>`}</div>
     <div data-rp="j" ${onglet === 'j' ? '' : 'hidden'}>${joueurs.map(ligneJ).join('') || `<p class="mini">${tt('scout.VUES_innerHTML.personne_encore')}</p>`}</div>`;

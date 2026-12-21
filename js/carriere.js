@@ -218,7 +218,7 @@ function btqHtml(role) {
     return `<div class="btqc${on ? ' on' : ''}"><span class="btqic">${FS_COM.picto(x.ic, 28)}</span><b>${tt('btq.' + x.id)}</b><span class="mini">${tt('btq.' + x.id + '_sous')}</span>${!pay && !a && !(x.once && FAIT === x.id) ? `<s class="mini">${x.prix}</s>` : ''}${bouton}</div>`;
   };
   const metier = role === 'ds' ? tt('accueil.choixRole_innerHTML.directeur_sportif') : role === 'scout' ? tt('accueil.choixRole_innerHTML.recruteur') : tt('btq.en_partie');
-  return `<div class="btqh">${FS_COM.decor('scene-negociation', { h: 120 })}<div class="btqhx"><h1 class="hd">${tt('btq.titre')}</h1>${pay ? '' : `<span class="tag gold">${tt('btq.essai')}</span>`}</div></div>
+  return `<div class="btqh">${FS_COM.decor('scene-boutique', { h: 120 })}<div class="btqhx"><h1 class="hd">${tt('btq.titre')}</h1>${pay ? '' : `<span class="tag gold">${tt('btq.essai')}</span>`}</div></div>
     <h2 class="cmsh">${metier}</h2><div class="btqg">${L.map(carte).join('')}</div>
     <h2 class="cmsh">${tt('carr.carte')}</h2><div class="btqg">${C.map(carte).join('')}</div>
     <button class="ghostlink" id="btqr">${tt('btq.restaurer')}</button>${BTQ_MSG ? `<p class="mini btqmsg" role="status">${BTQ_MSG}</p>` : ''}`;
