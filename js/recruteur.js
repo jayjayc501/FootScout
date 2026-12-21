@@ -37,7 +37,7 @@ const chanceVu = (p, k) => { const x = w(p, k); if (x === 3) return 0.9; if (x =
 const niveau = (vals, p) => { let s = 0, t = 0; for (const [k] of ATT) { s += vals[k] * w(p, k); t += w(p, k); } return s / t; };
 const COTE = { DD: 'd', AD: 'd', DG: 'g', AG: 'g' };
 const POSTE2 = { DD: ['DC', 'AD'], DG: ['DC', 'AG'], DC: ['MC', 'DD'], MC: ['MOC', 'DC'], MOC: ['MC', 'AD', 'BU'], AD: ['AG', 'BU', 'MOC'], AG: ['AD', 'BU'], BU: ['AD', 'MOC'] };
-const EXP = 2; let BRUIT = Math.max(4, 12 - 1.5 * EXP) * (((() => { try { return JSON.parse(localStorage.getItem('cm-boutique')) || {}; } catch (e) { return {}; } })()).oeil ? 0.7 : 1); // scout d'expérience 2 : bruit 9 (œil d'expert : −30 %)
+const EXP = 2; let BRUIT = Math.max(4, 12 - 1.5 * EXP) * (((() => { try { const B = JSON.parse(localStorage.getItem('cm-boutique')) || {}, A = JSON.parse(localStorage.getItem('cm-achats')) || {}, pay = !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativePurchases); return B.oeil && (!pay || A.oeil); } catch (e) { return false; } })()) ? 0.7 : 1); // scout d'expérience 2 : bruit 9 (œil d'expert : −30 % ; dans l'APK, seulement s'il est acheté)
 
 /* ---------- le monde : nationalités, championnats, clubs (joueurs inventés, clubs réels) ---------- */
 const NATS = {
@@ -1682,7 +1682,7 @@ const roleD = D => FS_COM.roleTag(D.dem.type), posteRole = D => `${posteNom(D)} 
 let ECR = 'accueil', ARG = null, M = null, PILE = [];
 const CARRIERE = [];
 const IMMERSIF = ['barrage', 'debuts', 'accelere', 'ouverture', 'revue', 'nego', 'accueil', 'arrivees', 'avantMatch', 'match', 'visite', 'entretien', 'rapport', 'decision', 'nouvelles', 'six', 'finSaison', 'verite', 'bilan', 'pistes'];
-const TABDE = { coupes: 'club', recrue: 'club', club: 'club', bureau: 'bureau', suivis: 'bureau', memoire: 'bureau', archive: 'bureau', carriere: 'bureau', effectif: 'club', classements: 'club', tempsForts: 'club', matchsSaison: 'club', aujourdhui: 'aujourdhui', reperer: 'aujourdhui', actions: 'aujourdhui', contacts: 'aujourdhui', demandes: 'demandes', demande: 'demandes', comparer: 'demandes', fiche: 'demandes', vivier: 'demandes', rendus: 'demandes', mesSuivis: 'demandes', reseau: 'reseau', info: 'reseau', contactJ: 'reseau', contactG: 'reseau', appel: 'reseau' };
+const TABDE = { boutique: 'boutique', coupes: 'club', recrue: 'club', club: 'club', bureau: 'bureau', suivis: 'bureau', memoire: 'bureau', archive: 'bureau', carriere: 'bureau', effectif: 'club', classements: 'club', tempsForts: 'club', matchsSaison: 'club', aujourdhui: 'aujourdhui', reperer: 'aujourdhui', actions: 'aujourdhui', contacts: 'aujourdhui', demandes: 'demandes', demande: 'demandes', comparer: 'demandes', fiche: 'demandes', vivier: 'demandes', rendus: 'demandes', mesSuivis: 'demandes', reseau: 'reseau', info: 'reseau', contactJ: 'reseau', contactG: 'reseau', appel: 'reseau' };
 // barre du bas (décision de Jérome, 08/12) : Aujourd'hui (page d'arrivée, à gauche) · Rapports · Réseau · Bureau (la carrière)
 const ONGLETS = [['aujourdhui', tt('scout.ONGLETS.aujourd_hui'), 'calendrier'], ['demandes', tt('scout.ONGLETS.rapports'), 'rapport'], ['club', tt('club.onglet'), 'terrain'], ['reseau', tt('scout.ONGLETS.reseau'), 'reseau'], ['bureau', tt('commun.ONGLETS.bureau'), 'bureau']];
 
@@ -1788,9 +1788,9 @@ function barre() {
   const cache = IMMERSIF.includes(ECR);
   $('nav').hidden = cache; $('phone').classList.toggle('nonav', cache);
   const t = TABDE[ECR];
-  $('nav').classList.toggle('n5', ONGLETS.length > 4);
+  $('nav').classList.toggle('n5', ONGLETS.length > 4); $('nav').classList.add('n6');
   // 20/12 (lot D) : la MÊME barre que le directeur sportif (FS_COM.navHtml) : Aujourd'hui · Rapports · Club · Réseau · Bureau
-  const IDS = { jour: 'aujourdhui', mercato: 'demandes', club: 'club', reseau: 'reseau', bureau: 'bureau' }, act = Object.keys(IDS).find(k => IDS[k] === t);
+  const IDS = { jour: 'aujourdhui', mercato: 'demandes', club: 'club', reseau: 'reseau', boutique: 'boutique', bureau: 'bureau' }, act = Object.keys(IDS).find(k => IDS[k] === t);
   $('nav').innerHTML = cache ? '' : FS_COM.navHtml(act, { ids: IDS, mercato: tt('scout.ONGLETS.rapports'), pulse: { reseau: signalReseau() }, dots: { club: t !== 'club' && clubNeuf() } });
   on('[data-tab]', d => ecran(d.tab));
 }
@@ -2021,7 +2021,11 @@ function resumeMatch(notes, K, sd, se, fin) {
   return `<div class="cmc mtres"><h3>${esc(t.replace(/^\w/, c => c.toUpperCase()))}</h3><p>${esc(remplir2(ph).replace(/^\w/, c => c.toUpperCase()))}</p><div class="mtc"><span>${tt('scout.resume.compte', { bons, mauvais })}</span></div></div>`;
 }
 /* ---------- les écrans ---------- */
+// 21/12 : ce qu'un bonus de la boutique change tout de suite dans la partie du recruteur
+const btqHook = () => { window.FS_BTQ_HOOK = id => { if (id === 'oeil') BRUIT = Math.max(4, 12 - 1.5 * EXP) * (window.FS_CARR.btq().oeil ? 0.7 : 1); if (id === 'conf') { G.conf = clamp(G.conf + 10, 0, 100); sauverScout(); } }; };
 const VUES = {
+  // 21/12 : l'onglet Boutique (le même que le directeur sportif : FS_CARR.ongletBoutique)
+  boutique() { btqHook(); window.FS_CARR.ongletBoutique('scout', refaire); },
   accueil() {
     $('main').innerHTML = `${H1(tt('scout.VUES_innerHTML.nouvelle_carriere'), tt('commun.VUES_innerHTML.choisis_club'), tt('scout.VUES_innerHTML.deux_saisons_pour_faire'))}
     <div id="choixClub"></div>
@@ -2065,11 +2069,10 @@ const VUES = {
       <button class="cmli" data-go="carriere"><span class="ic">${FS_COM.picto('historique', 28)}</span><span class="grow">${tt('commun.VUES_innerHTML.ma_carriere')}</span><span class="chev">›</span></button>
       ${G.monde ? `<button class="cmli" data-go="coupes"><span class="ic">${FS_COM.picto('trophee', 28)}</span><span class="grow">${tt('cal.coupes')}</span><span class="chev">›</span></button>` : ''}
     </div>
-    <div class="cmc cmlist" style="padding:2px 0;margin-top:10px"><button class="cmli" id="btqs"><span class="ic">${FS_COM.picto('budget', 28)}</span><span class="grow">${tt('btq.titre')}</span><span class="chev">›</span></button></div>
+    <div class="cmc cmlist" style="padding:2px 0;margin-top:10px"><button class="cmli" id="cpts"><span class="ic">${FS_COM.picto('profil', 28)}</span><span class="grow">${tt('compte.titre')}</span><span class="chev">›</span></button></div>
     <p style="margin-top:16px"><button class="ghostlink" id="rz" style="display:inline;padding:0">${tt('commun.VUES_innerHTML.recommencer')}</button></p>
     ${OUTILS ? `<button class="ghostlink" id="dbg">${tt('scout.debug_innerHTML.outils_test')}</button>` : ''}`;
-    $('btqs').onclick = () => window.FS_CARR.boutique(() => ecran('bureau'), 'scout');
-    window.FS_BTQ_HOOK = id => { if (id === 'oeil') BRUIT = Math.max(4, 12 - 1.5 * EXP) * (window.FS_CARR.btq().oeil ? 0.7 : 1); if (id === 'conf') { G.conf = clamp(G.conf + 10, 0, 100); sauverScout(); } };
+    $('cpts').onclick = () => window.FS_CARR.compte({ retour: () => ecran('bureau'), enPartie: true });
     $('rz').onclick = confirmerRecommencerScout;
     on('[data-go]', d => aller(d.go));
     if (OUTILS) $('dbg').onclick = debug;

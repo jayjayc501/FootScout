@@ -142,5 +142,29 @@ await etape('un compte qui n’est pas admin n’entre pas sur /admin', async ()
   assert.equal(partie, null);
 });
 
+await etape('21/12 : politique de confidentialité et page de suppression du compte (liens de la fiche Google Play)', async () => {
+  const r = await fetch(`${base}/confidentialite`);
+  assert.equal(r.status, 200);
+  assert.match(await r.text(), /Politique de confidentialité/);
+  const s = await fetch(`${base}/compte/supprimer`);
+  assert.equal(s.status, 200);
+  assert.match(await s.text(), /Se connecter avec Google/);
+  assert.equal((await fetch(`${base}/api/compte/supprimer`, { method: 'POST', headers: json })).status, 401);
+});
+
+await etape('21/12 : supprimer son compte efface le compte et ses sauvegardes', async () => {
+  const r = await fetch(`${base}/api/auth/sign-up/email`, { method: 'POST', headers: json, body: JSON.stringify({ email: 'parti@test.fr', password: 'motdepasse-de-test', name: 'Parti' }) });
+  const c = r.headers.getSetCookie().map((x) => x.split(';')[0]).join('; ');
+  assert.equal((await fetch(`${base}/api/partie/scout-zz1`, { method: 'PUT', headers: { ...json, cookie: c }, body: JSON.stringify({ at: 5, club: 'Quilmes', lab: 'x', z: 0, s: 'a' }) })).status, 200);
+  assert.equal((await fetch(`${base}/api/compte/supprimer`, { method: 'POST', headers: { ...json, origin: 'https://pirate.example', cookie: c } })).status, 403);
+  const d = await fetch(`${base}/api/compte/supprimer`, { method: 'POST', headers: { ...json, cookie: c } });
+  assert.equal(d.status, 200, await d.text());
+  assert.ok(d.headers.getSetCookie().some((x) => /Max-Age=0/.test(x)), 'cookies effacés');
+  const e = await (await fetch(`${base}/api/etat`, { headers: { cookie: c } })).json();
+  assert.equal(e.connecte, null);
+  const again = await fetch(`${base}/api/auth/sign-in/email`, { method: 'POST', headers: json, body: JSON.stringify({ email: 'parti@test.fr', password: 'motdepasse-de-test' }) });
+  assert.notEqual(again.status, 200, 'le compte existe encore');
+});
+
 console.log(echecs ? `\n${echecs} échec(s)` : '\nTout est bon.');
 process.exit(echecs ? 1 : 0);

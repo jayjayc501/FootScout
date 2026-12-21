@@ -44,7 +44,13 @@ const BTQ = [
   { id: 'd2', ic: 'fusee', prix: '1,99 €', role: 'carr' }, { id: 'd1', ic: 'trophee', prix: '3,99 €', role: 'carr' },
   { id: 'rep', ic: 'pouceHaut', prix: '0,99 €', role: 'carr' }
 ];
-const btq = () => lireJ(BTQ_K, {});
+// 21/12 : achats réels (Google Play, dans l'APK) ou essai gratuit (navigateur, sans paiement possible).
+// cm-boutique = bonus allumés ; cm-achats = bonus permanents achetés. Dans l'APK, un bonus ne compte que s'il est acheté.
+const ACH_K = 'cm-achats';
+const achats = () => lireJ(ACH_K, {});
+const PAY = () => PLUG().NativePurchases || null;
+const SKU = id => 'cm_' + id; // identifiants des produits intégrés à créer dans la Play Console (cm_oeil, cm_conf…)
+const btq = () => { const B = lireJ(BTQ_K, {}), A = achats(), pay = !!PAY(), o = {}; for (const k of Object.keys(B)) if (B[k] && (!pay || A[k])) o[k] = true; return o; };
 const PORTRAITS_PERSO = ['staff-1', 'staff-3', 'staff-6', 'staff-7', 'staff-2', 'femmes-1', 'femmes-2', 'femmes-4'];
 const MO = () => window.FS_MONDE;
 const nivLg = lg => (MO().LIGUES[lg] || {}).niv || 55;
@@ -193,29 +199,141 @@ function finSaison(x) {
   if (window.FS_SON) FS_SON.jouer('offre');
   offres(C, x.lg && (x.continuer || x.role === 'scout') ? { role: x.role, nom: x.club, lg: x.lg, continuer: x.continuer } : null, null);
 }
+// la boutique : une page entière depuis l'accueil (retour, bouton Fermer), ou le contenu de l'onglet Boutique en partie (o.onglet)
+let PRIX = null, FAIT = '', BTQ_MSG = '';
+function chargerPrix() {
+  const P = PAY(); if (!P || PRIX) return Promise.resolve(PRIX);
+  return P.getProducts({ productIdentifiers: BTQ.map(x => SKU(x.id)), productType: 'inapp' })
+    .then(r => { PRIX = {}; (r && r.products || []).forEach(p => { PRIX[String(p.identifier).replace(/^cm_/, '')] = p.priceString; }); return PRIX; }, () => (PRIX = {}));
+}
+function btqHtml(role) {
+  const B = btq(), A = achats(), pay = !!PAY();
+  const L = role ? BTQ.filter(x => x.role === role) : BTQ.filter(x => x.role !== 'carr'), C = BTQ.filter(x => x.role === 'carr');
+  const prix = x => pay ? (PRIX ? PRIX[x.id] || '' : '…') : x.prix;
+  const carte = x => {
+    const a = !x.once && (A[x.id] || (!pay && lireJ(BTQ_K, {})[x.id] !== undefined)), on = !!B[x.id], dispo = !pay || !PRIX || !!PRIX[x.id];
+    const bouton = x.once ? (FAIT === x.id ? `<button class="btn sm sec" data-bq="${x.id}" disabled>${tt('btq.fait')}</button>` : `<button class="btn sm gold" data-bq="${x.id}" ${dispo ? '' : 'disabled'}>${pay ? prix(x) : tt('btq.obtenir')}</button>`)
+      : a ? `<button class="btn sm ${on ? '' : 'sec'}" data-bq="${x.id}" aria-pressed="${on}">${tt(on ? 'btq.actif' : 'btq.inactif')}</button>`
+      : `<button class="btn sm gold" data-bq="${x.id}" ${dispo ? '' : 'disabled'}>${pay ? prix(x) : tt('btq.obtenir')}</button>`;
+    return `<div class="btqc${on ? ' on' : ''}"><span class="btqic">${FS_COM.picto(x.ic, 28)}</span><b>${tt('btq.' + x.id)}</b><span class="mini">${tt('btq.' + x.id + '_sous')}</span>${!pay && !a && !(x.once && FAIT === x.id) ? `<s class="mini">${x.prix}</s>` : ''}${bouton}</div>`;
+  };
+  const metier = role === 'ds' ? tt('accueil.choixRole_innerHTML.directeur_sportif') : role === 'scout' ? tt('accueil.choixRole_innerHTML.recruteur') : tt('btq.en_partie');
+  return `<div class="btqh">${FS_COM.decor('scene-negociation', { h: 120 })}<div class="btqhx"><h1 class="hd">${tt('btq.titre')}</h1>${pay ? '' : `<span class="tag gold">${tt('btq.essai')}</span>`}</div></div>
+    <h2 class="cmsh">${metier}</h2><div class="btqg">${L.map(carte).join('')}</div>
+    <h2 class="cmsh">${tt('carr.carte')}</h2><div class="btqg">${C.map(carte).join('')}</div>
+    <button class="ghostlink" id="btqr">${tt('btq.restaurer')}</button>${BTQ_MSG ? `<p class="mini btqmsg" role="status">${BTQ_MSG}</p>` : ''}`;
+}
+// un achat : avec Google Play, une confirmation (nom, prix de Google) puis la feuille de paiement de Google ; sans, c'est offert (essai)
+function acheter(x, fini) {
+  const P = PAY();
+  const donner = () => {
+    if (!x.once) { const A = achats(); A[x.id] = 1; ecrireJ(ACH_K, A); const B = lireJ(BTQ_K, {}); B[x.id] = true; if (x.id === 'd1') B.d2 = false; if (x.id === 'd2') B.d1 = false; ecrireJ(BTQ_K, B); }
+    else FAIT = x.id;
+    fini(true);
+  };
+  if (!P) return donner();
+  $('ov').innerHTML = `<div class="ov"><div class="modal btqconf"><span class="btqic">${FS_COM.picto(x.ic, 30)}</span><h2>${tt('btq.' + x.id)}</h2><p>${tt('btq.' + x.id + '_sous')}</p><p class="btqprix">${(PRIX && PRIX[x.id]) || ''}</p><div class="row"><button class="btn sec" id="bqn">${tt('commun.confirmerRecommencerScou.annuler')}</button><button class="btn gold" id="bqo">${tt('btq.acheter')}</button></div></div></div>`;
+  $('bqn').onclick = () => { $('ov').innerHTML = ''; };
+  $('bqo').onclick = () => {
+    $('ov').innerHTML = '';
+    P.purchaseProduct({ productIdentifier: SKU(x.id), productType: 'inapp', isConsumable: !!x.once }).then(t => {
+      if (t && String(t.purchaseState) === '2') { BTQ_MSG = tt('btq.en_attente'); return fini(false); }
+      donner();
+    }, e => { BTQ_MSG = /cancel|annul/i.test(String(e && (e.message || e.code) || '')) ? '' : tt('btq.echec'); fini(false); });
+  };
+}
+// « Restaurer mes achats » : Google Play redonne les bonus permanents déjà payés (nouveau téléphone, appli réinstallée)
+function restaurer(fini, discret) {
+  const P = PAY(); if (!P) { if (!discret) BTQ_MSG = tt('btq.rien_a_restaurer'); return fini(0); }
+  P.getPurchases({ productType: 'inapp' }).then(r => {
+    const A = achats(), B = lireJ(BTQ_K, {}); let n = 0;
+    for (const t of (r && r.purchases) || []) {
+      const id = String(t.productIdentifier || '').replace(/^cm_/, ''), x = BTQ.find(y => y.id === id);
+      if (!x || x.once || String(t.purchaseState) === '2' || t.revocationDate) continue;
+      if (!A[id]) { n++; A[id] = 1; if (B[id] === undefined) B[id] = true; }
+    }
+    ecrireJ(ACH_K, A); ecrireJ(BTQ_K, B);
+    if (!discret) BTQ_MSG = n ? tt('btq.restaures', { n }) : tt('btq.rien_a_restaurer');
+    fini(n);
+  }, () => { if (!discret) BTQ_MSG = tt('btq.echec'); fini(-1); });
+}
+let BTQ_VU = false;
+function brancherBoutique(role, redraw) {
+  document.querySelectorAll('[data-bq]').forEach(b => b.onclick = () => {
+    const id = b.dataset.bq, x = BTQ.find(y => y.id === id), A = achats();
+    BTQ_MSG = '';
+    if (x.once || !(A[id] || (!PAY() && lireJ(BTQ_K, {})[id] !== undefined))) return acheter(x, ok => { if (ok && window.FS_BTQ_HOOK && (x.once || role)) window.FS_BTQ_HOOK(id); redraw(); });
+    const B = lireJ(BTQ_K, {}); B[id] = !B[id]; if (id === 'd1' && B.d1) B.d2 = false; if (id === 'd2' && B.d2) B.d1 = false; ecrireJ(BTQ_K, B);
+    if (window.FS_BTQ_HOOK && role) window.FS_BTQ_HOOK(id);
+    redraw();
+  });
+  if ($('btqr')) $('btqr').onclick = () => restaurer(() => redraw());
+  // dans l'APK : les prix de Google, et les achats déjà faits, une fois par lancement
+  if (PAY() && !BTQ_VU) { BTQ_VU = true; chargerPrix().then(() => restaurer(() => null, true)).then(redraw); }
+}
 function boutique(retour, role) {
-  let fait = '';
+  BTQ_MSG = ''; FAIT = '';
   const draw = () => {
-    const B = btq(), L = role ? BTQ.filter(x => x.role === role) : BTQ, autres = role ? BTQ.filter(x => x.role === 'carr') : [];
-    const item = x => `<div class="cmc btqi ${B[x.id] && !x.once ? 'hot' : ''}"><span class="ic">${FS_COM.picto(x.ic, 30)}</span><span class="grow"><b>${tt('btq.' + x.id)}</b><span class="mini" style="display:block">${tt('btq.' + x.id + '_sous')}</span><s class="mini">${x.prix}</s></span><button class="btn sm ${B[x.id] && !x.once ? 'sec' : ''}" data-bq="${x.id}" ${x.once && fait === x.id ? 'disabled' : ''}>${x.once ? (fait === x.id ? tt('btq.fait') : tt('btq.obtenir')) : B[x.id] ? tt('btq.retirer') : tt('btq.obtenir')}</button></div>`;
     $('top').innerHTML = `<button class="back" id="bk">${tt('commun.haut.retour')}</button><div class="tmain"><b>${tt('btq.titre')}</b></div>`;
     $('bk').onclick = retour;
-    $('main').innerHTML = `<h1 class="hd">${tt('btq.titre')}</h1><div class="btqt">${tt('btq.test')}</div>
-      ${role ? `<div class="sh"><h2 class="h2">${role === 'ds' ? tt('accueil.choixRole_innerHTML.directeur_sportif') : tt('accueil.choixRole_innerHTML.recruteur')}</h2></div>` : ''}${L.map(item).join('')}
-      ${autres.length ? `<div class="sh"><h2 class="h2">${tt('carr.carte')}</h2></div>${autres.map(item).join('')}` : ''}`;
+    $('main').innerHTML = btqHtml(role);
     $('foot').innerHTML = `<button class="btn" id="bko">${tt('commun.debug_innerHTML.fermer')}</button>`;
     $('bko').onclick = retour;
-    document.querySelectorAll('[data-bq]').forEach(b => b.onclick = () => {
-      const id = b.dataset.bq, x = BTQ.find(y => y.id === id), B2 = btq();
-      if (x.once) { fait = id; if (window.FS_BTQ_HOOK) window.FS_BTQ_HOOK(id); return draw(); }
-      B2[id] = !B2[id]; if (id === 'd1' && B2.d1) B2.d2 = false; if (id === 'd2' && B2.d2) B2.d1 = false; ecrireJ(BTQ_K, B2);
-      if (window.FS_BTQ_HOOK && role) window.FS_BTQ_HOOK(id);
-      draw();
-    });
+    brancherBoutique(role, draw);
   };
   draw();
 }
-window.FS_CARR = { carr, finSaison, offres, boutique, btq, bonusBudget: () => (btq().budget ? 1.15 : 1) };
+// l'onglet Boutique en partie (recruteur et DS) : le même contenu, dans #main, sans changer le haut ni la barre
+function ongletBoutique(role, redraw) { BTQ_MSG = BTQ_MSG || ''; $('main').innerHTML = btqHtml(role); brancherBoutique(role, redraw); }
+
+/* ---------- 21/12 : Mon compte : la partie, les sauvegardes, le compte Google, la confidentialité, supprimer le compte ---------- */
+const SITE = 'https://clubmercato.jayjayc501.workers.dev';
+const enLigne = () => /^https?:$/.test(location.protocol) && !/github\.io$/.test(location.hostname);
+function ouvrirWeb(url) { const { Browser } = PLUG(); if (Browser) Browser.open({ url }); else window.open(url, '_blank', 'noopener'); }
+// o = { retour, enPartie } ; retour() revient à l'écran d'où l'on vient
+function compte(o = {}) {
+  const tok = ++CHOIX_T;
+  const draw = e => {
+    if (tok !== CHOIX_T) return;
+    const moi = e && e.connecte;
+    $('top').innerHTML = `${o.retour ? `<button class="back" id="bk">${tt('commun.haut.retour')}</button>` : ''}<div class="tmain"><b>${tt('compte.titre')}</b></div>`;
+    if (o.retour) $('bk').onclick = o.retour;
+    const li = (id, ic, lab, cls = '') => `<button class="cmli ${cls}" id="${id}"><span class="ic">${FS_COM.picto(ic, 26)}</span><span class="grow">${lab}</span><span class="chev">›</span></button>`;
+    $('main').innerHTML = `<h1 class="hd">${tt('compte.titre')}</h1>
+      <div class="acct cpt">${moi && moi.image ? `<img class="ava s" src="${h(moi.image)}" alt="" referrerpolicy="no-referrer">` : `<span class="ava s">${FS_COM.picto('profil', 22)}</span>`}<span class="grow"><b>${moi ? h(moi.nom || moi.email) : tt('compte.invite')}</b><span class="mini">${moi ? h(moi.email || '') : e === undefined ? tt('accueil.choix_onclick.chargement') : tt('compte.sur_appareil')}</span></span></div>
+      <h2 class="cmsh">${tt('compte.partie')}</h2>
+      <div class="cmc cmlist" style="padding:2px 0">${o.enPartie ? li('cq', 'porte', tt('compte.quitter')) : li('cs', 'historique', tt('accueil.choix_innerHTML.mes_sauvegardes'))}</div>
+      <h2 class="cmsh">${tt('compte.google')}</h2>
+      <div class="cmc cmlist" style="padding:2px 0">${moi ? li('cd', 'porte', tt('accueil.choix_innerHTML.se_deconnecter')) + li('cg', 'google', tt('compte.gerer_google')) : e && e.google ? li('cc', 'google', tt('accueil.connexionObligatoire_inn.se_connecter_avec_google')) : ''}${li('cp', 'cadenas', tt('compte.confidentialite'))}</div>
+      ${moi ? `<div class="cmc cmlist" style="padding:2px 0;margin-top:14px">${li('cx', 'poubelle', tt('compte.supprimer'), 'neg')}</div>` : ''}`;
+    $('foot').innerHTML = '';
+    const go = (id, f) => { if ($(id)) $(id).onclick = f; };
+    // quitter : la partie est déjà sauvegardée ; on revient aux sauvegardes, d'où l'on peut en ouvrir une autre
+    go('cq', () => choix());
+    go('cs', () => choix());
+    go('cd', () => window.FS_SAVE.deconnecter().then(() => location.reload()));
+    go('cg', () => ouvrirWeb('https://myaccount.google.com/connections'));
+    go('cc', allerVersGoogle);
+    go('cp', () => ouvrirWeb((enLigne() ? location.origin : SITE) + '/confidentialite'));
+    go('cx', () => {
+      $('ov').innerHTML = `<div class="ov"><div class="modal"><h2>${tt('compte.supprimer_q')}</h2><p>${tt('compte.supprimer_p', { e: h(moi.email || '') })}</p><div class="row"><button class="btn sec" id="xn">${tt('commun.confirmerRecommencerScou.annuler')}</button><button class="btn danger" id="xo">${tt('accueil.onclick_innerHTML.supprimer_2')}</button></div></div></div>`;
+      $('xn').onclick = () => { $('ov').innerHTML = ''; };
+      $('xo').onclick = () => {
+        $('xo').disabled = true;
+        fetch('/api/compte/supprimer', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}' }).then(r => {
+          if (!r.ok) throw new Error(r.status);
+          // les sauvegardes et la carrière de cet appareil partent aussi
+          try { Object.keys(localStorage).filter(k => /^(footscout-|cm-)/.test(k) && k !== ACH_K && k !== BTQ_K).forEach(k => localStorage.removeItem(k)); } catch (e2) { /* rien */ }
+          location.href = '/';
+        }).catch(() => { $('ov').querySelector('.modal p').textContent = tt('compte.supprimer_echec'); $('xo').disabled = false; });
+      };
+    });
+  };
+  draw(undefined);
+  const S = window.FS_SAVE;
+  (S && S.etat ? S.etat().catch(() => null) : Promise.resolve(null)).then(draw);
+}
+window.FS_CARR = { carr, finSaison, offres, boutique, ongletBoutique, compte, btq, bonusBudget: () => (btq().budget ? 1.15 : 1) };
 // « Mon compte / Mes sauvegardes » : toutes les carrières en cours (plusieurs par métier), à reprendre d'un toucher ; un seul bouton « Nouvelle partie »
 let CHOIX_T = 0;
 // 10/12 : chaque partie a un identifiant unique (pid) qui relie ses sauvegardes, quoi qu'il arrive.
@@ -271,14 +389,14 @@ function choix() {
     document.body.classList.remove('ds'); $('phone').classList.add('nonav'); $('nav').hidden = true; $('ov').innerHTML = '';
     $('top').innerHTML = `<span class="cmmini">${LOGO('')}</span>`;
     $('main').innerHTML = `<p class="kick choixk">${tt('accueil.choix_innerHTML.mon_compte')}</p><h1 class="hd">${tt('accueil.choix_innerHTML.mes_sauvegardes')}</h1>
-      ${e && e.connecte ? `<div class="acct"><span class="ava s">${FS_COM.picto('profil', 22)}</span><span class="grow"><b>${h(e.connecte.nom || e.connecte.email)}</b><span class="mini">${h(e.connecte.email || '')}</span></span><button class="chip ghost" id="deco">${tt('accueil.choix_innerHTML.se_deconnecter')}</button></div>
+      ${e && e.connecte ? `<div class="acct"><span class="ava s">${FS_COM.picto('profil', 22)}</span><span class="grow"><b>${h(e.connecte.nom || e.connecte.email)}</b><span class="mini">${h(e.connecte.email || '')}</span></span><button class="chip ghost" id="mcpt">${tt('compte.titre')}</button></div>
         <p class="mini" style="margin:4px 2px 12px">${tt('accueil.choix_innerHTML.sauvegarde_automatique_sur_compte')}</p>` : `<p class="mini" style="margin:0 2px 12px">${tt('accueil.choix_innerHTML.sauvegardes_sur_cet_appareil', { x: e && e.google ? ` ${tt('accueil.choix_innerHTML.encore_connecte')}` : '' })}</p>`}
       ${parts.length ? parts.map(x => `<div class="savec"><button class="savem" data-rep="${x.n}"><span class="ava">${FS_COM.picto(x.r === 'ds' ? 'president' : 'jumelles', 24)}</span><span class="grow"><b>${h(x.pk.club || tt('commun.VUES_innerHTML.ma_carriere'))}</b><span class="mini">${x.m}${labSaison(x.pk.lab) ? ' · ' + h(labSaison(x.pk.lab)) : ''}</span><span class="mini">${tt('accueil.choix_innerHTML.sauvegardee', { h: h(window.FS_SAVE.quand(x.pk.at)) })}</span></span></button><button class="chip ghost xs" data-menu="${x.n}" aria-label="${tt('accueil.choix_innerHTML.options_partie')}">${FS_COM.picto('menu', 20)}</button></div>`).join('')
         : `<div class="panel"><p class="mini" style="margin:0">${tt('accueil.choix_innerHTML.aucune_carriere_cours_lance')}</p></div>`}
       ${e && e.admin ? `<a class="btn sec" href="/admin" style="text-decoration:none;display:flex;align-items:center;justify-content:center;margin-top:10px">${tt('accueil.choix_innerHTML.statistiques')}</a>` : ''}`;
     $('foot').innerHTML = `<button class="btn" id="np">${tt('accueil.choixRole_innerHTML.nouvelle_partie_2')}</button>`;
     $('np').onclick = () => choixRole(true);
-    if ($('deco')) $('deco').onclick = () => window.FS_SAVE.deconnecter().then(() => location.reload());
+    if ($('mcpt')) $('mcpt').onclick = () => compte({ retour: choix });
     const illisible = b => b.querySelector('.grow').insertAdjacentHTML('beforeend', `<span class="mini neg">${tt('accueil.choix_illisible.cette_sauvegarde_se_lit')}</span>`);
     document.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => {
       if (b.dataset.lit) return; b.dataset.lit = '1';

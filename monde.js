@@ -565,7 +565,7 @@
   const CONT = {
     C1: { nom: 'Ligue des champions', zone: 'eu', champ: 'c1', k: 3 }, C2: { nom: 'Ligue Europa', zone: 'eu', champ: 'c2', k: 1.6, coupe: true }, C3: { nom: 'Ligue Conférence', zone: 'eu', champ: 'c3', k: 1 },
     LIB: { nom: 'Copa Libertadores', zone: 'sa', champ: 'c1', k: 2, inv: 5 }, SUD: { nom: 'Copa Sudamericana', zone: 'sa', champ: 'c2', k: 1, coupe: true, inv: 4 },
-    ACLE: { nom: 'Ligue des champions AFC', zone: 'as', champ: 'c1', k: 1.6, inv: 9 }, ACL2: { nom: 'Coupe AFC', zone: 'as', champ: 'c2', k: 0.8, coupe: true, inv: 7 }
+    ACLE: { nom: 'Ligue des champions AFC Élite', zone: 'as', champ: 'c1', k: 1.6, inv: 9 }, ACL2: { nom: 'Ligue des champions AFC 2', zone: 'as', champ: 'c2', k: 0.8, coupe: true, inv: 7 }
   };
   const INVITES = {
     sa: [['Peñarol', 68], ['Nacional', 67], ['Atlético Nacional', 67], ['Independiente del Valle', 68], ['LDU Quito', 67], ['Colo-Colo', 66], ['Universidad de Chile', 65], ['Olimpia', 65], ['Cerro Porteño', 65], ['Junior', 64], ['Universitario', 63], ['Bolívar', 62]],

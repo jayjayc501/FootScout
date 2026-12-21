@@ -992,7 +992,7 @@ function cadre(o) {
   $('foot').innerHTML = o.foot || '';
   const nav = $('nav');
   if (o.nav) {
-    nav.hidden = false; nav.classList.add('n5');
+    nav.hidden = false; nav.classList.add('n5', 'n6');
     // 20/12 (lot D) : la MÊME barre que le recruteur (FS_COM.navHtml) : Aujourd'hui · Mercato · Club · Réseau · Bureau
     const merc = TAB === 'recrut' || TAB === 'rapports', neuf = G.rapports.some(r => r.etat === 'neuf');
     nav.innerHTML = FS_COM.navHtml(merc ? 'mercato' : TAB, { mercato: tt('ds.cadre_innerHTML.mercato'), dots: { mercato: neuf }, pulse: { reseau: signalDS() } });
@@ -1130,7 +1130,7 @@ function etatDesLieux() {
     <h1 class="hd">${tt('ds.president_foot.etat_lieux')}</h1>
     
     <div class="sh"><h2 class="h2">${tt('ds.etatDesLieux_html.effectif')}</h2></div>
-    <div class="panel"><div class="lines">${lignes.map(([t, ps]) => { const xs = tit(ps), ids = new Set(xs.map(J => J.id)), dbl = G.squad.filter(J => ps.includes(J.poste) && !ids.has(J.id) && !J.acad); const m = avg(xs.map(vu)), md = dbl.length ? avg(dbl.map(vu)) : G.T0 - 12; return `<div class="e"><span class="d" style="min-width:70px">${t}</span><span class="x">${tt('ds.etatDesLieux_html.remplacants', { pal: pal(m), pal2: pal(md), x: ps.includes(pf) ? ` · <span class="amb">${tt('ds.etatDesLieux_html.point_faible')} ` + NOMPOSTE[pf] + '</span>' : '' })}</span></div>`; }).join('')}</div>
+    <div class="panel"><div class="edl"><span></span><small>${tt('ds.edl.titulaires')}</small><small>${tt('ds.edl.remplacants')}</small>${lignes.map(([t, ps]) => { const xs = tit(ps), ids = new Set(xs.map(J => J.id)), dbl = G.squad.filter(J => ps.includes(J.poste) && !ids.has(J.id) && !J.acad); const m = avg(xs.map(vu)), md = dbl.length ? avg(dbl.map(vu)) : G.T0 - 12; return `<b class="edlt">${t}</b><span class="edls">${pal(m)}</span><span class="edls">${pal(md)}</span>${ps.includes(pf) ? `<span class="edlpf">${FS_COM.picto('poste', 15)} ${tt('ds.edl.point_faible', { p: NOMPOSTE[pf] })}</span>` : ''}`; }).join('')}</div>
       <p class="mini" style="margin-top:8px">${tt('ds.etatDesLieux_html.age_moyen_ans_contrats', { virg: virg(avg(G.squad.filter(J => !J.acad).map(J => J.age)).toFixed(1)), n: G.squad.filter(J => J.contrat <= 1 && !J.acad).length, n2: G.squad.filter(J => J.acad).length })}</p></div>
     <div class="sh"><h2 class="h2">${tt('ds.etatDesLieux_html.face_autres')}</h2></div>
     <div class="besoin"><small>${tt('ds.etatDesLieux_html.staff_nous_voit_entre', { ord: ord(pr.lo), ord2: ord(pr.hi) })}</div>
@@ -1345,17 +1345,19 @@ function hub0() {
   const seg = `<div class="segtab" role="tablist">${[['recrut', tt('ds.hub0_seg.recherches')], ['rapports', tt('ds.hub0_seg.rapports', { x: nNeufs ? ` (${nNeufs})` : '' })]].map(([k, l]) => `<button role="tab" data-mtab="${k}" class="${TAB === k ? 'on' : ''}" aria-selected="${TAB === k}">${l}</button>`).join('')}</div>`;
   // 20/12 (lot D) : anciens onglets Effectif et Saison → l'onglet Club commun
   if (TAB === 'effectif' || TAB === 'saison') TAB = 'club';
-  if (!['jour', 'bureau', 'club', 'recrut', 'rapports', 'reseau'].includes(TAB)) TAB = 'jour';
-  const html = TAB === 'jour' ? ongletJour() : TAB === 'bureau' ? ongletClub() : TAB === 'club' ? ongletClubDS() : TAB === 'recrut' ? seg + ongletRecrut() : TAB === 'rapports' ? seg + ongletRapports() : ongletReseau();
+  if (!['jour', 'bureau', 'club', 'recrut', 'rapports', 'reseau', 'boutique'].includes(TAB)) TAB = 'jour';
+  const html = TAB === 'boutique' ? '' : TAB === 'jour' ? ongletJour() : TAB === 'bureau' ? ongletClub() : TAB === 'club' ? ongletClubDS() : TAB === 'recrut' ? seg + ongletRecrut() : TAB === 'rapports' ? seg + ongletRapports() : ongletReseau();
   // 12/12 : même habillage que le recruteur, une image basse par onglet
   const DEC = { jour: 'scene-rapports', bureau: 'scene-president', club: 'scene-vestiaire', recrut: 'scene-rapports', rapports: 'scene-rapports', reseau: 'connexion-2-globe' };
   cadre({ titre: G.club.nom, sous: `${st.lab}${G.resultats && G.resultats.length ? ` · ${rang()}e` : ''}`, html: FS_COM.decor(DEC[TAB] || 'scene-supporters') + html, foot, nav: true });
   $('nx').onclick = avancer;
   brancher();
+  // 21/12 : l'onglet Boutique, le même que le recruteur (FS_CARR.ongletBoutique) ; un bonus agit tout de suite
+  if (TAB === 'boutique') { window.FS_BTQ_HOOK = id => { if (id === 'pres') { G.pres = clamp(G.pres + 10, 0, 100); sauver(); } }; const re = () => { const m = $('main'), y = m.scrollTop; window.FS_CARR.ongletBoutique('ds', re); m.scrollTop = y; }; window.FS_CARR.ongletBoutique('ds', re); }
 }
 function brancher() {
   on('[data-go]', d => { TAB = d.go; hub(); });
-  on('[data-bur]', d => { MST = []; if (d.bur === 'btq') { window.FS_BTQ_HOOK = id => { if (id === 'pres') G.pres = clamp(G.pres + 10, 0, 100); }; return window.FS_CARR.boutique(() => hub(), 'ds'); } ficheBureau(d.bur); });
+  on('[data-bur]', d => { MST = []; if (d.bur === 'cpt') return window.FS_CARR.compte({ retour: () => hub(), enPartie: true }); ficheBureau(d.bur); });
   on('[data-mtab]', d => { TAB = d.mtab; hub(); });
   on('[data-rp]', d => ficheRapport(+d.rp));
   on('[data-sc]', d => ficheScout(+d.sc));
@@ -1440,7 +1442,7 @@ function ongletClub() {
     <div class="grid2"><div class="cmc cmmet"><span class="ic">${FS_COM.picto('president', 40)}</span><span><span>${tt('ds.bureau.president')}</span><b style="font-size:21px;color:${climCol(pos)}">${place}</b></span></div><div class="cmc cmmet"><span class="ic">${FS_COM.picto('classement', 40)}</span><span><span>${tt('ds.bureau.supporters')}</span><b style="font-size:21px;color:${climCol(sp)}">${CLIMAT[2][2][sp]}</b></span></div></div>
     <button class="cmc bobj" data-bur="obj"><span class="crest" style="--c1:${bl[1]};--c2:${bl[2]};--ct:${bl[3] || '#fff'};height:38px;width:34px;font-size:11px">${bl[0]}</span><span class="grow"><b>${objTxt()}${G.objPoids > 1 ? ' <span class="tag gold">×2</span>' : ''}</b><small>${r ? tt('ds.ongletClub.es', { ord: ord(r) }) : tt('ds.ongletClub.championnat_commence')}${lg ? ' · ' + esc(lg.nom) : ''}</small></span>${r ? `<span class="${ok ? 'pos' : 'neg'}" style="font-weight:800;font-size:20px">${ok ? '✓' : '✗'}</span>` : ''}<span class="chev">›</span></button>
     <div class="cmc" style="display:grid;grid-template-columns:1fr 1px 1fr;gap:10px;align-items:center;padding:12px 14px"><div class="cmmet" style="padding:0"><span class="ic">${FS_COM.picto('budget', 34)}</span><span><span style="font-size:16px">${tt('ds.ongletClub.transferts')}</span><b style="font-size:25px">${G.budget < 0 ? '−' + mv(-G.budget) : mv(G.budget)}</b></span></div><span style="background:rgba(255,255,255,.18);align-self:stretch"></span><div class="cmmet" style="padding:0"><span class="ic">${FS_COM.picto('salaire', 34)}</span><span><span style="font-size:16px">${tt('ds.ongletClub.salaires_marge')}</span><b style="font-size:25px">${b.reste < 0 ? '−' + mv(-b.reste) : mv(b.reste)}<small style="font-size:14px">/an</small></b></span></div></div>
-    <div class="cmc cmlist" style="padding:2px 0;margin-top:10px">${li('obj', 'trophee', tt('ds.ongletClub.objectifs'), esc(PRIOS[G.prio].nom))}${li('bud', 'budget', tt('ds.ongletClub.budgets'))}${li('clim', 'president', tt('ds.ongletClub.climat'))}${li('btq', 'budget', tt('btq.titre'))}${li('hist', 'historique', tt('ds.bureau.historique'), (G.mvts || []).length ? tt('ds.ongletClub.mercato', { plurDS: plurDS(G.mvts.filter(x => x.s === 'in').length, tt('ds.ongletClub.arrivee')), plurDS2: plurDS(G.mvts.filter(x => x.s !== 'in').length, tt('ds.ongletClub.depart')) }) : '')}</div>`;
+    <div class="cmc cmlist" style="padding:2px 0;margin-top:10px">${li('obj', 'trophee', tt('ds.ongletClub.objectifs'), esc(PRIOS[G.prio].nom))}${li('bud', 'budget', tt('ds.ongletClub.budgets'))}${li('clim', 'president', tt('ds.ongletClub.climat'))}${li('hist', 'historique', tt('ds.bureau.historique'), (G.mvts || []).length ? tt('ds.ongletClub.mercato', { plurDS: plurDS(G.mvts.filter(x => x.s === 'in').length, tt('ds.ongletClub.arrivee')), plurDS2: plurDS(G.mvts.filter(x => x.s !== 'in').length, tt('ds.ongletClub.depart')) }) : '')}</div><div class="cmc cmlist" style="padding:2px 0;margin-top:10px">${li('cpt', 'profil', tt('compte.titre'))}</div>`;
 }
 // le détail du bureau, d'un toucher : objectifs, budgets, climat, historique (transferts et nouvelles)
 function ficheBureau(k) {

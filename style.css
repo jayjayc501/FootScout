@@ -1236,3 +1236,24 @@ details.acc>.in{padding:0 10px 10px}.acch{font:700 15px var(--cm-ttl);margin:12p
 /* 20/12 : postes secondaires posés sur le bas du portrait (ne changent pas la hauteur de la carte) */
 .cj.std>.cjp2{position:absolute;left:3px;bottom:4px;margin:0;z-index:2;max-width:74px;flex-wrap:wrap}.cj.std>.cjp2 span{font-size:10px;line-height:14px;padding:0 3px;background:rgba(10,30,26,.82)}
 .fam .rv .stmm,.fam .rv .stmm .st{flex-wrap:nowrap;white-space:nowrap}.fam .rv .stmm .s{width:13px!important;height:13px!important}.fam .hd2>:first-child{min-width:0}
+/* 21/12 : barre du bas à 6 onglets (… Boutique · Bureau), la même pour les deux métiers */
+.nav.n6{grid-template-columns:repeat(6,minmax(0,1fr));margin-left:4px;margin-right:4px;padding:4px;gap:2px}.nav.n6 button{font-size:11px;padding:0;letter-spacing:-.1px;white-space:nowrap}.nav.n6 button svg{width:23px;height:23px}
+@media (max-width:370px){.nav.n6 button{font-size:10.5px}}
+/* 21/12 : la boutique (onglet et page) */
+.btqh{position:relative;margin:-4px 0 6px}.btqh .decor{border-radius:16px;opacity:.75}.btqhx{position:absolute;left:14px;right:14px;bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}.btqhx .hd{margin:0;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+.btqg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 6px}
+.btqc{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:14px 10px 12px;border-radius:18px;background:linear-gradient(180deg,rgba(32,64,62,.92),rgba(12,32,34,.96));border:1.5px solid rgba(132,237,175,.22);min-width:0}
+.btqc.on{border-color:#f5c54a;box-shadow:0 0 14px rgba(245,197,74,.35)}
+.btqc b{font-size:15px;line-height:1.2}.btqc .mini{font-size:12.5px;line-height:1.3;color:var(--soft);flex:1}.btqc s{font-size:12px}
+.btqic{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe7a3,#c98a24);color:#3a2306;box-shadow:0 0 14px rgba(246,195,94,.35);margin-bottom:2px}
+.btqc .btn{width:100%;margin-top:6px;min-height:40px;font-size:14px;padding:4px 8px}
+.btn.gold{background:linear-gradient(180deg,#FFE7A3,#E8A93E);color:#3a2306;border-color:#f5c54a}
+.btqmsg{text-align:center;margin:4px 0 0}.btqconf{text-align:center}.btqconf .btqic{margin:0 auto 6px}.btqprix{font:700 26px Barlow,sans-serif;color:#FFE2A8;margin:4px 0 12px}
+/* 21/12 : Mon compte */
+.acct.cpt{margin:0 0 6px}.acct img.ava{width:40px;height:40px;border-radius:50%;object-fit:cover}.cmli.neg{color:#ff9b93}
+/* 21/12 : l'état des lieux du DS : une grille alignée (ligne · titulaires · remplaçants), le point faible sur sa propre ligne */
+.edl{display:grid;grid-template-columns:minmax(64px,auto) 1fr 1fr;align-items:center;column-gap:10px;row-gap:8px}
+.edl>small{font-size:12px;color:var(--soft);text-transform:uppercase;letter-spacing:.4px}
+.edlt{font-size:15px;color:#cfe3dc;padding-top:8px;border-top:1px solid rgba(132,237,175,.14)}.edls{padding-top:8px;border-top:1px solid rgba(132,237,175,.14);min-width:0}
+.edl>b:nth-child(4),.edl>span:nth-child(5),.edl>span:nth-child(6){border-top:0;padding-top:0}
+.edlpf{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;gap:6px;margin-top:-2px;padding:3px 10px;border-radius:999px;background:rgba(246,195,94,.14);border:1px solid rgba(246,195,94,.5);color:#FFE2A8;font-size:13px;font-weight:600}

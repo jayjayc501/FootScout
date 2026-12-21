@@ -38,6 +38,18 @@ function trouver(riv, pays, soi) {
 }
 for (const [nom, h] of Object.entries(H)) if (h.riv && !/ (B|II|U23|U21)$|^Jong /.test(nom)) { const d = trouver(h.riv, h.p, nom); if (d.length) h.der = d; }
 for (const [nom, h] of Object.entries(H)) for (const r of h.der || []) { if (!H[r]) continue; H[r].der = H[r].der || []; if (!H[r].der.includes(nom)) H[r].der.push(nom); }
+// 21/12 : un rival dont le nom se confond avec le nôtre (« Quilmes » pour Argentino de Quilmes) s'affiche sous son nom LONG.
+// Garde-fou : tout nouveau cas sans nom long fait échouer la fabrication (à ajouter dans NOM_LONG, nom officiel du club).
+const NOM_LONG = { Quilmes: 'Quilmes Atlético Club' };
+const dedans = (r, soi) => { const k = norm(r).join(' '); return k.length >= 3 && ` ${norm(soi).join(' ')} `.includes(` ${k} `); };
+const manque = [];
+for (const [nom, h] of Object.entries(H)) for (const r of h.der || []) {
+  if (!dedans(r, nom)) continue;
+  if (!NOM_LONG[r]) { manque.push(`${nom} → ${r}`); continue; }
+  h.derN = { ...(h.derN || {}), [r]: NOM_LONG[r] };
+  if (h.riv && !h.riv.includes(NOM_LONG[r])) h.rivN = h.riv.replace(new RegExp(`(^|[ /,;(])${r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=$|[ /,;)])`), `$1${NOM_LONG[r]}`);
+}
+if (manque.length) { console.error('Rival confondu avec le club, nom long manquant dans NOM_LONG :\n  ' + manque.join('\n  ')); process.exit(1); }
 console.log(Object.values(H).filter(h => h.der).length + ' clubs avec un derby');
 writeFileSync(join(RAC, 'js', 'histoire.js'), `/* Fabriqué par node outils/histoire.mjs depuis histoire/*.json : ne pas modifier à la main.
    L'histoire réelle des clubs (titres, coupes, Europe, statut, rival, surnom, résumé) ; un club absent = profil neutre. */
