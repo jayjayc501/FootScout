@@ -445,7 +445,7 @@
   /* ---------- 20/12 (lot D) : le Club COMMUN au recruteur et au DS : la même barre d'onglets, le même onglet Club
      (Match · Compétitions · Équipe · Supporters), les supporters, les trophées, les vrais derbys ---------- */
   // la barre du bas, la même pour les deux métiers : Aujourd'hui · Rapports (recruteur) / Mercato (DS) · Club · Réseau · Boutique · Bureau
-  const NAV_K = ['jour', 'mercato', 'club', 'reseau', 'boutique', 'bureau'], NAV_IC = { jour: 'calendrier', mercato: 'rapport', club: 'terrain', reseau: 'reseau', boutique: 'boutique', bureau: 'bureau' };
+  const NAV_K = ['jour', 'mercato', 'club', 'reseau', 'bureau', 'boutique'], NAV_IC = { jour: 'calendrier', mercato: 'rapport', club: 'terrain', reseau: 'reseau', boutique: 'boutique', bureau: 'bureau' };
   const navHtml = (actif, o = {}) => NAV_K.map(k => { const on1 = actif === k, id = (o.ids || {})[k] || k;
     return `<button data-tab="${id}" class="${on1 ? 'on' : ''}" ${on1 ? 'aria-current="page"' : ''}>${picto(NAV_IC[k], 25)}<span>${k === 'mercato' ? o.mercato : tt('nav.' + k)}</span>${(o.pulse || {})[k] ? '<i class="rdot pulse"></i>' : (o.dots || {})[k] ? '<i class="rdot pulse"></i>' : ''}</button>`; }).join('');
   // les vrais derbys : le rival de l'histoire du club (js/histoire.js, h.der), seulement s'il joue dans la même division cette saison
