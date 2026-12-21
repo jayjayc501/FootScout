@@ -2061,7 +2061,7 @@ const VUES = {
     const suivis = suivisListe().length;
     $('main').innerHTML = `${FS_COM.decor('bureau-recruteur')}<div class="cmh"><span class="ic">${FS_COM.picto('jumelles', 52)}</span><span class="bar"></span><span><h1>${tt('commun.VUES_innerHTML.mon_bureau')}</h1><i>${tt('scout.VUES_innerHTML.recruteur')}<span class="sw"></span></span></div>
     <div class="grid2"><div class="cmc cmmet sansic"><span><span>${tt('scout.VUES_innerHTML.confiance')}</span><b>${G.conf} %</b></span></div><div class="cmc cmmet sansic"><span><span>${tt('commun.VUES_innerHTML.reputation')}</span><b>${G.rep}</b></span></div></div>
-    <div class="cmc cmlist" style="padding:2px 0"><div class="cmli"><span class="crest" style="--c1:${(BLASON[G.club.id] || [])[1] || '#2f6b55'};--c2:${(BLASON[G.club.id] || [])[2] || '#183a31'};--ct:${(BLASON[G.club.id] || [])[3] || '#fff'};height:34px;width:31px;font-size:10px">${(BLASON[G.club.id] || ['CM'])[0]}</span><span class="grow">${esc(G.club.court)} · <span class="muted">${rangClub() ? `${ieme(rangClub())} de ${esc(FM().LIGUES[G.lgC].nom)}` : G.monde && G.lgC && FM().LIGUES[G.lgC] ? `${esc(FM().LIGUES[G.lgC].nom)}` : 'classement'}</span></span></div></div>
+    <div class="cmc cmlist" style="padding:2px 0"><div class="cmli">${FS_CLUBS.ecusson(G.club.nom, 34)}<span class="grow">${esc(G.club.court)} · <span class="muted">${rangClub() ? `${ieme(rangClub())} de ${esc(FM().LIGUES[G.lgC].nom)}` : G.monde && G.lgC && FM().LIGUES[G.lgC] ? `${esc(FM().LIGUES[G.lgC].nom)}` : 'classement'}</span></span></div></div>
     <h2 class="cmsh">${tt('scout.VUES_innerHTML.mon_activite')}</h2>
     <div class="cmc cmlist" style="padding:2px 0">
       <button class="cmli" data-go="suivis"><span class="ic">${FS_COM.picto('effectif', 28)}</span><span class="grow">${tt('scout.VUES_innerHTML.joueurs_suivis', { suivis })}</span><span class="chev">›</span></button>
@@ -3548,7 +3548,7 @@ const noteEquipeSaison = () => { const R = resSaison(); return R.length ? Math.r
 // la carte d'un match pour l'onglet Club : le score, tes recrues qui ont joué (et leurs débuts)
 function matchCarte(r) {
   const L = mesRecrues().map(x => { const l = joueDans(x, r); if (l) { const a = (G.recA || {})[x.J.uid]; l.premier = !!(a && a.deb === r.n); } return l; }).filter(Boolean).sort((a, b) => b.note - a.note);
-  return FS_COM.carteMatch({ nous: G.club.court, adv: window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(r.adv) : r.adv, dom: r.dom, bp: r.bp, bc: r.bc, lab: tt('club.journee', { j: r.j, lieu: tt(r.dom ? 'club.dom' : 'club.ext') }), derby: FS_COM.estDerby(G.club.nom, r.adv), lignes: L, eq: noteEquipe(r), pos: r.pos, ti: r.ti, vide: mesRecrues().length ? tt('club.aucune_recrue_match') : tt('club.pas_encore_recrue') });
+  return FS_COM.carteMatch({ nousNom: G.club.nom, advNom: r.adv, nous: G.club.court, adv: window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(r.adv) : r.adv, dom: r.dom, bp: r.bp, bc: r.bc, lab: tt('club.journee', { j: r.j, lieu: tt(r.dom ? 'club.dom' : 'club.ext') }), derby: FS_COM.estDerby(G.club.nom, r.adv), lignes: L, eq: noteEquipe(r), pos: r.pos, ti: r.ti, vide: mesRecrues().length ? tt('club.aucune_recrue_match') : tt('club.pas_encore_recrue') });
 }
 // les temps forts du dernier match : 4 au plus, seulement tes recrues qui ont compté (but, passe, grand match, soirée ratée)
 function tempsForts(r, U) {

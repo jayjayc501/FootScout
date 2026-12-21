@@ -5,7 +5,7 @@
 //   - recruteur hors mercato : mois par mois (2 actions par semaine), repérer et garder un joueur, ouverture du mercato (joueurs gardés)
 //   - carrière : fin de saison puis offre d'un AUTRE club, pour les 4 cas (recruteur/DS → recruteur/DS) : le nouveau poste a ses missions
 //   - sauvegarde : relancer le jeu → l'accueil montre la sauvegarde tout de suite (jamais « Quel métier ? »), un toucher la reprend
-//   - boutique : ouverte depuis le Bureau (recruteur et DS), puis retour au jeu
+//   - boutique : onglet de la barre du bas (recruteur et DS) ; Mon compte depuis le Bureau
 //   - suivis et bruits de couloir : suivre un joueur pour moi, le voir dans « Mes joueurs suivis », le retirer ; un contact doré donne son bruit de couloir
 //   - directeur sportif : le bureau, le mercato et le bouton « Avancer » sont là
 // Lancer : node robots/parcours.mjs   (rapport : robots/rapport-parcours.md ; code de sortie 1 au moindre problème)
@@ -257,39 +257,34 @@ const t0 = Date.now();
   }
 }
 
-/* ---------- 4. boutique depuis le jeu ---------- */
+/* ---------- 4. boutique : un onglet de la barre du bas (recruteur et DS) ; Mon compte depuis le Bureau ---------- */
 async function boutique() {
-  {
-    const P = 'boutique · recruteur';
-    const { ctx, page, erreurs } = await nouvellePage(41);
-    await debutScout(page);
-    await avancerJusqua(page, P, () => !!document.querySelector('.ajd'), 80, '(Aujourd\'hui)');
-    await page.evaluate(() => window.FS_SCOUT_DBG.ecran('bureau'));
-    if (!(await page.$('#btqs'))) pb(P, 'pas de Boutique dans le Bureau');
+  for (const role of ['scout', 'ds']) {
+    const P = 'boutique et compte · ' + (role === 'ds' ? 'directeur sportif' : 'recruteur');
+    const { ctx, page, erreurs } = await nouvellePage(role === 'ds' ? 42 : 41);
+    if (role === 'ds') { await debutDS(page); await avancerJusqua(page, P, () => !!document.querySelector('#nx'), 40, '(hub du club)'); }
+    else { await debutScout(page); await avancerJusqua(page, P, () => !!document.querySelector('.ajd'), 80, '(Aujourd\'hui)'); }
+    if (!(await page.$('#nav [data-tab="boutique"]'))) pb(P, 'pas d\'onglet Boutique dans la barre du bas');
     else {
-      await page.click('#btqs'); await page.waitForTimeout(80);
+      await page.click('#nav [data-tab="boutique"]'); await page.waitForTimeout(120);
       const n = await page.$$eval('[data-bq]', x => x.length);
-      if (n < 2) pb(P, `boutique vide (${n} article)`);
-      await page.click('[data-bq="oeil"]'); await page.click('#bko'); await page.waitForTimeout(80);
-      const r = await page.evaluate(() => ({ bureau: !!document.querySelector('#btqs'), nav: !document.querySelector('#nav').hidden }));
-      if (!r.bureau || !r.nav) pb(P, 'Fermer ne ramène pas au Bureau du jeu'); else ok(P, `${n} articles, retour au Bureau`);
-    }
-    for (const e of erreurs) pb(P, 'erreur : ' + e);
-    await ctx.close();
-  }
-  {
-    const P = 'boutique · directeur sportif';
-    const { ctx, page, erreurs } = await nouvellePage(42);
-    await debutDS(page);
-    await avancerJusqua(page, P, () => !!document.querySelector('#nx'), 40, '(hub du club)');
-    await page.evaluate(() => { const b = document.querySelector('#nav [data-tab="bureau"]'); if (b) b.click(); }); await page.waitForTimeout(100);
-    if (!(await page.$('[data-bur="btq"]'))) pb(P, 'pas de Boutique dans le Bureau');
-    else {
-      await page.click('[data-bur="btq"]'); await page.waitForTimeout(80);
-      const n = await page.$$eval('[data-bq]', x => x.length);
-      await page.click('#bko'); await page.waitForTimeout(80);
-      const r = await page.evaluate(() => !!document.querySelector('#nx'));
-      if (!r) pb(P, 'Fermer ne ramène pas au jeu'); else ok(P, `${n} articles, retour au jeu`);
+      if (n < 4) pb(P, `boutique vide (${n} articles)`);
+      const id = role === 'ds' ? 'budget' : 'oeil';
+      await page.click(`[data-bq="${id}"]`); await page.waitForTimeout(80);
+      const r = await page.evaluate(k => ({ on: !!document.querySelector(`.btqc.on [data-bq="${k}"]`), nav: !document.querySelector('#nav').hidden, actif: (document.querySelector('#nav button.on') || {}).dataset?.tab, B: JSON.parse(localStorage.getItem('cm-boutique') || '{}')[k] }), id);
+      if (!r.on || !r.B) pb(P, `l'achat d'essai « ${id} » ne s'allume pas`);
+      else if (!r.nav || r.actif !== 'boutique') pb(P, 'la barre du bas disparaît ou n\'est pas sur Boutique');
+      else ok(P, `${n} articles, achat d'essai allumé, barre du bas visible`);
+      // Mon compte depuis le Bureau
+      await page.click('#nav [data-tab="bureau"]'); await page.waitForTimeout(120);
+      const b = await page.$(role === 'ds' ? '[data-bur="cpt"]' : '#cpts');
+      if (!b) pb(P, 'pas de « Mon compte » dans le Bureau');
+      else {
+        await b.click(); await page.waitForTimeout(120);
+        const c = await page.evaluate(() => ({ q: !!document.querySelector('#cq'), p: !!document.querySelector('#cp'), h1: (document.querySelector('#main h1') || {}).textContent }));
+        if (!c.q || !c.p) pb(P, `Mon compte incomplet (quitter ${c.q}, confidentialité ${c.p})`);
+        else { await page.click('#bk'); await page.waitForTimeout(120); ok(P, 'Mon compte : quitter la partie, confidentialité, retour'); }
+      }
     }
     for (const e of erreurs) pb(P, 'erreur : ' + e);
     await ctx.close();
@@ -314,7 +309,7 @@ async function monClub() {
   await avancerJusqua(page, P, () => { const D0 = window.FS_SCOUT_DBG; return D0.ECR === 'aujourdhui' && (D0.G.monde.res || []).length >= 3; }, 300, '(quelques matchs joués)');
   const c = await page.evaluate(() => { const D0 = window.FS_SCOUT_DBG; D0.ecran('club'); const W = D0.G.monde, cl = window.FS_MONDE.club(W, D0.G.club.nom);
     return { tabs: document.querySelectorAll('#nav [data-tab]').length, match: !!document.querySelector('.cmatch .msc'), obj: (document.querySelector('.clpl small') || {}).textContent || '', xi: document.querySelectorAll('.xis').length, moi: document.querySelectorAll('.xis.moi').length, f: cl && cl.f, fs: D0.forceScout(), cls: !!document.querySelector('.clt tr.nous') }; });
-  if (c.tabs !== 5) pb(P, `${c.tabs} onglets en bas (attendu 5 avec Club)`);
+  if (c.tabs !== 6) pb(P, `${c.tabs} onglets en bas (attendu 6 : … Club · Réseau · Boutique · Bureau)`);
   if (!c.match) pb(P, 'pas de dernier match dans l\'onglet Club');
   if (!c.obj || c.obj === '—') pb(P, 'objectif de la saison absent');
   if (c.xi !== 11) pb(P, `équipe type : ${c.xi} joueurs`);
@@ -395,6 +390,21 @@ async function suivisRumeurs() {
   else if (!r.bt) pb(P, 'pas de bouton Appeler pour le bruit de couloir sur la fiche du contact');
   else if (r.bulles < 3 || r.recu !== 1 || r.reste !== 0) pb(P, `bruit de couloir : ${r.bulles} bulle(s), ${r.recu} reçu(s), ${r.reste} encore en attente`);
   else ok(P, 'bruit de couloir : contact doré → Appeler → il le donne');
+  for (const e of erreurs) pb(P, 'erreur : ' + e);
+  await ctx.close();
+}
+
+/* ---------- 21/12 : finances DS cohérentes : la masse salariale des joueurs ≈ 45-62 % des revenus, pour des clubs de tous les pays et niveaux ---------- */
+async function financesDS() {
+  const P = 'directeur sportif · salaires et revenus';
+  const { ctx, page, erreurs } = await nouvellePage(71);
+  const L = await page.evaluate(() => ['Manchester City', 'Ipswich Town', 'Amiens SC', 'US Concarneau', 'Boca Juniors', 'Bayern Munich', 'Kochi United', 'KVK Tienen'].map(n => {
+    window.FS_DS_CLUB(n); const G = window.FS_DS_DBG.G, sal = G.squad.reduce((s, J) => s + J.sal, 0);
+    return { n, r: sal / G.rev };
+  }));
+  const mauvais = L.filter(x => !(x.r >= 0.45 && x.r <= 0.62));
+  if (mauvais.length) for (const x of mauvais) pb(P, `${x.n} : salaires des joueurs = ${Math.round(x.r * 100)} % des revenus (attendu 45-62 %)`);
+  else ok(P, L.map(x => `${x.n} ${Math.round(x.r * 100)} %`).join(', '));
   for (const e of erreurs) pb(P, 'erreur : ' + e);
   await ctx.close();
 }
@@ -494,7 +504,7 @@ async function graineNegative() {
   await ctx.close();
 }
 
-for (const f of [rapportDecision, monClub, graineNegative, saisonScout, barrageScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, suivisRumeurs, bureauDS]) {
+for (const f of [rapportDecision, monClub, graineNegative, saisonScout, barrageScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, suivisRumeurs, bureauDS, financesDS]) {
   try { await f(); } catch (e) { pb(f.name, 'le parcours a planté : ' + String(e.message || e).split('\n')[0]); }
 }
 await browser.close();

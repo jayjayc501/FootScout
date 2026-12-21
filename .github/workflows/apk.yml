@@ -49,7 +49,8 @@ jobs:
           mkdir -p ../app/www && cp index.html monde.js style.css ../app/www/ && cp -r js textes portraits icone decors polices son ../app/www/
           cd ../app
           npm init -y > /dev/null
-          npm install --no-audit --no-fund @capacitor/core@9 @capacitor/cli@9 @capacitor/android@9 @capacitor/browser@9 @capacitor/app@9
+          npm install --no-audit --no-fund @capacitor/core@9 @capacitor/cli@9 @capacitor/android@9 @capacitor/browser@9 @capacitor/app@9 @capgo/native-purchases@9
+          # 21/12 : Google Play Billing (boutique) : le jeu trouve window.Capacitor.Plugins.NativePurchases ; produits cm_<id> dans la Play Console
           npx cap init "Club Mercato" "$APP_ID" --web-dir www
           # zone sûre : Capacitor donne la vraie hauteur de la barre d'état (heure, icônes) à la page,
           # dans --safe-area-inset-top ; l'en-tête du jeu se place dessous
