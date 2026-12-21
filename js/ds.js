@@ -1087,7 +1087,7 @@ function accueil() {
     <h1 class="hd">${tt('commun.VUES_innerHTML.choisis_club')}</h1>
     <div id="choixClub"></div>
     <button class="ghostlink" data-role-choice="1">${tt('commun.VUES_innerHTML.changer_role')}</button>` });
-  if (window.FS_CLUBS) FS_CLUBS.choix($('choixClub'), { meta: p => `<span class="meta">${tt('commun.VUES_meta.titulaires', { div: esc(p.div), etoiles: FS_COM.etoiles(p.T0, null, { taille: 'p' }) })}</span><span class="meta">${tt('ds.accueil_meta.revenus_par_an_transferts', { mv: mv(p.rev), mv2: mv(p.maxT) })}</span><span class="meta">${tt('ds.accueil_meta.objectif_place', { obj: p.obj, nom: esc(MODELES[p.modele].nom) })}</span>`, choisir: p => { nouvellePartie(clubDS(p)); president(); } });
+  if (window.FS_CLUBS) FS_CLUBS.choix($('choixClub'), { meta: p => `<span class="meta">${tt('commun.VUES_meta.titulaires', { div: esc(p.div), etoiles: FS_COM.etoiles(p.T0, null, { taille: 'p' }) })}</span><span class="meta">${tt('ds.accueil_meta.revenus_par_an_transferts', { mv: mv(p.rev), mv2: mv(p.maxT) })}</span><span class="meta">${tt('ds.accueil_meta.objectif_place', { obj: tt.ord(p.obj, 1), nom: esc(MODELES[p.modele].nom) })}</span>`, choisir: p => { nouvellePartie(clubDS(p)); president(); } });
 }
 
 /* ---------- 2. prise de fonction ---------- */
@@ -2817,7 +2817,7 @@ function evCrise() {
   const C = G.coach, r = rang();
   const exige = G.pres < 40;
   ev(tt('ds.evCrise.crise_resultats'), [tt('ds.CLIMAT.president'), exige ? tt('ds.evCrise.exige_depart', { nom: C.nom }) : G.profil === 'impulsif' ? tt('ds.evCrise.vais_attendre_relegation_vous') : tt('ds.evCrise.ca_va_veux_savoir')],
-    tt('ds.evCrise.point_ou_moins_par', { r, nom: esc(C.nom) }), [
+    tt('ds.evCrise.point_ou_moins_par', { r: tt.ord(r), nom: esc(C.nom) }), [
       { l: tt('ds.evCrise_l.soutenir_entraineur_publiquement'), s: exige ? tt('ds.evCrise_s.contre_president') : tt('ds.evCrise_s.te_rendra_president_moins'), f: () => { P('rel', 12); P('pres', exige ? -12 : -5); P('vest', 3); return tt('ds.evCrise_f.te_remercie_va_sortir', { nom: esc(C.nom) }); } },
       { l: tt('ds.evCrise_l.recadrer_prive'), s: tt('ds.evCrise_s.exiger_changements_sans_lacher'), f: () => { P('rel', -8); P('pres', 2); G.coh = Math.max(0.9, G.coh - 0.005); return tt('ds.evCrise_f.discussion_tendue_promet_ajuster'); } },
       { l: tt('ds.evCrise_l.renvoyer'), s: tt('ds.evCrise_s.indemnites_nouvel_entraineur_cohesion'), f: () => { renvoyer(); return ''; } }

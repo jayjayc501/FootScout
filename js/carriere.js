@@ -8,8 +8,6 @@ const LOGO = (slogan = tt('accueil.LOGO.jeu_recrutement')) => `<div class="cmlog
 const GOOGLE = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6C6.6 42.6 14.6 48 24 48z"/></svg>';
 // une nouvelle partie : le choix du métier
 function choixRole(retour) {
-  // 21/12 : la toute première partie commence par le stage de recruteur (js/formation.js) ; ensuite, il se repasse depuis ici
-  if (window.FS_FORM && !FS_FORM.fait()) { FS_FORM.lancer(); return; }
   if (window.FS_SON) FS_SON.ambiance('');
   document.body.classList.remove('ds'); $('phone').classList.remove('login');
   $('ov').innerHTML = '';
@@ -28,7 +26,8 @@ function choixRole(retour) {
   $('main').insertAdjacentHTML('afterbegin', `<button class="tile hot role" data-carr="1"><span class="rimg" style="background-image:url(decors/connexion-2-globe.webp)"></span><span class="rbody"><span class="ib gold">${FS_COM.picto('trophee', 24)}</span><span class="grow"><span class="lab" style="font-size:22px">${tt('carr.carte')}</span></span><span class="chev">›</span></span></button>`);
   $('main').querySelector('h1.hd') && $('main').prepend($('main').querySelector('h1.hd'));
   $('main').insertAdjacentHTML('beforeend', `<button class="ghostlink" id="btq">${FS_COM.picto('budget', 18)} ${tt('btq.titre')}</button>`);
-  $('main').querySelector('[data-carr]').onclick = () => carrPerso(() => choixRole(retour));
+  // 21/12 soir : Carrière commence par le stage de recruteur (diplôme) tant qu'il n'est pas fait ; Recruteur et DS restent directs (tests de Jérome)
+  $('main').querySelector('[data-carr]').onclick = () => window.FS_FORM && !FS_FORM.fait() ? FS_FORM.lancer() : carrPerso(() => choixRole(retour));
   $('btq').onclick = () => boutique(() => choixRole(retour));
   if (window.FS_FORM) { $('main').insertAdjacentHTML('beforeend', `<button class="ghostlink" id="fstage">${FS_COM.picto('jumelles', 18)} ${tt('form.refaire')}</button>`); $('fstage').onclick = () => FS_FORM.refaire(); }
 }
@@ -101,7 +100,7 @@ const mvA = x => x >= 1 ? tt.argent(tt.virg(Math.round(x * 10) / 10), 'M') : tt.
 function infoOffre(o, p) {
   const rev = p.rev || 5, n = p.n || 18, obj = p.obj || 10;
   const sal = o.role === 'ds' ? 0.06 + rev * 0.0012 : 0.025 + rev * 0.00035;
-  return [[tt('carr.of.classement'), tt('carr.of.rang', { r: p.rang || '?', n })],
+  return [[tt('carr.of.classement'), tt('carr.of.rang', { r: p.rang ? tt.ord(p.rang) : '?', n })],
     [o.role === 'ds' ? tt('carr.of.transferts') : tt('carr.of.budget'), o.role === 'ds' ? mvA(rev * 0.2) : mvA(p.maxT || rev * 0.2)],
     [tt('carr.of.salaire'), tt('carr.of.par_an', { mv: mvA(sal) })],
     [tt('carr.of.cote'), '★'.repeat(Math.round((MO().PAYS_C[MO().LIGUES[o.lg].pays] || {}).cote || 3))],

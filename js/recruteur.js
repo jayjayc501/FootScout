@@ -240,7 +240,7 @@ function matchDe(J, d) {
     joue = true;
     const dom = x.dom ? J.club : x.adv, ext = x.dom ? x.adv : J.club, h = hs(dom + ext + s);
     const jour = t.jour != null ? t.jour : h % 2 ? 5 : 6; // samedi ou dimanche, le même pour les deux clubs
-    const m = mk(dom, ext, x.adv, jour, s <= 3 ? tt('scout.match_amical') : tt('scout.matchDe_comp.journee', { nom: L.nom, j: t.j, x: t.sem ? ` ${tt('scout.matchDe_comp.semaine')}` : '' }), s > 3 && (h >>> 9) % 7 === 0);
+    const m = mk(dom, ext, x.adv, jour, s <= 3 ? tt('scout.match_amical') : tt('scout.matchDe_comp.journee', { nom: L.nom, j: tt.ord(t.j, 1), x: t.sem ? ` ${tt('scout.matchDe_comp.semaine')}` : '' }), s > 3 && (h >>> 9) % 7 === 0);
     if (m) return m;
   }
   if (joue) return null;
@@ -870,7 +870,7 @@ function questionsDossier(pid) {
   if (pid === 'parents') return Q;
   const notes = S.journal.flatMap(j => j.notes.filter(n => n.k && (n.ti === 0 || n.ti === 3)).map(n => ({ ...n, e: j.e })));
   if (notes.length) {
-    const n = pick(notes), mn = parseInt(n.min, 10), quand = n.e.video ? tt('scout.questionsDossier_quand.dans_resume_agent') : tt('scout.questionsDossier_quand.contre', { x: n.e.dom === S.k.club ? n.e.ext : n.e.dom, x2: mn ? tt('scout.questionsDossier_quand.minute', { mn }) : '' });
+    const n = pick(notes), mn = parseInt(n.min, 10), quand = n.e.video ? tt('scout.questionsDossier_quand.dans_resume_agent') : tt('scout.questionsDossier_quand.contre', { x: n.e.dom === S.k.club ? n.e.ext : n.e.dom, x2: mn ? tt('scout.questionsDossier_quand.minute', { mno: tt.ord(mn, 1) }) : '' });
     if (pid === 'agent') Q.push(['I', tt('scout.questionsDossier.ai_note_vous_me', { replace: quand.replace(tt('scout.questionsDossier_quand.dans_resume_agent'), tt('scout.questionsDossier.dans_votre_montage')), txt: n.txt }), 'note', n.k, n.ti]);
     else Q.push(['I', pid === 'joueur' ? tt('scout.questionsDossier.ai_note_ca_arrive', { quand, txt: n.txt }) : tt('scout.questionsDossier.ai_note_habituel_chez', { replace: quand.replace(tt('scout.questionsDossier.agent'), tt('scout.questionsDossier.agent_2')), txt: n.txt }), 'note', n.k, n.ti]);
   }
@@ -1995,6 +1995,8 @@ function marqueur(P, num) {
   // dur > 0 : le marqueur glisse jusqu'au point (il suit le tracé de sa course)
   return (p, dur = 0) => { kg.style.transition = dur ? `transform ${dur}s ease-in-out .1s` : 'none'; kg.style.transform = `translate(${p[0]}px, ${p[1]}px) scale(1.2, ${k * 1.65})`; };
 }
+// le terrain et le marqueur servent aussi aux matchs du stage de recruteur (js/formation.js)
+window.FS_SUP = { terrain, marqueur };
 // place le joueur au départ de l'action, puis le fait courir jusqu'à son point d'arrivée
 function bouger(placer, r) {
   if (!r) return null;
@@ -3277,7 +3279,7 @@ function revueCalc(sn, ans, appliquer) {
     for (const p of [D.signe === 'nous' ? D.k : null, D.planB != null ? ALLP[D.planB] : null]) {
       if (!p || (G.partis || {})[p.uid]) continue;
       const x = recrueSaison(D, p, a, p === D.k ? D.horizon : 'renfort', role); if (!x) continue;
-      out.recrues.push(x); if (appliquer) majEffectif(p.poste, x.nv, p); pts(x, tt('scout.revueCalc.saison_n', { nom: p.nom, n: a }));
+      out.recrues.push(x); if (appliquer) majEffectif(p.poste, x.nv, p); pts(x, tt('scout.revueCalc.saison_n', { nom: p.nom, n: tt.ord(a, 1) }));
     }
   }
   for (const D of G.anciens.filter(D => D.saison === sn)) {
