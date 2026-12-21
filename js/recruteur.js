@@ -111,7 +111,7 @@ function fixerFenetres() {
 const HIV = () => FENETRES[1].de;
 // 14/12 : plus de limite (décision de Jérome) : le recruteur enchaîne les saisons, comme le directeur sportif
 const NB_SAISONS = Infinity;
-const JN = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'], JL = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+const JN = [0, 1, 2, 3, 4, 5, 6].map(tt.jourC), JL = [0, 1, 2, 3, 4, 5, 6].map(tt.jourL);
 const sem = d => Math.floor(d / 7) + 1;
 const periode = s => { const d = (s - 1) * 7, f = fenetre(d); return f ? f.nom : d < HIV() ? tt('scout.periode.saison_accelere') : tt('scout.periode.fin_saison_accelere'); };
 const DIST = { region: [tt('scout.DIST_region.region'), 80], pays: [tt('scout.DIST_pays.meme_pays'), 220], europe: [tt('scout.DIST_europe.etranger'), 450] };
@@ -1643,13 +1643,13 @@ const IC = {
 };
 const icon = (id, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[id] || IC.info}</svg>`;
 // la saison commence le lundi 6 juillet
-const MOIS = ['janvier', tt('commun.MOIS.fevrier'), 'mars', 'avril', 'mai', 'juin', 'juillet', tt('commun.MOIS.aout'), 'septembre', 'octobre', 'novembre', tt('commun.MOIS.decembre')];
+const MOIS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(tt.mois);
 const dateDe = d => new Date(2026, 6, 6 + d + 364 * ((G && G.saison || 1) - 1));
 const jourLong = d => { const x = dateDe(d); return `${JL[d % 7]} ${x.getDate()} ${MOIS[x.getMonth()]}`; };
 const jourCourt = jourLong; // 18/12 : les jours s'écrivent en entier partout (« mardi 13 juillet »)
 const zoneTxt = c => c.feed.map(f => LIGUES[f[0]].nom).filter((x, i, a) => a.indexOf(x) === i).join(', ');
 const BLASON = { rouen: ['FCR', '#c8102e', '#5a0a16'], grenoble: ['GF38', '#1d75ae', '#0d304b'], famalicao: ['FCF', '#2a5bb8', '#0b1f45'], lille: ['LOSC', '#d0102a', '#1a2350'], liverpool: ['LFC', '#c8102e', '#4a0610'] };
-const eur = x => x.toLocaleString('fr-FR');
+const eur = x => x.toLocaleString(tt.loc);
 const titre = (t, etat, r) => `<div class="sh"><h1>${t}</h1>${etat ? `<span class="eyebrow ${r ? 'r' : ''}">${etat}</span>` : ''}</div>`;
 // six segments de 40 à 100 : plein sous le bas de la fourchette, sombre jusqu'au haut
 const barsNiv = (lo, hi) => `<div class="bars">${[0, 1, 2, 3, 4, 5].map(i => `<i class="${lo >= 50 + i * 10 ? 'on' : hi > 40 + i * 10 ? 'mb' : ''}"></i>`).join('')}</div>`;

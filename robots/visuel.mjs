@@ -23,7 +23,7 @@ const LARGEURS = String(arg('largeurs', '360,412')).split(',').map(Number);
 const HAUTEUR = { 360: 780, 412: 915 };
 const PARTIES = +arg('parties', 2), ACTIONS = +arg('actions', 350), GRAINE = +arg('graine', 7);
 const MAJ = process.argv.includes('--maj-connus');
-const LANGUE = arg('langue', ''); // --langue en : le jeu en anglais (cm-langue)
+const LANGUE = arg('langue', 'fr'); // --langue en : le jeu en anglais (cm-langue) ; français par défaut (le navigateur du robot est en anglais)
 const PARA = +arg('paralleles', 4);
 const MINUTES = +arg('minutes', 8); // au-delà, chaque parcours s'arrête et le rapport est écrit
 const T0 = Date.now(), tropTard = () => (Date.now() - T0) / 60000 > MINUTES;
@@ -49,7 +49,7 @@ function lireCibles() {
   const vis = el => { if (!el.isConnected) return false; const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false; const st = getComputedStyle(el); return st.visibility !== 'hidden' && st.display !== 'none'; };
   const interdit = el => {
     const t = (el.textContent || '').trim();
-    return el.closest('#top') && /↺|Recommencer|Start again/.test(t) || el.matches('[data-role-choice],[data-reset],#rz,#rzok,#fsblocb,[data-rep],#sonb') || !!el.closest('#sonp')
+    return el.closest('#top') && /↺|Recommencer|Start again/.test(t) || el.matches('[data-role-choice],[data-reset],#rz,#rzok,#fsblocb,[data-rep],[data-lg],#sonb') || !!el.closest('#sonp')
       || /Recommencer|Changer de rôle|Rejouer|Nouvelle carrière|Outils de test|Supprimer|Start again|Change role|Play again|New career|Test tools|Delete/i.test(t) || el.closest('.outils,#outils,[data-outils]');
   };
   const ov = document.getElementById('ov'), foot = document.getElementById('foot');

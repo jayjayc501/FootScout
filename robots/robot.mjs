@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const ICI = dirname(fileURLToPath(import.meta.url));
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
-const LANGUE = arg('langue', ''); // --langue en : le jeu en anglais (cm-langue)
+const LANGUE = arg('langue', 'fr'); // --langue en : le jeu en anglais (cm-langue) ; français par défaut (le navigateur du robot est en anglais)
 const MINUTES = +arg('minutes', 5), PARTIES = +arg('parties', 1e9), PARA = +arg('paralleles', 4), GRAINE = +arg('graine', Date.now() % 100000);
 const REJOUER = arg('rejouer', null);
 const CAPTURES = arg('captures', null); // dossier : une capture de chaque écran rencontré (taille téléphone 390 × 844)
@@ -42,7 +42,7 @@ function lirePage() {
   const vis = el => { if (!el.isConnected) return false; const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false; const st = getComputedStyle(el); return st.visibility !== 'hidden' && st.display !== 'none'; };
   const interdit = el => {
     const t = (el.textContent || '').trim();
-    return el.closest('#top') && /↺|Recommencer|Start again/.test(t) || el.matches('[data-role-choice],[data-reset],#rz,#rzok,#fsblocb,#sonb') || !!el.closest('#sonp') || /Recommencer|Changer de rôle|Rejouer|Nouvelle carrière|Start again|Change role|Play again|New career/.test(t) && !el.closest('#ov');
+    return el.closest('#top') && /↺|Recommencer|Start again/.test(t) || el.matches('[data-role-choice],[data-reset],#rz,#rzok,#fsblocb,[data-lg],#sonb') || !!el.closest('#sonp') || /Recommencer|Changer de rôle|Rejouer|Nouvelle carrière|Start again|Change role|Play again|New career/.test(t) && !el.closest('#ov');
   };
   const ov = document.getElementById('ov'), main = document.getElementById('main'), foot = document.getElementById('foot');
   const racine = ov && ov.innerHTML.trim() ? ov : document;

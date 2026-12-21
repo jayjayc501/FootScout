@@ -4717,7 +4717,7 @@ window.FS_TEXTES.fr = {
  "carr.of.titre": "Le titre",
  "carr.of.top": "Top {n}",
  "carr.of.maintien": "Le maintien",
- "carr.of.finir": "Finir {n}e",
+ "carr.of.finir": "Finir {o}",
  "scout.mes_joueurs_suivis": "Mes joueurs suivis",
  "scout.perso.retirer": "Retirer",
  "scout.perso.aucun": "Aucun joueur suivi pour l'instant.",

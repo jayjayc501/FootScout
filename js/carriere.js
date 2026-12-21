@@ -105,7 +105,7 @@ function infoOffre(o, p) {
     [o.role === 'ds' ? tt('carr.of.transferts') : tt('carr.of.budget'), o.role === 'ds' ? mvA(rev * 0.2) : mvA(p.maxT || rev * 0.2)],
     [tt('carr.of.salaire'), tt('carr.of.par_an', { mv: mvA(sal) })],
     [tt('carr.of.cote'), '★'.repeat(Math.round((MO().PAYS_C[MO().LIGUES[o.lg].pays] || {}).cote || 3))],
-    [tt('carr.of.objectif'), obj <= 1 ? tt('carr.of.titre') : obj <= 4 ? tt('carr.of.top', { n: obj }) : obj >= n - 4 ? tt('carr.of.maintien') : tt('carr.of.finir', { n: obj })]];
+    [tt('carr.of.objectif'), obj <= 1 ? tt('carr.of.titre') : obj <= 4 ? tt('carr.of.top', { n: obj }) : obj >= n - 4 ? tt('carr.of.maintien') : tt('carr.of.finir', { n: obj, o: tt.ord(obj) })]];
 }
 const carr = () => lireJ(CARR_K, null);
 // 10/12 : chaque carrière est rangée sous l'identifiant de sa partie (cm-carr-<pid>) ; cm-carriere = celle en cours

@@ -376,7 +376,7 @@
     return `<table class="clt"><tr><th>#</th><th>${tt('club.club')}</th><th class="n">J</th><th class="n">${tt('commun.ficheClassement_innerHTM.pts')}</th></tr>${rows.join('')}</table>${tout ? legendeZones(Z) : ''}`;
   };
   // l'objectif d'une saison, cohérent avec la force réelle de l'équipe dans sa vraie division : la place attendue → un objectif lisible
-  const objectifDe = (place, n, desc) => place <= 1 ? tt('carr.of.titre') : place <= Math.max(3, Math.round(n / 4)) ? tt('carr.of.top', { n: Math.max(2, place) }) : place >= n - (desc || 3) - 1 ? tt('carr.of.maintien') : tt('carr.of.finir', { n: Math.min(n - (desc || 3) - 1, place + 1) });
+  const objectifDe = (place, n, desc) => place <= 1 ? tt('carr.of.titre') : place <= Math.max(3, Math.round(n / 4)) ? tt('carr.of.top', { n: Math.max(2, place) }) : place >= n - (desc || 3) - 1 ? tt('carr.of.maintien') : tt('carr.of.finir', { n: Math.min(n - (desc || 3) - 1, place + 1), o: tt.ord(Math.min(n - (desc || 3) - 1, place + 1)) });
   const objectifPlace = (place, n, desc) => place <= 1 ? 1 : place <= Math.max(3, Math.round(n / 4)) ? Math.max(2, place) : place >= n - (desc || 3) - 1 ? n - (desc || 3) : Math.min(n - (desc || 3) - 1, place + 1);
   // 17/12 : l'historique de carrière dit la saison en mots, avec la confiance de fin de saison (recruteur et DS : même règle)
   const appreciation = c => tt('carr.app.' + (c >= 80 ? 4 : c >= 65 ? 3 : c >= 45 ? 2 : c >= 30 ? 1 : 0));

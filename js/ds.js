@@ -90,7 +90,7 @@ const CLUBS = [
 /* ================= Foot Scout : directeur sportif (prototype) =================
    Une saison complète : prise de fonction, projet, mercato d'été semaine par semaine,
    saison mois par mois, mercato d'hiver, bilan. Le DS ne voit jamais les vrais niveaux. */
-const eur = x => x.toLocaleString('fr-FR');
+const eur = x => x.toLocaleString(tt.loc);
 const virg = x => tt.virg(x);
 const zoneTxt = c => c.feed.map(f => LIGUES[f[0]].nom).filter((x, i, a) => a.indexOf(x) === i).join(', ');
 const BLASON = { rouen: ['FCR', '#c8102e', '#5a0a16'], grenoble: ['GF38', '#1d75ae', '#0d304b'], famalicao: ['FCF', '#2a5bb8', '#0b1f45'], lille: ['LOSC', '#d0102a', '#1a2350'], liverpool: ['LFC', '#c8102e', '#4a0610'] };
@@ -172,7 +172,7 @@ const STAFF = {
   data: { nom: tt('ds.STAFF_nom.analyste_video_data'), ef: tt('ds.STAFF_ef.rapports_scouts_sont_plus'), c: 0.01 },
   acad: { nom: tt('ds.STAFF_nom.directeur_academie'), ef: tt('ds.STAFF_ef.jeunes_centre_progressent_plus'), c: 0.01 }
 };
-const MOIS = ['juillet', tt('commun.MOIS.aout'), 'septembre', 'octobre', 'novembre', tt('commun.MOIS.decembre'), 'janvier', tt('commun.MOIS.fevrier'), 'mars', 'avril', 'mai'];
+const MOIS = [6, 7, 8, 9, 10, 11, 0, 1, 2, 3, 4].map(tt.mois);
 
 /* ---------- le calendrier : 8 semaines d'été, 4 mois, 4 semaines d'hiver, 3 mois, bilan ---------- */
 // 14/12 : le nombre de semaines de mercato suit le championnat du club (vraies dates 2026-27, monde.js) :
@@ -185,11 +185,11 @@ function construireSteps(pays) {
   const nE = C ? clamp(Math.round((C.ete[1] - C.ete[0]) / 7), 6, 10) : 8, nH = C ? clamp(Math.round((C.hiver[1] - C.hiver[0]) / 7), 4, 12) : 4;
   STEPS.length = 0;
   for (let i = 1; i <= nE; i++) STEPS.push({ t: 'sem', lab: tt('ds.lab.mercato_ete_semaine', { i }), court: tt('ds.court.ete', { i }), mois: i <= 4 ? 0 : i <= 8 ? 1 : 2, j: i >= 6 ? 1 : 0, fin: i === 4 || i === 8 || i === nE });
-  [['septembre', 2, 3], ['octobre', 3, 3], ['novembre', 4, 3], [tt('commun.MOIS.decembre'), 5, 2]].forEach(([m, k, j]) => STEPS.push({ t: 'mois', lab: tt('ds.lab.saison', { m }), court: m, mois: k, j, fin: true }));
+  [[tt.mois(8), 2, 3], [tt.mois(9), 3, 3], [tt.mois(10), 4, 3], [tt.mois(11), 5, 2]].forEach(([m, k, j]) => STEPS.push({ t: 'mois', lab: tt('ds.lab.saison', { m }), court: m, mois: k, j, fin: true }));
   for (let i = 1; i <= nH; i++) STEPS.push({ t: 'sem', lab: tt('ds.lab.mercato_hiver_semaine', { i }), court: tt('ds.court.hiver', { i }), mois: 6 + Math.floor((i - 1) / 4.4), j: i % 2 === 0 ? 1 : 0, fin: i === 4 || i === 8 || i === nH, hiver: true });
   const mH = 6 + Math.floor((nH - 1) / 4.4);
-  [[tt('commun.MOIS.fevrier'), 7, 2], ['mars', 8, 2], ['avril', 9, 2]].filter(x => x[1] > mH).forEach(([m, k, j]) => STEPS.push({ t: 'mois', lab: tt('ds.lab.saison', { m }), court: m, mois: k, j, fin: true }));
-  STEPS.push({ t: 'bilan', lab: tt('ds.lab.mai_bilan'), court: 'mai', mois: 10, j: 0 });
+  [[tt.mois(1), 7, 2], [tt.mois(2), 8, 2], [tt.mois(3), 9, 2]].filter(x => x[1] > mH).forEach(([m, k, j]) => STEPS.push({ t: 'mois', lab: tt('ds.lab.saison', { m }), court: m, mois: k, j, fin: true }));
+  STEPS.push({ t: 'bilan', lab: tt('ds.lab.mai_bilan'), court: tt.mois(4), mois: 10, j: 0 });
   J_REF = STEPS.reduce((s, x) => s + (x.j || 0), 0); HIVER0 = STEPS.findIndex(x => x.hiver);
 }
 construireSteps(null);
@@ -2357,7 +2357,7 @@ const FS_SAVE = (() => {
     try { await fetch('/api/auth/sign-out', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}' }); } catch (e) { /* rien */ }
     etat0 = null;
   }
-  const quand = at => new Date(at).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  const quand = at => new Date(at).toLocaleString(tt.loc, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   // migration (sauvegardes de cet appareil) : contenu brut d'une partie, et déplacement vers un autre emplacement
   const brut = nom => { try { return localStorage.getItem('footscout-' + nom + '-partie'); } catch (e) { return null; } };
   function deplacer(de, vers) {

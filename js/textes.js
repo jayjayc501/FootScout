@@ -32,6 +32,12 @@
   const fr = langue === 'fr';
   tt.virg = x => fr ? String(x).replace('.', ',') : String(x);
   tt.argent = (n, u) => fr ? `${n} ${u}€` : `€${n}${u}`;
+  // mois et jours dans la langue (0 = janvier ; 0 = lundi) : « mardi » / « Tuesday »
+  const loc = fr ? 'fr-FR' : langue === 'en' ? 'en-GB' : langue, cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  tt.mois = i => new Intl.DateTimeFormat(loc, { month: 'long' }).format(new Date(2026, i, 15));
+  tt.jourL = i => { const s = new Intl.DateTimeFormat(loc, { weekday: 'long' }).format(new Date(2026, 5, 1 + i)); return fr ? s : cap(s); };
+  tt.jourC = i => cap(new Intl.DateTimeFormat(loc, { weekday: 'short' }).format(new Date(2026, 5, 1 + i)).replace('.', ''));
+  tt.loc = loc;
   tt.ord = (n, fem) => { if (fr) return n === 1 ? (fem ? '1re' : '1er') : n + 'e'; const d = n % 100; return n + (d > 10 && d < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); };
   window.tt = tt;
   document.documentElement.lang = langue;

@@ -28,6 +28,7 @@ async function nouvellePage(graine = 7) {
   await ctx.route(/^https?:/, rt => rt.abort());
   const page = await ctx.newPage(), erreurs = [];
   page.on('pageerror', e => erreurs.push(String(e.message || e).slice(0, 300)));
+  await page.addInitScript(() => localStorage.setItem('cm-langue', 'fr')); // français : le navigateur du robot est en anglais
   await page.addInitScript(g => { window.FS_SANS_FORMATION = true; if (sessionStorage.getItem('graine')) g = +sessionStorage.getItem('graine') + 1; sessionStorage.setItem('graine', g); let s = g; Math.random = () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x6D2B79F5 | 0) >>> 0) / 4294967296; }, graine);
   await page.goto(PAGE); await page.waitForTimeout(300);
   return { ctx, page, erreurs };
