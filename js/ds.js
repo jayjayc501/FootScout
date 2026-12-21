@@ -1114,6 +1114,7 @@ function posteFaible() {
   return ps.map(p => ({ p, n: Math.max(...G.squad.filter(J => J.poste === p && !J.acad).map(J => J.niv), 0) })).sort((a, b) => a.n - b.n)[0].p;
 }
 const ord = n => n === 1 ? '1er' : n + 'e';
+const ordF = n => n === 1 ? '1re' : n + 'e'; // devant « place »
 const objTxt = () => G.objH < G.obj ? tt('ds.objTxt.finir_entre', { ord: ord(G.objH), ord2: ord(G.obj) }) : tt('ds.objTxt.finir_ou_mieux', { ord: ord(G.obj) });
 /* le staff estime la force des équipes : la nôtre par ce qu'il voit, les autres par la réputation */
 function pronostic() {
@@ -1133,17 +1134,12 @@ function etatDesLieux() {
   cadre({ titre: G.club.nom, sous: tt('ds.etatDesLieux_sous.juin_etat_lieux'), back: president, html: `
     <h1 class="hd">${tt('ds.president_foot.etat_lieux')}</h1>
     
-    <div class="sh"><h2 class="h2">${tt('ds.etatDesLieux_html.effectif')}</h2></div>
-    <div class="panel"><div class="edl"><span></span><small>${tt('ds.edl.titulaires')}</small><small>${tt('ds.edl.remplacants')}</small>${lignes.map(([t, ps]) => { const xs = tit(ps), ids = new Set(xs.map(J => J.id)), dbl = G.squad.filter(J => ps.includes(J.poste) && !ids.has(J.id) && !J.acad); const m = avg(xs.map(vu)), md = dbl.length ? avg(dbl.map(vu)) : G.T0 - 12; return `<b class="edlt">${t}</b><span class="edls">${pal(m)}</span><span class="edls">${pal(md)}</span>${ps.includes(pf) ? `<span class="edlpf">${FS_COM.picto('poste', 15)} ${tt('ds.edl.point_faible', { p: NOMPOSTE[pf] })}</span>` : ''}`; }).join('')}</div>
-      <p class="mini" style="margin-top:8px">${tt('ds.etatDesLieux_html.age_moyen_ans_contrats', { virg: virg(avg(G.squad.filter(J => !J.acad).map(J => J.age)).toFixed(1)), n: G.squad.filter(J => J.contrat <= 1 && !J.acad).length, n2: G.squad.filter(J => J.acad).length })}</p></div>
+    <div class="panel"><div class="edl"><span></span><small>${tt('ds.edl.titulaires')}</small><small>${tt('ds.edl.remplacants')}</small>${lignes.map(([t, ps]) => { const xs = tit(ps), ids = new Set(xs.map(J => J.id)), dbl = G.squad.filter(J => ps.includes(J.poste) && !ids.has(J.id) && !J.acad); const m = avg(xs.map(vu)), md = dbl.length ? avg(dbl.map(vu)) : G.T0 - 12; return `<b class="edlt">${t}</b><span class="edls">${pal(m)}</span><span class="edls">${pal(md)}</span>${ps.includes(pf) ? `<span class="edlpf">${tt('ds.edl.point_faible', { p: NOMPOSTE[pf] })}</span>` : ''}`; }).join('')}</div></div>
+    <div class="k3">${[[virg(avg(G.squad.filter(J => !J.acad).map(J => J.age)).toFixed(1)), tt('ds.edl.age')], [G.squad.filter(J => J.contrat <= 1 && !J.acad).length, tt('ds.edl.fins')], [G.squad.filter(J => J.acad && pretAcad(J)).length, tt('ds.edl.jeunes')]].map(([v, l]) => `<div class="metric"><b>${v}</b><span>${l}</span></div>`).join('')}</div>
     <div class="sh"><h2 class="h2">${tt('ds.etatDesLieux_html.face_autres')}</h2></div>
-    <div class="besoin"><small>${tt('ds.etatDesLieux_html.staff_nous_voit_entre', { ord: ord(pr.lo), ord2: ord(pr.hi) })}</div>
-    <div class="panel"><div class="lines">${pr.eqs.map((t, i) => `<div class="e" style="${t.us ? 'color:var(--green);font-weight:800' : ''}"><span class="d">${i + 1}</span><span class="x">${esc(t.nom)}</span><span class="mini">${pal(t.f)}</span></div>`).join('')}</div>
-      </div>
+    <details class="edlx"><summary>${tt('ds.edl.staff', { ord: ord(pr.lo), ord2: ord(pr.hi) })}</summary><div class="lines">${pr.eqs.map((t, i) => `<div class="e" style="${t.us ? 'color:var(--green);font-weight:800' : ''}"><span class="d">${i + 1}</span><span class="x">${esc(t.nom)}</span><span class="mini">${pal(t.f)}</span></div>`).join('')}</div></details>
     <div class="sh"><h2 class="h2">${tt('ds.etatDesLieux_html.finances')}</h2></div>
-    ${budgetsHtml().replace(`${mv(G.budget)}</b>`, `${mv(G.D.env)}</b>`).replace(/Il reste [^<]* pour la saison\. Les ventes le remplissent\./, tt('ds.etatDesLieux_html.president_propose_te_donner'))}
-    <p class="mini">${tt('ds.etatDesLieux_html.revenus_club_par_an', { mv: mv(G.rev) })}</p>
-    <p class="mini">${tt('ds.etatDesLieux_html.valeur_effectif', { mv2: mv(G.valStart) })}</p>`,
+    <div class="grid2"><div class="metric"><b>${mv(G.D.env)}</b><span>${tt('ds.edl.transferts')}</span></div><div class="metric"><b>${mv(Math.max(0, budSal().reste))}</b><span>${tt('ds.edl.marge')}</span></div></div>`,
     foot: `<button class="btn" id="go">${tt('ds.etatDesLieux_foot.discuter_objectifs')}</button>` });
   $('go').onclick = objectifs;
 }
@@ -1203,25 +1199,14 @@ function objectifs() {
     const fA = d => d < 0 ? 1.25 : d > 0 ? 0.8 : 1, env = env0 * P.env * fA(st.amb);
     const ecart = hi - pr.hi;
     cadre({ titre: G.club.nom, sous: tt('ds.draw_sous.juin_objectifs'), back: etatDesLieux, html: `
-      <h1 class="hd">${tt('ds.draw_html.objectifs_saison')}</h1>
-      <div class="besoin"><small>${tt('ds.draw_html.president_vous_vois_finir', { x: pp === 'finances' ? tt('ds.draw_html.cette_saison_faut_abord') : pp === 'construire' ? tt('ds.draw_html.veux_construise_quelque_chose') : tt('ds.draw_html.club_doit_gagner_reste'), ord: ord(base) })}</div>
-      <p class="mini">${tt('ds.draw_html.staff_vous_situe_entre', { ord2: ord(pr.lo), ord3: ord(pr.hi) })} <button class="ghostlink" id="edl" style="display:inline;padding:0">${tt('ds.draw_html.revoir_etat_lieux')}</button></p>
-      <div class="sh"><h2 class="h2">${tt('ds.draw_html.1_priorite_club')}</h2></div>
-      <div class="panel"><div class="row between"><b>${P.nom}</b><span class="tag gray">${tt('ds.draw_html.fixee_par_president')}</span></div><p class="mini" style="margin:4px 0 0">${tt('ds.draw_html.deux_objectifs_plus_bas', { txt: P.txt, x2: pp === 'finances' && ratio().r > 0.64 ? ` ${tt('ds.draw_html.salaires_sont_deja_pour', { mv: mv(budSal().used), mv2: mv(budSal().plaf) })}` : '' })}</p></div>
-      <div class="sh"><h2 class="h2">${tt('ds.draw_html.2_classement')}</h2></div>
-      <div class="seg c3">${[[-2, tt('ds.draw_html.plus_haut')], [0, tt('ds.draw_html.accepter')], [2, tt('ds.draw_html.plus_bas')]].map(([d, l]) => `<button class="${st.amb === d ? 'on' : ''}" data-am="${d}">${l}<small>${(h => h <= 1 ? '1er' : `${ord(Math.max(1, h - 2))} à ${ord(h)}`)(clamp(base + P.band + d, 1, nEq()))} · ${mv(env0 * P.env * fA(d))}</small></button>`).join('')}</div>
-      <div class="panel" style="margin-top:8px"><div class="row between"><b>${lo < hi ? tt('ds.draw_html.entre', { ord: ord(lo), ord2: ord(hi) }) : tt('ds.draw_html.ou_mieux', { ord: ord(hi) })}</b>${st.prio === 'resultats' ? poidsTag(2) : poidsTag(1)}</div>
-        <p class="mini" style="margin:4px 0 0">${tt('ds.draw_html.finir_dessus_fourchette_rapporte', { x3: ecart >= 1 ? tt('ds.draw_html.staff_vous_voit_plus') : ecart <= -2 ? tt('ds.draw_html.plus_haut_voit_staff') : tt('ds.draw_html.dans_voit_staff') })}</p></div>
-      <div class="sh"><h2 class="h2">${tt('ds.draw_html.3_attend_toi')}</h2></div>
-      ${impos.map((k, i) => `<div class="panel"><div class="row between" style="flex-wrap:wrap;gap:6px"><b>${esc(POOL[k].txt)}</b><span class="tag ${i === 2 ? 'gold' : 'gray'}">${i === 0 ? tt('obj.ax_rep') : i === 1 ? tt('obj.ax_fin') : esc(P.nom)}</span></div>${POOL[k].sous ? `<p class="mini" style="margin:4px 0 0">${esc(POOL[k].sous)}</p>` : ''}</div>`).join('')}
-      <div class="grid2" style="margin-top:12px"><div class="metric"><b>${mv(env)}</b><span>${tt('ds.draw_html.budget_transferts_saison')}</span></div><div class="metric"><b>${lo < hi ? `${ord(lo)} à ${ord(hi)}` : ord(hi)}</b><span>${tt('ds.draw_html.classement_vise')}</span></div></div>
-      <div class="panel" style="margin-top:8px"><b>${tt('ds.draw_html.ou_vient_budget')}<div class="lines" style="margin-top:4px">
-        <div class="e" style="min-height:30px;padding:4px 0"><span class="x" style="font-size:14px">${tt('ds.draw_html.budget_base_club')}</span><b style="font-size:14px">${mv(env0)}</b></div>
-        ${P.env !== 1 ? `<div class="e" style="min-height:30px;padding:4px 0"><span class="x" style="font-size:14px">${tt('ds.draw_html.priorite', { nom: esc(P.nom) })}</span><b style="font-size:14px">${pct(P.env - 1)}</b></div>` : ''}
-        ${st.amb ? `<div class="e" style="min-height:30px;padding:4px 0"><span class="x" style="font-size:14px">${st.amb < 0 ? tt('ds.draw_html.vises_plus_haut_met') : tt('ds.draw_html.vises_plus_bas_met')}</span><b style="font-size:14px">${pct(fA(st.amb) - 1)}</b></div>` : ''}
-      </div></div>`,
+      <h1 class="hd">${tt('ds.obj.titre')}</h1>
+      <div class="besoin"><small>${tt('ds.draw_html.president_vous_vois_finir', { x: pp === 'finances' ? tt('ds.draw_html.cette_saison_faut_abord') : pp === 'construire' ? tt('ds.draw_html.veux_construise_quelque_chose') : tt('ds.draw_html.club_doit_gagner_reste'), ord: ordF(base) })}</div>
+      <div class="row between obp"><span class="mini">${tt('ds.obj.priorite')}</span><span class="tag gold">${P.nom}</span></div>
+      <div class="sh"><h2 class="h2">${tt('ds.obj.classement')}</h2></div>
+      <div class="seg c3">${[[-2, tt('ds.draw_html.plus_haut')], [0, tt('ds.draw_html.accepter')], [2, tt('ds.draw_html.plus_bas')]].map(([d, l]) => `<button class="${st.amb === d ? 'on' : ''}" data-am="${d}">${l}<small>${(h => h <= 1 ? ordF(1) : `${ordF(Math.max(1, h - 2))}-${ordF(h)}`)(clamp(base + P.band + d, 1, nEq()))} · ${mv(env0 * P.env * fA(d))}</small></button>`).join('')}</div>
+      <div class="sh"><h2 class="h2">${tt('ds.obj.attend')}</h2></div>
+      <div class="panel obl">${[[lo < hi ? tt('ds.draw_html.entre', { ord: ord(lo), ord2: ord(hi) }) : tt('ds.draw_html.ou_mieux', { ord: ord(hi) }), st.prio === 'resultats' ? 2 : 1]].concat(impos.map((k, i) => [esc(POOL[k].txt), i === 2 ? 2 : 1])).map(([t, w]) => `<div class="obi"><span class="grow">${t}</span><span class="obw ${w > 1 ? 'on' : ''}">×${w}</span></div>`).join('')}</div>`,
       foot: `<button class="btn" id="go">${tt('ds.draw_foot.signer_choisir_entraineur')}</button>` });
-    $('edl').onclick = etatDesLieux;
     on('[data-am]', d => { st.amb = +d.am; draw(); });
     $('go').onclick = () => {
       G.prio = st.prio; G.obj = hi; G.objH = lo; G.objPoids = st.prio === 'resultats' ? 2 : 1;
@@ -3171,5 +3156,5 @@ window.FS_DS = () => { document.body.classList.add('ds'); accueil(); };
 // mode carrière : prendre un poste de DS dans un club donné (nom du club), marqué « carrière »
 window.FS_DS_CLUB = (nom, o = {}) => { document.body.classList.add('ds'); nouvellePartie(clubDS((o.monde && FS_CLUBS.profilMonde(nom, o.monde)) || FS_CLUBS.profil(nom)), o.monde); G.carriere = !!o.carriere; const m = window.FS_CARR ? FS_CARR.bonusBudget() : 1; G.budget *= m; G.env *= m; president(); sauver(); }; // 20/12 : sauvé tout de suite (l'ancien emplacement vient d'être effacé)
 // outils de capture (seulement avec #capture dans l'adresse) : planches et tests visuels
-if (/capture/.test(location.hash)) window.FS_DS_DBG = { get G() { return G; }, jouerJournee: () => { if (!G.onze.length) G.onze = composer(); jouerJournee(); }, steps: () => STEPS, alerteDeficit: (c, o) => alerteDeficit(c, o), deficitMax: () => deficitMax(), ficheContact, appelDS, demJoueursDS, enJeu, connusPar, hub, avancer, ficheRapport, ficheJ, ficheListe, ficheCoach, ficheScout, nouvelleRecherche, bilan, bilanCoach, cadre, modal, fermer, setTab: t => { TAB = t; hub(); }, ouvertureDS: () => ouvertureDS(), repererDS: st => repererDS(st), get HIVER0() { return HIVER0; }, evenements, ecranEvent, choixCoach, budgetEcran };
+if (/capture/.test(location.hash)) window.FS_DS_DBG = { get G() { return G; }, genCoachs, phCoach, jouerJournee: () => { if (!G.onze.length) G.onze = composer(); jouerJournee(); }, steps: () => STEPS, alerteDeficit: (c, o) => alerteDeficit(c, o), deficitMax: () => deficitMax(), ficheContact, appelDS, demJoueursDS, enJeu, connusPar, hub, avancer, ficheRapport, ficheJ, ficheListe, ficheCoach, ficheScout, nouvelleRecherche, bilan, bilanCoach, cadre, modal, fermer, setTab: t => { TAB = t; hub(); }, ouvertureDS: () => ouvertureDS(), repererDS: st => repererDS(st), get HIVER0() { return HIVER0; }, evenements, ecranEvent, choixCoach, budgetEcran };
 }

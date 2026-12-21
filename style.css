@@ -1282,3 +1282,9 @@ details.acc>.in{padding:0 10px 10px}.acch{font:700 15px var(--cm-ttl);margin:12p
 .ndco{display:inline-block;width:7px;height:7px;border-radius:50%;background:#FFD23F;vertical-align:2px;box-shadow:0 0 6px #FFD23F}
 .ndpr{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 0;padding:8px 12px;border-radius:12px;border:1px solid rgba(160,230,190,.25);background:rgba(10,40,32,.6);color:#e8f3ee;text-align:left;cursor:pointer}.ndpr small{display:block;font-size:11.5px;opacity:.75}
 .ndsw{flex:none;width:38px;height:22px;border-radius:11px;background:rgba(255,255,255,.15);position:relative}.ndsw:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}.ndpr.on .ndsw:after{left:19px}
+
+/* 21/12 : état des lieux et objectifs DS sur un écran */
+.k3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 0}.k3 .metric{padding:9px 6px;text-align:center}.k3 .metric b{font-size:22px}.k3 .metric span{font-size:12px}
+.edlx{margin:0;border-radius:14px;border:1px solid rgba(246,195,94,.4);background:rgba(246,195,94,.08)}.edlx summary{list-style:none;cursor:pointer;padding:10px 14px;color:#FFE2A8;font-weight:700;display:flex;justify-content:space-between}.edlx summary::-webkit-details-marker{display:none}.edlx summary:after{content:"›";transition:transform .15s}.edlx[open] summary:after{transform:rotate(90deg)}.edlx .lines{padding:0 12px 8px}
+.obp{margin:8px 2px 0;align-items:center}.obl{padding:2px 14px}.obi{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14.5px;line-height:1.25;border-top:1px solid rgba(132,237,175,.12)}.obi:first-child{border-top:0}
+.obw{flex:none;min-width:30px;text-align:center;padding:3px 6px;border-radius:8px;background:rgba(255,255,255,.08);font-weight:800;font-size:13px}.obw.on{background:linear-gradient(180deg,#FFE29A,#F6C35E);color:#3a2a05}

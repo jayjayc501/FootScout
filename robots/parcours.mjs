@@ -409,6 +409,22 @@ async function financesDS() {
   await ctx.close();
 }
 
+/* 21/12 : le sexe du visage suit le prénom (un « Julien » avait un visage de femme : drapeau faux dans FS_FACES_I) */
+async function visagesSexe() {
+  const P = 'visages · sexe du visage = prénom';
+  const { ctx, page, erreurs } = await nouvellePage(73);
+  const r = await page.evaluate(() => {
+    const F = window.FS_FACES_I, fem = ph => { const k = String(ph).split('/').pop().replace('.webp', ''); for (const c in F) { const x = F[c].find(y => y[0] === k); if (x) return !!x[3]; } return null; }, faux = [];
+    for (const c of ['staff', 'agents', 'copains']) for (let i = 0; i < 300; i++) { const [ph, f] = window.FS_VISAGE_I(c, { f: 0, cle: 'h' + i }); if (f || fem(ph)) faux.push(`${c} homme → ${ph}`); }
+    for (const c of ['staff', 'agents']) for (let i = 0; i < 100; i++) { const [ph, f] = window.FS_VISAGE_I(c, { f: 1, cle: 'f' + i }); if (!f) { faux.push(`${c} femme → ${ph}`); break; } }
+    for (const n of ['Amiens SC', 'Manchester City', 'Boca Juniors']) { window.FS_DS_CLUB(n); const D = window.FS_DS_DBG; for (let k = 0; k < 10; k++) { const L = D.genCoachs(); L.forEach(C => D.phCoach(C)); L.forEach(C => { if (fem(C.ph)) faux.push(`entraîneur ${C.nom} → ${C.ph}`); }); const noms = L.map(C => C.nom.split(' ').slice(1).join(' ')); if (new Set(noms).size < noms.length) faux.push('deux entraîneurs au même nom : ' + noms.join(', ')); } }
+    return faux;
+  });
+  if (r.length) r.slice(0, 8).forEach(x => pb(P, x)); else ok(P, 'hommes, femmes et entraîneurs : visages cohérents, pas deux noms de famille pareils');
+  for (const e of erreurs) pb(P, 'erreur : ' + e);
+  await ctx.close();
+}
+
 /* ---------- 6. directeur sportif : toujours quelque chose à faire ---------- */
 async function bureauDS() {
   const P = 'directeur sportif · début de saison';
@@ -504,7 +520,7 @@ async function graineNegative() {
   await ctx.close();
 }
 
-for (const f of [rapportDecision, monClub, graineNegative, saisonScout, barrageScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, suivisRumeurs, bureauDS, financesDS]) {
+for (const f of [rapportDecision, monClub, graineNegative, saisonScout, barrageScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, suivisRumeurs, bureauDS, financesDS, visagesSexe]) {
   try { await f(); } catch (e) { pb(f.name, 'le parcours a planté : ' + String(e.message || e).split('\n')[0]); }
 }
 await browser.close();
