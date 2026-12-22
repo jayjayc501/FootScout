@@ -1323,7 +1323,7 @@ function choixCoach(apres) {
       ${liste.map((C, i) => `<div class="coachw ${sel === i ? 'on' : ''}"><button class="coachc" data-i="${i}" type="button"><span class="ava coachp" aria-hidden="true">${esc(C.nom.split(' ').map(x => x[0]).join(''))}<img class="ph" src="portraits/i/${phCoach(C)}" alt="" onerror="this.remove()"></span><span class="coachb">
         <span class="coachn">${esc(C.nom)}<small>${tt('commun.carte.age', { age: C.age })}</small></span>
         <span class="coachs"><span class="tag gold">${PRINCIPES[C.pr].nom}</span><span>${coachSys(C)}</span></span>
-        <span class="coachm">« ${esc(C.mot)} »</span>
+        <span class="coachm">«&nbsp;${esc(C.mot)}&nbsp;»</span>
         <span class="coachr">${starsH(C.rep, C.rep)}<span>${tt('commun.par_an', { mv: mv(C.sal) })}</span></span></span>${sel === i ? '<span class="cjck">✓</span>' : ''}</button>
         </div>`).join('')}`,
       foot: `<button class="btn" id="go" ${sel === null ? 'disabled' : ''}>${apres ? tt('ds.draw_foot.nommer_cet_entraineur') : tt('ds.draw_foot.staff_budget')}</button>` });
@@ -1522,7 +1522,7 @@ function ficheBureau(k) {
       <div class="panel lines"><div class="e"><span class="x">${objTxt()}${G.objPoids > 1 ? ' <span class="tag gold">×2</span>' : ''}<small>${G.resultats.length ? tt('ds.ongletClub.es', { ord: ord(rang()) }) : tt('ds.ongletClub.championnat_commence')}</small></span>${!G.resultats.length ? '' : rang() <= G.obj ? '<span class="pos" style="font-weight:800">✓</span>' : '<span class="neg" style="font-weight:800">✗</span>'}</div>${G.objs.map(o => `<div class="e"><span class="x">${esc(o.txt)}<small>${esc(o.sous)}</small></span>${objIcone(etatObj(o))}</div>`).join('')}</div>
       <div class="row" style="gap:8px;justify-content:center;margin-top:8px"><span class="ic">${FS_COM.picto('bouclier', 20)}</span><span>${tt('ds.ongletClub.philosophie', { nom: esc(MODELES[G.modele].nom) })}</span></div>`
     : k === 'bud' ? `<h2>${tt('ds.ongletClub.budgets')}</h2>${budgetsHtml()}`
-    : k === 'clim' ? `<h2>${tt('ds.ongletClub.climat')}</h2>${G.dernierMot ? `<div class="cmc hot" style="text-align:center"><p class="hand" style="margin:0 0 4px;font-size:20px">« ${esc(G.dernierMot.t)} »</p><span class="mini">${esc(G.dernierMot.qui)}</span></div>` : ''}${climatHtml()}`
+    : k === 'clim' ? `<h2>${tt('ds.ongletClub.climat')}</h2>${G.dernierMot ? `<div class="cmc hot" style="text-align:center"><p class="hand" style="margin:0 0 4px;font-size:20px">«&nbsp;${esc(G.dernierMot.t)}&nbsp;»</p><span class="mini">${esc(G.dernierMot.qui)}</span></div>` : ''}${climatHtml()}`
     : `<h2>${tt('ds.bureau.historique')}</h2>${(G.mvts || []).length ? `<button class="tile" data-go="club"><span class="grow"><span class="lab">${tt('ds.ongletClub.mercato', { plurDS: plurDS(G.mvts.filter(x => x.s === 'in').length, tt('ds.ongletClub.arrivee')), plurDS2: plurDS(G.mvts.filter(x => x.s !== 'in').length, tt('ds.ongletClub.depart')) })}</span><span class="meta">${tt('ds.ongletClub.historique_transferts_saison_avec')}</span></span><span class="chev">›</span></button>` : ''}
       ${(G.archives || []).slice().reverse().map(A => `<details class="acc"><summary class="tile"><span class="grow"><span class="lab">${tt('ds.archives.saison', { an: esc(A.an || String(A.saison)) })}</span><span class="meta">${A.rang != null ? tt('ds.archives.rang', { ord: ord(A.rang) }) + ' · ' : ''}${tt('ds.ongletClub.mercato', { plurDS: plurDS(A.mvts.filter(x => x.s === 'in').length, tt('ds.ongletClub.arrivee')), plurDS2: plurDS(A.mvts.filter(x => x.s !== 'in').length, tt('ds.ongletClub.depart')) })}</span></span><span class="chev">›</span></summary><div class="panel lines">${A.mvts.length ? A.mvts.map(m => `<div class="e"><span class="x"><span class="cjpo ${LGN(m.poste)}">${FS_COM.pc(m.poste)}</span> ${esc(m.nom)}<small>${m.s === 'in' ? '← ' : '→ '}${esc(m.club)}</small></span><b class="${m.s === 'in' ? 'neg' : 'pos'}" style="white-space:nowrap">${m.m ? mv(m.m) : tt('ds.archives.libre')}</b></div>`).join('') : `<div class="e"><span class="x">${tt('ds.archives.aucun')}</span></div>`}</div></details>`).join('')}
       ${news.length ? `<div class="sh"><h2 class="h2">${tt('ds.ongletClub.dernieres_nouvelles')}</h2></div><div class="panel lines">${news.map(n => `<div class="e"><span class="x ${n.c || ''}">${lier(n.t)}</span></div>`).join('')}</div>` : `<p class="mini">${tt('ds.bureau.rien_encore')}</p>`}`;
@@ -2145,7 +2145,7 @@ function ficheCible(id) {
     ${J.demande ? `<div class="row wrap" style="gap:8px;margin:2px 0 8px">${prixBadge(J.demande)}<span class="mini">${prixMot(J.demande)}</span></div>` : ''}
     ${FS_COM.panelStats(J, `<p class="mini" style="margin:6px 0 0">${tt('ds.ficheCible.aucun_rapport_scout_pour', { x: sc ? tt('ds.ficheCible.doit_aller_voir', { lienS: lienS(sc) }) : '' })}</p>`)}
     ${r && r.actif && !sc && !r.vus[J.id] ? `<div class="row wrap" style="gap:6px;margin-top:4px"><span class="mini" style="align-self:center">${tt('ds.ficheListe_draw.envoyer')}</span>${G.scouts.map(x => `<button class="chip" data-env="${x.id}">${esc(x.nom.split(' ')[0])}${x.zone === J.lg ? ' ★' : ''}</button>`).join('')}</div>` : ''}
-    ${connBtn(J)}${(J.avisRes || []).map(y => `<p class="mini" style="margin:6px 0 0">« ${esc(y.txt)} » <b>${esc(y.de)}</b></p>`).join('')}
+    ${connBtn(J)}${(J.avisRes || []).map(y => `<p class="mini" style="margin:6px 0 0">«&nbsp;${esc(y.txt)}&nbsp;» <b>${esc(y.de)}</b></p>`).join('')}
     ${blocPoste(J.poste, J)}
     <div class="stick"><button class="btn" id="ok">${tt('commun.debug_innerHTML.fermer')}</button></div>`);
   $('ok').onclick = fermer;
@@ -2159,14 +2159,14 @@ function ficheCoach() {
   const pr = G.prono ? G.prono.r : null, r = rang();
   const lecture = n < 3 ? tt('ds.ficheCoach_lecture.trop_tot_pour_juger') : pr ? (r <= pr - 2 ? tt('ds.ficheCoach_lecture.equipe_joue_dessus_vaut') : r >= pr + 2 ? tt('ds.ficheCoach_lecture.equipe_joue_dessous_vaut') : tt('ds.ficheCoach_lecture.equipe_joue_peu_pres')) : '';
   const jeunes = G.squad.filter(J => J.age <= 23 && J.niv0 != null), prog = jeunes.length ? avg(jeunes.map(J => J.niv - J.niv0)) : 0;
-  modal(`<div class="coachw" style="margin-top:28px"><div class="coachc" style="cursor:default"><span class="ava coachp" aria-hidden="true">${esc(C.nom.split(' ').map(x => x[0]).join(''))}<img class="ph" src="portraits/i/${phCoach(C)}" alt="" onerror="this.remove()"></span><span class="coachb"><span class="mini">${tt('commun.carnet_role.entraineur')}</span><h2 class="coachn" style="margin:0">${esc(C.nom)}<small>${tt('commun.carte.age', { age: C.age })}</small></h2><span class="coachs"><span class="tag gold">${PRINCIPES[C.pr].nom}</span><span>${coachSys(C)}</span></span><span class="coachm">« ${esc(C.mot)} »</span></span></div></div>
+  modal(`<div class="coachw" style="margin-top:28px"><div class="coachc" style="cursor:default"><span class="ava coachp" aria-hidden="true">${esc(C.nom.split(' ').map(x => x[0]).join(''))}<img class="ph" src="portraits/i/${phCoach(C)}" alt="" onerror="this.remove()"></span><span class="coachb"><span class="mini">${tt('commun.carnet_role.entraineur')}</span><h2 class="coachn" style="margin:0">${esc(C.nom)}<small>${tt('commun.carte.age', { age: C.age })}</small></h2><span class="coachs"><span class="tag gold">${PRINCIPES[C.pr].nom}</span><span>${coachSys(C)}</span></span><span class="coachm">«&nbsp;${esc(C.mot)}&nbsp;»</span></span></div></div>
     <p class="mini">${tt('ds.ficheCoach.prefere_par_an', { caractere: C.caractere, x: C.pref === 'aucune' ? tt('ds.draw_html.meilleur_quel_soit_age') : tt(C.pref === 'jeunes' ? 'ds.pref.jeunes' : 'ds.pref.confirmes'), mv: mv(C.sal) })}</p>
     <div class="grid2" style="margin:10px 0"><div class="metric"><b>${starsH(C.rep, C.rep)}</b><span>${tt('commun.VUES_innerHTML.reputation')}</span></div><div class="metric"><b>${starsH(clamp(c - w, 0, 5), clamp(c + w, 0, 5))}</b><span>${tt('ds.ficheCoach.vraie_qualite_apres_vois')}</span></div></div>
     <p class="mini">${tt('ds.ficheCoach.relation_avec_lui', { lecture, x2: n >= 3 && jeunes.length ? ` ${tt('ds.ficheCoach.jeunes', { x: prog >= 1 ? tt('ds.ficheCoach.progressent_bien_avec_lui') : prog >= 0.3 ? tt('ds.ficheCoach.progressent_peu') : tt('ds.ficheCoach.progressent') })}` : '', toLowerCase: CLIMAT[3][2][climIdx(G.rel)].toLowerCase() })}</p>
     <div class="sh"><h2 class="h2" style="font-size:20px">${PRINCIPES[C.pr].nom} · ${C.sys}</h2></div>
     <p class="mini" style="margin:-4px 0 8px">${PRINCIPES[C.pr].desc}</p>
     ${planHtml(C, onze)}
-    <p class="hand" style="margin-top:10px">« ${esc(C.mot)} »</p>
+    <p class="hand" style="margin-top:10px">«&nbsp;${esc(C.mot)}&nbsp;»</p>
     <div class="stick"><p class="mini" style="margin:0 0 6px;text-align:center">${tt('ds.coach.indemnites')} : <b>${mv(C.sal * 0.8)}</b></p><div class="row duo"><button class="btn sec" id="rcd" ${G.recadre === G.step ? 'disabled' : ''}>${G.recadre === G.step ? tt('ds.coach.recadre_fait') : tt('ds.coach.recadrer')}</button><button class="btn warn" id="rnv">${tt('ds.coach.renvoyer')}</button></div></div>`);
   // 08/12 nuit : le DS peut remettre l'entraîneur en cause (une fois par semaine) ou le renvoyer à tout moment (indemnités = 80 % d'un an de salaire)
   $('rcd').onclick = () => { G.recadre = G.step; P('rel', -12); G.pousse = (G.pousse || 0) + 0.008; log(tt('ds.coach.log_recadre', { nom: C.nom }), 'neg'); ficheCoach(); };
@@ -2768,7 +2768,7 @@ function ecranEvent(E) {
   const js = (E.js || []).filter(J => J && G.squad.includes(J));
   cadre({ titre: G.club.nom, sous: E.titre, html: `
     ${E.decor ? FS_COM.decor(E.decor) : ''}<h1 class="hd">${esc(E.titre)}</h1>
-    ${E.qui ? `<div class="besoin"><small>${esc(E.qui[0])}</small><b>« ${esc(E.qui[1])} »</b></div>` : ''}
+    ${E.qui ? `<div class="besoin"><small>${esc(E.qui[0])}</small><b>«&nbsp;${esc(E.qui[1])}&nbsp;»</b></div>` : ''}
     <p>${lierH(E.texte)}</p>
     ${(E.cartes || []).length ? `<div class="evcartes">${E.cartes.map((c, i) => `<div class="lcell">${FS_COM.carteJoueur(c.J, { attrs: `data-pj="${i}"`, est: [c.lo, c.hi], chev: 1, cl: c.sup ? 'on' : '' })}${c.sup ? `<p class="mini evsup">${FS_COM.picto('jumelles', 15)} ${tt('ds.ev.supervise_par', { nom: esc(c.sup) })}</p>` : ''}</div>`).join('')}</div>` : ''}
     ${E.choix.map((c, i) => `<button class="choice" data-ch="${i}"><span class="grow"><span class="nm">${esc(c.l)}</span>${c.s ? `<span class="dt">${esc(c.s)}</span>` : ''}</span><span class="chev">›</span></button>`).join('')}

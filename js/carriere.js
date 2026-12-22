@@ -183,7 +183,7 @@ function offres(C, garde, retour) {
     ${O.map((o, i) => { const p = (MONDE_O && FS_CLUBS.profilMonde ? FS_CLUBS.profilMonde(o.nom, MONDE_O) : FS_CLUBS.profil(o.nom)) || {}, I = infoOffre(o, p), k = (FS_CLUBS.couleurs && FS_CLUBS.couleurs(o.nom)) || ['#4A5A5C', '#25302F'], lgx = MO().LIGUES[o.lg];
       return `<button class="offre2 ${o.reste ? 'reste' : ''}" data-of="${i}" style="--k:${k[0]}">${o.reste ? `<span class="ofrib">${tt('carr.ton_club')}</span>` : ''}<span class="ofimg" style="background-image:url(decors/${img(o)}.webp)"><span class="ofhow">${tt('carr.sc.' + scenes[i])}</span><span class="ofec">${FS_CLUBS.ecusson(o.nom, 54)}</span></span>
         <span class="ofbody"><span class="ofnom">${h(o.nom)}</span><span class="ofmet ${o.role}">${o.role === 'ds' ? RL.ds : RL.scout}</span><span class="mini">${h(lgx.nom)} ${FS_COM.drapeau(lgx.pays)} ${ecart(o)}</span></span>
-        <span class="ofq">« ${h(phrase(o))} »</span><span class="ofkv">${kv(o, I)}</span></button>`; }).join('')}
+        <span class="ofq">«&nbsp;${h(phrase(o))}&nbsp;»</span><span class="ofkv">${kv(o, I)}</span></button>`; }).join('')}
     ${C.hist.length ? `<div class="sh"><h2 class="h2">${tt('carr.parcours')}</h2></div><div class="panel lines">${C.hist.slice().reverse().map(x => `<div class="e"><span class="x">${h(x.club)}<small>${RL[x.role]}${x.div ? ' · ' + h(x.div) : ''}</small>${x.bilan ? `<small class="cbil">${h(x.bilan)}</small>` : ''}</span></div>`).join('')}</div>` : ''}`;
   $('foot').innerHTML = '';
   document.querySelectorAll('[data-of]').forEach(b => b.onclick = () => {

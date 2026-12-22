@@ -1317,7 +1317,7 @@ html[lang=ja] .cjt,html[lang=ja] .cjt.long{flex:1 1 0;padding-left:0;padding-rig
 .acf{margin:4px 4px 12px}
 .acbt{display:flex;flex-wrap:wrap;gap:8px}.acbt .btn{flex:1 1 40%;min-width:0}.acbt .btn:first-child{flex-basis:100%}
 /* 22/12 : l'icône pause (SVG) dans son bouton ; le bloc du compte sur toute la largeur */
-.pitch .pctl .pbtn svg{width:16px!important;height:16px!important;aspect-ratio:1;transform:none;filter:none;margin:0;flex:none}.cpte .acct.cpt{display:flex;color:var(--ink)}.coachn small{white-space:nowrap}
+.pitch .pctl .pbtn svg{width:16px!important;height:16px!important;aspect-ratio:1;transform:none;filter:none;margin:0;flex:none}.cpte .acct.cpt{display:flex;color:var(--ink)}.coachn{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px}.coachn small{white-space:nowrap;margin-left:0}h2.coachn{font-size:22px!important}h2.coachn small{font-size:15px!important}.ava.coachp img.ph{min-height:100%;max-width:none;object-fit:cover}
 /* 22/12 : le japonais : pas d'italique, les titres coupés entre deux mots, plus petits (mots longs en katakana) */
 html[lang=ja] *,html[lang=ja] *:before,html[lang=ja] *:after{font-style:normal!important}
 html[lang=ja] :is(h1,h2,h3,.hd,.lab,.tile b,.btn,.cmsh,.msg p){word-break:auto-phrase;line-break:strict}

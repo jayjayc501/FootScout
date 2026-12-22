@@ -515,7 +515,7 @@
       dm ? tro('etoile', tt('club.tro.mois', { a: dm.a, b: dm.b }), o.nomJ(dm.k), tt('club.tro.moy', { n: noteTxt(dm.moy) })) : '',
       V.elu ? tro('coeur', tt(o.fin ? 'club.tro.elu_fin' : 'club.tro.elu'), o.nomJ(V.elu.k), tt('club.tro.elu_s', { moy: noteTxt(V.elu.moy), b: V.elu.b, pd: V.elu.pd })) : '',
       ja ? tro('trophee', tt(o.fin ? 'club.tro.annee_fin' : 'club.tro.annee', { div: o.divNom }), ja.nom, `${ja.club ? esc(court(ja.club)) + ' · ' : ''}${tt('club.tro.bp', { b: ja.b, pd: ja.pd })}`) : ''].join('');
-    return `<div class="cmc sup s${hi}"><div class="row between"><span class="mini">${tt('club.sup.titre')}</span><b class="suph">${tt('club.sup.n' + hi)}</b></div><span class="supbar"><i style="width:${o.humeur}%"></i></span><p class="supq">« ${esc(ph)} »</p></div>
+    return `<div class="cmc sup s${hi}"><div class="row between"><span class="mini">${tt('club.sup.titre')}</span><b class="suph">${tt('club.sup.n' + hi)}</b></div><span class="supbar"><i style="width:${o.humeur}%"></i></span><p class="supq">«&nbsp;${esc(ph)}&nbsp;»</p></div>
       ${der.length ? `<h2 class="cmsh">${tt('club.derby')}</h2><div class="cmc lines der">${derL}</div>` : ''}
       <h2 class="cmsh">${tt('club.tro.titre')}</h2>${tros ? `<div class="cmc tros">${tros}</div>` : `<div class="cmc"><p class="mini" style="margin:0">${tt('club.tro.rien')}</p></div>`}
       ${V.mois.length > 1 ? `<details class="more"><summary>${tt('club.tro.tous_mois')}</summary><div class="in lines">${V.mois.slice().reverse().map(x => `<div class="e"><span class="d">J${x.a}-${x.b}</span><span class="x">${esc(o.nomJ(x.k))}</span><b>${noteTxt(x.moy)}</b></div>`).join('')}</div></details>` : ''}
