@@ -10,13 +10,19 @@
 //   - directeur sportif : le bureau, le mercato et le bouton « Avancer » sont là
 // Lancer : node robots/parcours.mjs   (rapport : robots/rapport-parcours.md ; code de sortie 1 au moindre problème)
 import { createRequire } from 'node:module';
-import { writeFileSync } from 'node:fs';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readFile, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { mesurer } from './visuel.mjs';
 const ICI = dirname(fileURLToPath(import.meta.url));
-const PAGE = pathToFileURL(join(ICI, '..', 'index.html')).href + '#rapide-capture';
+// 22/12 : le jeu est servi en http, comme chez les joueurs. En file://, Chromium vide parfois tout le stockage au rechargement
+// (11 fois sur 28 mesurées, 0 sur 24 en http) : les parcours « sauvegarde » échouaient au hasard.
+const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', webp: 'image/webp', png: 'image/png', svg: 'image/svg+xml', woff2: 'font/woff2' };
+const serveur = createServer((q, r) => readFile(join(ICI, '..', decodeURIComponent(new URL(q.url, 'http://x').pathname)), (e, d) => { if (e) { r.statusCode = 404; return r.end(); } r.setHeader('content-type', TYPES[q.url.split(/[?#]/)[0].split('.').pop()] || 'application/octet-stream'); r.end(d); }));
+await new Promise(ok => serveur.listen(0, '127.0.0.1', ok));
+const PAGE = `http://127.0.0.1:${serveur.address().port}/index.html#rapide-capture`;
 
 const browser = await chromium.launch();
 const problemes = [], faits = [];
@@ -25,7 +31,7 @@ const ok = (parcours, detail) => { faits.push({ parcours, detail }); console.log
 
 async function nouvellePage(graine = 7) {
   const ctx = await browser.newContext({ viewport: { width: 400, height: 860 } });
-  await ctx.route(/^https?:/, rt => rt.abort());
+  await ctx.route(/^https?:(?!\/\/127\.0\.0\.1)/, rt => rt.abort());
   const page = await ctx.newPage(), erreurs = [];
   page.on('pageerror', e => erreurs.push(String(e.message || e).slice(0, 300)));
   await page.addInitScript(() => localStorage.setItem('cm-langue', 'fr')); // français : le navigateur du robot est en anglais
