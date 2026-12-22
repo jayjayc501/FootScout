@@ -34,7 +34,7 @@ const res = await p.evaluate(async N => {
       const ids = [...document.querySelectorAll('[data-p]')].map(x => x.dataset.p);
       for (const iid of ids) {
         const S = D0.S; S.vusI = []; D0.ecran('entretien', iid); n++; roles[iid] = (roles[iid] || 0) + 1;
-        for (let k = 0; k < 12; k++) { const c = [...document.querySelectorAll('#foot [data-ac], #foot [data-q]')]; if (!c.length) break; c[Math.floor(Math.random() * c.length)].click(); }
+        for (let k = 0; k < 12; k++) { const c = [...document.querySelectorAll('#foot [data-ac], #foot [data-to], #foot [data-q]')]; if (!c.length) break; c[Math.floor(Math.random() * c.length)].click(); }
       }
     }
   }
@@ -45,7 +45,7 @@ await b.close();
 if (LISTE) writeFileSync(join(ICI, 'voix-cles.json'), JSON.stringify(res, null, 1));
 // la règle : les proches et les gens du foot (hors entraîneur du joueur) ne parlent qu'avec des textes écrits pour eux, ou neutres
 const NEUTRES = new Set(JSON.parse((await import('node:fs')).readFileSync(join(ICI, 'voix-neutres.json'), 'utf8')));
-const PROCHES = ['pere', 'mere', 'soeur', 'frere', 'epouse', 'coequipier', 'capitaine', 'formateur', 'kine'];
+const PROCHES = ['pere', 'mere', 'soeur', 'frere', 'epouse', 'ami', 'coequipier', 'capitaine', 'formateur', 'kine'];
 // les répliques : ce que l'interlocuteur dit lui-même (le reste, ce sont mes questions, la mise en scène et le carnet)
 const REPLIQUE = /^(scout\.(REP2_|ESQUIVE_|reponse_a\.|reponse_A\.|r_a\.|t_[a-z]+\.|T_(poste|contexte|moral|corps)\.|SECRETS_txt\.)|ent\.fin\.|ent\.enjeu\.\w+\.(piege|cle|cle_oui|cle_non)$)/;
 const fautes = [];

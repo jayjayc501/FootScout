@@ -1418,7 +1418,7 @@ function hub0() {
   const html = TAB === 'boutique' ? '' : TAB === 'jour' ? ongletJour() : TAB === 'bureau' ? ongletClub() : TAB === 'club' ? ongletClubDS() : TAB === 'recrut' ? seg + ongletRecrut() : TAB === 'rapports' ? seg + ongletRapports() : ongletReseau();
   // 12/12 : même habillage que le recruteur, une image basse par onglet
   const DEC = { jour: 'scene-rapports', bureau: 'scene-president', club: '', recrut: 'scene-rapports', rapports: 'scene-rapports', reseau: 'scene-reseau' };
-  cadre({ titre: G.club.nom, sous: `${st.lab}${G.resultats && G.resultats.length ? ` · ${tt.ord(rang())}` : ''}`, html: (TAB === 'club' ? '' : FS_COM.decor(DEC[TAB] || 'scene-supporters', TAB === 'reseau' ? { pos: 'center 65%' } : {})) + html, foot, nav: true });
+  cadre({ titre: G.club.nom, sous: `${st.lab}${G.resultats && G.resultats.length ? ` · ${tt.ord(rang())}` : ''}`, html: (TAB === 'club' ? '' : TAB === 'bureau' ? FS_COM.decorBureau(G.D && G.D.lg) : FS_COM.decor(DEC[TAB] || 'scene-supporters', TAB === 'reseau' ? { pos: 'center 65%' } : {})) + html, foot, nav: true });
   $('nx').onclick = avancer;
   brancher();
   // 21/12 : l'onglet Boutique, le même que le recruteur (FS_CARR.ongletBoutique) ; un bonus agit tout de suite

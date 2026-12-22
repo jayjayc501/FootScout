@@ -75,6 +75,7 @@ window.FS_TEXTES.fr = {
  "ent.enjeu.fan.piege@soeur": ["Mon frère, c'est le meilleur. Point."],
  "ent.enjeu.fan.cle@soeur": ["D'accord, d'accord… Il n'est pas parfait, je l'admets."],
  "ent.enjeu.fin": "Son enjeu : {x}",
+ "ent.enjeu.info_libre": "Pas d'autre offre ferme pour l'instant",
  "ent.enjeu.info_vrai": "Ce qu'on te dit là est fiable",
  "ent.enjeu.info_fragile": "Fragile : confirmé à demi-mot par le kiné",
  "ent.enjeu.info_solide": "Rien à signaler côté soins, selon le kiné",
@@ -132,6 +133,54 @@ window.FS_TEXTES.fr = {
  "commun.NATS_sel.taeguk": "les Guerriers Taeguk",
  "commun.NATS_pays.etats_unis": "États-Unis",
  "commun.NATS_sel.stars_stripes": "la Team USA",
+ "commun.NATS_pays.rd_congo": "RD Congo",
+ "commun.NATS_sel.leopards": "les Léopards",
+ "commun.NATS_pays.burkina": "Burkina Faso",
+ "commun.NATS_sel.etalons": "les Étalons",
+ "commun.NATS_pays.egypte": "Égypte",
+ "commun.NATS_sel.pharaons": "les Pharaons",
+ "commun.NATS_pays.cap_vert": "Cap-Vert",
+ "commun.NATS_sel.requins_bleus": "les Requins bleus",
+ "commun.NATS_pays.gabon": "Gabon",
+ "commun.NATS_sel.pantheres": "les Panthères",
+ "commun.NATS_pays.equateur": "Équateur",
+ "commun.NATS_sel.tricolor": "la Tricolor",
+ "commun.NATS_pays.chili": "Chili",
+ "commun.NATS_sel.roja_chili": "la Roja",
+ "commun.NATS_pays.paraguay": "Paraguay",
+ "commun.NATS_sel.albirroja": "l'Albirroja",
+ "commun.NATS_pays.perou": "Pérou",
+ "commun.NATS_sel.blanquirroja": "la Blanquirroja",
+ "commun.NATS_pays.venezuela": "Venezuela",
+ "commun.NATS_sel.vinotinto": "la Vinotinto",
+ "commun.NATS_pays.mexique": "Mexique",
+ "commun.NATS_sel.el_tri": "El Tri",
+ "commun.NATS_pays.canada": "Canada",
+ "commun.NATS_sel.canucks": "les Rouges",
+ "commun.NATS_pays.australie": "Australie",
+ "commun.NATS_sel.socceroos": "les Socceroos",
+ "commun.NATS_pays.irlande": "Irlande",
+ "commun.NATS_sel.boys_in_green": "les Boys in Green",
+ "commun.NATS_pays.pays_de_galles": "Pays de Galles",
+ "commun.NATS_sel.dragons": "les Dragons",
+ "commun.NATS_pays.tchequie": "Tchéquie",
+ "commun.NATS_sel.narodak": "la Národní tým",
+ "commun.NATS_pays.slovaquie": "Slovaquie",
+ "commun.NATS_sel.repre": "la Repre",
+ "commun.NATS_pays.slovenie": "Slovénie",
+ "commun.NATS_sel.risi": "les Lynx",
+ "commun.NATS_pays.ukraine": "Ukraine",
+ "commun.NATS_sel.jovto_blakytni": "les Jaune et Bleu",
+ "commun.NATS_pays.roumanie": "Roumanie",
+ "commun.NATS_sel.tricolorii": "les Tricolorii",
+ "commun.NATS_pays.hongrie": "Hongrie",
+ "commun.NATS_sel.magyars": "les Magyars",
+ "commun.NATS_pays.albanie": "Albanie",
+ "commun.NATS_sel.kuq_e_zi": "les Kuq e Zi",
+ "commun.NATS_pays.bosnie": "Bosnie-Herzégovine",
+ "commun.NATS_sel.zmajevi": "les Dragons bosniens",
+ "commun.NATS_pays.georgie": "Géorgie",
+ "commun.NATS_sel.jvarosnebi": "les Croisés",
  "tuy.nom": "Bruit de couloir",
  "tuy.a_quelque_chose": "{prenom} a un bruit de couloir pour toi",
  "tuy.ouv": ["J'ai un truc pour toi. Ça reste entre nous, hein.", "Écoute, j'ai entendu quelque chose qui va t'intéresser.", "Tu me dois un café : j'ai une info.", "Je ne devrais pas te le dire, mais bon…"],
@@ -1779,89 +1828,261 @@ window.FS_TEXTES.fr = {
  "ent.acc.agent.direct": [
   "Je viens pour {prenom}. Mon club est intéressé.",
   "Droit au but : à quelles conditions ?",
-  "Je suis là pour {prenom}. Parlons chiffres."
+  "Je suis là pour {prenom}. Parlons chiffres.",
+  "On cherche un joueur comme {prenom}. Il peut partir ?",
+  "Qu'est-ce qu'il faut pour avancer sur {prenom} ?"
  ],
  "ent.acc.agent.foot": [
   "Vous l'avez vu samedi ? Il a fait un sacré match.",
   "Le championnat, vous le suivez de près ?",
-  "Il joue bien en ce moment, votre protégé."
+  "Il joue bien en ce moment, votre protégé.",
+  "Il a progressé cette saison, non ?",
+  "Son entraîneur l'utilise bien, à votre avis ?"
  ],
  "ent.acc.agent.perso": [
   "Vous le suivez depuis longtemps ?",
   "Toujours entre deux avions ?",
-  "Vous connaissez tout le monde ici, on dirait."
+  "Vous connaissez tout le monde ici, on dirait.",
+  "La journée a été longue ?",
+  "Comment on devient agent, au fait ?"
  ],
  "ent.acc.famille.direct": [
   "Je viens vous présenter ce que mon club propose.",
   "Parlons franchement : on aimerait le recruter.",
-  "Je suis recruteur pour {nous}, et {prenom} nous intéresse."
+  "Je suis recruteur pour {nous}, et {prenom} nous intéresse.",
+  "Qu'est-ce que vous attendez d'un club ?",
+  "Mon club cherche quelqu'un comme {prenom}. Vous en pensez quoi ?"
  ],
  "ent.acc.famille.foot": [
   "Vous l'avez vu jouer samedi ?",
   "Il a toujours joué à ce poste ?",
-  "Vous suivez tous ses matchs ?"
+  "Vous suivez tous ses matchs ?",
+  "C'était quoi, son plus beau match ?",
+  "Qui lui a appris à jouer ?"
  ],
  "ent.acc.famille.perso": [
   "Il était comment, petit ?",
   "Vous devez être fiers de lui.",
   "Ça doit être une sacrée aventure pour toute la famille.",
   "Comment il vit tout ça, loin de vous ?",
-  "Il vous appelle souvent ?"
+  "Il vous appelle souvent ?",
+  "Vous avez une photo de lui, enfant ?",
+  "Les jours de match, vous êtes stressés ?"
  ],
  "ent.acc.foot.direct": [
   "Je viens pour {prenom}. Vous avez cinq minutes ?",
   "Je suis recruteur pour {nous}. Parlez-moi de {prenom}.",
-  "J'irai droit au but : {prenom}, il vaut quoi ?"
+  "J'irai droit au but : {prenom}, il vaut quoi ?",
+  "Je fais un rapport sur {prenom}. Votre avis compte.",
+  "{prenom} nous plaît. Qu'est-ce que je dois savoir ?"
  ],
  "ent.acc.foot.foot": [
   "Cet exercice, c'est pour travailler quoi ?",
   "Le dernier match a basculé sur quoi, selon vous ?",
-  "Votre équipe joue bien en ce moment."
+  "Votre équipe joue bien en ce moment.",
+  "Vous jouez toujours au sol, ici ?",
+  "Le prochain match s'annonce dur, non ?"
  ],
  "ent.acc.foot.perso": [
   "Ça fait longtemps que vous êtes dans ce club ?",
   "Vous le connaissez depuis quand, {prenom} ?",
-  "Prenez votre temps, je ne suis pas pressé."
+  "Prenez votre temps, je ne suis pas pressé.",
+  "On m'a dit du bien de vous dans la région.",
+  "Vous avez fini tard, hier soir ?"
  ],
  "ent.acc.joueur.direct": [
   "Je ne vais pas tourner autour du pot : mon club s'intéresse à toi.",
   "Je travaille pour {nous}. On te suit de près.",
-  "Je suis là pour toi. Mon club veut savoir si tu es prêt."
+  "Je suis là pour toi. Mon club veut savoir si tu es prêt.",
+  "Je serai franc : ton nom est sur ma liste.",
+  "Si je suis là, c'est que tu nous plais."
  ],
  "ent.acc.joueur.foot": [
   "Ton match de samedi, tu l'as vécu comment ?",
   "Le championnat est serré cette année, non ?",
-  "J'ai vu la fin de séance : ça bosse dur ici."
+  "J'ai vu la fin de séance : ça bosse dur ici.",
+  "C'est qui, le joueur le plus fort que tu as affronté ?",
+  "Tu préfères jouer le soir ou l'après-midi ?"
  ],
  "ent.acc.joueur.perso": [
   "Ça va, la famille ? Tu te plais ici ?",
   "En dehors du foot, qu'est-ce qui te plaît ?",
-  "Tu as trouvé tes marques dans la ville ?"
+  "Tu as trouvé tes marques dans la ville ?",
+  "Tu écoutes quoi, avant un match ?",
+  "Tu as des frères et sœurs ?"
  ],
- "ent.acc_ans.joueur.direct": ["Ah… merci. Ça fait plaisir à entendre.", "Je sais, j'ai vu du monde en tribune. Ça me motive.", "Prêt, oui. J'attends ce moment depuis longtemps."],
- "ent.acc_ans_froid.joueur.direct": ["D'accord. Et alors ?", "Beaucoup de gens me suivent.", "Prêt pour quoi, exactement ?"],
- "ent.acc_ans.joueur.foot": ["Bien ! On a souffert, mais on a tenu jusqu'au bout.", "Très. Chaque point compte, on le sent dans le vestiaire.", "Oui, le coach ne nous lâche pas. Et j'aime ça."],
- "ent.acc_ans_froid.joueur.foot": ["Un match. On passe au suivant.", "Comme tous les ans.", "C'est le métier."],
- "ent.acc_ans.joueur.perso": ["Oui, tout le monde va bien. On est bien installés.", "La musique, et voir mes potes. Je décroche comme ça.", "Oui, j'aime bien. On s'y fait vite."],
- "ent.acc_ans_froid.joueur.perso": ["Ma famille, c'est privé.", "Pas grand-chose. Le foot, surtout.", "Ça va. Je ne sors pas beaucoup."],
- "ent.acc_ans.agent.direct": ["Très bien. Vous n'êtes pas les seuls, mais je vous écoute.", "J'aime ça. On en parlera, mais d'abord, parlons de lui.", "Avec plaisir. Les chiffres, c'est mon métier."],
- "ent.acc_ans_froid.agent.direct": ["Comme beaucoup d'autres.", "Doucement. On n'en est pas là.", "Les chiffres, on verra plus tard."],
- "ent.acc_ans.agent.foot": ["Oui, j'étais en tribune. Il était partout.", "Chaque match. C'est mon travail de tout voir.", "Merci. Il travaille énormément, ça paie."],
- "ent.acc_ans_froid.agent.foot": ["Il fait ça toutes les semaines.", "Je suis surtout mes joueurs.", "Je sais. C'est pour ça qu'il coûte cher."],
- "ent.acc_ans.agent.perso": ["Depuis ses seize ans. Je l'ai vu grandir.", "Toujours ! Ma valise ne se défait jamais.", "Vingt ans de métier, ça crée des liens."],
- "ent.acc_ans_froid.agent.perso": ["Assez longtemps.", "On n'est pas là pour parler de moi.", "Ça fait partie du travail."],
- "ent.acc_ans.famille.direct": ["Merci d'être venu jusqu'à nous. On vous écoute.", "Ça nous fait chaud au cœur. Il le mérite.", "C'est une belle nouvelle. Asseyez-vous."],
- "ent.acc_ans_froid.famille.direct": ["Ça va vite, là.", "Vous et d'autres. On verra.", "On ne décide pas comme ça."],
- "ent.acc_ans.famille.foot": ["Bien sûr ! On ne rate jamais un match.", "Petit, il jouait partout ! Il s'est fixé là vers quinze ans.", "Tous ! À la télé quand on ne peut pas y aller."],
- "ent.acc_ans_froid.famille.foot": ["On ne peut pas aller à tous ses matchs.", "Demandez à son entraîneur.", "Quand on peut."],
- "ent.acc_ans.famille.perso": ["Toujours un ballon dans les pieds, même à table !", "Très fiers. Il a fait tellement de sacrifices.", "Oh oui ! On vit tous au rythme de ses matchs.", "On s'appelle souvent, ça l'aide beaucoup.", "Tous les soirs ou presque."],
- "ent.acc_ans_froid.famille.perso": ["Comme tous les enfants.", "Fiers, oui. Mais ce n'est pas facile tous les jours.", "Une aventure… et beaucoup de soucis aussi.", "Ça, c'est entre lui et nous.", "Quand il a le temps."],
- "ent.acc_ans.foot.direct": ["Pour vous, oui. Asseyez-vous.", "Volontiers, c'est un garçon intéressant.", "Bonne question. Je vais être honnête avec vous."],
- "ent.acc_ans_froid.foot.direct": ["Cinq, pas plus.", "Qu'est-ce que vous voulez savoir ?", "Ça ne se résume pas en un chiffre."],
- "ent.acc_ans.foot.foot": ["Les transitions. Récupérer et partir vite, c'est notre force.", "Sur un détail : une seconde balle mal négociée.", "Merci. Le groupe vit bien, ça se voit sur le terrain."],
- "ent.acc_ans_froid.foot.foot": ["Le travail de la semaine.", "Je l'ai déjà dit à la presse.", "Ça peut changer vite."],
- "ent.acc_ans.foot.perso": ["Huit ans. C'est un peu ma maison.", "Depuis son arrivée. Je l'ai vu changer.", "Merci, c'est rare dans ce métier."],
- "ent.acc_ans_froid.foot.perso": ["Assez pour le connaître.", "Un moment.", "Moi, si."],
+ "ent.acc_ans.joueur.direct": [
+  "Ah… merci. Ça fait plaisir à entendre.",
+  "Je sais, j'ai vu du monde en tribune. Ça me motive.",
+  "Prêt, oui. J'attends ce moment depuis longtemps.",
+  "Sur la liste ? Je veux être tout en haut.",
+  "Ça fait du bien à entendre, merci."
+ ],
+ "ent.acc_ans_froid.joueur.direct": [
+  "D'accord. Et alors ?",
+  "Beaucoup de gens me suivent.",
+  "Prêt pour quoi, exactement ?",
+  "Et il y a combien de noms, sur cette liste ?",
+  "On me l'a déjà dit."
+ ],
+ "ent.acc_ans.joueur.foot": [
+  "Bien ! On a souffert, mais on a tenu jusqu'au bout.",
+  "Très. Chaque point compte, on le sent dans le vestiaire.",
+  "Oui, le coach ne nous lâche pas. Et j'aime ça.",
+  "Un ancien, très malin. J'ai beaucoup appris ce jour-là.",
+  "Le soir ! Avec les lumières, c'est autre chose."
+ ],
+ "ent.acc_ans_froid.joueur.foot": [
+  "Un match. On passe au suivant.",
+  "Comme tous les ans.",
+  "C'est le métier.",
+  "Je ne retiens pas les noms.",
+  "Ça m'est égal."
+ ],
+ "ent.acc_ans.joueur.perso": [
+  "Oui, tout le monde va bien. On est bien installés.",
+  "La musique, et voir mes potes. Je décroche comme ça.",
+  "Oui, j'aime bien. On s'y fait vite.",
+  "De la vieille musique. C'est mon père qui m'a donné le goût.",
+  "Oui, et ils crient plus fort que moi à la maison !"
+ ],
+ "ent.acc_ans_froid.joueur.perso": [
+  "Ma famille, c'est privé.",
+  "Pas grand-chose. Le foot, surtout.",
+  "Ça va. Je ne sors pas beaucoup.",
+  "Rien de spécial.",
+  "Oui."
+ ],
+ "ent.acc_ans.agent.direct": [
+  "Très bien. Vous n'êtes pas les seuls, mais je vous écoute.",
+  "J'aime ça. On en parlera, mais d'abord, parlons de lui.",
+  "Avec plaisir. Les chiffres, c'est mon métier.",
+  "Tout se discute. Même son contrat.",
+  "Un bon projet, et une offre claire."
+ ],
+ "ent.acc_ans_froid.agent.direct": [
+  "Comme beaucoup d'autres.",
+  "Doucement. On n'en est pas là.",
+  "Les chiffres, on verra plus tard.",
+  "Il a un contrat, comme tout le monde.",
+  "Une offre écrite. Le reste, c'est du vent."
+ ],
+ "ent.acc_ans.agent.foot": [
+  "Oui, j'étais en tribune. Il était partout.",
+  "Chaque match. C'est mon travail de tout voir.",
+  "Merci. Il travaille énormément, ça paie.",
+  "Énormément. Et ce n'est pas fini.",
+  "Oui, ils s'entendent bien. Ça se voit."
+ ],
+ "ent.acc_ans_froid.agent.foot": [
+  "Il fait ça toutes les semaines.",
+  "Je suis surtout mes joueurs.",
+  "Je sais. C'est pour ça qu'il coûte cher.",
+  "Il était déjà bon avant.",
+  "Demandez à l'entraîneur."
+ ],
+ "ent.acc_ans.agent.perso": [
+  "Depuis ses seize ans. Je l'ai vu grandir.",
+  "Toujours ! Ma valise ne se défait jamais.",
+  "Vingt ans de métier, ça crée des liens.",
+  "Trois rendez-vous et deux trains. Mais je suis là !",
+  "Par hasard. Je jouais mal, mais je parlais bien !"
+ ],
+ "ent.acc_ans_froid.agent.perso": [
+  "Assez longtemps.",
+  "On n'est pas là pour parler de moi.",
+  "Ça fait partie du travail.",
+  "Elle n'est pas finie.",
+  "En travaillant."
+ ],
+ "ent.acc_ans.famille.direct": [
+  "Merci d'être venu jusqu'à nous. On vous écoute.",
+  "Ça nous fait chaud au cœur. Il le mérite.",
+  "C'est une belle nouvelle. Asseyez-vous.",
+  "Du respect, surtout. C'est gentil de demander.",
+  "Ça nous touche. Il faut qu'on en parle avec lui."
+ ],
+ "ent.acc_ans_froid.famille.direct": [
+  "Ça va vite, là.",
+  "Vous et d'autres. On verra.",
+  "On ne décide pas comme ça.",
+  "Qu'il tienne ses promesses, déjà.",
+  "Rien, pour l'instant."
+ ],
+ "ent.acc_ans.famille.foot": [
+  "Bien sûr ! On ne rate jamais un match.",
+  "Petit, il jouait partout ! Il s'est fixé là vers quinze ans.",
+  "Tous ! À la télé quand on ne peut pas y aller.",
+  "Un soir de pluie, il était partout. On en parle encore !",
+  "La rue, et les copains. Le club est venu après."
+ ],
+ "ent.acc_ans_froid.famille.foot": [
+  "On ne peut pas aller à tous ses matchs.",
+  "Demandez à son entraîneur.",
+  "Quand on peut.",
+  "Je ne les compte pas.",
+  "Personne. Il a appris seul."
+ ],
+ "ent.acc_ans.famille.perso": [
+  "Toujours un ballon dans les pieds, même à table !",
+  "Très fiers. Il a fait tellement de sacrifices.",
+  "Oh oui ! On vit tous au rythme de ses matchs.",
+  "On s'appelle souvent, ça l'aide beaucoup.",
+  "Tous les soirs ou presque.",
+  "Des centaines ! Regardez ce sourire.",
+  "Terriblement ! On ne tient pas en place."
+ ],
+ "ent.acc_ans_froid.famille.perso": [
+  "Comme tous les enfants.",
+  "Fiers, oui. Mais ce n'est pas facile tous les jours.",
+  "Une aventure… et beaucoup de soucis aussi.",
+  "Ça, c'est entre lui et nous.",
+  "Quand il a le temps.",
+  "Pas sur moi.",
+  "C'est surtout lui qui joue."
+ ],
+ "ent.acc_ans.foot.direct": [
+  "Pour vous, oui. Asseyez-vous.",
+  "Volontiers, c'est un garçon intéressant.",
+  "Bonne question. Je vais être honnête avec vous.",
+  "Alors je vais bien choisir mes mots.",
+  "Beaucoup de choses. Par où on commence ?"
+ ],
+ "ent.acc_ans_froid.foot.direct": [
+  "Cinq, pas plus.",
+  "Qu'est-ce que vous voulez savoir ?",
+  "Ça ne se résume pas en un chiffre.",
+  "Mon avis, je le garde souvent pour moi.",
+  "Ce que vous avez vu en tribune."
+ ],
+ "ent.acc_ans.foot.foot": [
+  "Les transitions. Récupérer et partir vite, c'est notre force.",
+  "Sur un détail : une seconde balle mal négociée.",
+  "Merci. Le groupe vit bien, ça se voit sur le terrain.",
+  "Autant que possible. Le ballon va plus vite que nous.",
+  "Très. Mais on est prêts."
+ ],
+ "ent.acc_ans_froid.foot.foot": [
+  "Le travail de la semaine.",
+  "Je l'ai déjà dit à la presse.",
+  "Ça peut changer vite.",
+  "Quand c'est possible.",
+  "Ils sont tous durs."
+ ],
+ "ent.acc_ans.foot.perso": [
+  "Huit ans. C'est un peu ma maison.",
+  "Depuis son arrivée. Je l'ai vu changer.",
+  "Merci, c'est rare dans ce métier.",
+  "C'est gentil. J'espère que c'est vrai !",
+  "Comme toujours. On ne compte pas ses heures, ici."
+ ],
+ "ent.acc_ans_froid.foot.perso": [
+  "Assez pour le connaître.",
+  "Un moment.",
+  "Moi, si.",
+  "Les gens parlent beaucoup.",
+  "Comme d'habitude."
+ ],
  "ent.appris": "Ce que j'apprends",
  "ent.caractere": "Caractère : {x}",
  "ent.confie": "Une confidence",
@@ -2085,55 +2306,82 @@ window.FS_TEXTES.fr = {
   "Il écoute les anciens ?",
   "Il pourrait porter le brassard un jour ?",
   "Il s'entraîne comme il joue ?",
-  "Avec les jeunes, il est comment ?"
+  "Avec les jeunes, il est comment ?",
+  "Il s'est bien intégré au groupe ?",
+  "On peut compter sur lui, quand ça va mal ?",
+  "Il est bien dans sa tête ?"
  ],
  "ent.q.coequipier": [
   "Dans le vestiaire, il est comment ?",
   "Il bossait vraiment, à l'entraînement ?",
   "Il parle de partir ?",
-  "Il s'est intégré vite, en arrivant ?"
+  "Il s'est intégré vite, en arrivant ?",
+  "Il perd ses nerfs, pendant les matchs ?",
+  "Il y a du monde autour de lui ?",
+  "Il avait la tête au jeu, ces derniers temps ?"
  ],
  "ent.q.epouse": [
   "Vous seriez prête à déménager ?",
   "Il supporte bien la pression ?",
   "Il pense au foot même à la maison ?",
-  "Ses fréquentations, ça vous inquiète ?"
+  "Ses fréquentations, ça vous inquiète ?",
+  "Le succès, il le gère comment ?",
+  "Il ramène sa colère à la maison ?",
+  "Vous parlez de la suite, tous les deux ?"
  ],
  "ent.q.formateur": [
   "Il était comment au centre de formation ?",
   "Qu'est-ce qui le rendait différent, déjà petit ?",
   "Il acceptait les remarques ?",
-  "Il a pris la grosse tête en passant pro ?"
+  "Il a pris la grosse tête en passant pro ?",
+  "Loin de chez lui, il s'en sortait ?",
+  "Il visait haut, déjà ?",
+  "Ses proches étaient envahissants ?"
  ],
  "ent.q.frere": [
   "Il vous parle de son avenir ?",
   "Il sort beaucoup, le soir ?",
   "Il va bien, vraiment ?",
-  "Le succès lui est monté à la tête ?"
+  "Le succès lui est monté à la tête ?",
+  "Qui décide vraiment, autour de lui ?",
+  "Il était bagarreur, petit ?",
+  "Il se sent chez lui, dans cette ville ?"
  ],
  "ent.q.kine": [
   "Il passe souvent en salle de soins ?",
   "Il récupère bien après les matchs ?",
   "Il fait ses soins sérieusement, ou il les sèche ?",
-  "Quand il est blessé, il le vit comment ?"
+  "Quand il est blessé, il le vit comment ?",
+  "Avec le staff, il est comment ?",
+  "Il vous parle de chez lui ?",
+  "Il écoute vos consignes ?"
  ],
  "ent.q.mere": [
   "Il mange bien, il dort bien ?",
   "Il vous appelle souvent ?",
   "Il est resté le même depuis qu'il est pro ?",
-  "Qui le conseille, à part vous ?"
+  "Qui le conseille, à part vous ?",
+  "Il a déjà fait des bêtises ?",
+  "Il vous parle de ses rêves ?",
+  "Il se couche tôt, avant les matchs ?"
  ],
  "ent.q.pere": [
   "C'est vous qui gérez sa carrière ?",
   "Il vous écoute encore, à son âge ?",
   "Comment il vit les critiques, après un mauvais match ?",
-  "Il travaille encore de son côté, l'été ?"
+  "Il travaille encore de son côté, l'été ?",
+  "Vous le voyez où, dans cinq ans ?",
+  "Il se débrouille seul, loin de la maison ?",
+  "L'argent l'a changé ?"
  ],
  "ent.q.soeur": [
   "Il vous parle de son avenir ?",
   "Il est comment, à la maison ?",
   "Il a le moral, en ce moment ?",
-  "Ses amis, ils sont comment ?"
+  "Ses amis, ils sont comment ?",
+  "Il s'énerve facilement ?",
+  "Il s'est fait une vie, là-bas ?",
+  "Il prend soin de lui, hors du terrain ?"
  ],
  "ent.rea.bavard.b": [
   "Pour une fois, il se tait.",
@@ -2574,7 +2822,10 @@ window.FS_TEXTES.fr = {
  "scout.PERS_biais.minimise_defauts": "Minimise ses défauts",
  "scout.PERS_biais.vend_joueur_peut_enfumer": "Vend son joueur, peut t'enfumer",
  "scout.PERS_q.as_deja_eu_blessures": "Tu as déjà eu des blessures ?",
- "scout.PERS_q.autres_clubs_sont_vraiment": "D'autres clubs sont vraiment sur le coup ?",
+ "scout.PERS_q.autres_clubs_sont_vraiment": [
+  "D'autres clubs sont vraiment sur le coup ?",
+  "D'autres offres sont déjà sur la table ?"
+ ],
  "scout.PERS_q.autres_voient_chez_lui": "Qu'est-ce que les autres ne voient pas chez lui ?",
  "scout.PERS_q.beaucoup_change_ces_derniers": "Il a beaucoup changé, ces derniers temps ?",
  "scout.PERS_q.bien_habitue": "Il s'est bien habitué à {{club}} ?",
@@ -2582,7 +2833,10 @@ window.FS_TEXTES.fr = {
  "scout.PERS_q.ca_arrive_enerver_sur": "Ça t'arrive de t'énerver sur le terrain ?",
  "scout.PERS_q.coach_te_parle_souvent": "Tu te sens prêt pour plus haut, ou tu as encore à apprendre ?",
  "scout.PERS_q.combien_voulez_vous_pour": "Combien voulez-vous pour qu'il signe ?",
- "scout.PERS_q.combien_vous_prenez_vous": "Combien vous prenez, vous, sur l'opération ?",
+ "scout.PERS_q.combien_vous_prenez_vous": [
+  "Combien vous prenez, vous, sur l'opération ?",
+  "Et votre part, dans tout ça ?"
+ ],
  "scout.PERS_q.comment_reagi_dernier_contrat": "Comment il a réagi à son dernier contrat ?",
  "scout.PERS_q.comment_se_passent_entrainements": "Comment se passent les entraînements ?",
  "scout.PERS_q.comment_va_moment": "Comment va {{prenom}}, en ce moment ?",
@@ -2594,18 +2848,36 @@ window.FS_TEXTES.fr = {
  "scout.PERS_q.famille_te_soutient_dans": "Ta famille te soutient dans tout ça ?",
  "scout.PERS_q.peut_jouer_autre_poste": "Il peut jouer à un autre poste ?",
  "scout.PERS_q.quel_vrai_point_faible": "Quel est son vrai point faible ?",
- "scout.PERS_q.quelque_chose_devrais_savoir": "Il y a quelque chose que je devrais savoir sur lui ?",
- "scout.PERS_q.rend_meilleur_autres": "Qu'est-ce qui le rend meilleur que les autres ?",
+ "scout.PERS_q.quelque_chose_devrais_savoir": [
+  "Il y a quelque chose que je devrais savoir sur lui ?",
+  "Rien à me signaler, avant que j'aille plus loin ?"
+ ],
+ "scout.PERS_q.rend_meilleur_autres": [
+  "Qu'est-ce qui le rend meilleur que les autres ?",
+  "En une phrase, pourquoi lui ?"
+ ],
  "scout.PERS_q.rend_unique": "Qu'est-ce qui le rend unique ?",
- "scout.PERS_q.reve_quoi_garcon": "Il rêve de quoi, ce garçon ?",
+ "scout.PERS_q.reve_quoi_garcon": [
+  "Il rêve de quoi, ce garçon ?",
+  "Il se voit où, plus tard ?"
+ ],
  "scout.PERS_q.se_blesse_souvent": "Est-ce qu'il se blesse souvent ?",
  "scout.PERS_q.te_faut_pour_signer": "Qu'est-ce qu'il te faut pour signer chez nous ?",
  "scout.PERS_q.te_sens_bien_ici": "Tu te sens bien ici, loin de {{ville}} ?",
  "scout.PERS_q.te_vois_ou_dans": "Tu te vois où dans deux ans ?",
  "scout.PERS_q.tete_sur_epaules": "Il a la tête sur les épaules ?",
- "scout.PERS_q.veut_vraiment_quoi": "Ce que {{prenom}} veut vraiment, c'est quoi ?",
- "scout.PERS_q.vous_attendez_transfert_vous": "Qu'est-ce que vous attendez de ce transfert, vous ?",
- "scout.PERS_q.vous_avez_prix_tete": "Vous avez un prix en tête ?",
+ "scout.PERS_q.veut_vraiment_quoi": [
+  "Ce que {{prenom}} veut vraiment, c'est quoi ?",
+  "Qu'est-ce qui le ferait signer demain ?"
+ ],
+ "scout.PERS_q.vous_attendez_transfert_vous": [
+  "Qu'est-ce que vous attendez de ce transfert, vous ?",
+  "Et pour vous, un transfert réussi, c'est quoi ?"
+ ],
+ "scout.PERS_q.vous_avez_prix_tete": [
+  "Vous avez un prix en tête ?",
+  "On parle de quelle somme, à peu près ?"
+ ],
  "scout.PROFILS_coach.adjoint_passe_tete_coach": "Un adjoint passe la tête : « Coach, le bus part dans dix minutes. » Il faudra faire court.",
  "scout.PROFILS_coach.encore_jambes_pour_haut": "Il a encore les jambes pour le haut niveau ?",
  "scout.PROFILS_coach.etait_infirmerie_cette_semaine": "Il était à l'infirmerie cette semaine ?",
@@ -2696,7 +2968,8 @@ window.FS_TEXTES.fr = {
  ],
  "scout.REP2_c.depuis_signe_pro_se": [
   "Depuis qu'il a signé pro, il se voit déjà en haut. Il n'écoute plus les anciens.",
-  "Il corrige ses coéquipiers alors qu'il rate ses centres. Ça agace le vestiaire."
+  "Il corrige ses coéquipiers alors qu'il rate ses centres. Ça agace le vestiaire.",
+  "Il a signé un contrat, et il se croit arrivé."
  ],
  "scout.REP2_c.depuis_signe_pro_se@coequipier": [
   "Depuis qu'il a signé pro, il se voit déjà en haut. Il n'écoute plus les anciens.",
@@ -2712,7 +2985,8 @@ window.FS_TEXTES.fr = {
  ],
  "scout.REP2_c.entraine_comme_joue_quand": [
   "Il s'entraîne comme il joue : quand ça l'amuse.",
-  "Les jours de pluie, je ne le vois pas beaucoup. Il trouve toujours un petit bobo."
+  "Les jours de pluie, je ne le vois pas beaucoup. Il trouve toujours un petit bobo.",
+  "Il refait ses lacets à chaque course. Le travail, il l'évite."
  ],
  "scout.REP2_c.entraine_comme_joue_quand@coequipier": [
   "Il s'entraîne comme il joue : quand ça l'amuse.",
@@ -2744,7 +3018,8 @@ window.FS_TEXTES.fr = {
  ],
  "scout.REP2_c.fait_travail_ai_rien": [
   "Il fait son travail. Je n'ai rien à lui reprocher, rien à vanter non plus.",
-  "Correct. Il pourrait faire plus, il ne fait pas moins."
+  "Correct. Il pourrait faire plus, il ne fait pas moins.",
+  "Son travail est propre. Mais il ne dépasse jamais l'heure."
  ],
  "scout.REP2_c.fait_travail_ai_rien@coequipier": [
   "Il fait son boulot. Ni plus ni moins.",
@@ -2792,7 +3067,8 @@ window.FS_TEXTES.fr = {
  ],
  "scout.REP2_c.irreprochable_jamais_probleme_trois": [
   "Irréprochable. Jamais un problème en trois ans.",
-  "Les arbitres le connaissent : le gamin qui dit merci après un coup de sifflet."
+  "Les arbitres le connaissent : le gamin qui dit merci après un coup de sifflet.",
+  "Aucun problème. Il s'excuse même quand il n'a rien fait."
  ],
  "scout.REP2_c.irreprochable_jamais_probleme_trois@coequipier": [
   "Irréprochable. Jamais un problème.",
@@ -2808,7 +3084,8 @@ window.FS_TEXTES.fr = {
  ],
  "scout.REP2_c.jouerait_ici_toute_carriere": [
   "Il jouerait ici toute sa carrière sans se poser de questions.",
-  "Il manque de faim. Il est content d'être pro, et c'est tout."
+  "Il manque de faim. Il est content d'être pro, et c'est tout.",
+  "Il est content de son sort. Il ne regarde pas plus haut."
  ],
  "scout.REP2_c.jouerait_ici_toute_carriere@coequipier": [
   "Il jouerait ici toute sa carrière sans se poser de questions.",
@@ -2824,7 +3101,8 @@ window.FS_TEXTES.fr = {
  ],
  "scout.REP2_c.parle_ligue_champions": [
   "Il ne parle que de la Ligue des champions.",
-  "Il me demande sans arrêt ce qu'il faut pour jouer à l'étranger."
+  "Il me demande sans arrêt ce qu'il faut pour jouer à l'étranger.",
+  "Ambitieux ? Il me demande sans cesse ce qui lui manque pour le très haut niveau."
  ],
  "scout.REP2_c.parle_ligue_champions@coequipier": [
   "Il ne parle que de la Ligue des champions.",
@@ -2840,7 +3118,8 @@ window.FS_TEXTES.fr = {
  ],
  "scout.REP2_c.peu_ego_comme_beaucoup": [
   "Un peu d'ego, comme beaucoup. Rien d'anormal.",
-  "Il a la tête à peu près sur les épaules."
+  "Il a la tête à peu près sur les épaules.",
+  "Un peu d'ego quand il marque. Ça retombe le lundi."
  ],
  "scout.REP2_c.peu_ego_comme_beaucoup@coequipier": [
   "Un peu d'ego, comme nous tous.",
@@ -2856,7 +3135,8 @@ window.FS_TEXTES.fr = {
  ],
  "scout.REP2_c.premier_arrive_dernier_parti": [
   "Premier arrivé, dernier parti. Je dois parfois éteindre les lumières pour qu'il rentre.",
-  "Il me demande des exercices en plus. À son âge, c'est rare."
+  "Il me demande des exercices en plus. À son âge, c'est rare.",
+  "Il travaille même les jours de repos. Je dois lui dire d'arrêter."
  ],
  "scout.REP2_c.premier_arrive_dernier_parti@coequipier": [
   "Premier arrivé, dernier parti. Il nous fait passer pour des fainéants.",
@@ -2872,7 +3152,8 @@ window.FS_TEXTES.fr = {
  ],
  "scout.REP2_c.quelques_cartons_rien_inquietant": [
   "Quelques cartons, rien d'inquiétant.",
-  "Il discute un peu trop avec l'arbitre. Ça se corrige."
+  "Il discute un peu trop avec l'arbitre. Ça se corrige.",
+  "Il parle trop à l'arbitre, mais il sait s'arrêter."
  ],
  "scout.REP2_c.quelques_cartons_rien_inquietant@coequipier": [
   "Quelques cartons, rien d'inquiétant.",
@@ -2904,7 +3185,8 @@ window.FS_TEXTES.fr = {
  ],
  "scout.REP2_c.retards_clash_avec_mon": [
   "Retards, un clash avec mon adjoint… il a eu des histoires.",
-  "Trois rouges chez les jeunes. Pour des mots, pas pour des fautes."
+  "Trois rouges chez les jeunes. Pour des mots, pas pour des fautes.",
+  "Je l'ai déjà sorti à la mi-temps pour éviter un rouge. Ses cartons nous coûtent cher."
  ],
  "scout.REP2_c.retards_clash_avec_mon@coequipier": [
   "Des retards, un clash avec l'adjoint… il a eu des histoires.",
@@ -2920,7 +3202,8 @@ window.FS_TEXTES.fr = {
  ],
  "scout.REP2_c.tres_humble_ecoute_tout": [
   "Très humble. Il écoute tout le monde, même les U17.",
-  "Il porte encore les sacs de ballons avec les jeunes. Personne ne le lui demande."
+  "Il porte encore les sacs de ballons avec les jeunes. Personne ne le lui demande.",
+  "Il écoute, il dit merci, il recommence. J'en voudrais onze comme lui."
  ],
  "scout.REP2_c.tres_humble_ecoute_tout@coequipier": [
   "Très humble. Il écoute tout le monde, même les jeunes.",
@@ -2936,7 +3219,8 @@ window.FS_TEXTES.fr = {
  ],
  "scout.REP2_c.veut_monter_sans_bruler": [
   "Il veut monter, sans brûler les étapes.",
-  "Ambitieux comme il faut, pas plus."
+  "Ambitieux comme il faut, pas plus.",
+  "Il veut monter. Il a compris que ça se mérite."
  ],
  "scout.REP2_c.veut_monter_sans_bruler@coequipier": [
   "Il veut monter, sans brûler les étapes.",
@@ -2952,75 +3236,93 @@ window.FS_TEXTES.fr = {
  ],
  "scout.REP2_k.ai_encore_choses_apprendre": [
   "J'ai encore des choses à apprendre. Le pied droit, surtout.",
-  "Je suis bon, mais pas encore assez. Je le sais."
+  "Je suis bon, mais pas encore assez. Je le sais.",
+  "Je me sens bon. Mais je regarde encore beaucoup les meilleurs."
  ],
  "scout.REP2_k.ai_encore_rien_fait": [
   "Je n'ai encore rien fait. Il faut bosser.",
-  "Mister {coach} m'a tout appris. Je lui dois beaucoup."
+  "Mister {coach} m'a tout appris. Je lui dois beaucoup.",
+  "Il me reste tout à apprendre. J'embête les anciens avec mes questions."
  ],
  "scout.REP2_k.ca_va_habitue": [
   "Ça va, on s'habitue.",
-  "J'ai deux ou trois amis dans l'équipe. Ça suffit."
+  "J'ai deux ou trois amis dans l'équipe. Ça suffit.",
+  "Je m'habitue. Le temps, par contre…"
  ],
  "scout.REP2_k.decide_avec_ma_famille": [
   "Oui, ma famille est derrière moi. On décide ensemble, avec mon agent.",
-  "Mon père donne son avis, {agent} négocie. Moi, je signe."
+  "Mon père donne son avis, {agent} négocie. Moi, je signe.",
+  "Ma famille suit de loin. Pour les papiers, je vois avec {agent}."
  ],
  "scout.REP2_k.enerve_parfois_comme_tout": [
   "Je m'énerve parfois, comme tout le monde. Après, ça passe.",
-  "Un carton de temps en temps. Rien de grave."
+  "Un carton de temps en temps. Rien de grave.",
+  "Avant, je m'énervais pour rien. Maintenant, je compte jusqu'à trois."
  ],
  "scout.REP2_k.entrainement_honnetement_mon_truc": [
   "L'entraînement, honnêtement, c'est pas mon truc. Moi, je me réveille le samedi.",
-  "Le coach dit que je triche sur les courses. Tout le monde triche un peu, non ?"
+  "Le coach dit que je triche sur les courses. Tout le monde triche un peu, non ?",
+  "Les séances sans ballon, très peu pour moi."
  ],
  "scout.REP2_k.fais_me_demande_ni": [
   "Je fais ce qu'on me demande. Ni plus ni moins.",
-  "Je bosse, comme les autres. Pas le premier, pas le dernier."
+  "Je bosse, comme les autres. Pas le premier, pas le dernier.",
+  "Les séances sont longues, mais je fais ce qu'il faut."
  ],
  "scout.REP2_k.franchement_suis_deja_dessus": [
   "Franchement, je suis déjà au-dessus de cette division.",
-  "Les autres joueurs de {div} ? Je ne les regarde même pas."
+  "Les autres joueurs de {div} ? Je ne les regarde même pas.",
+  "Je suis au-dessus de ce niveau. Tout le monde le voit."
  ],
  "scout.REP2_k.ici_suis_bien_besoin": [
   "Ici, je suis bien. Pas besoin de bouger.",
-  "La Ligue des champions ? C'est pour les autres, ça."
+  "La Ligue des champions ? C'est pour les autres, ça.",
+  "Je suis bien ici. Monter, descendre… ça ne m'empêche pas de dormir."
  ],
  "scout.REP2_k.ici_suis_chez_moi": [
   "Ici, je suis chez moi. Je parle déjà {langue}, même avec l'accent !",
-  "Je m'adapte partout. À {ville}, ici, ailleurs s'il faut."
+  "Je m'adapte partout. À {ville}, ici, ailleurs s'il faut.",
+  "Au bout d'un mois, j'avais déjà des amis au marché."
  ],
  "scout.REP2_k.jouer_premiere_division_serait": [
   "Jouer en première division, ce serait bien. Après, on verra.",
-  "Monter, oui, mais pas trop vite."
+  "Monter, oui, mais pas trop vite.",
+  "J'aimerais monter un jour. Chaque chose en son temps."
  ],
  "scout.REP2_k.mes_parents_veulent_juste": [
   "Mes parents veulent juste que je sois heureux.",
-  "Ma mère lit tous les contrats. L'agent a peur d'elle !"
+  "Ma mère lit tous les contrats. L'agent a peur d'elle !",
+  "Mon père m'a dit : joue, on s'occupe du reste. Ça me suffit."
  ],
  "scout.REP2_k.mon_agent_dit_faut": [
   "Ma famille ? Je les vois peu. C'est {agent} qui décide de tout pour moi.",
-  "Mon père me pousse à signer là où ça paie le plus. Lui et {agent} décident."
+  "Mon père me pousse à signer là où ça paie le plus. Lui et {agent} décident.",
+  "Ma famille regarde surtout le contrat. C'est {agent} qui leur explique."
  ],
  "scout.REP2_k.pays_me_manque_beaucoup": [
   "Le pays me manque beaucoup. La nourriture, la famille…",
-  "Le {langue}, c'est dur. Au vestiaire, je garde mon casque."
+  "Le {langue}, c'est dur. Au vestiaire, je garde mon casque.",
+  "Tout me manque. Même le bruit de ma rue."
  ],
  "scout.REP2_k.reponds_jamais_arbitre_mon": [
   "Je ne réponds jamais à l'arbitre. Mon père m'a appris ça.",
-  "Quand on me frappe, je me relève et je redemande le ballon."
+  "Quand on me frappe, je me relève et je redemande le ballon.",
+  "Un carton bête, c'est toute l'équipe qui paie. Alors je me tais."
  ],
  "scout.REP2_k.reste_apres_seance_pour": [
   "Je reste après la séance pour travailler mes frappes du droit. Tous les jours.",
-  "J'ai un carnet : je note ce que le coach me dit après chaque match."
+  "J'ai un carnet : je note ce que le coach me dit après chaque match.",
+  "J'arrive une heure avant la séance. J'aime ce moment, le terrain vide."
  ],
  "scout.REP2_k.si_arbitre_nul_lui": [
   "Si l'arbitre est nul, je lui dis. C'est normal, non ?",
-  "Une fois, j'ai poussé un coéquipier à l'entraînement. Il l'avait cherché."
+  "Une fois, j'ai poussé un coéquipier à l'entraînement. Il l'avait cherché.",
+  "On dit que je prends trop de cartons. Moi, je dis que les autres n'en prennent pas assez."
  ],
  "scout.REP2_k.veux_ligue_champions_dans": [
   "Je veux la Ligue des champions et {sel}. Dans cinq ans.",
-  "J'ai écrit mes objectifs sur un papier dans ma chambre. Le premier, c'est l'équipe nationale."
+  "J'ai écrit mes objectifs sur un papier dans ma chambre. Le premier, c'est l'équipe nationale.",
+  "Je veux la plus grande ligue, contre les meilleurs. Le plus tôt possible."
  ],
  "scout.REP2_p.adapte_tout_suite_traduit": [
   "Il s'est adapté tout de suite. Il traduit pour nous à la mairie !",
@@ -5979,5 +6281,568 @@ window.FS_TEXTES.fr = {
  "club.rang": "{o}",
  "commun.et": " et ",
  "ds.bilan.recrues": "{n} {n|recrue|recrues}",
- "scout.TX_tac.bon_tacle": "bon tacle, propre"
+ "scout.TX_tac.bon_tacle": "bon tacle, propre",
+ "ent.r.pere.4": [
+  "Ici, sans doute. Il n'a pas envie de plus.",
+  "Un peu plus haut, si tout se passe bien.",
+  "Tout en haut. Il a de l'ambition, et moi aussi."
+ ],
+ "ent.r.pere.5": [
+  "Mal. Sa mère lui prépare ses repas pour la semaine.",
+  "Il apprend. Au début, c'était compliqué.",
+  "Très bien. Il cuisine, il range, il a ses amis là-bas."
+ ],
+ "ent.r.pere.6": [
+  "Oui. Il me parle de montres, plus de ballon.",
+  "Un peu. Il s'est fait plaisir, c'est de son âge.",
+  "Non. Il a gardé sa vieille voiture."
+ ],
+ "ent.r.mere.4": [
+  "Oui. Une bagarre au collège, une exclusion… J'ai pleuré.",
+  "Des petites. Rien de méchant.",
+  "Jamais. Ses professeurs me le disaient tous les ans."
+ ],
+ "ent.r.mere.5": [
+  "Non. Il est bien ici, il ne demande rien de plus.",
+  "Parfois. Un jour oui, un jour non.",
+  "Tout le temps. Il veut jouer les plus grands matchs."
+ ],
+ "ent.r.mere.6": [
+  "Non. La console, jusqu'à minuit passé.",
+  "Avant les matchs, oui. Le reste du temps…",
+  "À dix heures, il dort. Personne ne doit faire de bruit."
+ ],
+ "ent.r.soeur.4": [
+  "Oui. Une porte claquée, et on ne l'entend plus de la soirée.",
+  "Quand il perd aux cartes, surtout.",
+  "Lui ? Non. C'est moi qui m'énerve pour deux."
+ ],
+ "ent.r.soeur.5": [
+  "Pas vraiment. Il rentre dès qu'il a deux jours libres.",
+  "Petit à petit. Il a ses adresses, maintenant.",
+  "Oui ! Il a même son boulanger et son coiffeur."
+ ],
+ "ent.r.soeur.6": [
+  "Pas trop. Des burgers et des nuits courtes.",
+  "Ça dépend des semaines.",
+  "Oui. Il pèse même ses pâtes !"
+ ],
+ "ent.r.frere.4": [
+  "{agent}. Nous, on l'apprend après.",
+  "Un peu tout le monde. C'est parfois le bazar.",
+  "Lui. Et il demande toujours l'avis de la famille."
+ ],
+ "ent.r.frere.5": [
+  "Oui, et ça n'a pas beaucoup changé.",
+  "Un peu, pour me défendre.",
+  "Jamais. Il partait dès que ça criait."
+ ],
+ "ent.r.frere.6": [
+  "Non. Il compte les jours avant les vacances.",
+  "Ça vient. Il commence à connaître les rues.",
+  "Oui. Il connaît tout le quartier, c'est fou."
+ ],
+ "ent.r.epouse.4": [
+  "Mal. Il veut qu'on le reconnaisse partout.",
+  "Il aime ça, mais il redescend vite.",
+  "Très simplement. Il fait les courses comme tout le monde."
+ ],
+ "ent.r.epouse.5": [
+  "Oui. Après un carton, je préfère le laisser seul.",
+  "Ça arrive, les soirs de défaite.",
+  "Jamais. Il laisse tout au stade."
+ ],
+ "ent.r.epouse.6": [
+  "Peu. Il est bien ici et il ne veut pas bouger.",
+  "De temps en temps, sans se presser.",
+  "Tous les soirs. Il veut aller plus haut, et vite."
+ ],
+ "ent.r.coequipier.4": [
+  "Oui. On doit parfois le retenir à deux.",
+  "Rarement. Il parle, mais il ne touche personne.",
+  "Jamais. C'est lui qui nous calme."
+ ],
+ "ent.r.coequipier.5": [
+  "Trop. Des gens l'attendent après chaque entraînement.",
+  "Son agent, deux ou trois amis. Normal.",
+  "Non. Sa famille, et c'est tout."
+ ],
+ "ent.r.coequipier.6": [
+  "Non. Il était ailleurs, il ne riait plus.",
+  "Un jour sur deux, je dirais.",
+  "Oui. Il riait, il mettait l'ambiance."
+ ],
+ "ent.r.formateur.4": [
+  "Mal. Il pleurait au téléphone, le dimanche soir.",
+  "Les premiers mois ont été durs, puis ça allait.",
+  "Très bien. Il aidait même les nouveaux à s'installer."
+ ],
+ "ent.r.formateur.5": [
+  "Non. Il voulait juste jouer avec ses copains.",
+  "Il voulait être pro. Pas plus.",
+  "Très haut. Il me parlait déjà des plus grands clubs."
+ ],
+ "ent.r.formateur.6": [
+  "Oui. On m'appelait pour me dire qui faire jouer.",
+  "Ça dépendait des jours.",
+  "Non. Des gens discrets, toujours polis."
+ ],
+ "ent.r.capitaine.4": [
+  "Non. Il mange seul, casque sur les oreilles.",
+  "Ça va. Il a pris son temps.",
+  "Tout de suite. Le premier soir, il a chanté debout sur la table."
+ ],
+ "ent.r.capitaine.5": [
+  "Non. Quand le travail devient dur, il se cache.",
+  "Souvent. Pas à chaque fois.",
+  "Toujours. C'est le premier à retourner au travail."
+ ],
+ "ent.r.capitaine.6": [
+  "Non. Il ne dit plus rien depuis des semaines.",
+  "Ça va, ça vient.",
+  "Oui. Il arrive avec le sourire tous les matins."
+ ],
+ "ent.r.kine.4": [
+  "Il claque des doigts quand il veut un massage.",
+  "Correct. Ni chaud ni froid.",
+  "Adorable. Il connaît le prénom de mes enfants."
+ ],
+ "ent.r.kine.5": [
+  "Souvent. Et chaque fois, il a les yeux rouges.",
+  "Parfois, quand une fête approche.",
+  "Oui, en riant. Il veut tous nous y emmener !"
+ ],
+ "ent.r.kine.6": [
+  "Non. Je dis repos, il va courir.",
+  "Quand ça l'arrange.",
+  "À la lettre. Si je dis repos, c'est repos."
+ ],
+ "ent.q.ami": [
+  "Il est resté proche de ses amis d'avant ?",
+  "Des gens profitent de lui ?",
+  "Il va bien, en ce moment ?",
+  "Petit, il rêvait de quoi ?",
+  "Il sort avec vous, la veille des matchs ?",
+  "Au quartier, il cherchait les problèmes ?"
+ ],
+ "ent.r.ami.0": [
+  "Non. Il répond une fois sur dix, comme une star.",
+  "Moins qu'avant, mais il est là pour les anniversaires.",
+  "Oui. L'été, il est encore avec nous au quartier."
+ ],
+ "ent.r.ami.1": [
+  "Oui. Depuis qu'il gagne sa vie, il a cinquante cousins.",
+  "Quelques-uns. Il finit toujours par s'en rendre compte.",
+  "Non. Autour de lui, c'est les mêmes depuis l'école."
+ ],
+ "ent.r.ami.2": [
+  "Non. Il annule tout, il reste enfermé chez lui.",
+  "Ça dépend des semaines.",
+  "Oui. Je ne l'ai pas vu aussi joyeux depuis longtemps."
+ ],
+ "ent.r.ami.3": [
+  "De s'amuser. Il ne rêve pas de plus, encore aujourd'hui.",
+  "D'être pro. Il l'est, alors il est content.",
+  "De gagner la Coupe du monde. Et il y croit toujours."
+ ],
+ "ent.r.ami.4": [
+  "Ça lui arrive. Ne le répétez pas.",
+  "Non, mais le lendemain, oui !",
+  "Jamais. À neuf heures, il nous met dehors."
+ ],
+ "ent.r.ami.5": [
+  "Souvent. Et moi, je devais courir avec lui.",
+  "Non, mais il ne se laissait pas faire.",
+  "Jamais. Il jouait, il rentrait."
+ ],
+ "ent.q.joueur": [
+  "Tu fais quoi, le lendemain d'un match ?",
+  "Si un grand club appelle demain, tu pars ?",
+  "C'est quoi, ta plus grande fierté ?",
+  "Ton dernier carton, tu le regrettes ?",
+  "Tu fais quoi, de tes jours de repos ?",
+  "Qui tu appelles en premier, après un but ?"
+ ],
+ "ent.r.joueur.0": [
+  "Je dors jusqu'à midi. Et je ne réponds pas au téléphone.",
+  "Les soins, puis je me repose.",
+  "Je revois mon match en entier, avec un cahier."
+ ],
+ "ent.r.joueur.1": [
+  "Non. Je suis bien ici, pourquoi changer ?",
+  "Si j'y joue, oui. Sinon, je reste.",
+  "Ma valise est déjà prête."
+ ],
+ "ent.r.joueur.2": [
+  "Quand tout le stade chante mon nom. Que mon nom.",
+  "Mon premier match avec les pros.",
+  "Que mes parents ne travaillent plus la nuit."
+ ],
+ "ent.r.joueur.3": [
+  "Non. L'arbitre n'avait rien compris.",
+  "Un peu. J'aurais dû me taire.",
+  "Oui. Je me suis excusé devant tout le groupe."
+ ],
+ "ent.r.joueur.4": [
+  "Je reste chez moi, au téléphone avec {ville}.",
+  "Un café avec deux ou trois coéquipiers.",
+  "Je visite le coin. J'ai déjà des amis partout."
+ ],
+ "ent.r.joueur.5": [
+  "Mon agent. Il me dit combien ça vaut.",
+  "Ça dépend. Un ami, ou mon agent.",
+  "Ma mère. Toujours."
+ ],
+ "ent.q.coach": [
+  "Sur le banc, il réagit comment ?",
+  "Il se sent chez lui, dans ce club ?",
+  "Si vous lui donnez du travail en plus, il fait quoi ?",
+  "Il a envie du niveau au-dessus ?"
+ ],
+ "ent.r.coach.0": [
+  "Il boude. Une fois, il est rentré au vestiaire avant la fin.",
+  "Il fait la tête, puis ça passe.",
+  "Il encourage les autres. Rien à dire."
+ ],
+ "ent.r.coach.1": [
+  "Pas encore. Il reste seul dans son coin.",
+  "Ça vient. Il lui faut encore un peu de temps.",
+  "Oui. En une semaine, il était chez lui."
+ ],
+ "ent.r.coach.2": [
+  "Il râle, et il le fait à moitié.",
+  "Il le fait. Sans sourire, mais il le fait.",
+  "Il en redemande."
+ ],
+ "ent.r.coach.3": [
+  "Pas vraiment. Il est bien ici.",
+  "Oui, dans un an ou deux. Il ne se presse pas.",
+  "Il ne pense qu'à ça. Rien ne l'arrêtera."
+ ],
+ "ent.tour.joueur.0": "Et vous, vous me voyez titulaire tout de suite ?",
+ "ent.tour_rep.joueur.0": [
+  "Pas tout de suite. Tu devras gagner ta place.",
+  "Bien sûr. La place t'attend.",
+  "Ce n'est pas à moi d'en parler."
+ ],
+ "ent.tour_ans.joueur.0": [
+  "D'accord. Au moins, c'est clair.",
+  "La place m'attend ? Je m'en souviendrai.",
+  "Alors, qui peut me répondre ?"
+ ],
+ "ent.tour.joueur.1": "Votre coach, il fait jouer les nouveaux ?",
+ "ent.tour_rep.joueur.1": [
+  "S'ils travaillent, oui. Sinon, non.",
+  "Toujours. Il adore les nouveaux.",
+  "Il faudra lui demander."
+ ],
+ "ent.tour_ans.joueur.1": [
+  "Ça me va. Travailler, je sais faire.",
+  "Toujours ? On verra bien.",
+  "Hmm. Je lui demanderai, alors."
+ ],
+ "ent.tour.joueur.2": "Pourquoi moi, et pas un autre ?",
+ "ent.tour_rep.joueur.2": [
+  "Je suis plusieurs joueurs. Tu es l'un des meilleurs.",
+  "Parce que tu es le seul que je veux.",
+  "C'est le club qui choisit."
+ ],
+ "ent.tour_ans.joueur.2": [
+  "Merci d'être honnête.",
+  "Le seul ? Rien que ça !",
+  "Je pensais que le club, c'était vous."
+ ],
+ "ent.tour.joueur.3": "Les supporters, chez vous, ils sont durs ?",
+ "ent.tour_rep.joueur.3": [
+  "Exigeants. Mais ils aiment ceux qui se battent.",
+  "Non, ils vont t'adorer dès le premier jour.",
+  "Comme partout."
+ ],
+ "ent.tour_ans.joueur.3": [
+  "Ça ne me fait pas peur.",
+  "Dès le premier jour ? J'aimerais voir ça.",
+  "Comme partout, ça ne veut rien dire."
+ ],
+ "ent.tour.famille.0": "Et s'il se blesse, chez vous, qui s'occupe de lui ?",
+ "ent.tour_rep.famille.0": [
+  "Un médecin et deux kinés. Une petite équipe, mais sérieuse.",
+  "Les meilleurs médecins du pays, jour et nuit.",
+  "On n'en est pas encore là."
+ ],
+ "ent.tour_ans.famille.0": [
+  "Merci. C'est ce que je voulais savoir.",
+  "Les meilleurs du pays ? Je vérifierai.",
+  "Pour nous, c'est la première question."
+ ],
+ "ent.tour.famille.1": "Il va jouer, ou il va rester sur le banc ?",
+ "ent.tour_rep.famille.1": [
+  "Au début, il devra se battre pour jouer.",
+  "Il jouera tous les matchs, c'est sûr.",
+  "C'est l'entraîneur qui décide."
+ ],
+ "ent.tour_ans.famille.1": [
+  "Se battre, il connaît.",
+  "Tous les matchs ? Je m'en souviendrai.",
+  "Donc vous ne savez pas."
+ ],
+ "ent.tour.famille.2": "Vous avez déjà fait venir beaucoup de joueurs ?",
+ "ent.tour_rep.famille.2": [
+  "Pas encore. Je prends le temps de bien choisir.",
+  "Des dizaines, et tous ont réussi.",
+  "Je ne donne pas ce genre de chiffres."
+ ],
+ "ent.tour_ans.famille.2": [
+  "J'aime mieux ça qu'un beau discours.",
+  "Tous ? J'ai du mal à y croire.",
+  "Dommage. Ça aurait aidé."
+ ],
+ "ent.tour.famille.3": "On pourra venir le voir jouer ?",
+ "ent.tour_rep.famille.3": [
+  "Oui, quelques places par match. Pas plus.",
+  "Autant que vous voulez, en tribune d'honneur.",
+  "On verra ça plus tard."
+ ],
+ "ent.tour_ans.famille.3": [
+  "C'est normal. Merci de le dire.",
+  "En tribune d'honneur ? Rien que ça !",
+  "On nous a déjà dit ça ailleurs."
+ ],
+ "ent.tour.foot.0": "Il va jouer, chez vous, ou faire banquette ?",
+ "ent.tour_rep.foot.0": [
+  "Remplaçant d'abord. La suite dépendra de lui.",
+  "Titulaire dès le premier match.",
+  "Ça ne dépend pas de moi."
+ ],
+ "ent.tour_ans.foot.0": [
+  "Ça, c'est un discours de terrain.",
+  "Dès le premier match ? Bon courage au coach.",
+  "Ça dépend toujours d'un autre, hein ?"
+ ],
+ "ent.tour.foot.1": "Vous l'avez vu combien de fois, vraiment ?",
+ "ent.tour_rep.foot.1": [
+  "Pas assez. C'est pour ça que je suis ici.",
+  "Des dizaines de fois. Je le connais par cœur.",
+  "Suffisamment."
+ ],
+ "ent.tour_ans.foot.1": [
+  "Voilà une réponse que je respecte.",
+  "Par cœur ? On va voir ça.",
+  "Suffisamment… D'accord."
+ ],
+ "ent.tour.foot.2": "Votre club, il joue comment ?",
+ "ent.tour_rep.foot.2": [
+  "Simple et solide. On n'a pas les moyens de tout faire.",
+  "Le plus beau football du championnat.",
+  "Ça change selon les matchs."
+ ],
+ "ent.tour_ans.foot.2": [
+  "Ça pourrait lui aller.",
+  "Le plus beau ? J'ai vu vos matchs, vous savez.",
+  "Ça ne m'aide pas beaucoup."
+ ],
+ "ent.tour.foot.3": "Vous suivez d'autres joueurs à ce poste ?",
+ "ent.tour_rep.foot.3": [
+  "Oui. Mais je ne donne pas les noms.",
+  "Non. C'est lui ou rien.",
+  "Pourquoi cette question ?"
+ ],
+ "ent.tour_ans.foot.3": [
+  "C'est correct. Je ne dirai rien non plus.",
+  "Lui ou rien… Je le lui répéterai.",
+  "Pour savoir. Vous posez bien des questions, vous."
+ ],
+ "ent.tour.agent.0": "Votre club a de l'argent, ou je perds mon temps ?",
+ "ent.tour_rep.agent.0": [
+  "Un budget limité, mais des offres sérieuses.",
+  "L'argent n'est pas un problème chez nous.",
+  "Voyez ça avec le directeur sportif."
+ ],
+ "ent.tour_ans.agent.0": [
+  "Limité mais sérieux. Je peux travailler avec ça.",
+  "Pas un problème ? Je note cette phrase.",
+  "Je l'appellerai, alors."
+ ],
+ "ent.tour.agent.1": "Qui décide, chez vous ?",
+ "ent.tour_rep.agent.1": [
+  "Le directeur sportif. Moi, je donne mon avis.",
+  "Moi. Ce que je dis, le club le fait.",
+  "C'est compliqué."
+ ],
+ "ent.tour_ans.agent.1": [
+  "Bien. Je sais à qui je parle.",
+  "Vous ? Alors je n'appellerai que vous.",
+  "C'est toujours compliqué quand on ne décide pas."
+ ],
+ "ent.tour.agent.2": "Si je vous propose un autre de mes joueurs, vous le regardez ?",
+ "ent.tour_rep.agent.2": [
+  "Je le regarde, sans rien garantir.",
+  "Je le fais signer cette semaine.",
+  "Parlons d'abord de celui-ci."
+ ],
+ "ent.tour_ans.agent.2": [
+  "C'est tout ce que je demande.",
+  "Cette semaine ? Vous allez vite.",
+  "Comme vous voulez."
+ ],
+ "ent.tour.agent.3": "Vous avez vu d'autres agents, cette semaine ?",
+ "ent.tour_rep.agent.3": [
+  "Oui, c'est mon métier. Je ne donne pas de noms.",
+  "Non, il n'y a que vous qui comptez.",
+  "Je ne parle pas de mes rendez-vous."
+ ],
+ "ent.tour_ans.agent.3": [
+  "Bonne réponse. Vous ne donnerez pas le mien non plus.",
+  "On me l'a déjà faite, celle-là.",
+  "Donc oui."
+ ],
+ "ent.enjeu.rival.nom": "un autre club est déjà passé",
+ "ent.enjeu.decu.nom": "une promesse jamais tenue",
+ "ent.enjeu.rival.indice@pere": [
+  "Une carte de visite d'un autre club traîne près du téléphone.",
+  "Il compare déjà : « L'autre recruteur, lui, est venu deux fois. »"
+ ],
+ "ent.enjeu.rival.piege@pere": [
+  "Ces questions-là, on nous les a déjà posées la semaine dernière."
+ ],
+ "ent.enjeu.rival.cle_oui@pere": [
+  "Puisque vous en parlez : {club} nous a fait une vraie proposition."
+ ],
+ "ent.enjeu.rival.cle_non@pere": [
+  "D'autres ont appelé, oui. Mais personne n'a fait d'offre."
+ ],
+ "ent.enjeu.rival.indice@frere": [
+  "Il porte une écharpe d'un autre club, toute neuve.",
+  "Il range vite son téléphone : un message d'un autre recruteur."
+ ],
+ "ent.enjeu.rival.piege@frere": [
+  "Tout le monde me demande ça, en ce moment."
+ ],
+ "ent.enjeu.rival.cle_oui@frere": [
+  "Bon, je vous le dis : {club} est sur lui. Et c'est sérieux."
+ ],
+ "ent.enjeu.rival.cle_non@frere": [
+  "Des curieux, il y en a. Des offres, non."
+ ],
+ "ent.enjeu.rival.indice@epouse": [
+  "Une brochure d'une autre ville, pliée dans son sac.",
+  "Elle te demande si ton club est loin de la gare, « comme l'autre »."
+ ],
+ "ent.enjeu.rival.piege@epouse": [
+  "L'autre recruteur aussi voulait savoir ça…"
+ ],
+ "ent.enjeu.rival.cle_oui@epouse": [
+  "{club} nous a déjà fait visiter un appartement. Voilà, vous savez."
+ ],
+ "ent.enjeu.rival.cle_non@epouse": [
+  "On nous a promis des choses au téléphone. Rien d'écrit."
+ ],
+ "ent.enjeu.rival.indice@ami": [
+  "Il te demande si tu es « celui de l'autre jour ».",
+  "Il te montre une photo de lui avec un autre recruteur."
+ ],
+ "ent.enjeu.rival.piege@ami": [
+  "Celui d'avant posait exactement les mêmes questions."
+ ],
+ "ent.enjeu.rival.cle_oui@ami": [
+  "Vous n'êtes pas seul. {club} lui a fait une offre, il me l'a dit."
+ ],
+ "ent.enjeu.rival.cle_non@ami": [
+  "Il se vante un peu. En vrai, personne n'a rien proposé."
+ ],
+ "ent.enjeu.decu.indice@mere": [
+  "Une vieille lettre d'un club, posée sur la table. Elle la regarde avant de te répondre.",
+  "« Le dernier recruteur aussi avait un beau sourire. »"
+ ],
+ "ent.enjeu.decu.piege@mere": [
+  "On nous a déjà parlé comme ça. Et personne n'a rappelé."
+ ],
+ "ent.enjeu.decu.cle@mere": [
+  "Vous, au moins, vous parlez de lui. L'autre ne parlait que de contrat."
+ ],
+ "ent.enjeu.decu.indice@soeur": [
+  "Elle te demande ton nom complet, et elle le note.",
+  "« On vous a déjà crus une fois, vous, les recruteurs. »"
+ ],
+ "ent.enjeu.decu.piege@soeur": [
+  "Les belles promesses, on connaît. Il en a pleuré."
+ ],
+ "ent.enjeu.decu.cle@soeur": [
+  "Bon. Vous vous intéressez à lui, pas au contrat. Je vous réponds."
+ ],
+ "ent.enjeu.decu.indice@formateur": [
+  "Au mur, la photo d'un jeune parti trop tôt. Il la montre du doigt.",
+  "« J'ai déjà confié un gamin à un recruteur. Un an après, il ne jouait plus. »"
+ ],
+ "ent.enjeu.decu.piege@formateur": [
+  "J'ai entendu ce discours il y a cinq ans. Le petit a arrêté le foot."
+ ],
+ "ent.enjeu.decu.cle@formateur": [
+  "Ça, c'est une bonne question. Le dernier ne l'avait pas posée."
+ ],
+ "ent.enjeu.decu.indice@ami": [
+  "Il reste debout, les mains dans les poches. « Encore un recruteur… »",
+  "Il te raconte un essai à seize ans, sans un appel ensuite."
+ ],
+ "ent.enjeu.decu.piege@ami": [
+  "Ça, c'est ce que disait l'autre. Il attend toujours son appel."
+ ],
+ "ent.enjeu.decu.cle@ami": [
+  "OK. Vous, vous parlez de lui normalement. Ça change."
+ ],
+ "ent.role.ami": "Son ami d'enfance",
+ "ent.nom.ami": "Ami d'enfance",
+ "scout.EXIGS.bon_salaire@ami": [
+  "un bon salaire",
+  "Je ne vais pas mentir : le salaire compte. Ma famille compte sur moi.",
+  "L'argent, ça compte. Il aide beaucoup de monde."
+ ],
+ "scout.REP2_p.sang_chaud_comme_pere@ami": [
+  "Il démarre au quart de tour. Même à la console, crois-moi.",
+  "Il s'est déjà fait virer d'un tournoi pour une bagarre. On était tous là."
+ ],
+ "scout.REP2_p.tete_peu_pres_sur@ami": [
+  "Il a la tête sur les épaules. À peu près.",
+  "Il se la raconte un peu, mais ça reste mon pote."
+ ],
+ "scout.T_moral.depuis_depart_grand_pere@ami": "Depuis la mort de son grand-père, il n'est plus le même.",
+ "scout.t_deprime.tres_mal_grand_mere@ami": "Il est très mal. Sa grand-mère est malade, il ne dort plus.",
+ "ent.acc.famille.direct@ami": [
+  "Je suis recruteur pour {nous}. {prenom} nous intéresse.",
+  "Vous le connaissez mieux que personne. J'ai besoin de votre avis."
+ ],
+ "ent.acc_ans.famille.direct@ami": [
+  "Ah, c'est vous ! Il m'a parlé de vous.",
+  "Mieux que sa mère, même. Allez-y."
+ ],
+ "ent.acc_ans_froid.famille.direct@ami": [
+  "Vous n'êtes pas le premier.",
+  "Ça dépend pour quoi faire."
+ ],
+ "ent.acc.famille.foot@ami": [
+  "Vous avez joué ensemble, petits ?",
+  "Vous allez le voir jouer ?"
+ ],
+ "ent.acc_ans.famille.foot@ami": [
+  "Tous les jours, sur le terrain derrière l'école.",
+  "Dès que je peux. Je crie plus fort que tout le monde !"
+ ],
+ "ent.acc_ans_froid.famille.foot@ami": [
+  "Comme tout le monde au quartier.",
+  "Quand j'ai le temps."
+ ],
+ "ent.acc.famille.perso@ami": [
+  "Vous le connaissez depuis quand ?",
+  "Vous devez avoir des souvenirs ensemble.",
+  "Vous faites quoi, dans la vie ?"
+ ],
+ "ent.acc_ans.famille.perso@ami": [
+  "Depuis la maternelle ! On était voisins.",
+  "Des centaines. Et la moitié, je ne peux pas les raconter !",
+  "Je suis cuisinier. L'été, c'est moi qui le nourris !"
+ ],
+ "ent.acc_ans_froid.famille.perso@ami": [
+  "Longtemps.",
+  "Oui. Et ils sont à nous.",
+  "Je travaille. Comme tout le monde."
+ ]
 };

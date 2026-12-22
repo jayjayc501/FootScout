@@ -732,14 +732,14 @@ const ROLES_I = {
   joueur: { base: 'joueur', cat: 'joueur' }, coach: { base: 'coach', cat: 'foot', face: 'staff' }, agent: { base: 'agent', cat: 'agent', face: 'agents' },
   pere: { base: 'parents', cat: 'famille', face: 'peres' }, mere: { base: 'parents', cat: 'famille', face: 'meres', f: 1 },
   soeur: { base: 'parents', cat: 'famille', face: 'femmes', f: 1 }, frere: { base: 'parents', cat: 'famille', face: 'copains' },
-  epouse: { base: 'parents', cat: 'famille', face: 'femmes', f: 1 }, coequipier: { base: 'coach', cat: 'foot', face: 'copains' },
+  epouse: { base: 'parents', cat: 'famille', face: 'femmes', f: 1 }, ami: { base: 'parents', cat: 'famille', face: 'copains' }, coequipier: { base: 'coach', cat: 'foot', face: 'copains' },
   formateur: { base: 'coach', cat: 'foot', face: 'staff' }, capitaine: { base: 'coach', cat: 'foot', face: 'copains' }, kine: { base: 'coach', cat: 'foot', face: 'staff' }
 };
 // 13/12 : une agente a un prénom féminin et un visage féminin (et un agent, l'inverse)
 const AGENTES_NOMS = ['Sofia Mendes', 'Claire Dumas', 'Ana Ribeiro'];
 const PRENOMS_F = { as: ['Yuko', 'Keiko', 'Naomi', 'Haruka', 'Emi', 'Akiko', 'Mayumi', 'Sakura'], kr: ['Ji-yeon', 'Min-ji', 'Soo-jin', 'Eun-ji', 'Hye-jin', 'Seo-yeon'], med: ['Lucía', 'Carmen', 'Giulia', 'Francesca', 'Inês', 'Rosa', 'Elif', 'Ayşe', 'Valeria', 'Sofía'], eu: ['Sophie', 'Nathalie', 'Isabelle', 'Sandrine', 'Céline', 'Laura', 'Julie', 'Camille', 'Elena', 'Marta'], mag: ['Fatima', 'Nadia', 'Samira', 'Leïla', 'Karima', 'Yasmina', 'Amina', 'Salma'], afr: ['Aminata', 'Fatou', 'Awa', 'Mariama', 'Aïssatou', 'Grace', 'Esther', 'Ramatou'], br: ['Ana', 'Juliana', 'Fernanda', 'Camila', 'Larissa', 'Mariana', 'Patrícia', 'Renata'] };
 const PRENOMS_H = { as: ['Hiroshi', 'Takeshi', 'Kenji', 'Masato', 'Yoshio', 'Akira'], kr: ['Jae-ho', 'Sung-min', 'Dong-hyun', 'Young-soo', 'Kwang-ho'], med: ['Antonio', 'Giuseppe', 'Rui', 'Javier', 'Mehmet', 'Diego', 'Nikos'], eu: ['Philippe', 'Thierry', 'Laurent', 'Pascal', 'Marco', 'Jorge', 'Stefan', 'Luca'], mag: ['Rachid', 'Mustapha', 'Karim', 'Mehdi', 'Youssef', 'Hamid'], afr: ['Mamadou', 'Ousmane', 'Ibrahim', 'Joseph', 'Emmanuel', 'Moussa'], br: ['Carlos', 'Paulo', 'Marcos', 'Roberto', 'Sérgio', 'Fábio'] };
-const CARAC = { joueur: ['bavard', 'chaleureux', 'presse', 'fier', 'blagueur', 'reserve'], coach: ['presse', 'cash', 'fier', 'chaleureux', 'blagueur'], pere: ['protecteur', 'mefiant', 'fier', 'cash'], mere: ['protecteur', 'chaleureux', 'bavard'], soeur: ['bavard', 'chaleureux', 'cash', 'reserve'], frere: ['bavard', 'chaleureux', 'cash', 'fier', 'blagueur'], epouse: ['protecteur', 'mefiant', 'chaleureux'], coequipier: ['bavard', 'chaleureux', 'cash', 'blagueur'], formateur: ['fier', 'bavard', 'chaleureux'], capitaine: ['cash', 'fier', 'bavard'], kine: ['mefiant', 'bavard', 'presse', 'reserve'] };
+const CARAC = { joueur: ['bavard', 'chaleureux', 'presse', 'fier', 'blagueur', 'reserve'], coach: ['presse', 'cash', 'fier', 'chaleureux', 'blagueur'], pere: ['protecteur', 'mefiant', 'fier', 'cash'], mere: ['protecteur', 'chaleureux', 'bavard'], soeur: ['bavard', 'chaleureux', 'cash', 'reserve'], frere: ['bavard', 'chaleureux', 'cash', 'fier', 'blagueur'], epouse: ['protecteur', 'mefiant', 'chaleureux'], ami: ['bavard', 'blagueur', 'cash', 'mefiant'], coequipier: ['bavard', 'chaleureux', 'cash', 'blagueur'], formateur: ['fier', 'bavard', 'chaleureux'], capitaine: ['cash', 'fier', 'bavard'], kine: ['mefiant', 'bavard', 'presse', 'reserve'] };
 // ce que chaque caractère aime en ouverture, ce qui le braque, et l'effet des types de question (D directe, I indirecte, A attentionnée)
 const PERSO_I = {
   mefiant: { aime: 'foot', deteste: 'direct', q: { D: -0.3, A: 0.1 }, bloque: 0.85 },
@@ -756,7 +756,7 @@ const PERSO_I = {
 const pickV = k => { const L = tt.l(k), U = G.vuPh || (G.vuPh = []), f = L.filter(x => !U.includes(x)), x = pick(f.length ? f : L); U.push(x); if (U.length > 80) U.shift(); return x; };
 const FAIBLESSES = ['tneg', 'fragile', 'dis', 'ser', 'boite', 'infirmerie', 'caprice'], ARGENT = ['ent', 'exig', 'prix', 'commission', 'pere'];
 // les questions propres à chaque rôle : [type, sujet] (le texte est dans textes/<langue>.js, ent.q.<rôle>)
-const QROLE = { pere: [['D', 'ent'], ['I', 'dis'], ['A', 'moral'], ['I', 'ser']], mere: [['A', 'moral'], ['A', 'ada'], ['I', 'hum'], ['D', 'ent']], soeur: [['I', 'amb'], ['A', 'hum'], ['A', 'moral'], ['I', 'ent']], frere: [['I', 'amb'], ['D', 'ser'], ['A', 'moral'], ['I', 'hum']], epouse: [['D', 'ada'], ['A', 'moral'], ['I', 'ser'], ['I', 'ent']], coequipier: [['I', 'hum'], ['D', 'ser'], ['I', 'amb'], ['A', 'ada']], formateur: [['I', 'ser'], ['A', 'tpos'], ['I', 'dis'], ['D', 'hum']], capitaine: [['I', 'dis'], ['D', 'amb'], ['I', 'ser'], ['I', 'hum']], kine: [['D', 'fragile'], ['I', 'fragile'], ['I', 'ser'], ['A', 'moral']] };
+const QROLE = { pere: [['D', 'ent'], ['I', 'dis'], ['A', 'moral'], ['I', 'ser'], ['I', 'amb'], ['A', 'ada'], ['D', 'hum']], mere: [['A', 'moral'], ['A', 'ada'], ['I', 'hum'], ['D', 'ent'], ['I', 'dis'], ['I', 'amb'], ['I', 'ser']], soeur: [['I', 'amb'], ['A', 'hum'], ['A', 'moral'], ['I', 'ent'], ['D', 'dis'], ['A', 'ada'], ['I', 'ser']], frere: [['I', 'amb'], ['D', 'ser'], ['A', 'moral'], ['I', 'hum'], ['D', 'ent'], ['I', 'dis'], ['A', 'ada']], epouse: [['D', 'ada'], ['A', 'moral'], ['I', 'ser'], ['I', 'ent'], ['I', 'hum'], ['D', 'dis'], ['I', 'amb']], coequipier: [['I', 'hum'], ['D', 'ser'], ['I', 'amb'], ['A', 'ada'], ['D', 'dis'], ['I', 'ent'], ['A', 'moral']], formateur: [['I', 'ser'], ['A', 'tpos'], ['I', 'dis'], ['D', 'hum'], ['A', 'ada'], ['I', 'amb'], ['D', 'ent']], capitaine: [['I', 'dis'], ['D', 'amb'], ['I', 'ser'], ['I', 'hum'], ['A', 'ada'], ['D', 'ser'], ['A', 'moral']], kine: [['D', 'fragile'], ['I', 'fragile'], ['I', 'ser'], ['A', 'moral'], ['I', 'hum'], ['A', 'ada'], ['I', 'dis']], ami: [['I', 'hum'], ['D', 'ent'], ['A', 'moral'], ['I', 'amb'], ['I', 'ser'], ['D', 'dis']], joueur: [['I', 'ser'], ['D', 'amb'], ['I', 'hum'], ['D', 'dis'], ['A', 'ada'], ['I', 'ent']], coach: [['I', 'dis'], ['A', 'ada'], ['I', 'ser'], ['D', 'amb']] };
 /* 14/12 : l'enjeu d'un proche, ce qui le guide vraiment (pas toujours : environ 2 fois sur 3). Il se devine dès l'arrivée (un indice dans la pièce
    ou dans son attitude) et décide de ce qui marche : un PIÈGE (une question qui le braque, ou qu'il esquive) et une CLÉ (une question qui l'ouvre
    et le rend franc sur ce sujet). Certains enjeux faussent ce qu'il dit du joueur (biais) : un fan le surestime, un jaloux le rabaisse.
@@ -768,19 +768,22 @@ const ENJEUX = {
   jaloux: { roles: ['frere', 'coequipier'], biais: -8, piege: { t: ['tpos', 'amb'], d: -0.5 }, cle: { t: ['hum', 'dis', 'ser'], ty: ['D', 'I'], d: 0.3, exact: 1 } },
   loyal: { roles: ['capitaine', 'formateur', 'coach'], piege: { t: ['amb', 'autres', 'exig'], d: -0.6, bloque: 1 }, cle: { t: ['ser', 'dis', 'tpos', 'hum'], d: 0.3, exact: 1 } },
   medical: { roles: ['kine'], piege: { t: ['fragile'], ty: ['D'], d: -0.5, bloque: 1 }, cle: { t: ['fragile'], ty: ['I', 'A'], d: 0.2, medical: 1 } },
+  // 22/12 : un autre club est déjà passé (la clé dit si son offre est vraie) ; une promesse d'un ancien recruteur n'a pas été tenue
+  rival: { roles: ['pere', 'frere', 'epouse', 'ami'], piege: { t: ['hum', 'dis'], d: -0.35 }, cle: { t: ['exig', 'amb', 'ent'], d: 0.4, rival: 1 } },
+  decu: { roles: ['mere', 'soeur', 'formateur', 'ami'], piege: { t: ['exig', 'ent', 'amb'], d: -0.5 }, cle: { t: ['moral', 'ada', 'dis'], d: 0.45, exact: 1 } },
   fan: { roles: ['mere', 'pere', 'soeur'], biais: 10, piege: { t: ['tpos', 'amb', 'hum'], ty: ['I', 'A'], d: 0.1 }, cle: { t: ['dis', 'ser', 'ent'], ty: ['D'], d: 0.15, exact: 1 } }
 };
 const enjeuQ = (I, q) => { const E = I && I.enjeu && ENJEUX[I.enjeu]; if (!E || q[0] === 'R') return [null, null]; const m = x => x.t.includes(q[2]) && (!x.ty || x.ty.includes(q[0])); return m(E.piege) ? ['piege', E.piege] : m(E.cle) ? ['cle', E.cle] : [null, null]; };
 const hashI = x => { let a = 2166136261; for (const c of String(x)) { a ^= c.charCodeAt(0); a = Math.imul(a, 16777619); } return a >>> 0; };
 // 18/12 : l'âge qu'on attend de chaque proche (par rapport au joueur) et la marge acceptée
-const AGE_I = { mere: [27, 10], pere: [29, 11], soeur: [0, 7], frere: [0, 7], epouse: [-1, 6], coequipier: [0, 6], capitaine: [31, 6, 1], formateur: [50, 16, 1], kine: [42, 16, 1], coach: [50, 16, 1] };
+const AGE_I = { mere: [27, 10], pere: [29, 11], soeur: [0, 7], frere: [0, 7], epouse: [-1, 6], ami: [0, 5], coequipier: [0, 6], capitaine: [31, 6, 1], formateur: [50, 16, 1], kine: [42, 16, 1], coach: [50, 16, 1] };
 function interDe(e, J) {
   J = J || S.k;
   if (e.inter && e.inter.length && e.interU === J.uid) return e.inter;
   e.vusI = [];
   const look = (FS_PHOTO(J).split('/').pop() || 'eu').split('-')[0], lk = PRENOMS_F[J.nk] ? J.nk : PRENOMS_F[look] ? look : 'eu';
   const nomF = J.nom.replace(J.prenom, '').trim() || J.nom, pris = [], seed = 'I' + J.uid;
-  const fam = shuffle(['mere', 'pere', J.age >= 23 ? 'epouse' : 'soeur', 'frere', 'soeur'].filter((x, i, a) => a.indexOf(x) === i));
+  const fam = shuffle(['mere', 'pere', J.age >= 23 ? 'epouse' : 'soeur', 'frere', 'soeur', 'ami'].filter((x, i, a) => a.indexOf(x) === i));
   const foot = shuffle(['coequipier', J.age < 26 ? 'formateur' : 'capitaine', 'kine', 'capitaine'].filter((x, i, a) => a.indexOf(x) === i));
   const nFam = J.age <= 21 ? 2 : rnd() < 0.5 ? 1 : 2;
   const ids = ['joueur', 'coach', ...(rnd() < 0.9 ? ['agent'] : []), ...fam.slice(0, nFam), ...foot.slice(0, 3 - nFam)];
@@ -2015,7 +2018,7 @@ const ligneNote = n => `<div class="e"><span class="d">${n.lab || n.min + "'"}</
 const ligneMk = (n, i) => ligneNote(n); // plus d'étoiles « marquer » (décision de Jérome, 08/12)
 const marquables = L => L.filter(n => !n.tags || n.tags[0][0] !== 'Score');
 // « US Thionville Lusitanos » → « THI » : le code court du score, comme sur la maquette
-const drapeau = nat => { const k = Object.keys(NATS).find(x => NATS[x] === nat) || ''; if (k === 'en') return '🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}'; if (k === 'sc') return '🏴\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}'; return k.length === 2 ? String.fromCodePoint(...[...k.toUpperCase()].map(c => 0x1F1E6 + c.charCodeAt(0) - 65)) : ''; };
+const drapeau = nat => { const k = Object.keys(NATS).find(x => NATS[x] === nat) || ''; if (k === 'en') return '🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}'; if (k === 'sc') return '🏴\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}'; if (k === 'wa') return '🏴\u{E0067}\u{E0062}\u{E0077}\u{E006C}\u{E0073}\u{E007F}'; return k.length === 2 ? String.fromCodePoint(...[...k.toUpperCase()].map(c => 0x1F1E6 + c.charCodeAt(0) - 65)) : ''; };
 const paysDe = J => J.nat && J.nat.pays ? cap(String(J.nat.pays).replace(/^(la |le |les |l')/, '')) : '';
 const abrClub = FS_COM.abrClub;
 function marqueur(P, num) {
@@ -2102,7 +2105,7 @@ const VUES = {
   bureau() {
     // le bureau = la carrière vue de haut : confiance, réputation, club, historique (aucune carte joueur ici)
     const suivis = suivisListe().length;
-    $('main').innerHTML = `${FS_COM.decor('bureau-recruteur')}<div class="cmh"><span class="ic">${FS_COM.picto('jumelles', 52)}</span><span class="bar"></span><span><h1>${tt('commun.VUES_innerHTML.mon_bureau')}</h1><i>${FS_COM.metierNom(G, tt('scout.VUES_innerHTML.recruteur'))}<span class="sw"></span></span></div>
+    $('main').innerHTML = `${FS_COM.decorBureau(G.lgC)}<div class="cmh"><span class="ic">${FS_COM.picto('jumelles', 52)}</span><span class="bar"></span><span><h1>${tt('commun.VUES_innerHTML.mon_bureau')}</h1><i>${FS_COM.metierNom(G, tt('scout.VUES_innerHTML.recruteur'))}<span class="sw"></span></span></div>
     <div class="grid2"><div class="cmc cmmet sansic"><span><span>${tt('scout.VUES_innerHTML.confiance')}</span><b>${G.conf} %</b></span></div><div class="cmc cmmet sansic"><span><span>${tt('commun.VUES_innerHTML.reputation')}</span><b>${G.rep}</b></span></div></div>
     <div class="cmc cmlist" style="padding:2px 0"><div class="cmli">${FS_CLUBS.ecusson(G.club.nom, 34)}<span class="grow">${esc(G.club.court)} · <span class="muted">${rangClub() ? tt('scout.rang_de', { ord: ieme(rangClub()), div: esc(FM().LIGUES[G.lgC].nom) }) : G.monde && G.lgC && FM().LIGUES[G.lgC] ? `${esc(FM().LIGUES[G.lgC].nom)}` : tt('scout.classement_seul')}</span></span></div></div>
     <h2 class="cmsh">${tt('scout.VUES_innerHTML.mon_activite')}</h2>
@@ -2540,18 +2543,25 @@ const VUES = {
     // ne viennent que si la scène a lieu : en face (pas au téléphone), et la scène est racontée au début de l'entretien
     const scene = !tel && I.id === 'joueur' && prof.intro && prof.intro.joueur;
     const dq = questionsDossier(pid), pq = (I.id === 'joueur' && scene) || I.id === 'coach' || cat === 'famille' ? (prof.q[pid] || []) : [];
-    const rq = (QROLE[I.id] || []).map((q, i) => [q[0], tt.l('ent.q.' + I.id)[i], q[1], null, null, `${I.id}.${i}`]), deja = [...dq, ...pq, ...rq].map(q => q[2]);
+    // 22/12 : quatre questions propres à ce rôle par entretien, celles qu'on n'a pas posées depuis longtemps d'abord (G.vuQ)
+    const vuQ = G.vuQ || (G.vuQ = []), rqT = shuffle((QROLE[I.id] || []).map((q, i) => [q[0], tt.l('ent.q.' + I.id)[i], q[1], null, null, `${I.id}.${i}`])).sort((a, b) => vuQ.lastIndexOf(a[5]) - vuQ.lastIndexOf(b[5]));
+    const rq = rqT.slice(0, 4), deja = [...dq, ...pq, ...rq].map(q => q[2]);
     tt.voix = I.id; // la voix de cet interlocuteur : ses questions, ses réponses, ses réactions
     const qs = shuffle([...dq, ...pq, ...rq, ...shuffle(P.q.slice()).filter(q => !deja.includes(q[2]))].slice(0, 6)).map(q => [q[0], remplir(/^scout\.PERS_q\./.test(q[1]) ? tt(q[1]) : q[1]), q[2], q[3], q[4], q[5]]);
+    // la clé de son enjeu est toujours trouvable : au moins une question proposée l'ouvre
+    if (I.enjeu && !qs.some(q => enjeuQ(I, q)[0] === 'cle')) { const c = rqT.slice(4).find(q => enjeuQ(I, q)[0] === 'cle'); if (c) { c[1] = remplir(c[1]); qs.splice(Math.floor(rnd() * Math.min(3, qs.length)), 1, c); } }
     const accs = shuffle(['foot', 'perso', 'direct']).map(k => { const x = pickV(`ent.acc.${cat}.${k}`); return [remplir(x), k, tt.l(`ent.acc.${cat}.${k}`).indexOf(x)]; });
     G.entrI = G.entrI || {}; G.entrI[I.nom] = (G.entrI[I.nom] || 0) + 1; // combien de fois je lui ai parlé (pour « Garder le contact »)
     const maxQ = Z.max || 3, fil = [{ t: 'd', x: tel ? tt('ent.caractere', { x: tt('ent.perso.' + I.perso) }) : pickV('ent.indice.' + I.perso) }];
     if (scene) fil.push({ t: 'd', x: remplir(prof.intro.joueur) });
     if (I.enjeu && !tel) fil.push({ t: 'd', x: pickV(`ent.enjeu.${I.enjeu}.indice`) });
     let etat = 'acc', poses = 0, relance = null, secret = null, humeur = 'm';
+    // 22/12 : une fois sur deux, c'est la personne qui te pose une question (ent.tour.<catégorie>.<n>) : franc, promettre ou esquiver
+    let tour = null, tourA = rnd() < 0.55 ? 1 + Math.floor(rnd() * (maxQ - 1)) : 0;
     const appris = [];
     const choix = () => {
       if (etat === 'acc') return accs.map(([t2], i) => `<button class="chq" data-ac="${i}" type="button">${esc(t2)}</button>`).join('');
+      if (etat === 'tour') return tour.ordre.map(i => `<button class="chq" data-to="${i}" type="button">${esc(tour.rep[i])}</button>`).join('');
       if (etat !== 'q') return '';
       const libres = qs.map((q, i) => [q, i]).filter(([q]) => !q.used).slice(0, relance ? 2 : 3);
       return (relance ? `<button class="chq hot" data-q="r" type="button">${esc(relance[1])}</button>` : '') + libres.map(([q, i]) => `<button class="chq" data-q="${i}" type="button">${esc(q[1])}</button>`).join('');
@@ -2575,7 +2585,7 @@ const VUES = {
         // et seulement si l'échange s'est très bien passé, ou bien passé après un premier entretien avec lui
         const deja = ((G.entrI || {})[I.nom] || 0) > 1, peut = (I.base === 'agent' || I.id === 'coach' || I.id === 'formateur') && (tr >= 4 || (tr >= 3.5 && deja));
         foot([...(peut ? [[garde ? tt('ent.garde') : tt('ent.garder'), () => { garderContact(I, K, tr); draw(); }, 'sec', garde]] : []), [tel ? tt('res.fin_appel') : tt('scout.VUES_draw.terminer_entretien'), () => { S.iCur = null; finJour(tt('scout.VUES_draw.entretien', { toLowerCase: roleI(I).toLowerCase() }), 'entr.'); suite(); }]]);
-      } else foot([]), $('foot').innerHTML = `<div class="chqs">${choix()}</div>`, on('#foot [data-ac]', x => accroche(+x.ac)), on('#foot [data-q]', x => poser(x.q));
+      } else foot([]), $('foot').innerHTML = `<div class="chqs">${choix()}</div>`, on('#foot [data-ac]', x => accroche(+x.ac)), on('#foot [data-to]', x => repondreTour(+x.to)), on('#foot [data-q]', x => poser(x.q));
     };
     const reagir = (d, sensible) => { humeur = d > 0.2 ? 'g' : d < -0.2 ? 'b' : 'm'; fil.push({ t: 'd', x: sensible && d < -0.2 ? pickV('ent.rea.sens') : pickV(`ent.rea.${I.perso}.${humeur}`) }); };
     const accroche = i => { tt.voix = I.id; try { accroche0(i); } finally { tt.voix = null; } };
@@ -2593,10 +2603,27 @@ const VUES = {
       if (tell) { note.tell = remplir(tell); fil.push({ t: 'd', x: tt('ent.remarque', { x: remplir(tell) }) }); }
       etat = 'q'; draw();
     };
+    const ouvrirTour = () => {
+      const U = G.vuTour || (G.vuTour = []), c = `ent.tour.${cat}.`, L = [0, 1, 2, 3].filter(i => tt.l(c + i).length), libres = L.filter(i => !U.includes(cat + i)), i = pick(libres.length ? libres : L);
+      if (!libres.length) G.vuTour = U.filter(x => !x.startsWith(cat));
+      G.vuTour.push(cat + i);
+      tour = { rep: tt.l(`ent.tour_rep.${cat}.${i}`), ans: tt.l(`ent.tour_ans.${cat}.${i}`), ordre: shuffle([0, 1, 2]) };
+      fil.push({ t: 'them', x: tt(c + i) }); etat = 'tour';
+    };
+    // franc : presque toujours bien pris ; une belle promesse plaît aux gens ouverts mais braque les méfiants (et ceux à qui on a déjà menti) ; esquiver déçoit
+    const repondreTour = i => {
+      const naif = ['bavard', 'chaleureux', 'fier', 'blagueur'].includes(I.perso) && I.enjeu !== 'decu';
+      const d = i === 0 ? (I.perso === 'cash' || I.perso === 'mefiant' || I.enjeu === 'decu' ? 0.6 : I.perso === 'fier' ? 0.1 : 0.35) : i === 1 ? (naif ? 0.4 : -0.5) : I.perso === 'reserve' || I.perso === 'presse' ? -0.1 : -0.4;
+      S.trust[pid] = clamp(R((S.trust[pid] + d) * 4) / 4, 0, 5);
+      fil.push({ t: 'me', x: tour.rep[i] }, { t: 'them', x: tour.ans[i] });
+      tt.voix = I.id; reagir(d, false); tt.voix = null;
+      tour = null; etat = 'q'; draw();
+    };
     const poser = id => { tt.voix = I.id; try { poser0(id); } finally { tt.voix = null; } };
     const poser0 = id => {
       const q = id === 'r' ? relance : qs[+id];
       if (id !== 'r') q.used = 1;
+      if (q[5]) { G.vuQ.push(q[5]); if (G.vuQ.length > 60) G.vuQ.shift(); }
       poses++;
       const tr0 = S.trust[pid], sensible = S.sens[pid].includes(q[2]), faible = FAIBLESSES.includes(q[2]) || (q[2] === 'note' && q[4] === 0) || (q[2] === 'trait' && NEGT.includes(q[3]));
       let d = QT[q[0]][3] + (Z.q[q[0]] || 0) + (rnd() - 0.5) * 0.2 + (sensible ? -0.8 : 0.15) + (q[2] === 'note' || q[2] === 'trait' ? 0.3 : 0);
@@ -2607,6 +2634,7 @@ const VUES = {
       const [ejK, ejX] = enjeuQ(I, q), EJ = I.enjeu ? ENJEUX[I.enjeu] : null;
       if (ejX) d += ejX.d;
       const esquive = ejK === 'piege' && ejX.bloque;
+      let rivalTxt = null;
       const nH = HN[q[2]] ? S.hobs[q[2]].length : 0;
       const bloque = esquive || (sensible && tr0 < 2.5 && rnd() < Z.bloque);
       const r = esquive ? { a: pickV(`ent.enjeu.${I.enjeu}.piege`), info: tt('scout.r_info.rien_appris_sujet_sensible') } : bloque ? { a: pick(tt.l('scout.r_a.prefere_parler_ca')), info: tt('scout.r_info.rien_appris_sujet_sensible') } : reponse(pid, q);
@@ -2615,11 +2643,16 @@ const VUES = {
       if (!bloque && HN[q[2]] && S.hobs[q[2]].length > nH) { const o = S.hobs[q[2]][S.hobs[q[2]].length - 1]; o.v += biais; if (ejK === 'cle' && ejX.exact) { o.v = K.h[q[2]] + gauss() * 3; o.sd = 4; r.info = tt('ent.enjeu.info_vrai'); } }
       if (!bloque && ejK === 'cle' && ejX.medical) { const f = K.traits.includes(tt('commun.TRAITS_Fragile.fragile')); if (f) noterTrait(tt('commun.TRAITS_Fragile.fragile'), 0.9); r.a = pickV(`ent.enjeu.medical.${f ? 'cle_oui' : 'cle_non'}`); r.info = tt(f ? 'ent.enjeu.info_fragile' : 'ent.enjeu.info_solide'); }
       if (!bloque && ejK === 'cle' && ejX.exact && q[2] === 'moral') S.moralSu = true;
+      if (!bloque && ejK === 'cle' && ejX.rival) { const C = S.course && S.course.u === K.uid && !S.course.fini ? S.course : null;
+        if (C) C.su = 1; S.rivInfo = C ? 'vrai' : 'bluff';
+        const inf = C ? tt('scout.reponse_info.course_veut_aussi_rapport', { club: C.club }) : tt('ent.enjeu.info_libre');
+        rivalTxt = pickV(`ent.enjeu.rival.${C ? 'cle_oui' : 'cle_non'}`).replace('{club}', C ? C.club : ''); note.infos.push(inf); if (!appris.includes(inf)) appris.push(inf); }
       // 14/12 : une question propre à ce proche reçoit SA réponse (écrite pour cette question), selon la vérité du joueur
-      if (!bloque && q[5] && !(ejK === 'cle' && ejX.medical)) { const ra = repRole(q[5], q[2], biais); if (ra) r.a = ra; }
+      if (!bloque && q[5] && !(ejK === 'cle' && ejX.medical)) { const ra = repRole(q[5], q[2], biais + (P.moi && tr0 < 3.5 && K.h[q[2]] < 50 ? 10 : 0)); if (ra) r.a = ra; }
       S.trust[pid] = clamp(R((tr0 + d) * 4) / 4, 0, 5);
       fil.push({ t: 'me', x: q[1] });
-      if (ejK && !esquive && !(ejK === 'cle' && ejX.medical) && tt.l(`ent.enjeu.${I.enjeu}.${ejK}`).length) fil.push({ t: 'them', x: pickV(`ent.enjeu.${I.enjeu}.${ejK}`) });
+      if (rivalTxt) fil.push({ t: 'them', x: rivalTxt });
+      if (ejK && !esquive && !(ejK === 'cle' && (ejX.medical || ejX.rival)) && tt.l(`ent.enjeu.${I.enjeu}.${ejK}`).length) fil.push({ t: 'them', x: pickV(`ent.enjeu.${I.enjeu}.${ejK}`) });
       if (r.a) fil.push({ t: 'them', x: r.a });
       reagir(d, sensible);
       const bon = r.info && !/^Rien/.test(r.info);
@@ -2638,6 +2671,7 @@ const VUES = {
           if (vocal) { (G.flash = G.flash || []).push([tt('ent.vocal', { nom: I.nom }), secret.txt + ' ' + secret.info, 'vocal', S.k.uid]); secret = null; }
           else fil.push({ t: 'them', x: secret.txt }); }
       }
+      if (etat === 'q' && tourA && poses >= tourA) { tourA = 0; relance = null; ouvrirTour(); }
       draw();
     };
     tt.voix = null;

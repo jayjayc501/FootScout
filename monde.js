@@ -204,32 +204,32 @@
   // revenus des divisions semi-pro : du plus gros au plus petit, entre deux bornes (ordre de grandeur)
   const PALIERS = { PF1: [7, 1.5], PF2: [7, 1.5], SC1: [6, 1.5], SC2: [6, 1.5], SC3: [6, 1.5], NL3: [1.5, 0.4], BE3V: [1.2, 0.3], BE3F: [1.2, 0.4], LP3A: [3, 0.6], LP3B: [3, 0.6], BR3: [3, 0.6], AR2A: [4, 0.8], AR2B: [4, 0.8], AR3: [1.2, 0.3], J3: [5, 1.5] };
   for (const [k, [hi, lo]] of Object.entries(PALIERS)) { const cs = LIGUES[k].clubs, n = cs.length; cs.forEach((c, i) => { c[1] = Math.round((hi * Math.pow(lo / hi, i / Math.max(1, n - 1))) * 10) / 10; if (c[2] === 'B') c[1] = lo; }); }
-  // 14/12 : nationalités au plus près du réel (36 pays) : part des joueurs du pays selon le championnat (élite, puis +15 et +25 points
-  // dans les divisions inférieures), le reste tiré dans les filières étrangères habituelles du pays. nats = 100 tirages pondérés.
+  // 14/12 : nationalités au plus près du réel (60 pays depuis le 22/12) : part des joueurs du pays selon le championnat (élite, puis +15 et +25 points
+  // dans les divisions inférieures), le reste tiré dans les filières étrangères habituelles du pays. nats = 600 tirages pondérés (assez pour que les petites filières existent).
   const LOCAL = { en: 35, de: 48, it: 38, es: 60, fr: 50, pt: 40, nl: 55, be: 40, br: 90, ar: 92, jp: 92 };
   const FILIERES = {
-    fr: { sn: 8, ci: 8, ma: 6, dz: 6, ml: 6, cm: 6, gn: 5, tn: 3, be: 4, br: 3, pt: 3, ng: 2, gh: 3, ch: 2, hr: 1, rs: 1, de: 1, es: 2, it: 1, us: 2, dk: 1, se: 1, no: 1, at: 1, pl: 1, co: 1, ar: 1, kr: 1, jp: 1 },
-    en: { sc: 8, fr: 6, es: 4, br: 5, pt: 5, nl: 5, ng: 5, gh: 4, de: 3, be: 4, dk: 4, no: 4, se: 3, ar: 3, us: 3, ci: 2, sn: 2, jp: 2, kr: 2, co: 2, uy: 2, pl: 2, hr: 2, ch: 2, at: 1, ma: 1, dz: 1, tr: 1, gr: 1, cm: 2, ml: 1 },
-    es: { ar: 10, uy: 6, br: 7, fr: 6, pt: 4, ma: 6, co: 5, ng: 3, sn: 3, gh: 3, it: 2, nl: 2, de: 1, en: 1, us: 2, jp: 2, kr: 1, hr: 2, rs: 2, dz: 2, ml: 2, cm: 2, gr: 1, tr: 1, se: 1, dk: 1, no: 1, ch: 1, at: 1, ci: 2 },
-    de: { at: 10, fr: 5, nl: 5, ch: 6, dk: 5, pl: 5, hr: 4, rs: 3, tr: 6, se: 3, no: 3, be: 3, us: 3, jp: 4, kr: 3, gh: 2, ci: 2, cm: 2, ng: 2, sn: 2, ml: 1, ma: 2, dz: 1, en: 3, es: 2, pt: 2, br: 2, gr: 2, it: 1, co: 1, uy: 1 },
-    it: { fr: 6, ar: 7, br: 6, rs: 5, hr: 5, pl: 6, dk: 4, se: 3, no: 3, nl: 4, es: 3, pt: 3, de: 2, ch: 3, at: 2, be: 3, gr: 3, tr: 2, ng: 4, sn: 4, ci: 3, gh: 3, cm: 2, ml: 2, ma: 3, dz: 2, tn: 2, uy: 4, co: 3, us: 2, en: 2, kr: 1, jp: 1 },
-    pt: { br: 25, ar: 3, uy: 3, co: 4, es: 4, fr: 3, sn: 2, ci: 2, gn: 3, ml: 2, cm: 2, ng: 3, gh: 3, ma: 2, dz: 1, tn: 1, jp: 3, kr: 2, us: 2, nl: 1, rs: 2, hr: 1, gr: 1, tr: 1, it: 1, be: 1, ch: 1 },
-    nl: { be: 10, ma: 6, de: 5, dk: 5, no: 4, se: 4, fr: 3, en: 3, gh: 3, ng: 4, ci: 2, cm: 2, sn: 2, br: 3, ar: 1, jp: 4, kr: 2, us: 3, pl: 2, rs: 1, hr: 2, tr: 3, gr: 1, ch: 2, at: 2, es: 2, pt: 2, it: 1, sc: 2, dz: 1, tn: 1 },
-    be: { nl: 8, fr: 10, ma: 5, ci: 4, sn: 4, cm: 4, gn: 3, ml: 4, ng: 4, gh: 4, dz: 2, tn: 2, br: 3, ar: 1, co: 2, jp: 5, kr: 2, us: 2, dk: 3, no: 2, se: 2, de: 2, ch: 2, at: 1, rs: 1, hr: 2, gr: 1, tr: 1, es: 2, pt: 2, it: 1, en: 1, pl: 1 },
-    br: { ar: 30, uy: 20, co: 25, pt: 5, us: 2, jp: 1, es: 3, it: 2, fr: 2 },
-    ar: { uy: 30, co: 25, br: 25, es: 5, it: 5, us: 3, pt: 2 },
-    jp: { br: 30, kr: 35, co: 5, ar: 3, es: 4, ng: 3, gh: 3, cm: 3, nl: 3, de: 3, en: 2, se: 2, no: 2, us: 2 }
+    fr: { sn: 8, ci: 8, ma: 6, dz: 6, ml: 6, cm: 6, gn: 5, tn: 3, be: 4, br: 3, pt: 3, ng: 2, gh: 3, ch: 2, hr: 1, rs: 1, de: 1, es: 2, it: 1, us: 2, dk: 1, se: 1, no: 1, at: 1, pl: 1, co: 1, ar: 1, kr: 1, jp: 1, cd: 4, bf: 3, ga: 3, cv: 1, eg: 1, ge: 1, al: 1, ro: 1, cz: 1, ca: 1, ec: 1, py: 1, ua: 1, ba: 1, hu: 1, wa: 1 },
+    en: { sc: 8, fr: 6, es: 4, br: 5, pt: 5, nl: 5, ng: 5, gh: 4, de: 3, be: 4, dk: 4, no: 4, se: 3, ar: 3, us: 3, ci: 2, sn: 2, jp: 2, kr: 2, co: 2, uy: 2, pl: 2, hr: 2, ch: 2, at: 1, ma: 1, dz: 1, tr: 1, gr: 1, cm: 2, ml: 1, ie: 7, wa: 5, au: 2, cz: 2, hu: 1, ua: 2, ec: 2, cd: 2, bf: 1, eg: 1, ca: 1, mx: 1, py: 1, ro: 1, sk: 1, ba: 1 },
+    es: { ar: 10, uy: 6, br: 7, fr: 6, pt: 4, ma: 6, co: 5, ng: 3, sn: 3, gh: 3, it: 2, nl: 2, de: 1, en: 1, us: 2, jp: 2, kr: 1, hr: 2, rs: 2, dz: 2, ml: 2, cm: 2, gr: 1, tr: 1, se: 1, dk: 1, no: 1, ch: 1, at: 1, ci: 2, ve: 4, py: 3, cl: 3, mx: 3, ec: 2, ro: 2, ge: 2, ua: 2, cv: 1, pe: 1, al: 1, cd: 1, bf: 1, si: 1, ga: 1 },
+    de: { at: 10, fr: 5, nl: 5, ch: 6, dk: 5, pl: 5, hr: 4, rs: 3, tr: 6, se: 3, no: 3, be: 3, us: 3, jp: 4, kr: 3, gh: 2, ci: 2, cm: 2, ng: 2, sn: 2, ml: 1, ma: 2, dz: 1, en: 3, es: 2, pt: 2, br: 2, gr: 2, it: 1, co: 1, uy: 1, ba: 3, cz: 3, hu: 3, sk: 2, si: 2, al: 2, cd: 2, ge: 2, ca: 2, au: 1, bf: 1, ua: 1, ro: 1, ec: 1, ie: 1 },
+    it: { fr: 6, ar: 7, br: 6, rs: 5, hr: 5, pl: 6, dk: 4, se: 3, no: 3, nl: 4, es: 3, pt: 3, de: 2, ch: 3, at: 2, be: 3, gr: 3, tr: 2, ng: 4, sn: 4, ci: 3, gh: 3, cm: 2, ml: 2, ma: 3, dz: 2, tn: 2, uy: 4, co: 3, us: 2, en: 2, kr: 1, jp: 1, al: 4, ro: 4, cz: 3, si: 3, ba: 3, sk: 3, ua: 2, cl: 2, py: 2, ve: 1, ge: 2, hu: 2, cd: 1, eg: 1, au: 1, cv: 1, ec: 1, pe: 1 },
+    pt: { br: 25, ar: 3, uy: 3, co: 4, es: 4, fr: 3, sn: 2, ci: 2, gn: 3, ml: 2, cm: 2, ng: 3, gh: 3, ma: 2, dz: 1, tn: 1, jp: 3, kr: 2, us: 2, nl: 1, rs: 2, hr: 1, gr: 1, tr: 1, it: 1, be: 1, ch: 1, cv: 7, ve: 3, mx: 2, cl: 1, py: 1, pe: 1, ec: 2, cd: 2, bf: 2, ga: 2, ge: 1, ca: 1, ua: 1, ro: 1, au: 1, eg: 1 },
+    nl: { be: 10, ma: 6, de: 5, dk: 5, no: 4, se: 4, fr: 3, en: 3, gh: 3, ng: 4, ci: 2, cm: 2, sn: 2, br: 3, ar: 1, jp: 4, kr: 2, us: 3, pl: 2, rs: 1, hr: 2, tr: 3, gr: 1, ch: 2, at: 2, es: 2, pt: 2, it: 1, sc: 2, dz: 1, tn: 1, cv: 4, cd: 2, cz: 2, ie: 2, hu: 1, au: 2, ca: 2, bf: 1, ba: 1, si: 1, sk: 1, ua: 1, mx: 2, cl: 1, ec: 1, ge: 1, al: 1, eg: 1, ro: 1 },
+    be: { nl: 8, fr: 10, ma: 5, ci: 4, sn: 4, cm: 4, gn: 3, ml: 4, ng: 4, gh: 4, dz: 2, tn: 2, br: 3, ar: 1, co: 2, jp: 5, kr: 2, us: 2, dk: 3, no: 2, se: 2, de: 2, ch: 2, at: 1, rs: 1, hr: 2, gr: 1, tr: 1, es: 2, pt: 2, it: 1, en: 1, pl: 1, cd: 8, bf: 2, ec: 2, ca: 2, ga: 2, au: 1, al: 2, ba: 1, ge: 1, hu: 1, cz: 1, sk: 1, ua: 1, mx: 1, cv: 1, py: 1, ro: 1 },
+    br: { ar: 30, uy: 20, co: 25, pt: 5, us: 2, jp: 1, es: 3, it: 2, fr: 2, py: 18, ec: 12, cl: 10, ve: 10, pe: 6 },
+    ar: { uy: 30, co: 25, br: 25, es: 5, it: 5, us: 3, pt: 2, py: 30, cl: 14, ve: 8, ec: 8, pe: 8 },
+    jp: { br: 30, kr: 35, co: 5, ar: 3, es: 4, ng: 3, gh: 3, cm: 3, nl: 3, de: 3, en: 2, se: 2, no: 2, us: 2, au: 6, pe: 1, ve: 1, cl: 1, py: 1 }
   };
   // le rang d'une division dans son pays (0 = élite), d'après les liens haut/bas
   const rangDiv = k => { let n = 0, L = LIGUES[k]; while (L && L.haut && n < 5) { L = LIGUES[[].concat(L.haut)[0]]; n++; } return n; };
   const natsPour = k => {
     const L = LIGUES[k], loc = Math.min(95, (LOCAL[L.pays] || 60) + [0, 15, 25, 30][Math.min(3, rangDiv(k))]), F = FILIERES[L.pays] || {};
     const tot = Object.values(F).reduce((a, b) => a + b, 0), out = [];
-    for (let i = 0; i < loc; i++) out.push(L.pays);
+    for (let i = 0; i < loc * 6; i++) out.push(L.pays);
     // les plus grosses filières d'abord : en bas de l'échelle, les filières lointaines s'effacent
-    const lst = Object.entries(F).sort((a, b) => b[1] - a[1]).filter((x, i) => i < 30 - rangDiv(k) * 8);
+    const lst = Object.entries(F).sort((a, b) => b[1] - a[1]).filter((x, i) => i < 48 - rangDiv(k) * 13);
     const t2 = lst.reduce((a, x) => a + x[1], 0) || tot;
-    for (const [n, w] of lst) for (let i = 0, m = Math.round((100 - loc) * w / t2); i < m; i++) out.push(n);
+    for (const [n, w] of lst) for (let i = 0, m = Math.round((100 - loc) * 6 * w / t2); i < m; i++) out.push(n);
     return out.length ? out : [L.pays];
   };
   for (const k of Object.keys(LIGUES)) LIGUES[k].nats = natsPour(k);
@@ -560,7 +560,7 @@
     jp: { cote: 2.5, coupe: "Coupe de l'Empereur", zone: 'as', c1: 3, c2: 1, quota: 5, qt: 'etr' }
   };
   // UE ; en France, les pays de l'accord de Cotonou ne comptent pas dans le quota
-  const UE = ['fr', 'pt', 'it', 'es', 'nl', 'de', 'be', 'hr', 'pl', 'dk', 'se', 'at', 'gr', 'no', 'ch'], COTONOU = ['sn', 'ci', 'gh', 'cm', 'ml', 'gn', 'ng'];
+  const UE = ['fr', 'pt', 'it', 'es', 'nl', 'de', 'be', 'hr', 'pl', 'dk', 'se', 'at', 'gr', 'no', 'ch', 'ie', 'cz', 'sk', 'si', 'hu', 'ro'], COTONOU = ['sn', 'ci', 'gh', 'cm', 'ml', 'gn', 'ng', 'cd', 'bf', 'cv', 'ga'];
   const etranger = (nat, pays) => { const P = PAYS_C[pays]; if (!P || !P.quota) return false; return P.qt === 'etr' ? nat !== pays : !UE.includes(nat) && !(pays === 'fr' && COTONOU.includes(nat)); };
   const topDe = pays => ORDRE.find(k => LIGUES[k].pays === pays);
   // les coupes continentales : chaque zone a ses compétitions (champ du pays : c1, c2, c3) ; des invités venus de pays qu'on ne simule pas
