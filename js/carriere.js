@@ -349,7 +349,14 @@ function compte() {
   const S = window.FS_SAVE;
   (S && S.etat ? S.etat().catch(() => null) : Promise.resolve(null)).then(draw);
 }
-      C.nom = FS_COM.lireNom('cnom');
+// une liste à choix (langue, musique) : une fenêtre qui défile, le choix actuel coché
+function liste(titre, L, actuel, k, fn) {
+  $('ov').innerHTML = `<div class="ov"><div class="modal lchoix"><h2>${titre}</h2><div class="cmc cmlist lcl">${L.map(([v, n]) => `<button class="cmli" data-${k}="${v}" aria-pressed="${v === actuel}"><span class="grow" data-brut>${n}</span>${v === actuel ? '<span class="lok">✓</span>' : ''}</button>`).join('')}</div><button class="btn sec" id="lcx">${tt('commun.debug_innerHTML.fermer')}</button></div></div>`;
+  const clore = () => { $('ov').innerHTML = ''; };
+  $('lcx').onclick = clore;
+  $('ov').querySelectorAll(`[data-${k}]`).forEach(b => b.onclick = () => { clore(); if (b.dataset[k] !== actuel) fn(b.dataset[k]); });
+}
+document.addEventListener('click', e => { if (e.target.closest('#cptb')) { e.preventDefault(); e.stopPropagation(); compte(); } }, true);
 window.FS_CARR = { carr, finSaison, offres, boutique, ongletBoutique, compte, btq, prendreReserve, departCarriere };
 // « Mon compte / Mes sauvegardes » : toutes les carrières en cours (plusieurs par métier), à reprendre d'un toucher ; un seul bouton « Nouvelle partie »
 let CHOIX_T = 0;

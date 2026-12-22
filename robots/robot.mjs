@@ -184,7 +184,7 @@ async function jouer(ctx, role, strat, graine) {
       if (strat !== 'hasard' && v.titre === 'Mon rapport' && r() < 0.8) { await page.evaluate(remplirRapport, r()); await page.clock.runFor(300); res.actions++; journal.push({ ecran: v.titre, txt: 'remplit le rapport' }); continue; }
       // 22/12 : une graine = UNE partie. « Quitter la partie » (Mon compte) menait à une autre partie, parfois l'autre métier :
       // la sauvegarde suivie ne bougeait plus et le robot se croyait coincé. Ce bouton est vérifié par parcours.mjs.
-      const cib = v.cibles.filter(x => !/^(Quitter la partie|Quit the game)/.test(x.txt)), c = choisir(cib.length ? cib : v.cibles, strat, r);
+      const c = choisir(v.cibles, strat, r);
       journal.push({ ecran: v.titre, txt: c.txt || c.tag });
       if (REJOUER) console.log('T', res.actions, v.cibles.length, v.titre, '›', c.txt);
       await page.evaluate(agir, [c.i, r()]);
