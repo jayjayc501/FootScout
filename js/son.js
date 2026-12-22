@@ -55,31 +55,8 @@
   // un changement d'écran du recruteur : la supervision a son ambiance de stade
   const ecran = nom => ambiance(nom === 'match' ? 'stade' : '');
 
-  /* ---------- le bouton du haut et son petit panneau ---------- */
-  const muet = () => reg.musique === 'off' && !reg.sons;
-  const ICONE = m => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/>${m ? '<path d="M16 9.5l5 5M21 9.5l-5 5"/>' : '<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'}</svg>`;
-  const bouton = () => `<button class="sonb${muet() ? ' muet' : ''}" id="sonb" aria-label="${tt('son.titre')}" aria-haspopup="dialog">${ICONE(muet())}</button>`;
-  const puce = (k, v, nom, on) => `<button class="sonc${on ? ' on' : ''}" data-son-${k}="${v}" aria-pressed="${on}">${nom}</button>`;
-  function panneau() {
-    let p = document.getElementById('sonp');
-    if (!p) { p = document.createElement('div'); p.id = 'sonp'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', tt('son.titre')); document.body.appendChild(p); }
-    p.innerHTML = `<b class="sont">${tt('son.musique')}</b><div class="sonl">${STYLES.map(s => puce('m', s, tt(`son.style.${s}`), reg.musique === s)).join('')}${puce('m', 'off', tt('son.coupee'), reg.musique === 'off')}</div>
-      <b class="sont">${tt('son.bruitages')}</b><div class="sonl">${puce('s', '1', tt('son.oui'), reg.sons)}${puce('s', '0', tt('son.non'), !reg.sons)}</div>`;
-    return p;
-  }
-  const fermer = () => { const p = document.getElementById('sonp'); if (p) p.remove(); };
-  const majBoutons = () => document.querySelectorAll('#sonb').forEach(b => { b.classList.toggle('muet', muet()); b.innerHTML = ICONE(muet()); });
-  document.addEventListener('click', e => {
-    const b = e.target.closest('#sonb'), m = e.target.closest('[data-son-m]'), s = e.target.closest('[data-son-s]');
-    if (b) { e.stopPropagation(); if (document.getElementById('sonp')) fermer(); else { demarrer(); panneau(); } return; }
-    if (m || s) {
-      e.stopPropagation();
-      if (m) reg.musique = m.dataset.sonM; else reg.sons = s.dataset.sonS === '1';
-      sauver(); demarrer(); majMusique(); majScene(); panneau(); majBoutons();
-      return;
-    }
-    if (!e.target.closest('#sonp')) fermer();
-  }, true);
+  // 22/12 : les réglages sont dans Mon compte (js/carriere.js)
+  const regler = o => { Object.assign(reg, o); sauver(); demarrer(); majMusique(); majScene(); };
 
-  window.FS_SON = { jouer, ambiance, ecran, bouton, reglages: () => ({ ...reg }) };
+  window.FS_SON = { STYLES, jouer, ambiance, ecran, regler, reglages: () => ({ ...reg }) };
 })();

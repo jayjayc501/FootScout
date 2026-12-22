@@ -24,14 +24,24 @@ const mots = T => { const s = new Set(); for (const v of Object.values(T)) for (
 const FR = mots(textes('fr'));
 // sigles et marques gardés tels quels en japonais
 const PERMIS_JA = /^(Club|Mercato|Google|Play|Pro|Language|English|Français|vs|VS|PK|MVP|AI|EU|SNS|TV|OK|GK|RB|CB|LB|CM|AM|RM|LM|RW|LW|ST|DF|MF|FW|SB|BtoB|FC|CF|SC|AC|II|SD|No|ID|VAR|km|cm|kg|min|USA|Top)$/;
+// les noms propres : ceux de la liste japonaise (elle les a tous) ; un nom connu ne compte pas comme un mot français
+const NOMS = (() => { const window = {}; new Function('window', readFileSync(join(RACINE, 'textes', 'noms-ja.js'), 'utf8'))(window); return window.FS_NOMS; })();
+const PHRASES = NOMS.phrases.split('\n').filter(Boolean).map(l => l.slice(0, l.indexOf('='))).filter(p => / |-/.test(p)).sort((x, y) => y.length - x.length);
+const NOM = new Set([NOMS.mots, ...(NOMS.jp || []), ...(NOMS.kr || [])].join(' ').split(/\s+/).map(m => m.split(':')[0]));
+const sansAccent = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const SIGLE = new RegExp(/const SIGLE = \/(.*)\/;/.exec(readFileSync(join(RACINE, 'js', 'noms.js'), 'utf8'))[1]);
+const CODE = /(?:^|· )(DD|DC|DG|MC|MOC|AD|AG|BU)(?: ·|$)/; // un code de poste français, seul ou entre deux « · »
 const etranger = {
-  ja: t => (t.match(/[A-Za-zÀ-žḀ-ỿ]{2,}/g) || []).filter(m => !PERMIS_JA.test(m)),
+  ja: t => (t.match(/[A-Za-zÀ-žḀ-ỿ]{2,}/g) || []).filter(m => !PERMIS_JA.test(m) && !SIGLE.test(m) && !/^(FA|DFB|KNVB|KRC|SO|SAS|RCD|UDA?|CDA?|CP|VfR|SpVgg|WSG|TSC?|RSV|DSC|MLS)$/.test(m)),
 };
 const vocab = {};
 const suspects = (lg, t) => {
+  const c = CODE.exec(t); if (c) return [c[1]];
   if (etranger[lg]) return etranger[lg](t);
   const V = vocab[lg] || (vocab[lg] = mots(textes(lg)));
-  return (t.match(MOT) || []).filter(m => FR.has(m.toLowerCase()) && !V.has(m.toLowerCase()));
+  for (const p of PHRASES) if (t.includes(p)) t = t.split(p).join(' ');
+  t = t.replace(/\p{Lu}[\p{L}'’]*(?:[- ](?:de|la|del|en|sur|Le|Ait|\p{Lu}[\p{L}'’]*))*/gu, m => (m.split(/[- ]/).every(w => /^(de|la|del|en|sur|Le|Ait)$/.test(w) || NOM.has(w) || NOM.has(sansAccent(w))) ? ' ' : m));
+  return (t.match(MOT) || []).filter(m => FR.has(m.toLowerCase()) && !V.has(m.toLowerCase()) && !SIGLE.test(m));
 };
 
 /* ---------- dans la page ---------- */
@@ -41,7 +51,7 @@ const init = g => { window.FS_SANS_FORMATION = true; Object.defineProperty(navig
 function pas([x, y, calme]) {
   const vis = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
   const g = id => document.getElementById(id), ov = g('ov'), foot = g('foot');
-  const non = el => el.matches('[data-lg],[data-langue],[data-role-choice],#langue,#cx,#cp,#cg,#cc,#cd,#cq,#cacc,#rz,#rzok,#msup,#mok,#fsblocb,#dbg,#cnx,#sonb,#cptb,.back.x') || !!el.closest('#sonp,#dbgp');
+  const non = el => el.matches('[data-lg],[data-langue],[data-role-choice],#langue,#cx,#cp,#cg,#cc,#cd,#cq,#cacc,#rz,#rzok,#msup,#mok,#fsblocb,#dbg,#cnx,#cptb,.back.x') || !!el.closest('#cpte,#dbgp');
   const rac = ov && ov.innerHTML.trim() ? ov : document;
   const els = [...rac.querySelectorAll('button,[data-role],select,input[type=range],.tile,[data-j],div,span,li,a')].filter(e => (/^(BUTTON|SELECT|INPUT)$/.test(e.tagName) || e.onclick) && !e.disabled && vis(e) && !non(e));
   if (calme) return lire();
@@ -62,7 +72,7 @@ function lire() {
   const L = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), vus = new Set();
   const tit = ((document.querySelector('#ov h2') || document.querySelector('#main .hd') || document.querySelector('#main h1') || document.querySelector('#top b') || {}).textContent || '').trim().slice(0, 40);
   for (let n; (n = w.nextNode());) {
-    const p = n.parentElement, t = n.data.trim(); if (!t || !p || /^(SCRIPT|STYLE|OPTION)$/.test(p.tagName) && p.tagName !== 'OPTION' || p.closest('.crest,#fserr,[data-brut]')) continue;
+    const p = n.parentElement, t = n.data.trim(); if (!t || !p || /^(SCRIPT|STYLE|OPTION)$/.test(p.tagName) && p.tagName !== 'OPTION' || p.closest('.crest,.ava,#fserr,[data-brut]')) continue;
     // la phrase entière (le parent) aide à comprendre un mot isolé
     if (!vus.has(t)) { vus.add(t); L.push([t, (p.closest('[class]') || p).className.toString().slice(0, 30), p.textContent.trim().replace(/\s+/g, ' ').slice(0, 140)]); }
   }
@@ -106,9 +116,9 @@ async function horsPartie(browser, lg) {
   const voir = async () => noter(lg, 'hors partie', await page.evaluate(lire));
   await voir();
   for (const f of ['[data-carr]', '[data-role="scout"]', '[data-role="ds"]', '#btq']) { await page.evaluate(() => window.FS_CHOIX_ROLE()); await page.evaluate(s => document.querySelector(s).click(), f); await page.clock.runFor(600); await voir(); await page.evaluate(() => { const b = document.getElementById('nomgo'); if (b) b.click(); }); await page.clock.runFor(400); await voir(); }
-  await page.evaluate(() => window.FS_CARR.compte({ retour() {} })); await page.clock.runFor(400); await voir();
+  await page.evaluate(() => window.FS_CARR.compte()); await page.clock.runFor(400); await voir();
   await page.evaluate(() => { const b = document.getElementById('clg'); if (b) b.click(); }); await page.clock.runFor(200); await voir();
-  await page.evaluate(() => { document.getElementById('ov').innerHTML = ''; window.FS_CARR.compte({ retour() {}, enPartie: 1 }); }); await page.clock.runFor(400); await voir();
+  await page.evaluate(() => { document.getElementById('ov').innerHTML = ''; window.FS_CARR.compte(); }); await page.clock.runFor(400); await voir();
   await page.evaluate(() => window.FS_CONNEXION()); await voir();
   // le stage de recruteur, deux fois, avec des choix différents
   for (const g of [3, 8]) { const r = prng(g); await page.evaluate(() => window.FS_FORM.refaire()); await page.clock.runFor(500); await parcourir(page, lg, 'stage', 260, r); }

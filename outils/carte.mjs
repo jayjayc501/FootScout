@@ -17,9 +17,11 @@ const ROLE = {
   'ds.js': 'Tout le rôle de directeur sportif, dans UN bloc { } : ses const/let ne sortent pas du fichier.',
   'carriere.js': 'Choix du rôle au lancement, mode carrière (personnage, offres de fin de saison, changement de club ou de métier).',
   'transitions.js': 'Transitions douces entre écrans (les deux rôles).',
-  'son.js': "Musique d'ambiance et sons (window.FS_SON), commun aux deux rôles : style de musique ou coupée, bruitages, ambiance de stade en supervision, bouton du haut. Fichiers dans son/."
+  'son.js': "Musique d'ambiance et sons (window.FS_SON), commun aux deux rôles : style de musique ou coupée, bruitages, ambiance de stade en supervision ; réglages dans Mon compte (carriere.js). Fichiers dans son/.",
+  'noms.js': "Les noms propres dans la langue choisie (window.FS_PROPRES) : clubs, joueurs, championnats, dates, guillemets, %, posés à l'AFFICHAGE (listes : textes/noms-<langue>.js). Le jeu garde les noms d'origine. [data-brut] = jamais touché.",
+  'retraduire.js': "Une partie reprise dans une autre langue (window.FS_RETRAD) : les textes déjà écrits dans la sauvegarde sont retrouvés dans textes/ et réécrits."
 };
-const ORDRE = ['moteur.js', 'textes.js', 'clubs.js', 'portraits.js', 'histoire.js', 'commun.js', 'son.js', 'recruteur.js', 'ds.js', 'carriere.js', 'transitions.js'];
+const ORDRE = ['moteur.js', 'textes.js', 'noms.js', 'retraduire.js', 'clubs.js', 'portraits.js', 'histoire.js', 'commun.js', 'son.js', 'recruteur.js', 'ds.js', 'carriere.js', 'transitions.js'];
 const coupe = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
 let md = `# Carte du code de Club Mercato
 

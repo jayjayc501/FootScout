@@ -101,7 +101,7 @@ const ini = J => esc(J.prenom[0] + J.nom.split(' ').pop()[0]);
 const avaJ = (J, t = 's') => `<span class="ava ${t}">${ini(J)}${FS_IMG(J)}</span>`;
 const nomc = J => `${J.prenom} ${J.nom}`;
 POIDS.G = { sf: 3, pui: 2, tet: 2, vit: 2 };
-NOMPOSTE.G = 'gardien';
+NOMPOSTE.G = tt('commun.ROLES_Gardien.gardien').toLowerCase();
 const ONZE = ['G', 'DD', 'DC', 'DC', 'DG', 'MC', 'MC', 'MOC', 'AD', 'AG', 'BU'];
 // 23 joueurs + 3 jeunes du centre = 26 (un effectif pro réel : 25 environ)
 const COMPO = { G: 3, DD: 2, DC: 4, DG: 2, MC: 4, MOC: 2, AD: 2, AG: 2, BU: 2 };
@@ -139,7 +139,9 @@ function qualites(J, bruit = 0) {
   const faibles = ks.filter(x => w(J.poste, x.k) >= 2).sort((a, b) => a.v - b.v).slice(0, 1).filter(x => x.v < J.niv - 2);
   return { forts: forts.map(x => QUAL[x.k]), faibles: faibles.map(x => QUAL[x.k]) };
 }
-const CARACTERES = ['Leader', 'Professionnel', 'Travailleur', 'Ambitieux', 'Discret', 'Caractériel', tt('scout.TRAITS_Irrgulier.irregulier'), 'Joyeux'];
+const CARACTERES = ['Leader', 'Professionnel', 'Travailleur', 'Ambitieux', 'Discret', 'Caractériel', 'Irrégulier', 'Joyeux'];
+// le caractère reste un code dans la partie ; son mot est dans la langue
+const CAR_MOT = { Leader: tt('ds.car.leader'), Professionnel: tt('ds.car.professionnel'), Travailleur: tt('ds.car.travailleur'), Ambitieux: tt('ds.car.ambitieux'), Discret: tt('ds.car.discret'), 'Caractériel': tt('ds.car.caracteriel'), 'Irrégulier': tt('scout.TRAITS_Irrgulier.irregulier'), Joyeux: tt('ds.car.joyeux') }, carTxt = c => CAR_MOT[c] || c;
 
 /* ---------- les clubs vus du bureau du DS ---------- */
 const CDS = {
@@ -220,7 +222,7 @@ function extrasJ(J) {
   if (J.pf != null) return J;
   J.fort = rnd() < 0.78 ? 'droit' : 'gauche';
   J.pf = clamp(R(2.4 + gauss() * 1.1), 1, 5);
-  J.amb = clamp(R(50 + gauss() * 18 + (J.car === tt('ds.extrasJ_amb.ambitieux') ? 22 : J.car === tt('ds.extrasJ_amb.discret') ? -10 : 0)), 5, 98);
+  J.amb = clamp(R(50 + gauss() * 18 + (J.car === 'Ambitieux' ? 22 : J.car === 'Discret' ? -10 : 0)), 5, 98);
   J.num = J.num || 2 + Math.floor(rnd() * 26);
   J.trait = signatureJ(J);
   return J;
@@ -235,7 +237,7 @@ function signatureJ(J) {
     if ((v.mar + v.tac) / 2 >= n + 9 && !att) return tt('commun.genJoueur.guerrier');
     if (att && v.fin >= n + 9) return tt('commun.genJoueur.pied_magique');
   }
-  if (J.car === tt('ds.signatureJ.leader') && rnd() < 0.6) return tt('commun.genJoueur.capitaine');
+  if (J.car === 'Leader' && rnd() < 0.6) return tt('commun.genJoueur.capitaine');
   const r = rnd();
   return r < 0.08 ? tt('commun.TRAITS_Fragile.fragile') : r < 0.13 && att ? tt('commun.TRAITS_Perso.perso') : r < 0.17 ? tt('commun.TRAITS_Violent.violent') : null;
 }
@@ -281,7 +283,7 @@ function blocVu(a, J, seul) {
   if (ob.tr) { const sur = trSur(a, s), pos = T[ob.tr] && T[ob.tr].pos; L.push(`<div class="e"><span class="x"><b>${esc(ob.tr)}</b></span>${!pos ? FS_COM.sig('fele', ob.tr) : sur ? FS_COM.sig('dia', ob.tr) : FS_COM.sig('loupe', tt('ds.blocVu.a_verifier'))}</div>`); }
   if (seul) return L.length ? `<div class="lines feed dsvu">${L.join('')}</div>` : '';
   return `${L.length ? `<div class="lines feed dsvu">${L.join('')}</div>` : ''}
-    <div class="chars" style="margin-top:8px"><div>${tt('ds.blocVu.profil', { x: esc(a.prof || '?') })}</div><div>${tt('ds.blocVu.caractere', { x2: esc(a.car || '?'), x3: '' })}${fiable ? '' : FS_COM.sig('loupe', tt('ds.blocVu.a_verifier'))}</div><div>${tt('ds.blocVu.pied_faible', { x4: ob.piedVu ? `${J.pf} / 5` : '?' })}<span>${tt('ds.blocVu.pied_fort', { x5: ob.piedVu ? FS_COM.pied(J.fort) : '?' })}</span></div><div>${tt('ds.blocVu.ambition', { ambTxt: ambTxt(ob.amb) })}</div></div>`;
+    <div class="chars" style="margin-top:8px"><div>${tt('ds.blocVu.profil', { x: esc(a.prof || '?') })}</div><div>${tt('ds.blocVu.caractere', { x2: esc(carTxt(a.car) || '?'), x3: '' })}${fiable ? '' : FS_COM.sig('loupe', tt('ds.blocVu.a_verifier'))}</div><div>${tt('ds.blocVu.pied_faible', { x4: ob.piedVu ? `${J.pf} / 5` : '?' })}<span>${tt('ds.blocVu.pied_fort', { x5: ob.piedVu ? FS_COM.pied(J.fort) : '?' })}</span></div><div>${tt('ds.blocVu.ambition', { ambTxt: ambTxt(ob.amb) })}</div></div>`;
 }
 const valeur = J => Math.max(0.03, 0.091 * Math.exp((J.niv + (J.age < 22 ? Math.min(6, (J.pot - J.niv) / 2) : 0) - 50) / 6) * (J.age < 22 ? 1.3 : J.age >= 31 ? 0.45 : J.age >= 28 ? 0.75 : 1));
 // 08/12 nuit : le salaire suit la valeur du joueur, comme dans la réalité : ~13 % de son prix par an pour un joueur cher,
@@ -369,7 +371,7 @@ function reprendreCentre() {
 
 function nouvellePartie(club, monde) {
   const D = CDS[club.id], T0 = club.T0, L = LIGUES[D.lg];
-  G = { club, D, T0, step: 0, phase: 'debut', pres: 55, vest: 60, supp: 55, rel: 60, budget: D.env, env: D.env, rev: D.rev,
+  G = { club, moi: FS_COM.monNom(), D, T0, step: 0, phase: 'debut', pres: 55, vest: 60, supp: 55, rel: 60, budget: D.env, env: D.env, rev: D.rev,
     profil: pick(Object.keys(PRES)), obj: D.obj, objH: D.obj, prio: 'resultats', objPoids: 1, objs: [], modele: D.modele, coach: null, coachNew: true, renvois: 0, staff: {}, acad: 0, acadN: 1, centre: [], chantier: false, chantierFait: false,
     squad: [], vendus: [], pretes: [], recherches: [], rapports: [], offres: [], verdicts: [], refuses: [], events: [], journal: [], resultats: [], coh: 0.975, journee: 0, amort: 0, ventesPV: 0, interessement: [],
     stage: null, pourquoi: null, lastPourquoi: null, onze: [], forceStart: 0, valStart: 0, promesse: null, signes: [], achats: 0, saison: 1, cale: 0, calV: 1 };
@@ -504,7 +506,7 @@ function planHtml(C, onze) {
   const usés = new Set();
   const slot = p => { const i = C.plan.findIndex((x, k) => x.p === p && !pris.has(k)); if (i < 0) return null; pris.add(i); const sl = C.plan[i]; const o = onze ? onze.find(y => y.p === sl.p && y.role === sl.role && !usés.has(y)) : null; if (o) usés.add(o); return { ...sl, o }; };
   const rows = FORM[C.sys].map(r => r.map(slot));
-  return `<div class="fpitch">${rows.map(r => `<div class="fprow">${r.map(x => x ? (x.o ? `<button class="fpp" data-j="${x.o.J.id}">${avaJ(x.o.J, 'xs')}<span class="fpb ${LGN(x.p)}">${x.p}</span><span class="fpr">${esc(x.o.J.nom.split(' ').pop())}</span>${niveauH(x.o.J)}</button>` : `<div class="fpp"><span class="fpb ${LGN(x.p)}">${x.p}</span><span class="fpr">${x.p === 'G' ? tt('commun.ROLES_Gardien.gardien') : esc(x.role)}</span></div>`) : '').join('')}</div>`).join('')}</div>`;
+  return `<div class="fpitch">${rows.map(r => `<div class="fprow">${r.map(x => x ? (x.o ? `<button class="fpp" data-j="${x.o.J.id}">${avaJ(x.o.J, 'xs')}<span class="fpb ${LGN(x.p)}">${FS_COM.pc(x.p)}</span><span class="fpr">${esc(x.o.J.nom.split(' ').pop())}</span>${niveauH(x.o.J)}</button>` : `<div class="fpp"><span class="fpb ${LGN(x.p)}">${FS_COM.pc(x.p)}</span><span class="fpr">${x.p === 'G' ? tt('commun.ROLES_Gardien.gardien') : esc(x.role)}</span></div>`) : '').join('')}</div>`).join('')}</div>`;
 }
 const enPlace = C => C.plan.filter(x => x.p !== 'G').filter(x => G.squad.some(J => !J.pret && J.poste === x.p && fitRole(J, x.p, x.role) >= -2 && J.niv >= G.T0 - 6)).length;
 
@@ -1058,7 +1060,6 @@ function cadre(o) {
   teinterHaut(bl);
   $('top').innerHTML = FS_COM.haut({ back: !!o.back, saison: G ? (G.saison || 1) + (G.s0 || 0) : 0, budget: G && G.phase === 'jeu' ? mv(Math.max(0, G.budget)) : null, titre: tt('ds.innerHTML_titre.budget_transferts') });
   if (o.back) $('bk').onclick = o.back;
-  if ($('rzTop')) $('rzTop').onclick = () => confirmerRecommencer();
   // même écran redessiné (un choix, une option) : on garde la position dans la page ; autre écran : en haut
   const m0 = $('main'), y = m0.scrollTop, cle = (/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(o.html) || [0, ''])[1] + '|' + TAB + '|' + (o.cle || '');
   m0.innerHTML = o.html; m0.scrollTop = cle === CADRE_CLE && y ? y : 0;
@@ -1124,7 +1125,7 @@ function ligneP(J, o = {}) {
   // 08/12 nuit : la même carte compacte pour TOUS les joueurs de l'effectif (même hauteur, même portrait) ;
   // une recrue se reconnaît à une petite pastille dorée, son intégration se lit dans sa fiche
   const rec = J.recrueS || (J.prix != null && !J.acad); // anciennes parties : une recrue a un prix d'achat
-  return FS_COM.carteJoueur(J, { cl: 'eff hist' + (rec ? ' rec' : ''), attrs: `data-j="${J.id}"`, nom: esc(FS_COM.nomCourt(J)), chev: 1, club: '', tuiles: false, profil: null, prix: null,
+  return FS_COM.carteJoueur(J, { cl: 'eff hist' + (rec ? ' rec' : ''), attrs: `data-j="${J.id}"`, nom: FS_COM.nomCourt(J), chev: 1, club: '', tuiles: false, profil: null, prix: null,
     apresNom: rec ? `<span class="cjrec">${tt('ds.ligneP.recrue')}</span>` : '',
     droite: FS_COM.statut(st[0], st[1]) });
 }
@@ -1426,7 +1427,7 @@ function hub0() {
 }
 function brancher() {
   on('[data-go]', d => { TAB = d.go; hub(); });
-  on('[data-bur]', d => { MST = []; if (d.bur === 'cpt') return window.FS_CARR.compte({ retour: () => hub(), enPartie: true }); ficheBureau(d.bur); });
+  on('[data-bur]', d => { MST = []; if (d.bur === 'cpt') return window.FS_CARR.compte(); ficheBureau(d.bur); });
   on('[data-mtab]', d => { TAB = d.mtab; hub(); });
   on('[data-rp]', d => ficheRapport(+d.rp));
   on('[data-sc]', d => ficheScout(+d.sc));
@@ -1441,7 +1442,6 @@ function brancher() {
   on('[data-coupe]', d => ficheCoupe(d.coupe));
   on('[data-coupes]', () => ficheCoupe(null));
   on('[data-vd]', d => voirVerdict(+d.vd));
-  on('[data-reset]', () => confirmerRecommencer());
   if ($('fdc')) $('fdc').onclick = () => ficheContrats();
 }
 // fins de contrat : chaque joueur à un an de la fin le signale ; l'entraîneur donne son avis
@@ -1457,7 +1457,7 @@ function ficheContrats() {
   CUR = () => ficheContrats();
   const ouvert = STEPS[G.step].t === 'sem', L = finsContrat();
   modal(`<h2>${tt('ds.ficheContrats.fins_contrat')}</h2>
-    ${L.map(J => { const a = avisCoach(J); return `<div class="panel"><div class="row between" style="gap:8px"><span class="grow"><b>${lienJ(J)}</b> ${pal(vu(J))}<span class="mini" style="display:block">${tt('ds.ficheContrats.ans_par_an_ambition', { age: J.age, poste: J.poste, mv: mv(J.sal), toLowerCase: ambTxt(J.amb).toLowerCase() })}</span></span><span class="dl ${a[1]}" style="padding:4px 8px">${a[0]}</span></div>
+    ${L.map(J => { const a = avisCoach(J); return `<div class="panel"><div class="row between" style="gap:8px"><span class="grow"><b>${lienJ(J)}</b> ${pal(vu(J))}<span class="mini" style="display:block">${tt('ds.ficheContrats.ans_par_an_ambition', { age: J.age, poste: FS_COM.pc(J.poste), mv: mv(J.sal), toLowerCase: ambTxt(J.amb).toLowerCase() })}</span></span><span class="dl ${a[1]}" style="padding:4px 8px">${a[0]}</span></div>
       ${J.prolo === 'oui' ? `<p class="mini pos" style="margin:6px 0 0">${tt('ds.ficheContrats.prolonge')}</p>` : J.prolo === 'non' ? `<p class="mini neg" style="margin:6px 0 0">${tt('ds.ficheContrats.refuse_partira_libre_juin')}</p>` : J.prolo === 'part' ? `<p class="mini" style="margin:6px 0 0">${tt('ds.ficheContrats.laisses_partir_fin_saison')}</p>` : ''}
       ${!J.prolo ? `<div class="row wrap" style="gap:6px;margin-top:8px"><button class="chip" data-pl="${J.id}">${tt('ds.ficheContrats.prolonger_an', { mv: mv(demandeProlo(J)) })}</button>${ouvert ? `<button class="chip" data-vte="${J.id}">${J.enVente ? tt('ds.tagsJ.vente') : tt('ds.ficheContrats.mettre_vente')}</button>` : ''}<button class="chip ghost" data-lp="${J.id}">${tt('ds.ficheContrats.laisser_partir')}</button></div><p class="mini" style="margin:6px 0 0">${tt('ds.ficheContrats.si_prolonges', { apresSal: apresSal(demandeProlo(J) - J.sal) })}</p>` : J.prolo !== 'oui' && ouvert && !J.enVente ? `<div class="row wrap" style="gap:6px;margin-top:8px"><button class="chip" data-vte="${J.id}">${tt('ds.ficheContrats.mettre_vente')}</button></div>` : ''}</div>`; }).join('')}
     
@@ -1507,7 +1507,7 @@ function ongletClub() {
   const b = budSal(), lg = G.D && LIGUES[G.D.lg] || null;
   const li = (k, ic, l, sous) => `<button class="cmli" data-bur="${k}"><span class="ic">${FS_COM.picto(ic, 26)}</span><span class="grow">${l}${sous ? `<small class="cmls">${sous}</small>` : ''}</span><span class="chev">›</span></button>`;
   return `
-    <div class="cmh"><span class="ic">${FS_COM.picto('president', 52)}</span><span class="bar"></span><span><h1>${tt('commun.VUES_innerHTML.mon_bureau')}</h1><i>${tt('ds.ongletClub.directeur_sportif')}<span class="sw"></span></span></div>
+    <div class="cmh"><span class="ic">${FS_COM.picto('president', 52)}</span><span class="bar"></span><span><h1>${tt('commun.VUES_innerHTML.mon_bureau')}</h1><i>${FS_COM.metierNom(G, tt('ds.ongletClub.directeur_sportif'))}<span class="sw"></span></span></div>
     <p class="kick" style="margin:-6px 0 10px">${esc(st.lab)}${fermeDS() ? ` · ${tt('cal.ferme_le_suite', { d: fermeDS() })}` : ''}</p>
     <div class="grid2"><div class="cmc cmmet"><span class="ic">${FS_COM.picto('president', 40)}</span><span><span>${tt('ds.bureau.president')}</span><b style="font-size:21px;color:${climCol(pos)}">${place}</b></span></div><div class="cmc cmmet"><span class="ic">${FS_COM.picto('classement', 40)}</span><span><span>${tt('ds.bureau.supporters')}</span><b style="font-size:21px;color:${climCol(sp)}">${CLIMAT[2][2][sp]}</b></span></div></div>
     <button class="cmc bobj" data-bur="obj">${FS_CLUBS.ecusson(G.club.nom, 38)}<span class="grow"><b>${objTxt()}${G.objPoids > 1 ? ' <span class="tag gold">×2</span>' : ''}</b><small>${r ? tt('ds.ongletClub.es', { ord: ord(r) }) : tt('ds.ongletClub.championnat_commence')}${lg ? ' · ' + esc(lg.nom) : ''}</small></span>${r ? `<span class="${ok ? 'pos' : 'neg'}" style="font-weight:800;font-size:20px">${ok ? '✓' : '✗'}</span>` : ''}<span class="chev">›</span></button>
@@ -1539,7 +1539,7 @@ function ongletEffectif(dansClub) {
   const equil = `<div class="panel"><div class="row between"><span><span class="mini">${tt('commun.carnet_role.entraineur')}</span><b style="display:block">${lienC()}</b></span><span class="tag">${G.coach.sys} · ${PRINCIPES[G.coach.pr].nom}</span></div>
       <p class="mini" style="margin:6px 0 0">${tt('ds.ongletEffectif_equil.relation_staff_academie', { toLowerCase: CLIMAT[3][2][climIdx(G.rel)].toLowerCase(), n: virg(G.acadN), x3: G.chantier ? (G.chantierFait ? ` ${tt('ds.ongletEffectif_equil.centre_entrainement_livre')}` : ` ${tt('ds.ongletEffectif_equil.centre_travaux')}`) : '' })}</p></div>
     <div class="cmc"><b style="font:700 19px var(--cm-ttl)">${tt('ds.ongletEffectif_equil.onze', { sys: G.coach.sys, nom: PRINCIPES[G.coach.pr].nom, planHtml: planHtml(G.coach, onze) })}<p class="mini" style="margin-top:8px">${tt('ds.ongletEffectif_equil.adequation_jeu_cohesion_moral', { pct: pct(fx.A - 1), pct2: pct(fx.C - 1), pct3: pct(fx.M - 1) })}</p></div>
-    ${G.pretes.length ? `<div class="sh"><h2 class="h2">${tt('ds.ongletEffectif_equil.pretes')}</h2></div>${G.pretes.map(J => `<div class="panel"><b>${lienJ(J)}</b> <span class="mini">${tt('ds.ongletEffectif_equil.ans_prete', { age: J.age, poste: J.poste, pretClub: esc(J.pretClub) })}</span></div>`).join('')}` : ''}`;
+    ${G.pretes.length ? `<div class="sh"><h2 class="h2">${tt('ds.ongletEffectif_equil.pretes')}</h2></div>${G.pretes.map(J => `<div class="panel"><b>${lienJ(J)}</b> <span class="mini">${tt('ds.ongletEffectif_equil.ans_prete', { age: J.age, poste: FS_COM.pc(J.poste), pretClub: esc(J.pretClub) })}</span></div>`).join('')}` : ''}`;
   return `${dansClub ? '' : `<div class="supt"><span><h1>${tt('ds.ongletEffectif.effectif')}</h1><span class="sw"></span></span><span class="chip">${tt('ds.ongletEffectif.joueurs', { liste: liste.length })}</span></div>`}
     ${onglets('eff', [['e', tt('ds.ongletEffectif.effectif'), liste.map(J => ligneP(J)).join('')], ['b', tt('ds.ongletEffectif.besoins'), listeCoach()], ['q', tt('ds.ongletEffectif.equilibre'), equil]])}`;
 }
@@ -1567,7 +1567,7 @@ function ongletRapports() {
   const TON = { [tt('ds.estimer_reco.signer_absolument')]: 'or', [tt('ds.estimer_reco.signer')]: 'ok', [tt('commun.raison_non.revoir_plus_tard')]: 'bl', [tt('ds.estimer_reco.signer_2')]: 'rg' };
   const ligne = rp => { const J = rp.J, a = rp.avis[0], moy = avg(rp.avis.map(x => x.est)), n = rp.avis.length, rc = G.recherches.find(x => x.id === rp.rech);
     const et = { accord: [tt('ds.et_accord.accord'), 'ok'], offre: [tt('ds.et_offre.offre_envoyee'), 'or'], avis: [tt('ds.et_avis.autre_avis'), 'gr'], signe: [tt('ds.et_signe.signe'), 'ok'], refuse: [tt('commun.VUES_statTag.ecarte'), 'gr'], perdu: [tt('ds.et_perdu.perdu'), 'rg'] }[rp.etat] || (rp.garde ? [tt('ds.ligne_et.mercato'), 'or'] : [a.reco, TON[a.reco] || 'gr']);
-    return FS_COM.carteJoueur(J, { cl: 'rds', profil: null, attrs: `data-rp="${rp.id}"`, nom: esc(FS_COM.nomCourt(J)), meta: tt('commun.prio_meta.ans', { age: J.age, x: n > 1 ? ` ${tt('ds.ligne_meta.avis', { n })}` : '' }), chev: 1,
+    return FS_COM.carteJoueur(J, { cl: 'rds', profil: null, attrs: `data-rp="${rp.id}"`, nom: FS_COM.nomCourt(J), meta: tt('commun.prio_meta.ans', { age: J.age, x: n > 1 ? ` ${tt('ds.ligne_meta.avis', { n })}` : '' }), chev: 1,
       droite: FS_COM.statut(esc(et[0]), et[1]) }); };
   const L = G.rapports.slice().reverse();
   const nv = L.filter(r => r.etat === 'neuf' && !r.garde), suivre = L.filter(r => (r.etat === 'neuf' && r.garde) || ['accord', 'offre', 'avis'].includes(r.etat)), cl = L.filter(r => !nv.includes(r) && !suivre.includes(r));
@@ -1603,7 +1603,7 @@ function listeCoach() {
   const manque = lignes.filter(l => l.prio === 0 && !l.r).length;
   return `<div class="sh"><h2 class="h2">${tt('ds.listeCoach.besoins', { x: esc(G.coach.nom.split(' ').slice(-1)[0]) })}</h2></div>
     <p class="mini" style="margin:-4px 0 8px">${manque ? tt('ds.listeCoach.sans_recherche_touche_ligne', { manque }) : tt('ds.listeCoach.rien_pressant')}</p>
-    <div class="panel"><div class="lines">${lignes.map(l => `<div class="e mk" ${l.r ? `data-ld="${l.r.id}"` : `data-newr="${l.x.p}"`} style="${l.r ? 'opacity:.75' : ''}"><span class="d">${l.x.p}</span><span class="x">${esc(l.x.role)}<small>${l.ok.length ? l.ok.slice(0, 2).map(J => esc(nomc(J))).join(', ') : tt('ds.listeCoach.personne_bon_profil')}</small></span>${l.r ? `<span class="dl z" style="padding:4px 8px">${tt('ds.listeCoach.recherche')}</span>` : `<span class="dl ${l.st[0]}" style="padding:4px 8px">${l.st[1]}</span>`}</div>`).join('')}</div></div>`;
+    <div class="panel"><div class="lines">${lignes.map(l => `<div class="e mk" ${l.r ? `data-ld="${l.r.id}"` : `data-newr="${l.x.p}"`} style="${l.r ? 'opacity:.75' : ''}"><span class="d">${FS_COM.pc(l.x.p)}</span><span class="x">${esc(l.x.role)}<small>${l.ok.length ? l.ok.slice(0, 2).map(J => esc(nomc(J))).join(', ') : tt('ds.listeCoach.personne_bon_profil')}</small></span>${l.r ? `<span class="dl z" style="padding:4px 8px">${tt('ds.listeCoach.recherche')}</span>` : `<span class="dl ${l.st[0]}" style="padding:4px 8px">${l.st[1]}</span>`}</div>`).join('')}</div></div>`;
 }
 function carteRapport(rp) {
   const J = rp.J, a = rp.avis[0], s = G.scouts[a.sid];
@@ -1648,7 +1648,7 @@ function acadHtml() {
   const L = [...G.centre].sort((a, b) => pretAcad(b) - pretAcad(a) || espoir(b) - espoir(a)), formes = G.squad.concat(G.pretes).filter(J => J.acad);
   const carte = J => { const d = J.niv0 != null ? R(J.niv - J.niv0) : 0;
     const note = pretAcad(J) ? `<span class="cjrec">${tt('acad.pret')}</span>` : derniereAnnee(J) ? `<span class="acd">${tt('acad.derniere')}</span>` : d > 0 ? `<span class="acp">+${d}</span>` : '';
-    return FS_COM.carteJoueur(J, { cl: 'eff hist', attrs: `data-j="${J.id}"`, nom: esc(FS_COM.nomCourt(J)), chev: 1, club: '', tuiles: false, profil: null, prix: null, apresNom: note + (jeuneNeuf(J) ? '<i class="rdot"></i>' : ''), droite: espoirChip(J) }); };
+    return FS_COM.carteJoueur(J, { cl: 'eff hist', attrs: `data-j="${J.id}"`, nom: FS_COM.nomCourt(J), chev: 1, club: '', tuiles: false, profil: null, prix: null, apresNom: note + (jeuneNeuf(J) ? '<i class="rdot"></i>' : ''), droite: espoirChip(J) }); };
   return `<button type="button" class="cmc acadh" data-centre="1"><span class="grow"><b>${tt('acad.niveau', { n: virg(G.acadN) })}</b>${acadBarre(G.acadN, acadSuiv())}<small>${tt('acad.invest', { x: tt(ACAD_INV[G.acad]) })}</small></span><span class="chev">›</span></button>
     ${L.length ? L.map(carte).join('') : `<div class="cmc"><p class="mini" style="margin:0">${tt('acad.vide')}</p></div>`}
     ${formes.length ? `<p class="mini acf">${tt('acad.formes')} : ${formes.map(lienJ).join(', ')}</p>` : ''}`;
@@ -1744,7 +1744,7 @@ function ficheJ(id) {
     <div class="cmc fniv"><div class="fnl"><span>${tt('scout.fiche.niveau_actuel')}</span>${FS_COM.etoiles(nc.lo, nc.hi)}</div>${potS && !nc.txt ? `<div class="fnl"><span>${tt('scout.fiche.potentiel')}</span>${FS_COM.etoiles(Math.max(vu(J), potS - 2), Math.max(vu(J), potS + 2))}</div>` : ''}</div>
     ${nc.txt ? `<p class="mini amb" style="margin:0 2px 8px">${nc.txt}</p>` : `<div class="cmc fq"><b class="fqt">${FS_COM.picto('classement', 20)} ${tt('scout.fiche.qualites')}</b>${fam.map(([nm, v]) => `<div class="fql"><span>${nm}</span>${FS_COM.jauge15({ lo: v - mg - (nc.hi - nc.lo) / 2, hi: v + mg + (nc.hi - nc.lo) / 2 })}</div>`).join('')}</div>`}
     <div class="ftr">${ql.forts.map(q => `<span class="trt">${FS_COM.sig('pos')}${q}</span>`).join('')}${ql.faibles.map(q => `<span class="trt">${FS_COM.sig('neg')}${q}</span>`).join('')}${J.trait ? `<span class="trt">${FS_COM.sig(window.FS_MOTEUR.TRAITS[J.trait] && window.FS_MOTEUR.TRAITS[J.trait].pos ? 'dia' : 'fele', J.trait)}${esc(J.trait)}</span>` : ''}</div>
-    <div class="f4 f4ds"><div class="ft4"><span class="lab">${FS_COM.picto('effectif', 18)} ${tt('ds.ficheJ.profil')}</span><b>${esc(profilJ(J))}</b></div><div class="ft4"><span class="lab">${FS_COM.picto('president', 18)} ${tt('ds.blocVu.caractere_t')}</span><b>${esc(J.car)}</b></div><div class="ft4"><span class="lab">${FS_COM.picto('terrain', 18)} ${tt('scout.VUES_innerHTML.pied_fort')}</span><b>${esc(FS_COM.pied(J.fort))} · ${J.pf}/5</b></div><div class="ft4"><span class="lab">${FS_COM.picto('classement', 18)} ${tt('ds.blocVu.ambition_t')}</span><b>${ambTxt(J.amb)}</b></div></div>
+    <div class="f4 f4ds"><div class="ft4"><span class="lab">${FS_COM.picto('effectif', 18)} ${tt('ds.ficheJ.profil')}</span><b>${esc(profilJ(J))}</b></div><div class="ft4"><span class="lab">${FS_COM.picto('president', 18)} ${tt('ds.blocVu.caractere_t')}</span><b>${esc(carTxt(J.car))}</b></div><div class="ft4"><span class="lab">${FS_COM.picto('terrain', 18)} ${tt('scout.VUES_innerHTML.pied_fort')}</span><b>${esc(FS_COM.pied(J.fort))} · ${J.pf}/5</b></div><div class="ft4"><span class="lab">${FS_COM.picto('classement', 18)} ${tt('ds.blocVu.ambition_t')}</span><b>${ambTxt(J.amb)}</b></div></div>
     <div class="grid2">
       <div class="metric"><b style="font-size:20px">${plans}</b><span>${tt('ds.ficheJ.pour', { lienC: lienC(), x2: role ? ` · ${fitTxt(f)}` : '' })}</span></div>
       <div class="metric"><b style="font-size:20px">${forme}</b><span>${tt('ds.ficheJ.moral', { x3: J.integ != null ? ` ${tt('ds.ficheJ.integration', { toLowerCase: integTxt(J).toLowerCase() })}` : '' })}</span></div>
@@ -1946,7 +1946,7 @@ function ongletReseau() {
   C.sort((a, b) => poids(b) - poids(a));
   const props = (G.propDS || []).filter(J => J.propS === G.saison).slice().reverse();
   const ligneJ = J => { const c = C.find(x => x.id === J.propDe), r = G.recherches.find(x => x.actif && x.liste.some(y => y.id === J.id));
-    return FS_COM.carteJoueur(J, { attrs: `data-j="${J.id}"`, nom: esc(nomc(J)), meta: tt('commun.innerHTML_meta.ans', { age: J.age, club: esc(J.club), nom: esc(LIGUES[J.lg].nom) }), sous: `<span class="mini">${c ? tt('ds.res.propose_par', { nom: esc(c.nom) }) + ' · ' : ''}${r ? tt('ds.res.dans_liste', { poste: esc(NOMPOSTE[J.poste]) }) : tt('ds.res.sans_recherche')}</span>`, chev: 1 }); };
+    return FS_COM.carteJoueur(J, { attrs: `data-j="${J.id}"`, nom: esc(nomc(J)), meta: tt('commun.innerHTML_meta.ans', { age: J.age, club: esc(J.club), nom: esc(LIGUES[J.lg].nom) }), sous: `<span class="mini">${[c && tt('ds.res.propose_par', { nom: esc(c.nom) }), r && tt('ds.res.dans_liste', { poste: esc(NOMPOSTE[J.poste]) })].filter(Boolean).join(' · ')}</span>`, chev: 1 }); };
   return `<div class="supt"><span><h1>${tt('scout.ONGLETS.reseau')}</h1><span class="sw"></span></span></div>
     ${onglets('res', [['c', `${tt('scout.VUES_innerHTML.mes_contacts')}${signalDS() ? ' <i class="rdot pulse"></i>' : ''}`, `${C.map(carte).join('') || `<p class="mini">${tt('scout.VUES_innerHTML.personne_encore')}</p>`}<div class="sh"><h2 class="h2">${tt('ds.res.mes_scouts')}</h2></div>${G.scouts.map(s => FS_COM.carteContact(scoutC(s), { attrs: `data-sc="${s.id}"` })).join('')}`],
       ['j', tt('commun.VUES_innerHTML.joueurs'), props.map(ligneJ).join('') || `<p class="mini">${tt('ds.res.aucun_joueur')}</p>`]])}`;
@@ -1978,7 +1978,7 @@ function appelDS(c, J) {
   const repondre = q => {
     let t;
     if (q === 'niv') { const d = (sonAgent ? J.niv + 6 + rnd() * 3 : franc ? J.niv : J.niv + gauss() * 8) - G.T0, k = d >= 4 ? 'haut' : d >= -1 ? 'egal' : d >= -5 ? 'juste' : 'bas'; t = pick(tt.l('ds.res.niv.' + k)); }
-    else if (q === 'car') t = pick(tt.l('ds.res.car')).replace('{car}', (franc || sonAgent && rnd() < 0.5 ? J.car : pick(CARACTERES)).toLowerCase());
+    else if (q === 'car') t = pick(tt.l('ds.res.car')).replace('{car}', carTxt(franc || sonAgent && rnd() < 0.5 ? J.car : pick(CARACTERES)).toLowerCase());
     else t = pick(tt.l(sonAgent ? 'ds.res.prix_agent' : 'ds.res.prix_club')).replace('{p}', mv(J.demande * (sonAgent ? 1.15 + rnd() * 0.2 : franc ? 0.92 + rnd() * 0.12 : 0.6 + rnd() * 0.25)));
     fil.push([1, tt('ds.res.q.' + q)], [0, t]); faites.push(q); rumeur(J, t, c);
     J.avisRes = (J.avisRes || []).concat({ de: c.nom, role: c.role, txt: t, fiab: c.fiab });
@@ -2019,7 +2019,7 @@ function demJoueursDS(id, ch) {
     const dit = pick(tt.l('ds.res.dit'));
     CUR = null;
     modal(`${FS_COM.decor('scene-appel', { pos: 'center 80%' })}${FS_COM.telHaut(c)}<div class="fil">${FS_COM.bulle(c, dit)}</div>
-      ${L.map(([J, r]) => FS_COM.carteJoueur(J, { attrs: `data-j="${J.id}"`, nom: esc(nomc(J)), meta: tt('commun.innerHTML_meta.ans', { age: J.age, club: esc(J.club), nom: esc(LIGUES[J.lg].nom) }), sous: `<span class="mini" style="color:#8fe3b8">${r ? tt('ds.res.dans_liste', { poste: esc(NOMPOSTE[J.poste]) }) : tt('ds.res.sans_recherche')}</span>`, chev: 1 })).join('')}
+      ${L.map(([J]) => FS_COM.carteJoueur(J, { attrs: `data-j="${J.id}"`, nom: esc(nomc(J)), meta: tt('commun.innerHTML_meta.ans', { age: J.age, club: esc(J.club), nom: esc(LIGUES[J.lg].nom) }), chev: 1 })).join('')}
       <div class="stick"><button class="btn" id="ok" type="button">${tt('ds.res.raccrocher')}</button></div>`);
     $('ok').onclick = () => { MST = []; ficheContact(c.id); };
   };
@@ -2034,7 +2034,7 @@ function ficheListe(id) {
     const filt = !!r.filtLib;
     modal(`<p class="kick" style="margin:0">${tt('ds.ficheListe_draw.cellule_data')}</p><h2 style="margin-top:2px">${esc(demTxt(r))}</h2>
       <div class="row wrap" style="gap:6px;margin:4px 0 10px"><button class="chip ${filt ? '' : 'on'}" data-flib="0">${tt('cal.lib.tous', { n: r.liste.length })}</button><button class="chip ${filt ? 'on' : ''}" data-flib="1">${tt('cal.lib.libres', { n: nLib() })}</button></div>
-      ${r.liste.filter(J => !filt || J.libre || J.finC).map(J => { const vu_ = r.vus[J.id], sc = qui(J); return `<div class="lcell">${FS_COM.carteJoueur(J, { attrs: `data-j="${J.id}"`, nom: esc(FS_COM.nomCourt(J)), meta: tt('commun.innerHTML_meta.ans', { age: J.age, club: esc(J.club), nom: esc(LIGUES[J.lg].nom) }), chev: 1,
+      ${r.liste.filter(J => !filt || J.libre || J.finC).map(J => { const vu_ = r.vus[J.id], sc = qui(J); return `<div class="lcell">${FS_COM.carteJoueur(J, { attrs: `data-j="${J.id}"`, nom: FS_COM.nomCourt(J), meta: tt('commun.innerHTML_meta.ans', { age: J.age, club: esc(J.club), nom: esc(LIGUES[J.lg].nom) }), chev: 1,
         bas: `<span class="lcb">${prixBadge(J.demande)}</span>` })}
         ${J.libre ? `<p class="mini pos" style="margin:6px 0 0">${tt('ds.libre.txt')}</p>` : J.finC ? `<p class="mini pos" style="margin:6px 0 0">${tt('ds.libre.fin_contrat')}</p>` : ''}
         ${J.demande > r.max && prixCls(J.demande) !== 'neg' ? `<p class="mini amb" style="margin:6px 0 0">${tt('ds.draw_sous.dessus_fourchette_demandee')}</p>` : ''}
@@ -2791,7 +2791,7 @@ function ficheProspect(E, i) {
   const ql = c.sup ? qualites(J) : null;
   modal(`<button class="mx" id="mx" aria-label="${tt('commun.debug_innerHTML.fermer')}">×</button><div class="fhead">${FS_COM.carteJoueur(J, { cl: 'l', est: [c.lo, c.hi] })}</div>
     <div class="cmc fniv"><div class="fnl"><span>${tt('scout.fiche.niveau_actuel')}</span>${FS_COM.etoiles(c.lo, c.hi)}</div>${c.plo != null ? `<div class="fnl"><span>${tt('scout.fiche.potentiel')}</span>${FS_COM.etoiles(c.plo, c.phi)}</div>` : ''}</div>
-    ${ql ? `<div class="ftr">${ql.forts.map(q => `<span class="trt">${FS_COM.sig('pos')}${q}</span>`).join('')}${ql.faibles.map(q => `<span class="trt">${FS_COM.sig('neg')}${q}</span>`).join('')}</div><p class="mini">${tt('ds.ev.supervise_par', { nom: esc(c.sup) })} · ${esc(J.car)}</p>` : `<p class="mini">${tt('ds.ev.pas_encore_vu')}</p>`}
+    ${ql ? `<div class="ftr">${ql.forts.map(q => `<span class="trt">${FS_COM.sig('pos')}${q}</span>`).join('')}${ql.faibles.map(q => `<span class="trt">${FS_COM.sig('neg')}${q}</span>`).join('')}</div><p class="mini">${tt('ds.ev.supervise_par', { nom: esc(c.sup) })} · ${esc(carTxt(J.car))}</p>` : `<p class="mini">${tt('ds.ev.pas_encore_vu')}</p>`}
     <div class="stick"><div class="row ngbt" style="grid-template-columns:1fr">${!c.sup && libre ? `<button class="btn" id="sup">${FS_COM.picto('jumelles', 20)} ${tt('ds.ev.envoyer_superviser', { nom: esc(s.nom.split(' ')[0]) })}</button>` : `<button class="btn sec" id="ok">${tt('commun.debug_innerHTML.fermer')}</button>`}</div>${!c.sup && libre ? `<p class="mini" style="margin:6px 2px 0;text-align:center">${tt('ds.ev.un_seul')}</p>` : ''}</div>`);
   $('mx').onclick = fermer;
   if ($('ok')) $('ok').onclick = fermer;
@@ -2925,7 +2925,7 @@ function evTournoi() {
     ]);
 }
 function evMiSaison() {
-  const r = rang(), ok = r <= G.obj, etats = G.objs.map(o => `${o.txt} : ${etatObj(o) > 0 ? 'fait' : etatObj(o) < 0 ? tt('ds.evMiSaison_etats.rate') : tt('commun.VUES_innerHTML.cours')}`).join(' · ');
+  const r = rang(), ok = r <= G.obj, etats = G.objs.map(o => `${o.txt} : ${etatObj(o) > 0 ? tt('ds.evMiSaison_etats.fait') : etatObj(o) < 0 ? tt('ds.evMiSaison_etats.rate') : tt('commun.VUES_innerHTML.cours')}`).join(' · ');
   ev(tt('ds.evMiSaison.point_mi_saison'), [tt('ds.CLIMAT.president'), ok ? tt('ds.evMiSaison.dans_clous_me_decevez') : tt('ds.evMiSaison.sous_objectif', { r: ord(r), o: ord(G.obj) })],
     tt('ds.evMiSaison.classement_objectif', { ord: ord(r), toLowerCase: objTxt().toLowerCase(), etats: esc(etats) }), [
       { l: tt('ds.evMiSaison_l.tenir_cap'), s: tt('ds.evMiSaison_s.garder_objectifs_tels_quels'), f: () => { P('pres', ok ? 3 : -2); return ok ? tt('ds.evMiSaison_f.president_hoche_tete') : tt('ds.evMiSaison_f.dit_rien_pire'); } },
@@ -3070,7 +3070,7 @@ function voirMontage(rp, sid) {
   boutons();
   const encre = n => n.k ? ` · <span class="ink ${n.ti >= 2 ? 'b' : n.ti === 0 ? 'r' : ''}">${esc(MO.annot(n))}</span>` : n.trait ? ` · <span class="ink">${esc(n.trait)}</span>` : n.pied ? ` · <span class="ink">${tt('ds.voirMontage_encre.pied_faible')}</span>` : n.car ? ` · <span class="ink">${tt('ds.voirMontage_encre.caractere')}</span>` : '';
   const finir = () => {
-    $('kk').textContent = tt('ds.finir_textContent.montage_termine'); $('mn').textContent = 'fin';
+    $('kk').textContent = tt('ds.finir_textContent.montage_termine'); $('mn').textContent = tt('sup.fin_min');
     $('inc').innerHTML = `<div class="panel"><b>${tt('ds.finir_innerHTML.retient', { pn })}${blocVu(a, J, 1)}</div>`;
     $('nt').innerHTML = shown.map(MO.ligneNote).join('');
     boutons(true);

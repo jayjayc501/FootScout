@@ -49,7 +49,7 @@ function lireCibles() {
   const vis = el => { if (!el.isConnected) return false; const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false; const st = getComputedStyle(el); return st.visibility !== 'hidden' && st.display !== 'none'; };
   const interdit = el => {
     const t = (el.textContent || '').trim();
-    return el.closest('#top') && /↺|Recommencer|Start again/.test(t) || el.matches('[data-role-choice],[data-reset],#rz,#rzok,#fsblocb,[data-rep],[data-lg],#sonb') || !!el.closest('#sonp')
+    return el.closest('#top') && /↺|Recommencer|Start again/.test(t) || el.matches('[data-role-choice],[data-reset],#rz,#rzok,#fsblocb,[data-rep],[data-lg],#cptb,#cpts,[data-bur="cpt"]') || !!el.closest('#cpte')
       || /Recommencer|Changer de rôle|Rejouer|Nouvelle carrière|Outils de test|Supprimer|Start again|Change role|Play again|New career|Test tools|Delete/i.test(t) || el.closest('.outils,#outils,[data-outils]');
   };
   const ov = document.getElementById('ov'), foot = document.getElementById('foot');
@@ -312,6 +312,7 @@ async function parcourir(browser, role, largeur, graine, trouve, journal) {
   // l'écran de choix du métier lui-même
   await verifier(page, role, largeur, 'Accueil › Quel métier ?', trouve, journal);
   await page.evaluate(rl => document.querySelector(`[data-role="${rl}"]`).click(), role);
+  await page.evaluate(() => document.getElementById('nomgo').click());
   await page.clock.runFor(800);
   const r = prng(graine * 31 + largeur), dejaClique = new Map(), mesures = new Map();
   let derniere = '';

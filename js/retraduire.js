@@ -83,6 +83,8 @@
   function une(s, l, prof = 0) {
     const m = /^(\s*)([^]*?)(\s*)$/.exec(s), c = m[2]; if (!c || (!LETTRE.test(c) && !/[€,.]/.test(c))) return s;
     if (/^\d+(er|re|e|st|nd|rd|th)$/.test(c) || !LETTRE.test(c)) return m[1] + nombre(c, l) + m[3];
+    const cit = /^(«[^»]*»|“[^”]*”|「[^」]*」)(\s*)(\S[^]*)$/.exec(c); // une citation, puis une phrase : chacune la sienne
+    if (cit && !table(l).exact.has(c)) return m[1] + une(cit[1], l, prof + 1) + cit[2] + une(cit[3], l, prof + 1) + m[3];
     const t = CODE.test(c) && prof === 0 ? null : trouve(c, l, prof); if (t != null) return m[1] + t + m[3];
     for (const R of COUPES) { const P = c.split(R); if (P.length < 2 || P.filter(x => x && x.trim()).length < 2 && P.length < 3) continue;
       const Q = P.map(x => x && /^<[^>]+>$/.test(x) ? x.replace(/(aria-label|title|alt)="([^"]+)"/g, (a, k, v) => `${k}="${une(v, l, prof + 1)}"`) : x && x !== c && x.trim() ? une(x, l, prof + 1) : x);
@@ -99,7 +101,7 @@
   }
   const exactSeul = (s, de) => { if (CODE.test(s)) return s; for (const l of langues(de)) { const e = table(l).exact; if (e.has(s)) return e.get(s); } return s; };
   // jamais traduits : les noms de personnes, images, identifiants ; à l'identique seulement (« un club partenaire ») : les champs qui portent un nom de club
-  const NON = new Set(['nom', 'prenom', 'ph', 'id', 'uid', 'pid', 'clubId', 'slot', 'm', 'mondeS', 'monde', 'bl', '$k', 'cle', 'nat', 'nk', 'lg']);
+  const NON = new Set(['nom', 'moi', 'prenom', 'ph', 'id', 'uid', 'pid', 'clubId', 'slot', 'm', 'mondeS', 'monde', 'bl', '$k', 'cle', 'nat', 'nk', 'lg']);
   const NOMS = new Set(['club', 'adv', 'court', 'ville', 'nous', 'rival', 'rivaux', 'notreVille', 'dom', 'ext', 'pretClub', 'de', 'vers', 'champion']);
   // des mots tout en minuscules qui sont pourtant des textes
   const MOTS = new Set(['langue']), mot = (s, de) => { for (const l of langues(de)) { const e = table(l).exact; if (e.has(s)) return e.get(s); } return s; };
@@ -116,6 +118,8 @@
   const noter = l => { try { const u = (localStorage.getItem('cm-langues') || '').split(',').filter(Boolean); if (!u.includes(l)) localStorage.setItem('cm-langues', u.concat(l).join(',')); } catch (e) { /* pas de stockage */ } };
   async function paquet(pk) {
     if (!pk || typeof pk.s !== 'string') return pk;
+    // une ancienne tournure, changée le 22/12
+    if (/Directeur sportif du |Sporting director of /.test(pk.s)) pk = Object.assign({}, pk, { s: pk.s.replace(/Directeur sportif du /g, 'Directeur sportif · ').replace(/Sporting director of /g, 'Sporting director · ') });
     try {
       const d = JSON.parse(pk.s), de = d.langue || null; if (de === cur) return pk;
       for (const l of de ? [de] : Object.keys(tt.LANGUES)) await charger(l);

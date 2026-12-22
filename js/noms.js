@@ -15,18 +15,18 @@
   PH.forEach(v => v.sort((x, y) => y[0].length - x[0].length));
   const DER = new Map(lignes(N.derbys)), MOTS = mots(N.mots), JP = (N.jp || []).map(mots), KR = (N.kr || []).map(mots);
   const LETTRE = /[\p{Script=Latin}\d]/u, MOT = /[\p{Script=Latin}\d][\p{Script=Latin}\d'’]*/yu, PAIRE = /([\p{Lu}][\p{Script=Latin}]+(?:-[\p{Script=Latin}]+)?) ([\p{Lu}][\p{Script=Latin}]+)(?![\p{Script=Latin}])/yu, COMPOSE = /[\p{Lu}][\p{Script=Latin}]+-[\p{Ll}]+/yu;
-  const SIGLE = /^(FC|AC|SC|AS|US|SM|CD|CF|UD|SD|RCD|CA|CE|AD|KAA|KRC|KV|KVC|KVK|KSK|KFC|KSC|RSC|SK|SV|VfL|VfB|TSG|TSV|MSV|FCV|RFC|RAAL|RAEC|RCS|RUS|SCU|GD|CS|OGC|LOSC|ESTAC|EA|USL|AJ|UE|CP|DC|GC|VV|VA|BVV|HSV|HHC|RKAV|AFC|NEC|NAC|PEC|RKC|VVV|MVV|ADO|AZ|HSC|HFC|TOP|OH|MK|SSC|SS|LR|SU|UR|JC|SCO|QRM|RC|RB|AF|FCO|KSV|KVV|SSV|RWD|CFC|SG|II|U23|B|0\d|1[89]\d\d)$/;
+  const SIGLE = /^(FC|SO|SAS|VF|PSV|KAS|AC|SC|AS|US|SM|CD|CF|UD|SD|RCD|CA|CE|AD|KAA|KRC|KV|KVC|KVK|KSK|KFC|KSC|RSC|SK|SV|VfL|VfB|TSG|TSV|MSV|FCV|RFC|RAAL|RAEC|RCS|RUS|SCU|GD|CS|OGC|LOSC|ESTAC|EA|USL|AJ|UE|CP|DC|GC|VV|VA|BVV|HSV|HHC|RKAV|AFC|NEC|NAC|PEC|RKC|VVV|MVV|ADO|AZ|HSC|HFC|TOP|OH|MK|SSC|SS|LR|SU|UR|JC|SCO|QRM|RC|RB|AF|FCO|KSV|KVV|SSV|RWD|CFC|SG|II|U23|B|0\d|1[89]\d\d)$/;
   // un mot seul : tel quel, sans accent, sans 's
   const mot = w => { for (const x of [w, w.replace(/['’]s?$/, '')]) { for (const k of [x, norm(x)]) for (const T of [MOTS, JP[1], JP[0], KR[1], KR[0]]) if (T && T.has(k)) return T.get(k); } return null; };
   const paire = (s, i) => { for (const T of [JP, KR]) { if (!T.length) continue; PAIRE.lastIndex = i; const m = PAIRE.exec(s); if (m && T[0].has(norm(m[1])) && T[1].has(norm(m[2]))) return [m[0].length, T[1].get(norm(m[2])) + (T === KR ? '・' : '') + T[0].get(norm(m[1]))]; }
     COMPOSE.lastIndex = i; const c = COMPOSE.exec(s); return c && KR[0] && KR[0].has(c[0]) ? [c[0].length, KR[0].get(c[0])] : null; };
-  const phrase = (s, i) => { const k = s.slice(i, i + 40).match(DEBUT), P = k && PH.get(k[0]); if (!P) return null;
+  const phrase = (s0, i) => { const s = s0.replace(/\u00a0/g, ' '); const k = s.slice(i, i + 40).match(DEBUT), P = k && PH.get(k[0]); if (!P) return null;
     for (const [a, b] of P) if (s.startsWith(a, i) && !(s[i + a.length] && LETTRE.test(s[i + a.length]))) return [a.length, b]; return null; };
   let moi = null;
   const noms = s => {
     let out = '', i = 0, prec = 0; // prec : le morceau d'avant (0 rien, 1 nom converti, 2 sigle ou numéro de club)
     const coller = (t, type) => { // en japonais : « ・ » entre deux noms, rien entre un nom et un sigle
-      if (ja && prec && /[ -]$/.test(out) && /[^\s-][ -]$/.test(out)) { const p = out.slice(0, -1); if (prec === 1 && type === 1) out = p + '・'; else if (prec !== type) out = p; }
+      if (ja && prec && /[ -]$/.test(out) && /[^\s-][ -]$/.test(out)) { const p = out.slice(0, -1); if (prec === 1 && type === 1) out = p + '・'; else if (type && prec !== type) out = p; }
       out += t; prec = type; };
     while (i < s.length) {
       const c = s[i];
@@ -48,7 +48,10 @@
   const DATE = new RegExp(`(?<![\\d])(\\d{1,2}|1er) (${MOIS.join('|')})(?![a-zé])`, 'g');
   const forme = s => {
     s = s.replace(DATE, (m, d, k) => { const j = parseInt(d, 10), n = tt.mois(MOIS.indexOf(k)); return ja ? `${n}${j}日` : `${j} ${n}`; }).replace(/(\d)[ \u00a0\u202f]%/g, '$1%');
+    if (L !== 'fr') s = s.replace(/([\p{L}\d)»”])[ \u00a0\u202f]:(?=[ \u00a0])/gu, '$1:');
+    s = s.replace(/(?<![\d,])(\d+),(\d\d) ?€/g, '€$1.$2');
     if (ja) {
+      s = s.replace(/(?<![A-Za-z])(btob|df|sb|fw|mf|cb|gk|fk|pk)(?![A-Za-z])/g, m => m === 'btob' ? 'BtoB' : m.toUpperCase());
       s = s.replace(/«[ \u00a0\u202f]?/g, '「').replace(/[ \u00a0\u202f]?»/g, '」');
       if (/[万億]€/.test(s) && /[\u3040-\u309f]/.test(s)) s = s.replace(/([万億])€/g, '$1ユーロ');
       s = s.replace(/(\d)([万億])/g, '$1\u2060$2').replace(/([万億])(€|ユーロ|\d)/g, '$1\u2060$2');
