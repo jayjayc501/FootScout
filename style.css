@@ -411,6 +411,8 @@ button.fpp{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:
 .decor.bd{height:116px}
 .decor.mt{height:120px;margin:0 0 -12px;border-radius:16px 16px 0 0;-webkit-mask-image:linear-gradient(180deg,#000 60%,transparent);mask-image:linear-gradient(180deg,#000 60%,transparent)}
 .decor.sm{height:84px}
+.decor.bur{height:230px;margin-bottom:-70px;filter:brightness(1.2);-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent);mask-image:linear-gradient(180deg,#000 62%,transparent)}
+.decor.bur+.cmh{position:relative;text-shadow:0 2px 10px #000}
 .modal .decor{margin:-20px -16px 12px;border-radius:22px 22px 0 0}
 .phone.login{background-color:#00191a;background-image:var(--fond-cnx);background-size:cover;background-position:center bottom;background-repeat:no-repeat}
 .phone.login .cnx .globe{display:none}

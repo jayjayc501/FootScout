@@ -2105,7 +2105,7 @@ const VUES = {
   bureau() {
     // le bureau = la carrière vue de haut : confiance, réputation, club, historique (aucune carte joueur ici)
     const suivis = suivisListe().length;
-    $('main').innerHTML = `${FS_COM.decor('bureau-recruteur')}<div class="cmh"><span class="ic">${FS_COM.picto('jumelles', 52)}</span><span class="bar"></span><span><h1>${tt('commun.VUES_innerHTML.mon_bureau')}</h1><i>${FS_COM.metierNom(G, tt('scout.VUES_innerHTML.recruteur'))}<span class="sw"></span></span></div>
+    $('main').innerHTML = `${FS_COM.decorBureau(G.lgC)}<div class="cmh"><span class="ic">${FS_COM.picto('jumelles', 52)}</span><span class="bar"></span><span><h1>${tt('commun.VUES_innerHTML.mon_bureau')}</h1><i>${FS_COM.metierNom(G, tt('scout.VUES_innerHTML.recruteur'))}<span class="sw"></span></span></div>
     <div class="grid2"><div class="cmc cmmet sansic"><span><span>${tt('scout.VUES_innerHTML.confiance')}</span><b>${G.conf} %</b></span></div><div class="cmc cmmet sansic"><span><span>${tt('commun.VUES_innerHTML.reputation')}</span><b>${G.rep}</b></span></div></div>
     <div class="cmc cmlist" style="padding:2px 0"><div class="cmli">${FS_CLUBS.ecusson(G.club.nom, 34)}<span class="grow">${esc(G.club.court)} · <span class="muted">${rangClub() ? tt('scout.rang_de', { ord: ieme(rangClub()), div: esc(FM().LIGUES[G.lgC].nom) }) : G.monde && G.lgC && FM().LIGUES[G.lgC] ? `${esc(FM().LIGUES[G.lgC].nom)}` : tt('scout.classement_seul')}</span></span></div></div>
     <h2 class="cmsh">${tt('scout.VUES_innerHTML.mon_activite')}</h2>
