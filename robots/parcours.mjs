@@ -681,6 +681,9 @@ async function horsMercatoScout() {
   const g = await page.evaluate(() => window.FS_SCOUT_DBG.mesSuivis().length);
   if (n < 3 || g !== 1) pb(P, `repérage : ${n} joueur(s) affiché(s), ${g} gardé(s)`); else ok(P, `repérage : ${n} joueurs, un gardé pour le mercato`);
   // mois suivant jusqu'au mercato d'hiver : l'écran d'ouverture montre le joueur gardé
+  // 22/12 : un joker médical au poste du joueur gardé le prend dans sa demande avant l'hiver (voulu) : l'écran d'ouverture n'a alors plus rien à montrer.
+  // Le joker est tiré au hasard : on l'écarte seulement à ce poste, sinon ce parcours échoue une fois sur dix
+  await page.evaluate(() => { const D = window.FS_SCOUT_DBG, p = D.ALLP[D.mesSuivis()[0]].poste; D.G.demandes = D.G.demandes.filter(x => !x.joker || x.poste !== p); });
   // 19/12 : les numéros des demandes d'hiver déjà pris par d'anciens dossiers (vieille sauvegarde) : elles doivent arriver quand même
   await page.evaluate(() => { const D = window.FS_SCOUT_DBG; for (const dm of D.G.demandes.filter(x => !x.ete && !x.joker)) D.DS[dm.id] = { id: dm.id, dem: { id: dm.id }, saison: 0, statut: 'rendu', actifs: [] }; });
   await page.click('#nav [data-tab=aujourdhui]'); await page.waitForTimeout(100);
