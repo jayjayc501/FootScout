@@ -461,7 +461,7 @@
     delete W.cache;
     return bilan;
   }
-  const nomDiv = k => k.startsWith('res-') ? `sous la ${LIGUES[k.slice(4)].nom}` : LIGUES[k].nom;
+  const nomDiv = k => k.startsWith('res-') ? (typeof tt === 'function' ? tt('monde.sous', { x: LIGUES[k.slice(4)].nom }) : LIGUES[k.slice(4)].nom) : LIGUES[k].nom;
 
   // un an de plus pour tout le monde : les jeunes progressent vers leur potentiel, les anciens déclinent, certains arrêtent
   function vieillir(W, bilan) {

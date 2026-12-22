@@ -121,9 +121,10 @@ function infoOffre(o, p) {
     [tt('carr.of.cote'), '★'.repeat(Math.round((MO().PAYS_C[MO().LIGUES[o.lg].pays] || {}).cote || 3))],
     [tt('carr.of.objectif'), obj <= 1 ? tt('carr.of.titre') : obj <= 4 ? tt('carr.of.top', { n: obj }) : obj >= n - 4 ? tt('carr.of.maintien') : tt('carr.of.finir', { n: obj, o: tt.ord(obj) })]];
 }
-const carr = () => lireJ(CARR_K, null);
+// 22/12 : son parcours (bilans, divisions, historique) suit la langue choisie
+const carr = () => { let C = lireJ(CARR_K, null); if (C && C.langue !== tt.langue) { C = FS_RETRAD.objet(C, C.langue || null); C.langue = tt.langue; ecrireJ(CARR_K, C); } return C; };
 // 10/12 : chaque carrière est rangée sous l'identifiant de sa partie (cm-carr-<pid>) ; cm-carriere = celle en cours
-const ecrireC = C => { ecrireJ(CARR_K, C); if (C && C.pid) ecrireJ('cm-carr-' + C.pid, C); };
+const ecrireC = C => { if (C) C.langue = tt.langue; ecrireJ(CARR_K, C); if (C && C.pid) ecrireJ('cm-carr-' + C.pid, C); };
 function carrPerso(retour) {
   // une nouvelle carrière = une NOUVELLE partie (nouvel identifiant) ; on reprend juste le personnage de la précédente
   const P = carr() || {};
@@ -367,8 +368,8 @@ function unique(L) {
 }
 // 18/12 : la sauvegarde ne montre que la saison (plus la phase : « en accéléré », « Mercato d'été semaine 3 »…), anciennes sauvegardes comprises
 function labSaison(lab) {
-  const m = String(lab || '').match(/^Saison \d+/) || String(lab || '').match(/^\d{4}-\d{2}/);
-  return m ? (/^\d/.test(m[0]) ? tt('accueil.sauvegarde.saison', { s: m[0] }) : m[0]) : '';
+  const s = String(lab || ''), m = s.match(/\d{4}-\d{2}/) || s.match(/\d+/);
+  return m ? tt('accueil.sauvegarde.saison', { s: m[0] }) : '';
 }
 function choix() {
   if (!window.FS_SAVE) return choixRole(false);

@@ -26,15 +26,15 @@
     const rel = k => J.v[k] - niv + 70 + gauss() * 4, P = J.poste, off = ['BU', 'AD', 'AG', 'MOC'].includes(P);
     const m = 18 + Math.floor(rnd() * 14), b = Math.max(0, R(m * (J.v.fin - 35) / 160 * (off ? 1 : 0.2) + gauss()));
     const pd = Math.max(0, R(m * (J.v.pas + J.v.vis - 80) / 600 * (off || P === 'MC' || P === 'DD' || P === 'DG' ? 1 : 0.3) + gauss())) + (o.pd || 0);
-    const pc = x => `${clamp(R(x), 15, 97)} %`, pm = x => `${virg(Math.max(0.1, x).toFixed(1))}/match`;
+    const pc = x => `${clamp(R(x), 15, 97)} %`, pm = x => tt('commun.par_match', { x: virg(Math.max(0.1, x).toFixed(1)) });
     const t = [tt('com.stats_t.matchs', { m })]; if (P !== 'G') { if (b) t.push(tt('commun.stats.texte', { b })); if (pd) t.push(tt('com.stats.dec', { pd })); }
     if (P === 'G') t.push(tt('com.stats.buts_encaisses', { max: Math.max(0, R(m * (1.35 - (rel('sf') - 70) / 45) + gauss() * 2)) }), tt('com.stats.arrets', { pc: pc(68 + (rel('sf') - 70) * 0.6) }), tt('com.stats.sorties_aeriennes', { pc: pc(55 + (rel('tet') - 70)) }));
     else if (P === 'DC') t.push(tt('com.stats.duels_gagnes', { pc: pc(58 + (avg([rel('mar'), rel('tac'), rel('pui')]) - 70) * 0.8) }), tt('com.stats.duels_aeriens', { pc: pc(58 + (rel('tet') - 70)) }), tt('com.stats.passes_reussies', { pc: pc(82 + (rel('pas') - 70) * 0.4) }));
-    else if (P === 'DD' || P === 'DG') t.push(tt('com.stats.duels_gagnes', { pc: pc(55 + (avg([rel('mar'), rel('tac')]) - 70) * 0.8) }), tt('com.stats.centres_reussis', { pc: pc(26 + (rel('pas') - 70) * 0.6) }), `pointe ${R(32 + (rel('vit') - 70) / 6)} km/h`);
-    else if (P === 'MC') t.push(tt('com.stats.passes_reussies', { pc: pc(84 + (rel('pas') - 70) * 0.4) }), tt('com.stats.recuperations', { pm: pm(5 + (rel('tac') - 70) / 7) }), `${R(10.5 + (rel('end') - 70) / 12)} km courus`);
+    else if (P === 'DD' || P === 'DG') t.push(tt('com.stats.duels_gagnes', { pc: pc(55 + (avg([rel('mar'), rel('tac')]) - 70) * 0.8) }), tt('com.stats.centres_reussis', { pc: pc(26 + (rel('pas') - 70) * 0.6) }), tt('com.stats.pointe', { n: R(32 + (rel('vit') - 70) / 6) }));
+    else if (P === 'MC') t.push(tt('com.stats.passes_reussies', { pc: pc(84 + (rel('pas') - 70) * 0.4) }), tt('com.stats.recuperations', { pm: pm(5 + (rel('tac') - 70) / 7) }), tt('com.stats.km', { n: R(10.5 + (rel('end') - 70) / 12) }));
     else if (P === 'MOC') t.push(tt('com.stats.passes_cles', { pm: pm(1.6 + (rel('vis') - 70) / 12) }), tt('com.stats.dribbles_reussis', { pm: pm(1.8 + (rel('dri') - 70) / 10) }));
-    else if (P === 'AD' || P === 'AG') t.push(tt('com.stats.dribbles_reussis', { pm: pm(2 + (rel('dri') - 70) / 9) }), `pointe ${R(33 + (rel('vit') - 70) / 6)} km/h`, tt('com.stats.centres_reussis', { pc: pc(28 + (rel('pas') - 70) * 0.6) }));
-    else if (P === 'BU') t.push(tt('com.stats.tirs_cadres', { pc: pc(45 + (rel('fin') - 70) * 0.8) }), tt('com.stats.duels_aeriens', { pc: pc(45 + (rel('tet') - 70)) }), `pointe ${R(32 + (rel('vit') - 70) / 6)} km/h`);
+    else if (P === 'AD' || P === 'AG') t.push(tt('com.stats.dribbles_reussis', { pm: pm(2 + (rel('dri') - 70) / 9) }), tt('com.stats.pointe', { n: R(33 + (rel('vit') - 70) / 6) }), tt('com.stats.centres_reussis', { pc: pc(28 + (rel('pas') - 70) * 0.6) }));
+    else if (P === 'BU') t.push(tt('com.stats.tirs_cadres', { pc: pc(45 + (rel('fin') - 70) * 0.8) }), tt('com.stats.duels_aeriens', { pc: pc(45 + (rel('tet') - 70)) }), tt('com.stats.pointe', { n: R(32 + (rel('vit') - 70) / 6) }));
     // les tuiles de la carte joueur : toujours des pourcentages de réussite (jamais « par match »), mêmes valeurs que le texte
     const q = x => clamp(R(x), 15, 97), T = [['m', m]];
     if (P === 'G') T.push(['enc', Math.max(0, R(m * (1.35 - (J.v.sf - niv) / 45)))], ['arr', q(68 + (J.v.sf - niv) * 0.6)], ['sor', q(55 + (J.v.tet - niv))]);
@@ -64,7 +64,7 @@
      Le niveau interne (caché, ~45 à 95) devient un palier de 0 à 15 : 0 = aucune étoile en bronze, 5 = 5 bronze, 6 = 1 argent… 15 = 5 or.
      Une estimation [bas, haut] : étoiles pleines = borne basse, étoiles vides à contour = encore possible, étoiles grises = hors estimation.
      Si l'estimation chevauche deux métaux, on garde le métal du bas et une petite pastille dit jusqu'où elle peut monter (rien n'est masqué). */
-  const METAUX = [['b', tt('com.METAUX.bronze')], ['a', tt('commun.METAUX.argent')], ['o', 'Or']];
+  const METAUX = [['b', tt('com.METAUX.bronze')], ['a', tt('commun.METAUX.argent')], ['o', tt('com.METAUX.or')]];
   const NIV0 = 45, NIVP = 10 / 3; // un palier ≈ 3,3 points internes
   const palier = v => clamp(Math.round((v - NIV0) / NIVP), 0, 15);
   const decoupe = n => { const m = n <= 5 ? 0 : n <= 10 ? 1 : 2; return { m, k: n - 5 * m, nom: METAUX[m][1] }; };
@@ -88,9 +88,9 @@
     return `<span class="st ${METAUX[d1.m][0]} ${o.taille || ''}" role="img" aria-label="${lab}" title="${lab}" data-et="${n1},${n2}">${html}${plus}</span>`;
   }
   // en texte, pour les phrases (verdicts, bilans) : « Argent 3★ » ou « Bronze 4★ à Argent 2★ »
-  const etTexte = (a, b) => { const n1 = palier(a), n2 = palier(b == null ? a : b), t = n => { const d = decoupe(n); return `${d.nom} ${d.k}★`; }; return n1 === n2 ? t(n1) : `${t(Math.min(n1, n2))} à ${t(Math.max(n1, n2))}`; };
+  const etTexte = (a, b) => { const n1 = palier(a), n2 = palier(b == null ? a : b), t = n => { const d = decoupe(n); return `${d.nom} ${d.k}★`; }; return n1 === n2 ? t(n1) : tt('commun.a', { a: t(Math.min(n1, n2)), b: t(Math.max(n1, n2)) }); };
   // les qualités du staff (réputation, précision, flair…), notées de 0 à 5 : cinq étoiles neutres, pas de métal
-  const etoilesQ = (a, b) => { const x = Math.round(a), y = Math.max(x, Math.round(b == null ? a : b)); return `<span class="st q" role="img" aria-label="${tt('com.etoilesQ.sur_5', { x: x === y ? x : x + ' à ' + y })}" title="${tt('com.etoilesQ.sur_5_2', { x2: x === y ? x : x + ' à ' + y })}">${[0, 1, 2, 3, 4].map(i => etoile(i < x ? 'f' : i < y ? 'o' : 'g')).join('')}</span>`; };
+  const etoilesQ = (a, b) => { const x = Math.round(a), y = Math.max(x, Math.round(b == null ? a : b)); return `<span class="st q" role="img" aria-label="${tt('com.etoilesQ.sur_5', { x: x === y ? x : tt('commun.a', { a: x, b: y }) })}" title="${tt('com.etoilesQ.sur_5_2', { x2: x === y ? x : tt('commun.a', { a: x, b: y }) })}">${[0, 1, 2, 3, 4].map(i => etoile(i < x ? 'f' : i < y ? 'o' : 'g')).join('')}</span>`; };
   /* ---------- pictogrammes Club Mercato : même trait arrondi, lisibles en petit (recréés en SVG d'après la bibliothèque validée) ---------- */
   const PICTOS = {
     boutique: '<path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>',
@@ -264,7 +264,7 @@
     return `<p class="kick" style="margin:0">${esc(C.type === 'cont' ? tt('cal.coupe_cont') : tt('cal.coupe_nat'))}</p><h2 style="margin-top:2px">${esc(C.nom)}</h2>
       ${C.v ? `<p class="mini">${tt('cal.vainqueur', { v: esc(C.v) })}</p>` : ''}
       ${ko.map(T => `<div class="sh"><h2 class="h2" style="font-size:18px">${esc(tourLong(T.nom))}</h2><span class="mini">${esc(M.dateJ(T.j))}</span></div><div class="panel lines cupm">${T.m.map(mm).join('')}</div>`).join('')}
-      ${ph ? `<div class="sh"><h2 class="h2" style="font-size:18px">${tt('cal.phase_ligue')}</h2></div><div class="panel scroll"><table><tr><th>#</th><th>Club</th><th class="n">J</th><th class="n">${tt('commun.ficheClassement_innerHTM.pts')}</th></tr>${ph.map((t, i) => `<tr style="${t.nom === nom ? 'color:var(--green);font-weight:800' : ''}"><td class="${i < C.K ? 'pos' : ''}">${i + 1}</td><td>${esc(t.nom)}</td><td class="n">${t.j}</td><td class="n"><b>${t.pts}</b></td></tr>`).join('')}</table></div><p class="mini" style="margin-top:6px">${tt('cal.phase_qualif', { k: C.K })}</p>` : ''}
+      ${ph ? `<div class="sh"><h2 class="h2" style="font-size:18px">${tt('cal.phase_ligue')}</h2></div><div class="panel scroll"><table><tr><th>#</th><th>${tt('commun.th_club')}</th><th class="n">${tt('commun.th_j')}</th><th class="n">${tt('commun.ficheClassement_innerHTM.pts')}</th></tr>${ph.map((t, i) => `<tr style="${t.nom === nom ? 'color:var(--green);font-weight:800' : ''}"><td class="${i < C.K ? 'pos' : ''}">${i + 1}</td><td>${esc(t.nom)}</td><td class="n">${t.j}</td><td class="n"><b>${t.pts}</b></td></tr>`).join('')}</table></div><p class="mini" style="margin-top:6px">${tt('cal.phase_qualif', { k: C.K })}</p>` : ''}
       ${!ko.length && !ph ? `<p class="mini">${tt('cal.pas_commence', { d: esc(M.dateJ(C.tours[0].j)) })}</p>` : ''}
       ${palm.length ? `<div class="sh"><h2 class="h2" style="font-size:18px">${tt('ds.ficheMonde.palmares')}</h2></div><div class="panel lines">${palm.map(x => `<div class="e"><span class="d">${esc(x.an)}</span><span class="x"><b>${esc(x.v)}</b> <small>${tt('cal.contre', { f: esc(x.f) })}</small></span></div>`).join('')}</div>` : ''}`;
   }
@@ -391,13 +391,17 @@
   // l'objectif de classement d'un club : la place que promet sa force, l'ambition de son histoire, et (DS) l'exigence qui monte chaque saison au même club
   const objectifClub = (place, n, desc, nom, exig = 0) => objectifPlace(Math.max(1, Math.min(n, place - ambition(nom).d - exig)), n, desc);
   const rayonDe = (W, nom) => { const M = window.FS_MONDE; return W && M && M.rayon ? M.rayon(M.club(W, nom)) : null; };
+  // le pied, dans la langue (la partie garde « droit » / « gauche »)
+  const pied = f => tt(f === 'gauche' ? 'commun.pied.gauche' : 'commun.pied.droit');
+  // le surnom d'un club ; sa traduction entre parenthèses est en français : gardée seulement en français (en japonais : pas de surnom)
+  const surnom = h => tt.langue === 'fr' ? h.sur : h.sur.replace(/ \([^)]*\)/g, '');
   // le bloc « le club » : surnom, statut, palmarès, une phrase, le rival, le rayonnement (et sa variation depuis r0)
   const blocClub = (nom, W, r0) => {
     const h = histoire(nom), ray = rayonDe(W, nom), d = ray != null && r0 != null ? ray - r0 : 0;
     const pal = h ? [[h.t, 'hist.ch'], [h.c, 'hist.cp'], [h.e, 'hist.eu']].filter(x => x[0] > 0).map(([n, k]) => `<span class="tag gray">🏆 ${tt(k, { n })}</span>`).join('') : '';
-    return `<div class="panel hclub"><div class="row between" style="gap:8px"><b>${esc(h && h.sur ? h.sur : nom)}</b>${h && h.s ? `<span class="tag gold">${tt('hist.s.' + h.s)}</span>` : ''}</div>
+    return `<div class="panel hclub"><div class="row between" style="gap:8px"><b>${esc(h && h.sur && tt.langue !== 'ja' ? surnom(h) : nom)}</b>${h && h.s ? `<span class="tag gold">${tt('hist.s.' + h.s)}</span>` : ''}</div>
       ${pal ? `<div class="hpal">${pal}</div>` : ''}${h && (h['r_' + tt.langue] || (tt.langue === 'fr' && h.r)) ? `<p class="mini" style="margin:6px 0 0">${esc(h['r_' + tt.langue] || h.r)}</p>` : ''}
-      ${h && h.riv ? `<p class="mini" style="margin:4px 0 0">${tt('hist.rival', { r: esc(h.rivN || h.riv) })}</p>` : ''}
+      ${h && h.riv ? `<p class="mini" style="margin:4px 0 0">${tt('hist.rival', { r: esc(FS_PROPRES.derby(h.rivN || h.riv)) })}</p>` : ''}
       ${ray != null ? `<div class="hray"><span>${tt('hist.rayonnement')}</span><span class="hbar"><i style="width:${ray}%"></i></span><b>${ray}</b>${d ? `<small class="${d > 0 ? 'pos' : 'neg'}">${d > 0 ? '+' : ''}${d}</small>` : ''}</div>` : ''}</div>`;
   };
   // le rappel « À suivre » : non, dans 6 mois, dans 1 an ; le moment venu, ce qui a changé (club, âge, valeur). Le temps se compte en mois depuis
@@ -523,5 +527,5 @@
     return L.length ? `<div class="cmc tros">${L.map(([l, n]) => `<div class="tro"><span class="ic">${picto('trophee', 24)}</span><span class="grow"><small>${l}</small><b>${esc(n)}</b></span></div>`).join('')}</div>` : ''; };
   // 21/12 : quand on dépense, les deux budgets restent sous les yeux (barre collée en haut de la page), mis à jour à chaque choix
   const barreBudgets = (t, s) => `<div class="bstk" role="status"><span><small>${tt('bud.transferts')}</small><b class="${t < 0 ? 'neg' : ''}">${t < 0 ? '−' + mv(-t) : mv(t)}</b></span><span><small>${tt('bud.marge_sal')}</small><b class="${s < 0 ? 'neg' : ''}">${s < 0 ? '−' + mv(-s) : mv(s)}</b></span></div>`;
-  window.FS_COM = { pc, barreBudgets, navHtml, nomRival, derbysDe, estDerby, derbyTag, vieClub, humeur, humeurIdx, joueurAnnee, supportersHtml, competHtml, clubHtml, clubTete, tropheesBilan, p2J, postes2B, mv, mvEcart, fete, feteHtml, exploits, repExploits, statsMatchHtml, nomMonde, buteursHtml, zonesDe, barrageHtml, barrageDe, legendeZones, histoire, ambition, objectifClub, rayonDe, blocClub, rapSeg, rapPoser, rapDe, rapDus, rapEvol, rapHtml, appreciation, bilanCarriere, hashF, forme, formeSens, formeFleche, noteMatch, noteTxt, noteCls, carteMatch, terrainXI, classementCourt, objectifDe, objectifPlace, tuyChip, tuyBloc, tuyFil, tuyAppel, tuyTxt, parcoursHtml, coupeHtml, listeCoupesHtml, tourCourt, scoreData, evolGarde, celluleGarde, reperage, ouvertureHtml, noteRel, noteFiab, notesC, visageC, carteContact, enteteContact, telHaut, bulle, posteB, sig, SVG_DIA, jauge15, NIV0, NIVP, iniJ, bilanHaut, faits, drapeau, haut, decor, decorStade, carteJoueur, enteteJoueur, nomCourt, gabarit, posteB, statut, ROLES, profil, profilData, stats, prix, lignesStats, panelStats, ROLE_VISE, roleTxt, roleTag, palier, decoupe, nomPalier, etoiles, etTexte, etoilesQ, METAUX, PICTOS, picto };
+  window.FS_COM = { pc, pied, barreBudgets, navHtml, nomRival, derbysDe, estDerby, derbyTag, vieClub, humeur, humeurIdx, joueurAnnee, supportersHtml, competHtml, clubHtml, clubTete, tropheesBilan, p2J, postes2B, mv, mvEcart, fete, feteHtml, exploits, repExploits, statsMatchHtml, nomMonde, buteursHtml, zonesDe, barrageHtml, barrageDe, legendeZones, histoire, ambition, objectifClub, rayonDe, blocClub, rapSeg, rapPoser, rapDe, rapDus, rapEvol, rapHtml, appreciation, bilanCarriere, hashF, forme, formeSens, formeFleche, noteMatch, noteTxt, noteCls, carteMatch, terrainXI, classementCourt, objectifDe, objectifPlace, tuyChip, tuyBloc, tuyFil, tuyAppel, tuyTxt, parcoursHtml, coupeHtml, listeCoupesHtml, tourCourt, scoreData, evolGarde, celluleGarde, reperage, ouvertureHtml, noteRel, noteFiab, notesC, visageC, carteContact, enteteContact, telHaut, bulle, posteB, sig, SVG_DIA, jauge15, NIV0, NIVP, iniJ, bilanHaut, faits, drapeau, haut, decor, decorStade, carteJoueur, enteteJoueur, nomCourt, gabarit, posteB, statut, ROLES, profil, profilData, stats, prix, lignesStats, panelStats, ROLE_VISE, roleTxt, roleTag, palier, decoupe, nomPalier, etoiles, etTexte, etoilesQ, METAUX, PICTOS, picto };
 })();
