@@ -299,9 +299,9 @@ async function boutiqueGratuite() {
     const r = await page.evaluate(() => ({ paye: window.__paye, b: window.FS_CARR.btq(), dep: window.FS_CARR.departCarriere({}, 10).rep }));
     if (r.paye || r.b.d2 !== 1 || r.b.d1 !== 1 || r.b.rep !== 1 || r.dep !== 65) pb(P, `bonus de carrière : ${JSON.stringify(r)}`); else ok(P, 'carrière : D1, D2 et réputation en réserve, aucun paiement demandé');
     // les premières offres : dans la bonne division, à la création comme après le stage
-    for (const [bonus, haut] of [['d1', 0], ['d2', 1]]) for (const stage of [0, 1]) for (const pays of ['en', 'fr', 'ar', 'jp']) {
+    for (const [bonus, haut] of [['d1', 0], ['d2', 1], ['aucun', 2]]) for (const stage of [0, 1]) for (const pays of ['en', 'fr', 'ar', 'jp']) {
       const lg = await page.evaluate(([bonus, stage, pays]) => {
-        localStorage.setItem('cm-reserve-essai', JSON.stringify({ [bonus]: 2, rep: 1 }));
+        localStorage.setItem('cm-reserve-essai', JSON.stringify(bonus === 'aucun' ? {} : { [bonus]: 2, rep: 1 }));
         window.FS_CARR.offres(window.FS_CARR.departCarriere({ nom: 'R', nat: 'fr', ph: 'staff-1', pays, hist: [], ...(stage ? { stage: 1 } : {}) }, stage ? 45 : 10), null, null);
         const M = window.FS_MONDE, noms = [...document.querySelectorAll('#main [data-of] .ofnom')].map(x => x.textContent);
         const rang = k => { let n = 0; for (let l = M.LIGUES[k]; l && l.haut; l = M.LIGUES[l.haut]) n++; return n; };
@@ -509,6 +509,16 @@ async function formationStage() {
       if (e === 'nego' && !S.offre) { await page.click('[data-o="40"]'); continue; }
       if (e === 'vente' && !S.vente) { await page.click('[data-v="v"]'); continue; }
       if (e === 'pres' && !S.pres) { await page.click('[data-p="n"]'); continue; }
+      // 22/12 : le premier match se regarde jusqu'à la mi-temps : le commentaire sur le joueur, puis la seconde période ; un commentaire aussi à la fin
+      if (e === 'm1' && pick === 'faria' && !vus.has('mi')) {
+        vus.add('mi'); await page.click('#fvite');
+        const mi = await page.waitForSelector('#fmt2', { timeout: 20000 }).catch(() => null);
+        if (!mi || !(await page.$('#ov .mtres'))) { pb(P, 'pas de commentaire à la mi-temps'); break; }
+        await mi.click(); await page.click('#fgo'); await page.waitForTimeout(150);
+        if (!(await page.$('#fres .mtres'))) pb(P, 'pas de commentaire à la fin du match');
+        const trop = await page.evaluate(() => { const m = document.getElementById('main'); return m.scrollHeight - m.clientHeight; }); if (trop > 40) longs.push(`fin de match (+${trop} px)`);
+        continue;
+      }
       const go = await page.$('#fgo:not([disabled])'); if (!go) { pb(P, `${pick} : bloqué à l'étape ${e}`); break; }
       await go.click(); await page.waitForTimeout(80);
       fini = await page.evaluate(() => !!document.querySelector('[data-of]'));
@@ -543,7 +553,8 @@ async function modeReserve() {
     await page.reload(); await page.waitForSelector('#np'); await nouvelle();
     const choixVu = () => page.evaluate(() => !!document.querySelector('.roles4, [data-role], [data-carr], #fstage'));
     if (admin) {
-      if (!(await choixVu())) pb(P, 'l\'admin n\'a plus le choix du mode'); else ok(P, 'l\'admin garde le choix');
+      if (!(await choixVu())) pb(P, 'l\'admin n\'a plus le choix du mode');
+      else { await page.click('#cptb'); await page.waitForTimeout(150); if (!(await page.$('#ca'))) pb(P, 'l\'admin n\'a pas « Administration » dans Mon compte'); else ok(P, 'l\'admin garde le choix, « Administration » dans Mon compte'); }
     } else {
       if (await choixVu() || !(await page.$('#fnom'))) pb(P, 'un joueur ne va pas droit au stage');
       if (await page.$('#fpass')) pb(P, 'le premier stage peut être passé');
@@ -556,7 +567,7 @@ async function modeReserve() {
       if (await page.evaluate(() => localStorage.getItem('cm-formation'))) pb(P, 'le stage reste ouvert après l\'offre acceptée');
       // Mon compte : pas d'accès au choix ; partie suivante : le stage se passe, puis la carrière
       await page.click('#cptb'); await page.waitForTimeout(150);
-      if (await page.$('#ch')) pb(P, 'Mon compte mène encore au choix du mode');
+      if (await page.$('#ch, #ca')) pb(P, 'Mon compte montre encore le choix du mode ou l\'administration');
       await page.click('#cs'); await page.waitForSelector('#np'); await nouvelle();
       if (await choixVu() || !(await page.$('#fpass')) || !(await page.$('#bk'))) pb(P, 'diplôme obtenu : pas de « Passer le stage » ou de retour');
       else {

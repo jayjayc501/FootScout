@@ -81,7 +81,7 @@
     },
     coach() {
       const C = COACHS();
-      ecran({ date: tt('form.d.15'), decor: 'scene-entretien', html: fil([bulle('ds', tt('form.coach.b1')), bulle('ds', tt('form.coach.b2'))]) + ctx([['effectif', tt('form.ctx.effectif_v')], ['systeme', '4-3-3'], ['objectif', tt('form.ctx.objectif_v')]]) + C.map((c, i) => `<div class="coachw ${S.coach === i ? 'on' : ''}"><button class="coachc" data-c="${i}" type="button"><span class="ava coachp" aria-hidden="true">${esc(c.nom.split(' ').map(x => x[0]).join(''))}<img class="ph" src="portraits/i/${c.ph}.webp" alt=""></span><span class="coachb"><span class="coachn">${esc(c.nom)}<small>${tt('commun.carte.age', { age: c.age })}</small></span><span class="coachs"><span class="tag gold">${esc(c.st)}</span><span>${c.sys}</span></span><span class="coachm">«&nbsp;${esc(c.mot)}&nbsp;»</span></span></button></div>`).join(''),
+      ecran({ date: tt('form.d.15'), decor: 'scene-entretien', html: fil([bulle('ds', tt('form.coach.b1')), bulle('ds', tt('form.coach.b2'))]) + ctx([['effectif', tt('form.ctx.effectif_v')], ['objectif', tt('form.ctx.objectif_v')]]) + C.map((c, i) => `<div class="coachw ${S.coach === i ? 'on' : ''}"><button class="coachc" data-c="${i}" type="button"><span class="ava coachp" aria-hidden="true">${esc(c.nom.split(' ').map(x => x[0]).join(''))}<img class="ph" src="portraits/i/${c.ph}.webp" alt=""></span><span class="coachb"><span class="coachn">${esc(c.nom)}<small>${tt('commun.carte.age', { age: c.age })}</small></span><span class="coachs"><span class="tag gold">${esc(c.st)}</span><span>${c.sys}</span></span><span class="coachm">«&nbsp;${esc(c.mot)}&nbsp;»</span></span></button></div>`).join(''),
         boutons: [{ id: 'fgo', lab: tt('form.coach.go'), off: S.coach == null, fn: () => aller('coach2') }] });
       document.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { S.coach = +b.dataset.c; sauver(); ETAPES.coach(); });
     },
@@ -152,15 +152,25 @@
       <div class="pitch"><div class="pbar">${FS_CLUBS.ecusson(M.a, 28)}<span class="pt">${abr(M.a)}</span><strong id="fsc" class="psc">0 – 0</strong><span class="pt">${abr(M.b)}</span>${FS_CLUBS.ecusson(M.b, 28)}<span class="ptm" id="fmn">0'</span></div>
       <svg id="fpitch" viewBox="0 0 400 262" role="img" aria-label="${tt('commun.VUES_innerHTML.terrain_seul_joueur_observe')}"></svg>
       <div class="pctl"><button class="pbtn" id="fpause">${FS_COM.picto('pause', 16)} <span id="fpl">${tt('scout.VUES_innerHTML.pause')}</span></button><button class="pbtn sm" id="fvite" title="${tt('commun.VUES_innerHTML.accelerer')}">»</button><span class="pprog"><i id="fprog"></i></span><button class="pbtn" id="fgo">${tt('scout.VUES_innerHTML.tout')}</button></div></div>
-      <div class="cmc obsm"><h2 class="obst">${FS_COM.picto('rapport', 26)} ${tt('scout.VUES_innerHTML.observations_match')}</h2><div class="lines feed" id="fnt"><div class="e"><span class="d">…</span><span class="x muted">${tt('form.match.coup_envoi')}</span></div></div></div>` });
+      <div id="fres"></div><div class="cmc obsm"><h2 class="obst">${FS_COM.picto('rapport', 26)} ${tt('scout.VUES_innerHTML.observations_match')}</h2><div class="lines feed" id="fnt"><div class="e"><span class="d">…</span><span class="x muted">${tt('form.match.coup_envoi')}</span></div></div></div>` });
     const P = $('fpitch');
     let placer = null;
     if (window.FS_SUP) { FS_SUP.terrain(P); placer = FS_SUP.marqueur(P, 2); placer([150, 214]); }
     // 90 minutes en ~7 s, 2,5 s de lecture après chaque action ; » accélère, Fin montre tout
-    let t = 0, last = performance.now(), pause = false, vite = 1, tout = false, attente = 0, k = 0;
+    let t = 0, last = performance.now(), pause = false, vite = 1, tout = false, attente = 0, k = 0, mt = false;
     const sc = [0, 0], vus = [];
     const ligne = ([mn, sg, , x]) => `<div class="e"><span class="d">${mn}'</span><span class="x">${x ? tt('form.match.sujet', { nom: `<b>${FS_COM.nomCourt(J)}</b>`, obs: tt('form.' + id + '.' + mn) }) : tt('form.' + id + '.' + mn)}</span>${FS_COM.sig(sg)}</div>`;
+    // 22/12 (Jérome) : à la mi-temps et à la fin, ce que le joueur a apporté (la même carte que la supervision ; textes écrits pour chaque match)
+    const resume = p => FS_SUP.carteResume(tt(`form.${id}.${p}_t`), tt(`form.${id}.${p}`), vus.filter(x => x[1] === 'dia' || x[1] === 'pos').length, vus.filter(x => x[1] === 'neg').length);
+    const mitemps = () => {
+      pause = true;
+      $('ov').innerHTML = `<div class="ov"><div class="modal"><h2>${tt('scout.resume.bilan_mi', { score: sc.join(' – ') })}</h2>${resume('mi')}<div class="lines feed">${vus.map(ligne).join('')}</div><div class="row stick"><button class="btn" id="fmt2">${tt('scout.resume.seconde')}</button></div></div></div>`;
+      $('fmt2').onclick = () => { $('ov').innerHTML = ''; pause = false; last = performance.now(); };
+    };
     const fin = () => {
+      // les observations laissent la place au commentaire : tout tient sur un écran
+      $('fnt').closest('.obsm').hidden = true;
+      $('fres').innerHTML = `<h2 class="cmsh">${tt('scout.resume.bilan_fin', { score: sc.join(' – ') })}</h2>${resume('fin')}`;
       $('fmn').textContent = "90'"; $('fprog').style.width = '100%';
       const b = $('fgo'); b.removeAttribute('id'); b.disabled = true; $('fpause').disabled = true; $('fvite').disabled = true;
       $('foot').innerHTML = `<button class="btn" id="fgo">${tt('form.match.fin')}${dot}</button>`;
@@ -181,6 +191,8 @@
         $('fnt').innerHTML = vus.slice(0, 3).map(ligne).join('');
         attente = 2.5;
       }
+      // la mi-temps : après la dernière action de la première période (« Fin » la saute, comme en supervision)
+      if (!mt && !tout && t >= 45 && attente <= 0) { mt = true; t = 45; mitemps(); }
       const mn = Math.floor(k < M.L.length || attente <= 0 ? t : Math.min(t, M.L[k - 1][0]));
       $('fmn').textContent = mn + "'"; $('fprog').style.width = (mn / 90 * 100) + '%';
       if (t >= 90 && k >= M.L.length && (tout || attente <= 0)) { fin(); return; }

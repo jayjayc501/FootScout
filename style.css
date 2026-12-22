@@ -1111,8 +1111,8 @@ button.rum{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 /* 22/12 : Mon compte : le bouton du haut (tous les écrans), la page posée par-dessus (js/carriere.js), la fenêtre à choix (langue, musique) */
 .cptb{flex:none;margin-left:auto;width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;padding:0;background:rgba(8,22,24,.78);border:1px solid rgba(132,237,175,.35);color:var(--cm-amb,#f5c54a);cursor:pointer}
 .tpills+.cptb,.back+.cptb{margin-left:0}
-.phone>.cpte{position:absolute;inset:0;z-index:25;overflow-y:auto;background:linear-gradient(180deg,rgba(6,21,23,.35),#061517 420px),url(decors/fond-stade.webp) center top/auto 430px no-repeat #061517;padding:max(10px,var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 16px max(20px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
-.cptt{display:flex;align-items:center;gap:12px;margin:0 0 12px}.cptt .hd{margin:0;padding:0;font-size:30px}.cptt .hd:after{display:none}
+.phone>.cpte{position:absolute;inset:0;z-index:25;overflow-y:auto;background:linear-gradient(180deg,rgba(6,21,23,.35),#061517 420px),url(decors/fond-stade.webp) center top/100% auto no-repeat #061517;padding:0 16px max(20px,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
+.cptt{display:flex;align-items:center;gap:12px;margin:0 -16px 12px;padding:max(10px,calc(var(--safe-area-inset-top,env(safe-area-inset-top,0px)) + 6px)) 16px 8px;position:sticky;top:0;z-index:2;background:#071719f5}.cptt .hd{margin:0;padding:0;font-size:30px}.cptt .hd:after{display:none}
 .cpte .cmlist{padding:2px 0}.cpv{flex:none;max-width:45%;color:#ffe08a;font-weight:700;text-align:right}
 .lchoix{display:flex;flex-direction:column;overflow:hidden!important}.lcl{overflow-y:auto;min-height:0;margin:0 0 12px;padding:2px 0}.lok{color:#f5c54a;font-weight:800}
 .fnom:has(.cinp){display:flex;flex-direction:column;gap:4px;padding:12px 14px;font:inherit;margin:0 0 12px}
