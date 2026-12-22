@@ -39,23 +39,32 @@ function choixRole(retour) {
    Un personnage (nom, nationalité, portrait), un pays de départ, un premier poste en bas (D3) ;
    à la fin de chaque saison, des offres (recruteur ou directeur sportif) selon la réputation : rester, monter avec son club, ou partir plus haut.
    Tout est gardé sur l'appareil (cm-carriere). La boutique (test gratuit, aucun paiement) donne de petits coups de pouce. */
-const CARR_K = 'cm-carriere', BTQ_K = 'cm-boutique';
+const CARR_K = 'cm-carriere';
 const lireJ = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
 const ecrireJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* rien */ } };
 // 09/12 : la boutique est une rubrique à part, ouverte aussi en partie (Bureau), avec ce qui sert au métier en cours
 const BTQ = [
-  { id: 'oeil', ic: 'jumelles', prix: '1,99 €', role: 'scout' }, { id: 'conf', ic: 'president', prix: '0,99 €', role: 'scout', once: 1 },
-  { id: 'budget', ic: 'budget', prix: '1,99 €', role: 'ds' }, { id: 'pres', ic: 'president', prix: '0,99 €', role: 'ds', once: 1 },
+  { id: 'oeil', ic: 'jumelles', prix: '1,99 €', role: 'scout' }, { id: 'conf', ic: 'president', prix: '0,99 €', role: 'scout' },
+  { id: 'budget', ic: 'budget', prix: '1,99 €', role: 'ds' }, { id: 'pres', ic: 'president', prix: '0,99 €', role: 'ds' },
   { id: 'd2', ic: 'fusee', prix: '1,99 €', role: 'carr' }, { id: 'd1', ic: 'trophee', prix: '3,99 €', role: 'carr' },
   { id: 'rep', ic: 'trophee', prix: '0,99 €', role: 'carr' }
 ];
-// 21/12 : achats réels (Google Play, dans l'APK) ou essai gratuit (navigateur, sans paiement possible).
-// cm-boutique = bonus allumés ; cm-achats = bonus permanents achetés. Dans l'APK, un bonus ne compte que s'il est acheté.
-const ACH_K = 'cm-achats';
-const achats = () => lireJ(ACH_K, {});
-const PAY = () => PLUG().NativePurchases || null;
-const SKU = id => 'cm_' + id; // identifiants des produits intégrés à créer dans la Play Console (cm_oeil, cm_conf…)
-const btq = () => { const B = lireJ(BTQ_K, {}), A = achats(), pay = !!PAY(), o = {}; for (const k of Object.keys(B)) if (B[k] && (!pay || A[k])) o[k] = true; return o; };
+// 22/12 : TOUT GRATUIT pour tester, même dans l'APK (demande de Jérome). AVANT LE LANCEMENT : passer BTQ_GRATUITE à false,
+// les prix et le paiement Google Play reviennent, et les réserves prises gratuitement sont oubliées (autre clé).
+const BTQ_GRATUITE = true;
+const PAY = () => (BTQ_GRATUITE ? null : PLUG().NativePurchases || null);
+const SKU = id => 'cm_' + id; // identifiants des produits intégrés (consommables) à créer dans la Play Console (cm_oeil, cm_conf…)
+// 22/12 (Jérome) : tous les bonus sont temporaires ou à usage unique : jamais « Activé », on peut en prendre plusieurs.
+// conf, pres, budget : tout de suite dans la partie ; oeil : une saison chacun ; d2, d1, rep : pour la prochaine carrière.
+// La réserve = ceux qui attendent d'être utilisés, { id: nombre } ; elle survit au changement de club.
+const BTQ_K = BTQ_GRATUITE ? 'cm-reserve-essai' : 'cm-reserve';
+const btq = () => lireJ(BTQ_K, {});
+const reserver = (id, n) => { const B = btq(); B[id] = Math.max(0, (B[id] || 0) + n); ecrireJ(BTQ_K, B); };
+const prendreReserve = id => { if (!btq()[id]) return false; reserver(id, -1); return true; };
+// une carrière démarre : elle utilise un départ (D1 avant D2) et toutes les réputations en réserve
+const consommerDepart = () => { const B = btq(); if (B.d1) B.d1--; else if (B.d2) B.d2--; B.rep = 0; ecrireJ(BTQ_K, B); };
+// la réputation de départ d'une carrière (créée à la main ou après le stage), avec les bonus de la boutique
+const repDepart = base => { const B = btq(); return Math.max(base, B.d1 ? 55 : B.d2 ? 30 : 0) + 10 * (B.rep || 0); };
 const PORTRAITS_PERSO = ['staff-1', 'staff-3', 'staff-6', 'staff-7', 'staff-2', 'femmes-1', 'femmes-2', 'femmes-4'];
 const MO = () => window.FS_MONDE;
 const nivLg = lg => (MO().LIGUES[lg] || {}).niv || 55;
@@ -71,8 +80,10 @@ function clubsNiv(lg) {
 }
 const nivClub = nom => { for (const lg of MO().ORDRE) { const c = clubsNiv(lg).find(x => x.nom === nom); if (c) return c.e; } return null; };
 // les clubs d'une liste de pays dont le niveau réel est proche de la cible (la marge s'élargit s'il n'y a personne)
-function clubsVers(paysL, cible, pris) {
-  const tous = MO().ORDRE.filter(k => !k.startsWith('res-') && paysL.includes(MO().LIGUES[k].pays)).flatMap(clubsNiv).filter(c => !pris.has(c.nom));
+// div : 1 = première division seulement, 2 = deuxième (bonus « Démarrer en D1 / D2 » de la boutique), 0 = toutes
+const rangDiv = k => { let n = 1; for (let l = MO().LIGUES[k]; l && l.haut; l = MO().LIGUES[l.haut]) n++; return n; };
+function clubsVers(paysL, cible, pris, div) {
+  const tous = MO().ORDRE.filter(k => !k.startsWith('res-') && (!div || rangDiv(k) === div) && paysL.includes(MO().LIGUES[k].pays)).flatMap(clubsNiv).filter(c => !pris.has(c.nom));
   for (const tol of [2, 4, 7, 12, 99]) { const L = tous.filter(c => Math.abs(c.e - cible) <= tol); if (L.length) return L; }
   return [];
 }
@@ -84,10 +95,11 @@ function genOffres(C, garde, ici, alea) {
   const rnd = alea || Math.random, Lici = ici && MO().LIGUES[ici], pays = Lici ? Lici.pays : C.pays;
   const ePoste = C.poste ? nivClub(C.poste.nom) : null;
   const cible = Math.max(repNiv(C.rep), C.monte && ePoste != null ? ePoste : 0);
+  const B = btq(), div = garde || C.poste || C.hist.length ? 0 : B.d1 ? 1 : B.d2 ? 2 : 0; // premières offres seulement
   const O = [];
   if (garde) O.push({ ...garde, reste: true });
   const pris = new Set(O.map(o => o.nom));
-  const ajoute = (paysL, cb, role) => { const L = clubsVers(paysL, cb, pris); if (!L.length) return; const c = L[Math.floor(rnd() * L.length)]; pris.add(c.nom); O.push({ role, nom: c.nom, lg: c.lg }); };
+  const ajoute = (paysL, cb, role) => { const L = clubsVers(paysL, cb, pris, div); if (!L.length) return; const c = L[Math.floor(rnd() * L.length)]; pris.add(c.nom); O.push({ role, nom: c.nom, lg: c.lg }); };
   // 21/12 : au sortir du stage de recruteur, trois clubs de trois pays différents (postes de recruteur)
   if (C.stage) { const L = MO().PAYS.map(p => p[0]).filter(x => MO().ORDRE.some(k => MO().LIGUES[k].pays === x)); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } for (const x of L) { if (O.length >= 3) break; ajoute([x], cible, 'scout'); } return O; }
   ajoute([pays], cible, C.rep >= 25 && rnd() < 0.5 ? 'ds' : 'scout');
@@ -136,7 +148,7 @@ function carrPerso(retour) {
     $('btq2').onclick = () => boutique(draw);
     $('cgo').onclick = () => {
       C.nom = (C.nom || '').trim() || tt('carr.nom_ex');
-      const B = btq(); if (!C.hist.length) C.rep = 10 + (B.rep ? 10 : 0) + (B.d1 ? 45 : B.d2 ? 20 : 0);
+      if (!C.hist.length) C.rep = repDepart(10);
       ecrireC(C); offres(C, null, retour);
     };
   };
@@ -175,6 +187,7 @@ function offres(C, garde, retour) {
     // une carrière = UNE partie = UN identifiant (C.pid) : nouveau club → même emplacement ; nouveau métier → l'emplacement de l'autre métier est effacé
     const S = window.FS_SAVE, ancien = C.slot;
     if (!C.pid) C.pid = (ancien && S.pidDe(ancien)) || S.idPartie();
+    if (!C.poste && !C.hist.length) consommerDepart();
     C.poste = { role: o.role, nom: o.nom }; delete C.stage;
     C.slot = S.nouveau(o.role, C.pid);
     ecrireC(C);
@@ -207,35 +220,34 @@ function finSaison(x) {
   offres(C, x.lg && (x.continuer || x.role === 'scout') ? { role: x.role, nom: x.club, lg: x.lg, continuer: x.continuer } : null, null);
 }
 // la boutique : une page entière depuis l'accueil (retour, bouton Fermer), ou le contenu de l'onglet Boutique en partie (o.onglet)
-let PRIX = null, FAIT = '', BTQ_MSG = '';
+let PRIX = null, FAIT = { id: '', n: 0, t: 0 }, BTQ_MSG = '';
 function chargerPrix() {
   const P = PAY(); if (!P || PRIX) return Promise.resolve(PRIX);
   return P.getProducts({ productIdentifiers: BTQ.map(x => SKU(x.id)), productType: 'inapp' })
     .then(r => { PRIX = {}; (r && r.products || []).forEach(p => { PRIX[String(p.identifier).replace(/^cm_/, '')] = p.priceString; }); return PRIX; }, () => (PRIX = {}));
 }
 function btqHtml(role) {
-  const B = btq(), A = achats(), pay = !!PAY();
-  const L = role ? BTQ.filter(x => x.role === role) : BTQ.filter(x => x.role !== 'carr'), C = BTQ.filter(x => x.role === 'carr');
-  const prix = x => pay ? (PRIX ? PRIX[x.id] || '' : '…') : x.prix;
+  const B = btq(), pay = !!PAY();
+  // hors partie (accueil) : seulement les bonus de carrière, il n'y a encore ni club ni président à qui appliquer les autres
+  const L = role ? BTQ.filter(x => x.role === role) : [], C = BTQ.filter(x => x.role === 'carr');
   const carte = x => {
-    const a = !x.once && (A[x.id] || (!pay && lireJ(BTQ_K, {})[x.id] !== undefined)), on = !!B[x.id], dispo = !pay || !PRIX || !!PRIX[x.id];
-    const bouton = x.once ? (FAIT === x.id ? `<button class="btn sm sec" data-bq="${x.id}" disabled>${tt('btq.fait')}</button>` : `<button class="btn sm gold" data-bq="${x.id}" ${dispo ? '' : 'disabled'}>${pay ? prix(x) : tt('btq.obtenir')}</button>`)
-      : a ? `<button class="btn sm ${on ? '' : 'sec'}" data-bq="${x.id}" aria-pressed="${on}">${tt(on ? 'btq.actif' : 'btq.inactif')}</button>`
-      : `<button class="btn sm gold" data-bq="${x.id}" ${dispo ? '' : 'disabled'}>${pay ? prix(x) : tt('btq.obtenir')}</button>`;
-    return `<div class="btqc${on ? ' on' : ''}"><span class="btqic">${FS_COM.picto(x.ic, 28)}</span><b>${tt('btq.' + x.id)}</b><span class="mini">${tt('btq.' + x.id + '_sous')}</span>${!pay && !a && !(x.once && FAIT === x.id) ? `<s class="mini">${x.prix}</s>` : ''}${bouton}</div>`;
+    const dispo = !pay || !PRIX || !!PRIX[x.id], frais = FAIT.id === x.id && Date.now() - FAIT.t < 4000;
+    // sous le texte : ce qu'on vient de prendre, sinon ce qui attend (réserve), sinon le prix barré de l'essai
+    const etat = x.id === 'oeil' && window.FS_OEIL && window.FS_OEIL() ? tt(B.oeil ? 'btq.saison_plus' : 'btq.saison', { n: B.oeil }) : B[x.id] ? tt('btq.reserve', { n: B[x.id] }) : frais ? tt('btq.fait') + (FAIT.n > 1 ? ` ×${FAIT.n}` : '') : '';
+    return `<div class="btqc"><span class="btqic">${FS_COM.picto(x.ic, 28)}</span><b>${tt('btq.' + x.id)}</b><span class="mini">${tt('btq.' + x.id + '_sous')}</span>${etat ? `<span class="btqe" role="status">${etat}</span>` : pay ? '' : `<s class="mini">${x.prix}</s>`}<button class="btn sm gold" data-bq="${x.id}" ${dispo ? '' : 'disabled'}>${pay ? (PRIX ? PRIX[x.id] || '' : '…') : tt('btq.obtenir')}</button></div>`;
   };
-  const metier = role === 'ds' ? tt('accueil.choixRole_innerHTML.directeur_sportif') : role === 'scout' ? tt('accueil.choixRole_innerHTML.recruteur') : tt('btq.en_partie');
+  const metier = role === 'ds' ? tt('accueil.choixRole_innerHTML.directeur_sportif') : tt('accueil.choixRole_innerHTML.recruteur');
   return `<div class="btqh">${FS_COM.decor('scene-boutique', { h: 120 })}<div class="btqhx"><h1 class="hd">${tt('btq.titre')}</h1>${pay ? '' : `<span class="tag gold">${tt('btq.essai')}</span>`}</div></div>
-    <h2 class="cmsh">${metier}</h2><div class="btqg">${L.map(carte).join('')}</div>
+    ${L.length ? `<h2 class="cmsh">${metier}</h2><div class="btqg">${L.map(carte).join('')}</div>` : ''}
     <h2 class="cmsh">${tt('carr.carte')}</h2><div class="btqg">${C.map(carte).join('')}</div>
-    <button class="ghostlink" id="btqr">${tt('btq.restaurer')}</button>${BTQ_MSG ? `<p class="mini btqmsg" role="status">${BTQ_MSG}</p>` : ''}`;
+    ${BTQ_MSG ? `<p class="mini btqmsg" role="status">${BTQ_MSG}</p>` : ''}`;
 }
 // un achat : avec Google Play, une confirmation (nom, prix de Google) puis la feuille de paiement de Google ; sans, c'est offert (essai)
 function acheter(x, fini) {
   const P = PAY();
   const donner = () => {
-    if (!x.once) { const A = achats(); A[x.id] = 1; ecrireJ(ACH_K, A); const B = lireJ(BTQ_K, {}); B[x.id] = true; if (x.id === 'd1') B.d2 = false; if (x.id === 'd2') B.d1 = false; ecrireJ(BTQ_K, B); }
-    else FAIT = x.id;
+    FAIT = { id: x.id, n: FAIT.id === x.id && Date.now() - FAIT.t < 4000 ? FAIT.n + 1 : 1, t: Date.now() };
+    if (x.role === 'carr' || x.id === 'oeil') reserver(x.id, 1);
     fini(true);
   };
   if (!P) return donner();
@@ -243,43 +255,23 @@ function acheter(x, fini) {
   $('bqn').onclick = () => { $('ov').innerHTML = ''; };
   $('bqo').onclick = () => {
     $('ov').innerHTML = '';
-    P.purchaseProduct({ productIdentifier: SKU(x.id), productType: 'inapp', isConsumable: !!x.once }).then(t => {
+    P.purchaseProduct({ productIdentifier: SKU(x.id), productType: 'inapp', isConsumable: true }).then(t => {
       if (t && String(t.purchaseState) === '2') { BTQ_MSG = tt('btq.en_attente'); return fini(false); }
       donner();
     }, e => { BTQ_MSG = /cancel|annul/i.test(String(e && (e.message || e.code) || '')) ? '' : tt('btq.echec'); fini(false); });
   };
 }
-// « Restaurer mes achats » : Google Play redonne les bonus permanents déjà payés (nouveau téléphone, appli réinstallée)
-function restaurer(fini, discret) {
-  const P = PAY(); if (!P) { if (!discret) BTQ_MSG = tt('btq.rien_a_restaurer'); return fini(0); }
-  P.getPurchases({ productType: 'inapp' }).then(r => {
-    const A = achats(), B = lireJ(BTQ_K, {}); let n = 0;
-    for (const t of (r && r.purchases) || []) {
-      const id = String(t.productIdentifier || '').replace(/^cm_/, ''), x = BTQ.find(y => y.id === id);
-      if (!x || x.once || String(t.purchaseState) === '2' || t.revocationDate) continue;
-      if (!A[id]) { n++; A[id] = 1; if (B[id] === undefined) B[id] = true; }
-    }
-    ecrireJ(ACH_K, A); ecrireJ(BTQ_K, B);
-    if (!discret) BTQ_MSG = n ? tt('btq.restaures', { n }) : tt('btq.rien_a_restaurer');
-    fini(n);
-  }, () => { if (!discret) BTQ_MSG = tt('btq.echec'); fini(-1); });
-}
 let BTQ_VU = false;
 function brancherBoutique(role, redraw) {
   document.querySelectorAll('[data-bq]').forEach(b => b.onclick = () => {
-    const id = b.dataset.bq, x = BTQ.find(y => y.id === id), A = achats();
     BTQ_MSG = '';
-    if (x.once || !(A[id] || (!PAY() && lireJ(BTQ_K, {})[id] !== undefined))) return acheter(x, ok => { if (ok && window.FS_BTQ_HOOK && (x.once || role)) window.FS_BTQ_HOOK(id); redraw(); });
-    const B = lireJ(BTQ_K, {}); B[id] = !B[id]; if (id === 'd1' && B.d1) B.d2 = false; if (id === 'd2' && B.d2) B.d1 = false; ecrireJ(BTQ_K, B);
-    if (window.FS_BTQ_HOOK && role) window.FS_BTQ_HOOK(id);
-    redraw();
+    acheter(BTQ.find(y => y.id === b.dataset.bq), ok => { if (ok && role && window.FS_BTQ_HOOK) window.FS_BTQ_HOOK(b.dataset.bq); redraw(); });
   });
-  if ($('btqr')) $('btqr').onclick = () => restaurer(() => redraw());
-  // dans l'APK : les prix de Google, et les achats déjà faits, une fois par lancement
-  if (PAY() && !BTQ_VU) { BTQ_VU = true; chargerPrix().then(() => restaurer(() => null, true)).then(redraw); }
+  // dans l'APK : les prix de Google, une fois par lancement
+  if (PAY() && !BTQ_VU) { BTQ_VU = true; chargerPrix().then(redraw); }
 }
 function boutique(retour, role) {
-  BTQ_MSG = ''; FAIT = '';
+  BTQ_MSG = '';
   const draw = () => {
     $('top').innerHTML = `<button class="back" id="bk">${tt('commun.haut.retour')}</button><div class="tmain"><b>${tt('btq.titre')}</b></div>`;
     $('bk').onclick = retour;
@@ -333,7 +325,7 @@ function compte(o = {}) {
         fetch('/api/compte/supprimer', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}' }).then(r => {
           if (!r.ok) throw new Error(r.status);
           // les sauvegardes et la carrière de cet appareil partent aussi
-          try { Object.keys(localStorage).filter(k => /^(footscout-|cm-)/.test(k) && k !== ACH_K && k !== BTQ_K).forEach(k => localStorage.removeItem(k)); } catch (e2) { /* rien */ }
+          try { Object.keys(localStorage).filter(k => /^(footscout-|cm-)/.test(k) && k !== BTQ_K).forEach(k => localStorage.removeItem(k)); } catch (e2) { /* rien */ }
           location.href = '/';
         }).catch(() => { $('ov').querySelector('.modal p').textContent = tt('compte.supprimer_echec'); $('xo').disabled = false; });
       };
@@ -343,7 +335,7 @@ function compte(o = {}) {
   const S = window.FS_SAVE;
   (S && S.etat ? S.etat().catch(() => null) : Promise.resolve(null)).then(draw);
 }
-window.FS_CARR = { carr, finSaison, offres, boutique, ongletBoutique, compte, btq, bonusBudget: () => (btq().budget ? 1.15 : 1) };
+window.FS_CARR = { carr, finSaison, offres, boutique, ongletBoutique, compte, btq, prendreReserve, repDepart };
 // « Mon compte / Mes sauvegardes » : toutes les carrières en cours (plusieurs par métier), à reprendre d'un toucher ; un seul bouton « Nouvelle partie »
 let CHOIX_T = 0;
 // 10/12 : chaque partie a un identifiant unique (pid) qui relie ses sauvegardes, quoi qu'il arrive.
