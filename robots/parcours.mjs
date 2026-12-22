@@ -296,13 +296,13 @@ async function boutiqueGratuite() {
       if (JSON.stringify(e) !== '[false,true,0]') pb(P, `œil à la saison suivante : ${JSON.stringify(e)}`); else ok(P, 'œil d\'expert : fini à la saison suivante, la réserve prend la suite');
     }
     for (const id of ['d2', 'd1', 'rep']) await prendre(page, id);
-    const r = await page.evaluate(() => ({ paye: window.__paye, b: window.FS_CARR.btq(), dep: window.FS_CARR.repDepart(10) }));
+    const r = await page.evaluate(() => ({ paye: window.__paye, b: window.FS_CARR.btq(), dep: window.FS_CARR.departCarriere({}, 10).rep }));
     if (r.paye || r.b.d2 !== 1 || r.b.d1 !== 1 || r.b.rep !== 1 || r.dep !== 65) pb(P, `bonus de carrière : ${JSON.stringify(r)}`); else ok(P, 'carrière : D1, D2 et réputation en réserve, aucun paiement demandé');
     // les premières offres : dans la bonne division, à la création comme après le stage
     for (const [bonus, haut] of [['d1', 0], ['d2', 1]]) for (const stage of [0, 1]) for (const pays of ['en', 'fr', 'ar', 'jp']) {
       const lg = await page.evaluate(([bonus, stage, pays]) => {
         localStorage.setItem('cm-reserve-essai', JSON.stringify({ [bonus]: 2, rep: 1 }));
-        window.FS_CARR.offres({ nom: 'R', nat: 'fr', ph: 'staff-1', pays, rep: window.FS_CARR.repDepart(stage ? 45 : 10), hist: [], ...(stage ? { stage: 1 } : {}) }, null, null);
+        window.FS_CARR.offres(window.FS_CARR.departCarriere({ nom: 'R', nat: 'fr', ph: 'staff-1', pays, hist: [], ...(stage ? { stage: 1 } : {}) }, stage ? 45 : 10), null, null);
         const M = window.FS_MONDE, noms = [...document.querySelectorAll('#main [data-of] .ofnom')].map(x => x.textContent);
         const rang = k => { let n = 0; for (let l = M.LIGUES[k]; l && l.haut; l = M.LIGUES[l.haut]) n++; return n; };
         return noms.map(t => { const k = M.ORDRE.find(k => M.LIGUES[k].clubs.some(c => c[0] === t)); return k ? rang(k) : -1; });
@@ -314,8 +314,8 @@ async function boutiqueGratuite() {
   }
   // accepter la première offre utilise UN départ et la réputation, pas toute la réserve
   { const { ctx, page } = await nouvellePage(43);
-    const r = await page.evaluate(() => { localStorage.setItem('cm-reserve-essai', JSON.stringify({ d1: 2, rep: 1 })); window.FS_CARR.offres({ nom: 'R', nat: 'fr', ph: 'staff-1', pays: 'fr', rep: 65, hist: [] }, null, null); document.querySelector('#main [data-of]').click(); return window.FS_CARR.btq(); });
-    if (r.d1 !== 1 || r.rep) pb(P, `réserve après la première offre : ${JSON.stringify(r)}`); else ok(P, 'première offre acceptée : un départ utilisé, l\'autre reste en réserve');
+    const r = await page.evaluate(() => { localStorage.setItem('cm-reserve-essai', JSON.stringify({ d1: 2, rep: 40 })); const C = window.FS_CARR.departCarriere({ nom: 'R', nat: 'fr', ph: 'staff-1', pays: 'fr', hist: [] }, 10), dep = C.rep; window.FS_CARR.offres(C, null, null); document.querySelector('#main [data-of]').click(); return { ...window.FS_CARR.btq(), dep }; });
+    if (r.d1 !== 1 || r.dep !== 100 || r.rep !== 35) pb(P, `réserve après la première offre : ${JSON.stringify(r)}`); else ok(P, 'première offre acceptée : un départ utilisé ; réputation 100 au plus, le reste en réserve');
     await ctx.close(); }
 }
 /* ---------- 4. boutique : un onglet de la barre du bas (recruteur et DS) ; Mon compte depuis le Bureau ---------- */

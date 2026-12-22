@@ -69,10 +69,14 @@ const BTQ_K = BTQ_GRATUITE ? 'cm-reserve-essai' : 'cm-reserve';
 const btq = () => lireJ(BTQ_K, {});
 const reserver = (id, n) => { const B = btq(); B[id] = Math.max(0, (B[id] || 0) + n); ecrireJ(BTQ_K, B); };
 const prendreReserve = id => { if (!btq()[id]) return false; reserver(id, -1); return true; };
-// une carrière démarre : elle utilise un départ (D1 avant D2) et toutes les réputations en réserve
-const consommerDepart = () => { const B = btq(); if (B.d1) B.d1--; else if (B.d2) B.d2--; B.rep = 0; ecrireJ(BTQ_K, B); };
+// une carrière démarre : elle utilise un départ (D1 avant D2) et les réputations comptées dans son départ
+const consommerDepart = C => { if (!prendreReserve('d1')) prendreReserve('d2'); if (C.repB) reserver('rep', -C.repB); delete C.repB; };
 // la réputation de départ d'une carrière (créée à la main ou après le stage), avec les bonus de la boutique
-const repDepart = base => { const B = btq(); return Math.max(base, B.d1 ? 55 : B.d2 ? 30 : 0) + 10 * (B.rep || 0); };
+// (100 au plus : les réputations qui ne serviraient à rien restent en réserve ; C.repB = combien celle-ci en utilise)
+function departCarriere(C, base) {
+  const B = btq(), b = Math.max(base, B.d1 ? 55 : B.d2 ? 30 : 0);
+  C.repB = Math.min(B.rep || 0, Math.ceil((100 - b) / 10)); C.rep = Math.min(100, b + 10 * C.repB); return C;
+}
 const MO = () => window.FS_MONDE;
 const nivLg = lg => (MO().LIGUES[lg] || {}).niv || 55;
 // 20/12 : UNE échelle pour tous les pays : le niveau réel d'un club = la force de son championnat (LIGUES[lg].niv)
@@ -153,7 +157,7 @@ function carrPerso(retour) {
     $('btq2').onclick = () => boutique(draw);
     $('cgo').onclick = () => {
       C.nom = FS_COM.lireNom('cnom');
-      if (!C.hist.length) C.rep = repDepart(10);
+      if (!C.hist.length) departCarriere(C, 10);
       ecrireC(C); offres(C, null, retour);
     };
   };
@@ -192,7 +196,7 @@ function offres(C, garde, retour) {
     // une carrière = UNE partie = UN identifiant (C.pid) : nouveau club → même emplacement ; nouveau métier → l'emplacement de l'autre métier est effacé
     const S = window.FS_SAVE, ancien = C.slot;
     if (!C.pid) C.pid = (ancien && S.pidDe(ancien)) || S.idPartie();
-    if (!C.poste && !C.hist.length) consommerDepart();
+    if (!C.poste && !C.hist.length) consommerDepart(C);
     C.poste = { role: o.role, nom: o.nom }; delete C.stage;
     C.slot = S.nouveau(o.role, C.pid);
     ecrireC(C);
@@ -345,15 +349,8 @@ function compte() {
   const S = window.FS_SAVE;
   (S && S.etat ? S.etat().catch(() => null) : Promise.resolve(null)).then(draw);
 }
-// une liste à choix (langue, musique) : une fenêtre qui défile, le choix actuel coché
-function liste(titre, L, actuel, k, fn) {
-  $('ov').innerHTML = `<div class="ov"><div class="modal lchoix"><h2>${titre}</h2><div class="cmc cmlist lcl">${L.map(([v, n]) => `<button class="cmli" data-${k}="${v}" aria-pressed="${v === actuel}"><span class="grow" data-brut>${n}</span>${v === actuel ? '<span class="lok">✓</span>' : ''}</button>`).join('')}</div><button class="btn sec" id="lcx">${tt('commun.debug_innerHTML.fermer')}</button></div></div>`;
-  const clore = () => { $('ov').innerHTML = ''; };
-  $('lcx').onclick = clore;
-  $('ov').querySelectorAll(`[data-${k}]`).forEach(b => b.onclick = () => { clore(); if (b.dataset[k] !== actuel) fn(b.dataset[k]); });
-}
-document.addEventListener('click', e => { if (e.target.closest('#cptb')) { e.preventDefault(); e.stopPropagation(); compte(); } }, true);
-window.FS_CARR = { carr, finSaison, offres, boutique, ongletBoutique, compte, btq, prendreReserve, repDepart };
+      C.nom = FS_COM.lireNom('cnom');
+window.FS_CARR = { carr, finSaison, offres, boutique, ongletBoutique, compte, btq, prendreReserve, departCarriere };
 // « Mon compte / Mes sauvegardes » : toutes les carrières en cours (plusieurs par métier), à reprendre d'un toucher ; un seul bouton « Nouvelle partie »
 let CHOIX_T = 0;
 // 10/12 : chaque partie a un identifiant unique (pid) qui relie ses sauvegardes, quoi qu'il arrive.
