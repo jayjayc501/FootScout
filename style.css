@@ -1313,3 +1313,13 @@ details.acc>.in{padding:0 10px 10px}.acch{font:700 15px var(--cm-ttl);margin:12p
 html[lang=ja] .cjt,html[lang=ja] .cjt.long{flex:1 1 0;padding-left:0;padding-right:0}html[lang=ja] .cjt>span{font-size:9px;letter-spacing:-.05em}
 /* choix du métier : Carrière, Stage, Recruteur, DS en grille 2 × 2 (tout sur un écran) */
 .roles4{display:grid;grid-template-columns:1fr 1fr;gap:10px}.roles4 .tile.role{margin:0}.roles4 .role .rimg{height:clamp(110px,24vh,190px)}.roles4 .role .rbody{flex-direction:column;gap:4px;padding:2px 10px 12px;align-items:flex-start}.roles4 .role .lab{font-size:17px!important;line-height:1.15}.roles4 .role .chev{display:none}.roles4 .role .ib{width:34px;height:34px}
+/* 22/12 : l'Académie : niveau du centre (5 cases, doré = l'été prochain, rouge = ce qui se perd) et ses jeunes */
+.acb{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;width:100%;margin:6px 0}
+.sh .acb{width:46%;margin:0}
+.acb i{height:9px;border-radius:5px;background:linear-gradient(90deg,#5fe39d var(--a),#f5c54a var(--a) var(--b),rgba(255,255,255,.14) var(--b))}
+.acb i.bas{background:linear-gradient(90deg,#5fe39d var(--a),#d9564a var(--a) var(--b),rgba(255,255,255,.14) var(--b))}
+.acadh{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer;padding:12px 14px;margin:0 0 10px}
+.acadh b{font:700 19px var(--cm-ttl)}.acadh small{font-size:14.5px;color:var(--soft)}.acadh .chev{color:#B2F9D3;font-size:28px}
+.acp,.acd{flex:none;align-self:center;font:700 14px/18px var(--cm-ttl);color:#7DEBAE;white-space:nowrap}.acd{color:#FFD976}
+.acf{margin:4px 4px 12px}
+.acbt{display:flex;flex-wrap:wrap;gap:8px}.acbt .btn{flex:1 1 40%;min-width:0}.acbt .btn:first-child{flex-basis:100%}
