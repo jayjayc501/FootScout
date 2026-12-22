@@ -197,7 +197,8 @@
   function propositions(m) {
     localStorage.removeItem(K);
     const P = (window.FS_CARR && FS_CARR.carr()) || {};
-    const C = { nom: S.nom, nat: P.nat || 'fr', ph: P.ph || 'staff-1', pays: P.pays || 'fr', rep: m === 'tb' ? 45 : m === 'b' ? 40 : 36, stage: 1, hist: [], pid: window.FS_SAVE ? window.FS_SAVE.idPartie() : null, migre: 1 };
+    const C = { nom: S.nom, nat: P.nat || 'fr', ph: P.ph || 'staff-1', pays: P.pays || 'fr', rep: 0, stage: 1, hist: [], pid: window.FS_SAVE ? window.FS_SAVE.idPartie() : null, migre: 1 };
+    FS_CARR.departCarriere(C, m === 'tb' ? 45 : m === 'b' ? 40 : 36);
     FS_CARR.offres(C, null, () => window.FS_CHOIX_ROLE());
   }
   function lancer() { S = lire(K) || { e: 'intro', k: 0 }; (ETAPES[S.e] || ETAPES.intro)(); }

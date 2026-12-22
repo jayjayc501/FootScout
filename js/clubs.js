@@ -4,7 +4,7 @@
   const h = s => { let x = 2166136261; for (const c of s) { x ^= c.charCodeAt(0); x = Math.imul(x, 16777619); } return x >>> 0; };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const r1 = x => Math.round(x * 10) / 10;
-  const MOTS = /^(FC|AS|SC|RC|US|SM|AC|SSC|CD|CF|UD|SD|RCD|CA|CE|AD|KAA|KRC|KV|KVC|KVK|KSK|KFC|KSC|RSC|SK|SV|VfL|VfB|TSG|FCV|K\.|RFC|RAAL|RAEC|RCS|RSC|SCU|GD|CS|OGC|LOSC|ESTAC|EA|USL|AJ|UE|CP|DC|GC|VV|BVV|HSV|HHC|RKAV|AFC|1\.|II|U23|B|Calcio|Real|Royal|Sporting|Club|Stade|Olympique|Racing|Athletic|Deportivo|Union|Unión|United|City|Town|Rovers|Wanderers|Albion|Athletic|Hotspur|Argyle|County|Borussia|Eintracht|Fortuna|Dynamo|Hellas|LR|SS|Virtus|Juve|de|di|da|la|le|du|des|del|of|und|1899|1907|01|04|05|07|38|43|91|96|98|34|09)$/i;
+  const MOTS = /^(FC|Métropole|AS|SC|RC|US|SM|AC|SSC|CD|CF|UD|SD|RCD|CA|CE|AD|KAA|KRC|KV|KVC|KVK|KSK|KFC|KSC|RSC|SK|SV|VfL|VfB|TSG|FCV|K\.|RFC|RAAL|RAEC|RCS|RSC|SCU|GD|CS|OGC|LOSC|ESTAC|EA|USL|AJ|UE|CP|DC|GC|VV|BVV|HSV|HHC|RKAV|AFC|1\.|II|U23|B|Calcio|Real|Royal|Sporting|Club|Stade|Olympique|Racing|Athletic|Deportivo|Union|Unión|United|City|Town|Rovers|Wanderers|Albion|Athletic|Hotspur|Argyle|County|Borussia|Eintracht|Fortuna|Dynamo|Hellas|LR|SS|Virtus|Juve|de|di|da|la|le|du|des|del|of|und|1899|1907|01|04|05|07|38|43|91|96|98|34|09)$/i;
   const court = nom => { const m = nom.replace(/[()]/g, '').split(/\s+/).filter(x => !MOTS.test(x)); return m.length ? m.join(' ') : nom; };
   const PAYS_NOM = Object.fromEntries(M.PAYS);
   // les vraies couleurs des clubs (maillot principal, couleur secondaire) ; un club absent garde un écusson neutre

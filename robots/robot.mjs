@@ -177,7 +177,9 @@ async function jouer(ctx, role, strat, graine) {
       if (res.actions - dernierProgres > patience) { probleme('partie coincée', `${patience} actions sans que la partie avance (écran « ${v.titre} », étape « ${res.etape || 'début'} »)`); break; }
       if (!v.cibles.length) { probleme('impasse', `aucun bouton utilisable sur l'écran « ${v.titre} »`); break; }
       if (strat !== 'hasard' && v.titre === 'Mon rapport' && r() < 0.8) { await page.evaluate(remplirRapport, r()); await page.clock.runFor(300); res.actions++; journal.push({ ecran: v.titre, txt: 'remplit le rapport' }); continue; }
-      const c = choisir(v.cibles, strat, r);
+      // 22/12 : une graine = UNE partie. « Quitter la partie » (Mon compte) menait à une autre partie, parfois l'autre métier :
+      // la sauvegarde suivie ne bougeait plus et le robot se croyait coincé. Ce bouton est vérifié par parcours.mjs.
+      const cib = v.cibles.filter(x => !/^(Quitter la partie|Quit the game)/.test(x.txt)), c = choisir(cib.length ? cib : v.cibles, strat, r);
       journal.push({ ecran: v.titre, txt: c.txt || c.tag });
       if (REJOUER) console.log('T', res.actions, v.cibles.length, v.titre, '›', c.txt);
       await page.evaluate(agir, [c.i, r()]);
@@ -211,11 +213,11 @@ function choisir(cs, strat, r) {
   const bas = cs.filter(c => c.bas && c.tag === 'button');
   const ov = cs.filter(c => c.ov);
   const au = a => a[Math.floor(r() * a.length)];
-  if (strat === 'hasard') return au(cs);
   // une fenêtre ouverte : on y répond
   // 21/12 : la boutique (onglet + boutons) ne fait pas avancer la partie : le robot y passe rarement, sinon il s'y perd
-  const BTQ = /^(Boutique|Activé|Désactivé|Obtenir|Restaurer mes achats)$/;
+  const BTQ = /^(Boutique|Gratuit)$/;
   const pool0 = ov.length ? ov : cs, horsBtq = pool0.filter(c => !BTQ.test((c.txt || '').trim()));
+  if (strat === 'hasard') return au(cs.length > horsBtq.length && horsBtq.length && r() < 0.9 && !ov.length ? horsBtq : cs);
   const pool = horsBtq.length && r() < 0.9 ? horsBtq : pool0;
   if (strat === 'moins-cher' || strat === 'mieux-note') {
     const choix = pool.filter(c => strat === 'moins-cher' ? c.prix != null : c.et > 0);
@@ -225,7 +227,7 @@ function choisir(cs, strat, r) {
     }
   }
   // « Revoir le rapport » et « Annuler » ne font pas avancer : sinon le robot boucle (Revoir › Enregistrer, Clôturer › Annuler…)
-  const avancer = (ov.length ? ov.filter(c => c.tag === 'button') : bas).filter(c => !/^(Revoir|Annuler|Restaurer)/.test(c.txt || '')); // 21/12 : « Restaurer mes achats » (boutique) ne fait pas avancer non plus
+  const avancer = (ov.length ? ov.filter(c => c.tag === 'button') : bas).filter(c => !/^(Revoir|Annuler)/.test(c.txt || ''));
   if (avancer.length && r() < (strat === 'avance' ? 0.75 : 0.45)) return avancer[0];
   return au(pool);
 }
