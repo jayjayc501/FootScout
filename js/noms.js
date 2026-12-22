@@ -5,7 +5,16 @@
 (() => {
   const N = window.FS_NOMS, L = tt.langue, ja = L === 'ja';
   const rien = { texte: s => s, appliquer: () => {}, moi: () => {}, derby: s => s };
-  if (L === 'fr' || !N) { window.FS_PROPRES = rien; return; }
+  // 22/12 : en français, l'espace devant ? ! : ; et » (et après «) est insécable : jamais un « ? » seul à la ligne. À l'affichage seulement :
+  // les parties enregistrées et les comparaisons de textes gardent l'espace simple
+  if (L === 'fr') {
+    const typo = n => { const s = n.data; if (!/ [?!:;»]|« /.test(s) || (n.parentElement && /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentElement.tagName))) return; const t = s.replace(/ (?=[?!:;»])/g, '\u00a0').replace(/« /g, '«\u00a0'); if (t !== s) n.data = t; };
+    const tous = r => { if (r.nodeType === 3) return typo(r); if (r.nodeType !== 1) return; const W = document.createTreeWalker(r, 4); while (W.nextNode()) typo(W.currentNode); };
+    new MutationObserver(M => { for (const m of M) m.type === 'childList' ? m.addedNodes.forEach(tous) : typo(m.target); }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+    if (document.body) tous(document.body);
+    window.FS_PROPRES = { ...rien, appliquer: r => r && tous(r) }; return;
+  }
+  if (!N) { window.FS_PROPRES = rien; return; }
   const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[øØłŁıđĐßæð’]/g, c => ({ 'ø': 'o', 'Ø': 'O', 'ł': 'l', 'Ł': 'L', 'ı': 'i', 'đ': 'd', 'Đ': 'D', 'ß': 'ss', 'æ': 'ae', 'ð': 'd', '’': "'" }[c]));
   const lignes = s => String(s || '').split('\n').filter(Boolean).map(l => { const i = l.indexOf('='); return [l.slice(0, i), l.slice(i + 1)]; });
   const mots = s => new Map(String(s || '').split(/\s+/).filter(Boolean).map(l => { const i = l.indexOf(':'); return [l.slice(0, i), l.slice(i + 1)]; }));

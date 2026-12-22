@@ -2031,7 +2031,7 @@ function marqueur(P, num) {
   return (p, dur = 0) => { kg.style.transition = dur ? `transform ${dur}s ease-in-out .1s` : 'none'; kg.style.transform = `translate(${p[0]}px, ${p[1]}px) scale(1.2, ${k * 1.65})`; };
 }
 // le terrain et le marqueur servent aussi aux matchs du stage de recruteur (js/formation.js)
-window.FS_SUP = { terrain, marqueur };
+window.FS_SUP = { terrain, marqueur, carteResume };
 // place le joueur au départ de l'action, puis le fait courir jusqu'à son point d'arrivée
 function bouger(placer, r) {
   if (!r) return null;
@@ -2055,8 +2055,10 @@ function resumeMatch(notes, K, sd, se, fin) {
   G.resVus.push(ph); if (G.resVus.length > 40) G.resVus.shift();
   const remplir2 = m => m.replace(/\{(\w+)\}/g, (_, k) => v[k] != null ? v[k] : '');
   const t = remplir2(pick(tt.l('scout.resume.titre.' + cat)));
-  return `<div class="cmc mtres"><h3>${esc(t.replace(/^\w/, c => c.toUpperCase()))}</h3><p>${esc(remplir2(ph).replace(/^\w/, c => c.toUpperCase()))}</p><div class="mtc"><span>${tt('scout.resume.compte', { bons, mauvais })}</span></div></div>`;
+  return carteResume(t.replace(/^\w/, c => c.toUpperCase()), remplir2(ph).replace(/^\w/, c => c.toUpperCase()), bons, mauvais);
 }
+// la carte de ce commentaire : la même dans le stage (js/formation.js)
+function carteResume(titre, txt, bons, mauvais) { return `<div class="cmc mtres"><h3>${esc(titre)}</h3><p>${esc(txt)}</p><div class="mtc"><span>${tt('scout.resume.compte', { bons, mauvais })}</span></div></div>`; }
 /* ---------- les écrans ---------- */
 // 21/12 : ce qu'un bonus de la boutique change tout de suite dans la partie du recruteur
 // œil d'expert : un par saison ; ceux en réserve prennent la suite tout seuls à la saison d'après

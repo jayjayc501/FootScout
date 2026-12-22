@@ -31,7 +31,7 @@ const STRATS = ['hasard', 'avance', 'moins-cher', 'mieux-note'];
 const prng = s => () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x6D2B79F5 | 0) >>> 0) / 4294967296;
 
 // ce que la page doit avoir avant de démarrer : un hasard du jeu fixé par la graine
-const initScript = g => { window.FS_SANS_FORMATION = true; // le stage de recruteur se joue dans parcours.mjs
+const initScript = g => { window.FS_SANS_FORMATION = true; window.FS_ADMIN = true; // le stage de recruteur se joue dans parcours.mjs
   Object.defineProperty(navigator, 'webdriver', { get: () => false });
   let s = g * 7919 + 13;
   Math.random = () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x6D2B79F5 | 0) >>> 0) / 4294967296;
