@@ -2018,7 +2018,7 @@ const ligneNote = n => `<div class="e"><span class="d">${n.lab || n.min + "'"}</
 const ligneMk = (n, i) => ligneNote(n); // plus d'étoiles « marquer » (décision de Jérome, 08/12)
 const marquables = L => L.filter(n => !n.tags || n.tags[0][0] !== 'Score');
 // « US Thionville Lusitanos » → « THI » : le code court du score, comme sur la maquette
-const drapeau = nat => { const k = Object.keys(NATS).find(x => NATS[x] === nat) || ''; if (k === 'en') return '🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}'; if (k === 'sc') return '🏴\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}'; return k.length === 2 ? String.fromCodePoint(...[...k.toUpperCase()].map(c => 0x1F1E6 + c.charCodeAt(0) - 65)) : ''; };
+const drapeau = nat => { const k = Object.keys(NATS).find(x => NATS[x] === nat) || ''; if (k === 'en') return '🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}'; if (k === 'sc') return '🏴\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}'; if (k === 'wa') return '🏴\u{E0067}\u{E0062}\u{E0077}\u{E006C}\u{E0073}\u{E007F}'; return k.length === 2 ? String.fromCodePoint(...[...k.toUpperCase()].map(c => 0x1F1E6 + c.charCodeAt(0) - 65)) : ''; };
 const paysDe = J => J.nat && J.nat.pays ? cap(String(J.nat.pays).replace(/^(la |le |les |l')/, '')) : '';
 const abrClub = FS_COM.abrClub;
 function marqueur(P, num) {

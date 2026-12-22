@@ -42,6 +42,7 @@ const suspects = (lg, t) => {
   if (etranger[lg]) return etranger[lg](t);
   const V = vocab[lg] || (vocab[lg] = mots(textes(lg)));
   for (const p of PHRASES) if (t.includes(p)) t = t.split(p).join(' ');
+  t = t.replace(/\d+(?:st|nd|rd|th)\b/g, ' '); // « 3rd » n'est pas le « RD » de RD Congo
   t = t.replace(/\p{Lu}[\p{L}'’]*(?:[- ](?:(?:de|la|del|los|las|en|sur|Le|Ait)(?!\p{L})|\p{Lu}[\p{L}'’]*))*/gu, m => (m.split(/[- ]/).every(w => /^(de|la|del|los|las|en|sur|Le|Ait)$/.test(w) || NOM.has(w) || NOM.has(sansAccent(w))) ? ' ' : m));
   return (t.match(MOT) || []).filter(m => FR.has(m.toLowerCase()) && !V.has(m.toLowerCase()) && !/^(Zone)$/.test(m) && !SIGLE.test(m));
 };

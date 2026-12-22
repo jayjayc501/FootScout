@@ -1321,7 +1321,7 @@ html[lang=ja] :is(h1,h2,h3,.hd){text-wrap:balance}
 html[lang=ja] .hd,html[lang=ja] .cmh h1{font-size:28px;line-height:1.2}html[lang=ja] .supt h1{font-size:28px;line-height:1.15}
 html[lang=ja] .pbar .pt{font-size:12px;letter-spacing:-.02em;white-space:nowrap}html[lang=ja] .roles4 .lab{font-size:16px!important;white-space:nowrap}html[lang=ja] .form .hd{font-size:24px}html[lang=ja] .pbar{gap:6px}
 html[lang=ja] :is(.cjn,.cjnn,.fnom,.clhd b,.coachn,.ofnom,.savem b){word-break:keep-all;overflow-wrap:anywhere}html[lang=ja] :is(.cjn,.coachn){font-size:17px!important}
-.mtn{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.msc .mtn{min-width:0;white-space:normal;line-height:1.1;text-wrap:balance}
 html[lang=ja] .clhd .grow b{font-size:18px}html[lang=ja] .clhd .grow{flex:1 0 auto;max-width:60%}html[lang=ja] .clpl{flex:0 1 auto;min-width:0}html[lang=ja] .clpl small{font-size:12px;word-break:auto-phrase}
 /* 22/12 : l'onglet Club simplifié : la carte du club (stade en fond), une rangée d'onglets, un seul terrain, des pages ouvertes par-dessus */
 .clw .cmc.clhd{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin:0;padding:11px 14px;background:linear-gradient(90deg,rgba(6,24,26,.92),rgba(6,24,26,.45) 55%,rgba(6,24,26,.82)) padding-box,var(--stade) center 62%/cover padding-box,var(--v3bd) border-box!important}
