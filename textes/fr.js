@@ -1560,7 +1560,7 @@ window.FS_TEXTES.fr = {
  "btq.conf_sous": "+10 de confiance du club, tout de suite",
  "btq.pres": "Soutien du président",
  "btq.pres_sous": "+10 de confiance du président, tout de suite",
- "btq.obtenir": "Obtenir",
+ "btq.obtenir": "Gratuit",
  "btq.retirer": "Retirer",
  "btq.d2": "Démarrer en D2",
  "btq.d2_sous": "Premières offres en deuxième division",

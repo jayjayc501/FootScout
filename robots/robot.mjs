@@ -214,7 +214,7 @@ function choisir(cs, strat, r) {
   if (strat === 'hasard') return au(cs);
   // une fenêtre ouverte : on y répond
   // 21/12 : la boutique (onglet + boutons) ne fait pas avancer la partie : le robot y passe rarement, sinon il s'y perd
-  const BTQ = /^(Boutique|Activé|Désactivé|Obtenir|Restaurer mes achats)$/;
+  const BTQ = /^(Boutique|Activé|Désactivé|Gratuit|Restaurer mes achats)$/;
   const pool0 = ov.length ? ov : cs, horsBtq = pool0.filter(c => !BTQ.test((c.txt || '').trim()));
   const pool = horsBtq.length && r() < 0.9 ? horsBtq : pool0;
   if (strat === 'moins-cher' || strat === 'mieux-note') {

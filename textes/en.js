@@ -582,7 +582,7 @@ window.FS_TEXTES.en = {
  "btq.conf_sous": "+10 club trust, right away",
  "btq.pres": "Chairman's backing",
  "btq.pres_sous": "+10 chairman's trust, right away",
- "btq.obtenir": "Unlock",
+ "btq.obtenir": "Free",
  "btq.retirer": "Remove",
  "btq.d2": "Start in the 2nd tier",
  "btq.d2_sous": "First offers from second-division clubs",

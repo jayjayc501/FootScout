@@ -582,7 +582,7 @@ window.FS_TEXTES.ja = {
  "btq.conf_sous": "クラブの信頼 +10、すぐに",
  "btq.pres": "会長の後押し",
  "btq.pres_sous": "会長の信頼 +10、すぐに",
- "btq.obtenir": "ロック解除",
+ "btq.obtenir": "無料",
  "btq.retirer": "外す",
  "btq.d2": "2部からスタート",
  "btq.d2_sous": "最初のオファーが2部クラブから",

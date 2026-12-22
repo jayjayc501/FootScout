@@ -258,6 +258,59 @@ const t0 = Date.now();
   }
 }
 
+/* ---------- 4 bis. boutique gratuite (22/12) : même avec Google Play présent (APK), chaque bonus se prend sans payer et agit vraiment ---------- */
+async function boutiqueGratuite() {
+  const P = 'boutique gratuite (APK)';
+  const prendre = async (page, id) => { await page.click(`[data-bq="${id}"]`); await page.waitForTimeout(80); };
+  const apk = page => page.addInitScript(() => { window.__paye = 0; const vide = () => Promise.resolve({ products: [], purchases: [] }); window.Capacitor = { Plugins: { NativePurchases: { getProducts: vide, getPurchases: vide, purchaseProduct: () => { window.__paye++; return Promise.reject(new Error('x')); } } } }; });
+  for (const role of ['scout', 'ds']) {
+    const { ctx, page, erreurs } = await nouvellePage(role === 'ds' ? 42 : 41);
+    await apk(page); await page.reload(); await page.waitForTimeout(300);
+    if (role === 'ds') { await debutDS(page); await avancerJusqua(page, P, () => !!document.querySelector('#nx'), 40, '(hub du club)'); }
+    else { await debutScout(page); await avancerJusqua(page, P, () => !!document.querySelector('.ajd'), 80, '(Aujourd\'hui)'); }
+    await page.click('#nav [data-tab="boutique"]'); await page.waitForTimeout(120);
+    const b = await page.$$eval('[data-bq]', L => L.map(x => ({ id: x.dataset.bq, t: x.textContent.trim(), off: x.disabled })));
+    if (b.length !== 5 || b.some(x => x.off || x.t !== 'Gratuit')) pb(P, `boutons ${role} : ${JSON.stringify(b)}`); else ok(P, `${role} : 5 boutons « Gratuit » actifs`);
+    const lire = () => page.evaluate(r => { const G = (r === 'ds' ? window.FS_DS_DBG : window.FS_SCOUT_DBG).G; return { conf: G.conf, pres: G.pres, budget: G.budget, env: G.env, b: window.FS_CARR.btq() }; }, role);
+    const a = await lire();
+    if (role === 'ds') {
+      await prendre(page, 'pres'); await prendre(page, 'budget'); const c = await lire();
+      if (c.pres !== Math.min(100, a.pres + 10)) pb(P, `président ${a.pres} → ${c.pres}`); else ok(P, 'soutien du président : +10');
+      if (Math.abs(c.budget - a.budget - a.env * 0.15) > 1e-6) pb(P, `budget ${a.budget} → ${c.budget} (enveloppe ${a.env})`); else ok(P, 'budget : +15 % tout de suite');
+      await prendre(page, 'budget'); await prendre(page, 'budget'); const d = await lire();
+      if (d.budget !== c.budget) pb(P, 'éteindre puis rallumer le budget redonne de l\'argent'); else ok(P, 'budget : une seule fois par saison');
+    } else {
+      await prendre(page, 'conf'); await prendre(page, 'oeil'); const c = await lire();
+      if (c.conf !== Math.min(100, a.conf + 10)) pb(P, `confiance ${a.conf} → ${c.conf}`); else ok(P, 'confiance : +10');
+      if (!c.b.oeil) pb(P, 'œil d\'expert pas actif'); else ok(P, 'œil d\'expert actif');
+    }
+    for (const id of ['d2', 'd1', 'rep']) await prendre(page, id);
+    const r = await page.evaluate(() => ({ paye: window.__paye, b: window.FS_CARR.btq(), dep: window.FS_CARR.repDepart(10) }));
+    if (r.paye || r.b.d2 || !r.b.d1 || !r.b.rep || r.dep !== 65) pb(P, `bonus de carrière : ${JSON.stringify(r)}`); else ok(P, 'carrière : D1 (remplace D2) et réputation actifs, aucun paiement demandé');
+    // les premières offres : dans la bonne division, à la création comme après le stage
+    for (const [bonus, haut] of [['d1', 0], ['d2', 1]]) for (const stage of [0, 1]) for (const pays of ['en', 'fr', 'ar', 'jp']) {
+      const lg = await page.evaluate(([bonus, stage, pays]) => {
+        localStorage.setItem('cm-boutique', JSON.stringify({ [bonus]: true }));
+        window.FS_CARR.offres({ nom: 'R', nat: 'fr', ph: 'staff-1', pays, rep: window.FS_CARR.repDepart(stage ? 45 : 10), hist: [], ...(stage ? { stage: 1 } : {}) }, null, null);
+        const M = window.FS_MONDE, noms = [...document.querySelectorAll('#main [data-of] .ofnom')].map(x => x.textContent);
+        const rang = k => { let n = 0; for (let l = M.LIGUES[k]; l && l.haut; l = M.LIGUES[l.haut]) n++; return n; };
+        return noms.map(t => { const k = M.ORDRE.find(k => M.LIGUES[k].clubs.some(c => c[0] === t)); return k ? rang(k) : -1; });
+      }, [bonus, stage, pays]);
+      if (!lg.length || lg.some(x => x !== haut)) pb(P, `${bonus} ${pays}${stage ? ' après stage' : ''} : divisions des offres ${JSON.stringify(lg)}`);
+    }
+    for (const e of erreurs) pb(P, 'erreur : ' + e);
+    await ctx.close();
+  }
+  // le budget +15 % pris AVANT la partie survit à l'écran des objectifs (il y était écrasé)
+  const env = [];
+  for (const avec of [false, true]) {
+    const { ctx, page } = await nouvellePage(42);
+    if (avec) await page.evaluate(() => localStorage.setItem('cm-boutique', JSON.stringify({ budget: true })));
+    await debutDS(page); await avancerJusqua(page, P, () => !!document.querySelector('#nx'), 40, '(hub du club)');
+    env.push(await page.evaluate(() => window.FS_DS_DBG.G.env)); await ctx.close();
+  }
+  if (Math.abs(env[1] / env[0] - 1.15) > 0.001) pb(P, `budget pris avant la partie : ${env[0]} → ${env[1]}`); else ok(P, 'budget pris avant la partie : +15 %');
+}
 /* ---------- 4. boutique : un onglet de la barre du bas (recruteur et DS) ; Mon compte depuis le Bureau ---------- */
 async function boutique() {
   for (const role of ['scout', 'ds']) {
@@ -567,7 +620,7 @@ async function graineNegative() {
   await ctx.close();
 }
 
-for (const f of [rapportDecision, monClub, graineNegative, saisonScout, barrageScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, suivisRumeurs, bureauDS, financesDS, visagesSexe, formationStage]) {
+for (const f of [rapportDecision, monClub, graineNegative, saisonScout, barrageScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, boutiqueGratuite, suivisRumeurs, bureauDS, financesDS, visagesSexe, formationStage]) {
   try { await f(); } catch (e) { pb(f.name, 'le parcours a planté : ' + String(e.message || e).split('\n')[0]); }
 }
 await browser.close();

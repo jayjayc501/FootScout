@@ -1101,7 +1101,7 @@ function president() {
     
     ${FS_COM.blocClub(G.club.nom, G.monde, suite_ ? G.ray0 : null)}
     <div class="grid2" style="margin:14px 0">
-      <div class="metric"><b>${mv(G.env)}</b><span>${tt('ds.president_html.budget_transferts_pour_saison')}</span></div>
+      <div class="metric"><b>${mv(G.env * kBtq())}</b><span>${tt('ds.president_html.budget_transferts_pour_saison')}</span></div>
       <div class="metric"><b>${mv(0.7 * ratio().rev)}</b><span>${tt('ds.president_html.budget_salaires_par_an')}</span></div>
     </div>
     <p class="mini">${tt('ds.president_html.salaires_plafonnes_70_revenus', { mv: mv(G.rev) })}</p>`,
@@ -1188,9 +1188,16 @@ const AXES = { resultats: ['ray', 'solde', 'titulaire'], finances: ['ray', 'mass
 const etatObj = o => { const F = OBJ_FN[o.k]; if (STEPS[G.step] && STEPS[G.step].t === 'bilan' || G.phase === 'fin') { return F.fin ? (F.fin(o) ? 1 : -1) : F.etat(o) > 0 ? 1 : -1; } return F.etat(o); };
 const objIcone = e => e > 0 ? '<span class="pos" style="font-weight:800">✓</span>' : e < 0 ? '<span class="neg" style="font-weight:800">✗</span>' : `<span class="mini">${tt('commun.VUES_innerHTML.cours')}</span>`;
 const poidsTag = w => w >= 2 ? `<span class="tag gold">${tt('ds.PRIO_haute.prioritaire')}</span>` : `<span class="tag gray">${tt('ds.poidsTag.important')}</span>`;
+// « Budget +15 % » (boutique) : une fois par saison, dès les objectifs ou au moment où on l'allume en partie
+const kBtq = () => (window.FS_CARR ? window.FS_CARR.bonusBudget() : 1);
+function bonusBudgetPris() {
+  const s = G.saison || 1, k = kBtq(); if (k <= 1 || G.btqS === s) return;
+  const x = G.env * (k - 1); G.btqS = s; G.budget += x; G.env += x; if (G.env0 != null) G.env0 += x;
+  sauver(); const y = $('main').scrollTop; hub(); $('main').scrollTop = y;
+}
 function objectifs() {
   const pr = pronostic(), POOL = poolObjectifs();
-  const pp = prioPres(), base = FS_COM.objectifClub(pr.r, nEq(), (LIGUES[G.D.lg] || {}).desc || 3, G.club.nom, exigence()), env0 = G.D.env;
+  const pp = prioPres(), base = FS_COM.objectifClub(pr.r, nEq(), (LIGUES[G.D.lg] || {}).desc || 3, G.club.nom, exigence()), env0 = G.D.env * kBtq();
   const impos = AXES[pp];
   const st = G.objState || (G.objState = { prio: pp, amb: 0 });
   const draw = () => {
@@ -1211,7 +1218,7 @@ function objectifs() {
     $('go').onclick = () => {
       G.prio = st.prio; G.obj = hi; G.objH = lo; G.objPoids = st.prio === 'resultats' ? 2 : 1;
       G.objs = impos.map((k, i) => ({ ...POOL[k], w: i === 2 ? 2 : 1 })); G.ray0 = FS_COM.rayonDe(G.monde, G.club.nom);
-      G.env = env; G.budget = env;
+      G.env = env; G.budget = env; if (kBtq() > 1) G.btqS = G.saison || 1;
       G.pres = (G.saison > 1 ? G.pres : 55) + (st.amb < 0 ? 3 : st.amb > 0 ? -5 : 0); G.pres = clamp(G.pres, 0, 100);
       if (G.saison > 1 && G.coach) (G.coachBilan && G.coachBilan.saison === G.saison && !G.coachBilan.fait ? bilanCoach() : budgetEcran()); else choixCoach();
     };
@@ -1342,7 +1349,7 @@ function hub0() {
   // 21/12 : l'onglet Boutique, le même que le recruteur (FS_CARR.ongletBoutique) ; un bonus agit tout de suite
   // l'Académie ouverte = vue : le point doré s'éteint (sans couper le changement de sous-onglet, géré par FS_COM)
   const ba = document.querySelector('.clw [data-clt="a"]'); if (ba) ba.addEventListener('click', () => { acadVu(); const d = ba.querySelector('.rdot'); if (d) d.remove(); const n = document.querySelector('#nav [data-tab="club"] .rdot'); if (n) n.remove(); });
-  if (TAB === 'boutique') { window.FS_BTQ_HOOK = id => { if (id === 'pres') { G.pres = clamp(G.pres + 10, 0, 100); sauver(); } }; const re = () => { const m = $('main'), y = m.scrollTop; window.FS_CARR.ongletBoutique('ds', re); m.scrollTop = y; }; window.FS_CARR.ongletBoutique('ds', re); }
+  if (TAB === 'boutique') { window.FS_BTQ_HOOK = id => { if (id === 'pres') { G.pres = clamp(G.pres + 10, 0, 100); sauver(); } if (id === 'budget') bonusBudgetPris(); }; const re = () => { const m = $('main'), y = m.scrollTop; window.FS_CARR.ongletBoutique('ds', re); m.scrollTop = y; }; window.FS_CARR.ongletBoutique('ds', re); }
 }
 function brancher() {
   on('[data-go]', d => { TAB = d.go; hub(); });
@@ -3154,7 +3161,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-dtab
 window.FS_DS_REPRENDRE = pk => { document.body.classList.add('ds'); return reprendre(pk); };
 window.FS_DS = () => { document.body.classList.add('ds'); accueil(); };
 // mode carrière : prendre un poste de DS dans un club donné (nom du club), marqué « carrière »
-window.FS_DS_CLUB = (nom, o = {}) => { document.body.classList.add('ds'); nouvellePartie(clubDS((o.monde && FS_CLUBS.profilMonde(nom, o.monde)) || FS_CLUBS.profil(nom)), o.monde); G.carriere = !!o.carriere; const m = window.FS_CARR ? FS_CARR.bonusBudget() : 1; G.budget *= m; G.env *= m; president(); sauver(); }; // 20/12 : sauvé tout de suite (l'ancien emplacement vient d'être effacé)
+window.FS_DS_CLUB = (nom, o = {}) => { document.body.classList.add('ds'); nouvellePartie(clubDS((o.monde && FS_CLUBS.profilMonde(nom, o.monde)) || FS_CLUBS.profil(nom)), o.monde); G.carriere = !!o.carriere; president(); sauver(); }; // 20/12 : sauvé tout de suite (l'ancien emplacement vient d'être effacé)
 // outils de capture (seulement avec #capture dans l'adresse) : planches et tests visuels
 if (/capture/.test(location.hash)) window.FS_DS_DBG = { get G() { return G; }, genCoachs, phCoach, jouerJournee: () => { if (!G.onze.length) G.onze = composer(); jouerJournee(); }, steps: () => STEPS, alerteDeficit: (c, o) => alerteDeficit(c, o), deficitMax: () => deficitMax(), ficheContact, appelDS, demJoueursDS, enJeu, connusPar, hub, avancer, ficheRapport, ficheJ, ficheListe, ficheCoach, ficheScout, nouvelleRecherche, bilan, bilanCoach, cadre, modal, fermer, setTab: t => { TAB = t; hub(); }, ouvertureDS: () => ouvertureDS(), repererDS: st => repererDS(st), get HIVER0() { return HIVER0; }, evenements, ecranEvent, choixCoach, budgetEcran };
 }
