@@ -26,15 +26,15 @@
     const rel = k => J.v[k] - niv + 70 + gauss() * 4, P = J.poste, off = ['BU', 'AD', 'AG', 'MOC'].includes(P);
     const m = 18 + Math.floor(rnd() * 14), b = Math.max(0, R(m * (J.v.fin - 35) / 160 * (off ? 1 : 0.2) + gauss()));
     const pd = Math.max(0, R(m * (J.v.pas + J.v.vis - 80) / 600 * (off || P === 'MC' || P === 'DD' || P === 'DG' ? 1 : 0.3) + gauss())) + (o.pd || 0);
-    const pc = x => `${clamp(R(x), 15, 97)} %`, pm = x => `${virg(Math.max(0.1, x).toFixed(1))}/match`;
+    const pc = x => `${clamp(R(x), 15, 97)} %`, pm = x => tt('commun.par_match', { x: virg(Math.max(0.1, x).toFixed(1)) });
     const t = [tt('com.stats_t.matchs', { m })]; if (P !== 'G') { if (b) t.push(tt('commun.stats.texte', { b })); if (pd) t.push(tt('com.stats.dec', { pd })); }
     if (P === 'G') t.push(tt('com.stats.buts_encaisses', { max: Math.max(0, R(m * (1.35 - (rel('sf') - 70) / 45) + gauss() * 2)) }), tt('com.stats.arrets', { pc: pc(68 + (rel('sf') - 70) * 0.6) }), tt('com.stats.sorties_aeriennes', { pc: pc(55 + (rel('tet') - 70)) }));
     else if (P === 'DC') t.push(tt('com.stats.duels_gagnes', { pc: pc(58 + (avg([rel('mar'), rel('tac'), rel('pui')]) - 70) * 0.8) }), tt('com.stats.duels_aeriens', { pc: pc(58 + (rel('tet') - 70)) }), tt('com.stats.passes_reussies', { pc: pc(82 + (rel('pas') - 70) * 0.4) }));
-    else if (P === 'DD' || P === 'DG') t.push(tt('com.stats.duels_gagnes', { pc: pc(55 + (avg([rel('mar'), rel('tac')]) - 70) * 0.8) }), tt('com.stats.centres_reussis', { pc: pc(26 + (rel('pas') - 70) * 0.6) }), `pointe ${R(32 + (rel('vit') - 70) / 6)} km/h`);
-    else if (P === 'MC') t.push(tt('com.stats.passes_reussies', { pc: pc(84 + (rel('pas') - 70) * 0.4) }), tt('com.stats.recuperations', { pm: pm(5 + (rel('tac') - 70) / 7) }), `${R(10.5 + (rel('end') - 70) / 12)} km courus`);
+    else if (P === 'DD' || P === 'DG') t.push(tt('com.stats.duels_gagnes', { pc: pc(55 + (avg([rel('mar'), rel('tac')]) - 70) * 0.8) }), tt('com.stats.centres_reussis', { pc: pc(26 + (rel('pas') - 70) * 0.6) }), tt('com.stats.pointe', { n: R(32 + (rel('vit') - 70) / 6) }));
+    else if (P === 'MC') t.push(tt('com.stats.passes_reussies', { pc: pc(84 + (rel('pas') - 70) * 0.4) }), tt('com.stats.recuperations', { pm: pm(5 + (rel('tac') - 70) / 7) }), tt('com.stats.km', { n: R(10.5 + (rel('end') - 70) / 12) }));
     else if (P === 'MOC') t.push(tt('com.stats.passes_cles', { pm: pm(1.6 + (rel('vis') - 70) / 12) }), tt('com.stats.dribbles_reussis', { pm: pm(1.8 + (rel('dri') - 70) / 10) }));
-    else if (P === 'AD' || P === 'AG') t.push(tt('com.stats.dribbles_reussis', { pm: pm(2 + (rel('dri') - 70) / 9) }), `pointe ${R(33 + (rel('vit') - 70) / 6)} km/h`, tt('com.stats.centres_reussis', { pc: pc(28 + (rel('pas') - 70) * 0.6) }));
-    else if (P === 'BU') t.push(tt('com.stats.tirs_cadres', { pc: pc(45 + (rel('fin') - 70) * 0.8) }), tt('com.stats.duels_aeriens', { pc: pc(45 + (rel('tet') - 70)) }), `pointe ${R(32 + (rel('vit') - 70) / 6)} km/h`);
+    else if (P === 'AD' || P === 'AG') t.push(tt('com.stats.dribbles_reussis', { pm: pm(2 + (rel('dri') - 70) / 9) }), tt('com.stats.pointe', { n: R(33 + (rel('vit') - 70) / 6) }), tt('com.stats.centres_reussis', { pc: pc(28 + (rel('pas') - 70) * 0.6) }));
+    else if (P === 'BU') t.push(tt('com.stats.tirs_cadres', { pc: pc(45 + (rel('fin') - 70) * 0.8) }), tt('com.stats.duels_aeriens', { pc: pc(45 + (rel('tet') - 70)) }), tt('com.stats.pointe', { n: R(32 + (rel('vit') - 70) / 6) }));
     // les tuiles de la carte joueur : toujours des pourcentages de réussite (jamais « par match »), mêmes valeurs que le texte
     const q = x => clamp(R(x), 15, 97), T = [['m', m]];
     if (P === 'G') T.push(['enc', Math.max(0, R(m * (1.35 - (J.v.sf - niv) / 45)))], ['arr', q(68 + (J.v.sf - niv) * 0.6)], ['sor', q(55 + (J.v.tet - niv))]);
@@ -64,7 +64,7 @@
      Le niveau interne (caché, ~45 à 95) devient un palier de 0 à 15 : 0 = aucune étoile en bronze, 5 = 5 bronze, 6 = 1 argent… 15 = 5 or.
      Une estimation [bas, haut] : étoiles pleines = borne basse, étoiles vides à contour = encore possible, étoiles grises = hors estimation.
      Si l'estimation chevauche deux métaux, on garde le métal du bas et une petite pastille dit jusqu'où elle peut monter (rien n'est masqué). */
-  const METAUX = [['b', tt('com.METAUX.bronze')], ['a', tt('commun.METAUX.argent')], ['o', 'Or']];
+  const METAUX = [['b', tt('com.METAUX.bronze')], ['a', tt('commun.METAUX.argent')], ['o', tt('com.METAUX.or')]];
   const NIV0 = 45, NIVP = 10 / 3; // un palier ≈ 3,3 points internes
   const palier = v => clamp(Math.round((v - NIV0) / NIVP), 0, 15);
   const decoupe = n => { const m = n <= 5 ? 0 : n <= 10 ? 1 : 2; return { m, k: n - 5 * m, nom: METAUX[m][1] }; };
@@ -88,11 +88,15 @@
     return `<span class="st ${METAUX[d1.m][0]} ${o.taille || ''}" role="img" aria-label="${lab}" title="${lab}" data-et="${n1},${n2}">${html}${plus}</span>`;
   }
   // en texte, pour les phrases (verdicts, bilans) : « Argent 3★ » ou « Bronze 4★ à Argent 2★ »
-  const etTexte = (a, b) => { const n1 = palier(a), n2 = palier(b == null ? a : b), t = n => { const d = decoupe(n); return `${d.nom} ${d.k}★`; }; return n1 === n2 ? t(n1) : `${t(Math.min(n1, n2))} à ${t(Math.max(n1, n2))}`; };
+  const etTexte = (a, b) => { const n1 = palier(a), n2 = palier(b == null ? a : b), t = n => { const d = decoupe(n); return `${d.nom} ${d.k}★`; }; return n1 === n2 ? t(n1) : tt('commun.a', { a: t(Math.min(n1, n2)), b: t(Math.max(n1, n2)) }); };
   // les qualités du staff (réputation, précision, flair…), notées de 0 à 5 : cinq étoiles neutres, pas de métal
-  const etoilesQ = (a, b) => { const x = Math.round(a), y = Math.max(x, Math.round(b == null ? a : b)); return `<span class="st q" role="img" aria-label="${tt('com.etoilesQ.sur_5', { x: x === y ? x : x + ' à ' + y })}" title="${tt('com.etoilesQ.sur_5_2', { x2: x === y ? x : x + ' à ' + y })}">${[0, 1, 2, 3, 4].map(i => etoile(i < x ? 'f' : i < y ? 'o' : 'g')).join('')}</span>`; };
+  const etoilesQ = (a, b) => { const x = Math.round(a), y = Math.max(x, Math.round(b == null ? a : b)); return `<span class="st q" role="img" aria-label="${tt('com.etoilesQ.sur_5', { x: x === y ? x : tt('commun.a', { a: x, b: y }) })}" title="${tt('com.etoilesQ.sur_5_2', { x2: x === y ? x : tt('commun.a', { a: x, b: y }) })}">${[0, 1, 2, 3, 4].map(i => etoile(i < x ? 'f' : i < y ? 'o' : 'g')).join('')}</span>`; };
   /* ---------- pictogrammes Club Mercato : même trait arrondi, lisibles en petit (recréés en SVG d'après la bibliothèque validée) ---------- */
   const PICTOS = {
+    pause: '<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.5 6 3.5 9s-.5 6-3.5 9c-3-3-3.5-6-3.5-9S9 6 12 3z"/>',
+    note: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+    stade: '<path d="M3 9c0-2 4-3.5 9-3.5S21 7 21 9v6c0 2-4 3.5-9 3.5S3 17 3 15z"/><path d="M3 9c0 2 4 3.5 9 3.5S21 11 21 9M8 12.2v6M16 12.2v6"/>',
     boutique: '<path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>',
     porte: '<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h8M10 12h11m-3-3 3 3-3 3"/>',
     poubelle: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6m4-6v6"/>',
@@ -195,13 +199,12 @@
     const ec = club && !J.libre && window.FS_CLUBS && FS_CLUBS.ecusson ? FS_CLUBS.ecusson(club, 18) : '';
     const fl = drapeau(natDe(J));
     const prof = o.profil !== undefined ? o.profil : J.dataProf;
-    // 22/12 : un nom complet trop long passait sur deux lignes (carte plus haute que les autres) → initiale du prénom
-    const nomL = n => String(n).replace(/<[^>]*>/g, '').replace(/&#?\w+;/g, 'x').length;
-    const nomA = o.nom == null || (nomL(o.nom) > 22 && o.nom === esc(J.nom)) ? nomCourt(J) : o.nom;
+    // 22/12 : tous les noms à la même taille ; un nom long prend l'initiale du prénom
+    const plein = esc(J.prenom && !String(J.nom).startsWith(J.prenom) ? J.prenom + ' ' + J.nom : J.nom), nomCarte = o.nom == null ? nomCourt(J) : String(o.nom).replace(/<[^>]*>/g, '').length > 15 ? String(o.nom).replace(plein, nomCourt(J)) : o.nom;
     // 08/12 soir : portrait intégré (collé au bord gauche, pleine hauteur, fondu), nom jamais coupé, une seule ligne d'étoiles,
     // ce que la page ajoute (statut, rapport rendu…) sur la ligne du poste, à droite, sans rien chevaucher
     return `<${t} class="cj std${o.cl ? ' ' + o.cl : ''}"${t === 'button' ? ' type="button"' : ''}${o.attrs ? ' ' + o.attrs : ''}>${o.avant || ''}<span class="ava cjp" aria-hidden="true">${iniJ(J)}${window.FS_IMG(J)}</span>${o.poste !== undefined ? '' : postes2B(role.postes2 ? role.postes2(J) : [])}<span class="cjb">`
-      + `<span class="cjn${nomL(nomA) > 16 ? ' lg' : ''}"><span class="cjnn">${nomA}</span>${fl ? `<span class="cjf" title="${esc(J.nat && J.nat.pays || '')}">${fl}</span>` : ''}<span class="cja">${tt('commun.carte.age', { age: J.age })}</span>${o.apresNom || ''}</span>`
+      + `<span class="cjn"><span class="cjnn">${nomCarte}</span>${fl ? `<span class="cjf" title="${esc(J.nat && J.nat.pays || '')}">${fl}</span>` : ''}<span class="cja">${tt('commun.carte.age', { age: J.age })}</span>${o.apresNom || ''}</span>`
       + `<span class="cjm">${posteB(o.poste !== undefined ? o.poste : J.poste)}${o.forme !== false && role.forme ? formeFleche(role.forme(J)) : ''}${prof && !o.droite ? `<span class="cjpr">${esc(prof)}</span>` : ''}${o.droite ? `<span class="cjd">${o.droite}</span>` : ''}</span>`
       + (club ? `<span class="cjc2">${ec}<span>${esc(window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(club) : club)}${div ? ` · ${esc(div)}` : ''}</span></span>` : '')
       + `<span class="cje">${est === false ? '' : est ? etoiles(est[0], est[1], { taille: 'p', minmax: 1 }) : etoiles(null, null, { inconnu: 1, taille: 'p' })}${px ? `<span class="prix ${px.cls || ''}">${mv(px.v)}</span>` : ''}</span>`
@@ -211,7 +214,18 @@
       + `</span>${o.chev ? '<span class="cjc" aria-hidden="true">›</span>' : ''}</${t}>`;
   };
   // l'en-tête commun (maquettes ChatGPT) : [retour] logo · Saison N · budget
-  const haut = o => `${o.back ? `<button class="back" id="bk" aria-label="${tt('commun.haut.retour')}">${tt('commun.haut.retour')}</button>` : ''}<span class="cmh4"><img src="icone/logo.webp" alt="${tt('commun.haut.club_mercato')}" decoding="async"></span><span class="tpills">${o.saison ? `<span class="tpill tsai">${tt('com.haut.saison', { picto: picto('calendrier', 17), saison: o.saison })}</span>` : ''}${o.budget != null ? `<span class="money" title="${o.titre || tt('com.haut.budget')}">${picto('budget', 17)}<b>${o.budget}</b></span>` : ''}</span>${window.FS_SON ? FS_SON.bouton() : ''}`;
+  const haut = o => `${o.back ? `<button class="back" id="bk" aria-label="${tt('commun.haut.retour')}">${tt('commun.haut.retour')}</button>` : ''}<span class="cmh4"><img src="icone/logo.webp" alt="${tt('commun.haut.club_mercato')}" decoding="async"></span><span class="tpills">${o.saison ? `<span class="tpill tsai">${tt('com.haut.saison', { picto: picto('calendrier', 17), saison: o.saison })}</span>` : ''}${o.budget != null ? `<span class="money" title="${o.titre || tt('com.haut.budget')}">${picto('budget', 17)}<b>${o.budget}</b></span>` : ''}</span>${btnCompte()}`;
+  // un club au tableau d'affichage : trois lettres (BEN), son nom court en japonais (ベンフィカ)
+  const abrClub = n => tt.langue === 'ja' ? FS_PROPRES.texte(esc(window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(n) : n)).replace(/[ A-Z]+$/, '') : esc((t => t.length > 2 ? t : '')(String(n).replace(/^((FC|SC|US|AS|SM|RC|AJ|OGC|SCO|ES|EA|CS|CA|SO|USL|AC|Stade|Olympique|Racing|Real|Club|Union|Sporting|Paris)\s+)+/i, '').replace(/[^A-Za-zÀ-ÿ]/g, '').slice(0, 3).toUpperCase()) || String(n).slice(0, 3).toUpperCase());
+  // 22/12 : le bouton Mon compte (réglages, sauvegardes), en haut de TOUS les écrans ; js/carriere.js l'ouvre par-dessus l'écran en cours
+  const btnCompte = () => `<button class="cptb" id="cptb" aria-label="${tt('compte.titre')}" aria-haspopup="dialog">${picto('profil', 22)}</button>`;
+  // 22/12 : le nom du joueur (celui qui joue), demandé à la création d'une partie, dans tous les modes ; affiché tel quel (jamais traduit)
+  const monNom = n => { try { if (n) localStorage.setItem('cm-nom', n); return localStorage.getItem('cm-nom') || ''; } catch (e) { return n || ''; } };
+  const nomPartie = G => { const C = G && G.carriere && window.FS_CARR && FS_CARR.carr(), n = (G && G.moi) || (C && C.nom) || ''; if (n) FS_PROPRES.moi(n); return n; };
+  const metierNom = (G, metier) => { const n = nomPartie(G); return n ? `<span data-brut>${esc(n)}</span> · ${metier}` : metier; };
+  // le champ « Ton nom », le même partout
+  const champNom = (id, v) => `<label class="cmc fnom"><span class="mini">${tt('carr.nom')}</span><input id="${id}" class="cinp" data-brut maxlength="24" autocomplete="name" value="${esc(v || monNom()).replace(/"/g, '&quot;')}" placeholder="${tt('carr.nom_ex')}"></label>`;
+  const lireNom = id => { const n = (document.getElementById(id).value || '').trim() || tt('carr.nom_ex'); monNom(n); FS_PROPRES.moi(n); return n; };
   // le drapeau d'un pays à partir de sa clé (fr, pt, en…)
   const drapeau = k => { k = String(k || ''); if (k === 'en') return '🏴\u{E0067}\u{E0062}\u{E0065}\u{E006E}\u{E0067}\u{E007F}'; if (k === 'sc') return '🏴\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}'; return k.length === 2 ? String.fromCodePoint(...[...k.toUpperCase()].map(c => 0x1F1E6 + c.charCodeAt(0) - 65)) : ''; };
   // bilan de saison façon trophée (maquette 16), commun scout et DS : trophée + 3 chiffres, puis faits marquants
@@ -243,10 +257,10 @@
   // ce que dit le contact quand il donne un nom : le même enthousiasme, que ce soit vrai ou non
   const tuyTxt = (k, v) => pick1(tt.l('tuy.' + k)).replace(/\{(\w+)\}/g, (m, x) => v[x] != null ? v[x] : m);
   /* 14/12 : les coupes (monde.js) : le parcours d'un club, le tableau d'une coupe, le palmarès ; communs au recruteur et au DS */
-  const tourCourt = n => /^Phase de ligue · (J\d+)/.test(n) ? n.replace(/^Phase de ligue · /, '') : ({ Finale: tt('cal.t.finale'), 'Demi-finales': '1/2', 'Quarts de finale': '1/4', 'Huitièmes de finale': '1/8', 'Tour préliminaire': tt('cal.t.prelim') }[n] || n.replace(/ de finale$/, ''));
+  const tourCourt = n => /^Phase de ligue · (J\d+)/.test(n) ? tt('commun.jn', { n: n.match(/J(\d+)/)[1] }) : ({ Finale: tt('cal.t.finale'), 'Demi-finales': '1/2', 'Quarts de finale': '1/4', 'Huitièmes de finale': '1/8', 'Tour préliminaire': tt('cal.t.prelim') }[n] || n.replace(/ de finale$/, ''));
   const tourLong = n => /^Phase de ligue · J(\d+)/.test(n) ? tt('cal.t.phase', { j: n.match(/J(\d+)/)[1] }) : ({ Finale: tt('cal.t.finale'), 'Demi-finales': tt('cal.t.demi'), 'Quarts de finale': tt('cal.t.quart'), 'Huitièmes de finale': tt('cal.t.huitieme'), 'Tour préliminaire': tt('cal.t.prelim') }[n] || n);
   const coupeStatut = p => p.gagne ? statut(tt('ds.coupe.vainqueur'), 'or') : p.elimine ? statut(tt('ds.coupe.eliminee'), 'rg') : statut(p.joues.length ? tt('ds.coupe.en_course') : tt('ds.coupe.a_venir'), 'ok');
-  const scoreM = (m, nom) => { const dom = m.a === nom, bp = dom ? m.ga : m.gb, bc = dom ? m.gb : m.ga; return `<span class="dl ${bp > bc ? 'pos' : 'neg'}">${bp}-${bc}${m.tab ? ' tab' : ''}</span>`; };
+  const scoreM = (m, nom) => { const dom = m.a === nom, bp = dom ? m.ga : m.gb, bc = dom ? m.gb : m.ga; return `<span class="dl ${bp > bc ? 'pos' : 'neg'}">${bp}-${bc}${m.tab ? ' ' + tt('com.tab') : ''}</span>`; };
   function parcoursHtml(W, nom, filtre) {
     const M = window.FS_MONDE; if (!W || !M) return '';
     const adv = m => m.a === nom ? m.b : m.a;
@@ -260,14 +274,14 @@
     M.completer(W);
     const C = W.coupes.L.find(x => x.id === id); if (!C) return '';
     const ct = c => esc(window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(c) : c);
-    const mm = m => `<div class="e${m.a === nom || m.b === nom ? ' us' : ''}"><span class="x">${ct(m.a)}</span><span class="dl">${m.ga != null ? `${m.ga}-${m.gb}${m.tab ? ' tab' : ''}` : '–'}</span><span class="x r">${ct(m.b)}</span></div>`;
+    const mm = m => `<div class="e${m.a === nom || m.b === nom ? ' us' : ''}"><span class="x">${ct(m.a)}</span><span class="dl">${m.ga != null ? `${m.ga}-${m.gb}${m.tab ? ' ' + tt('com.tab') : ''}` : '–'}</span><span class="x r">${ct(m.b)}</span></div>`;
     const ko = C.tours.filter(T => !T.ph && T.m && (T.n <= 16 || T.m.some(m => m.a === nom || m.b === nom))).reverse();
     const ph = C.table && C.table.some(t => t.j) ? M.tableTriee(C) : null;
     const palm = ((W.palm || {})[id] || []).slice().reverse().slice(0, 8);
     return `<p class="kick" style="margin:0">${esc(C.type === 'cont' ? tt('cal.coupe_cont') : tt('cal.coupe_nat'))}</p><h2 style="margin-top:2px">${esc(C.nom)}</h2>
       ${C.v ? `<p class="mini">${tt('cal.vainqueur', { v: esc(C.v) })}</p>` : ''}
       ${ko.map(T => `<div class="sh"><h2 class="h2" style="font-size:18px">${esc(tourLong(T.nom))}</h2><span class="mini">${esc(M.dateJ(T.j))}</span></div><div class="panel lines cupm">${T.m.map(mm).join('')}</div>`).join('')}
-      ${ph ? `<div class="sh"><h2 class="h2" style="font-size:18px">${tt('cal.phase_ligue')}</h2></div><div class="panel scroll"><table><tr><th>#</th><th>Club</th><th class="n">J</th><th class="n">${tt('commun.ficheClassement_innerHTM.pts')}</th></tr>${ph.map((t, i) => `<tr style="${t.nom === nom ? 'color:var(--green);font-weight:800' : ''}"><td class="${i < C.K ? 'pos' : ''}">${i + 1}</td><td>${esc(t.nom)}</td><td class="n">${t.j}</td><td class="n"><b>${t.pts}</b></td></tr>`).join('')}</table></div><p class="mini" style="margin-top:6px">${tt('cal.phase_qualif', { k: C.K })}</p>` : ''}
+      ${ph ? `<div class="sh"><h2 class="h2" style="font-size:18px">${tt('cal.phase_ligue')}</h2></div><div class="panel scroll"><table><tr><th>#</th><th>${tt('commun.th_club')}</th><th class="n">${tt('commun.th_j')}</th><th class="n">${tt('commun.ficheClassement_innerHTM.pts')}</th></tr>${ph.map((t, i) => `<tr style="${t.nom === nom ? 'color:var(--green);font-weight:800' : ''}"><td class="${i < C.K ? 'pos' : ''}">${i + 1}</td><td>${esc(t.nom)}</td><td class="n">${t.j}</td><td class="n"><b>${t.pts}</b></td></tr>`).join('')}</table></div><p class="mini" style="margin-top:6px">${tt('cal.phase_qualif', { k: C.K })}</p>` : ''}
       ${!ko.length && !ph ? `<p class="mini">${tt('cal.pas_commence', { d: esc(M.dateJ(C.tours[0].j)) })}</p>` : ''}
       ${palm.length ? `<div class="sh"><h2 class="h2" style="font-size:18px">${tt('ds.ficheMonde.palmares')}</h2></div><div class="panel lines">${palm.map(x => `<div class="e"><span class="d">${esc(x.an)}</span><span class="x"><b>${esc(x.v)}</b> <small>${tt('cal.contre', { f: esc(x.f) })}</small></span></div>`).join('')}</div>` : ''}`;
   }
@@ -290,7 +304,7 @@
   const celluleGarde = (carte, attr, fait, lab, labFait) => `<div class="lcell">${carte}<div class="ctga"><button class="btn sec" ${attr} ${fait ? 'disabled' : ''} type="button">${fait ? '✓ ' + labFait : lab}</button></div></div>`;
   const reperage = o => `<div class="supt"><span><h1>${tt('com.hm.reperer')}</h1><span class="sw"></span></span></div>
     <div class="pchips rpl">${o.ligues.map(([k, nm]) => `<button class="chip ${k === o.lg ? 'on' : ''}" data-rlg="${k}" type="button">${esc(nm)}</button>`).join('')}</div>
-    <div class="pchips rpp">${o.postes.map(([p, nm]) => `<button class="chip ${p === o.po ? 'on' : ''}" data-rpo="${p}" type="button" aria-label="${esc(nm)}">${esc(p)}</button>`).join('')}</div>
+    <div class="pchips rpp">${o.postes.map(([p, nm]) => `<button class="chip ${p === o.po ? 'on' : ''}" data-rpo="${p}" type="button" aria-label="${esc(nm)}">${esc(pc(p))}</button>`).join('')}</div>
     ${o.classement ? `<p style="margin:2px 2px 10px"><button class="link" data-rcl="1" type="button">${picto('classement', 16)} ${tt('com.hm.classement')}</button></p>` : ''}
     ${o.cellules.join('')}`;
   // l'écran d'ouverture du mercato : chaque joueur gardé, encore là (cote d'avant → d'aujourd'hui) ou parti
@@ -340,7 +354,7 @@
   // la note d'un joueur sur un match (sur 10, par demi-points) : son niveau face à l'équipe, le score, sa forme, et sa régularité
   // 19/12 (lot C) : la formule vit dans le moteur commun (js/moteur.js), une seule fois
   const noteMatch = o => window.FS_MATCH.note(o);
-  const noteTxt = n => String(n).replace('.', ',');
+  const noteTxt = n => tt.virg(n);
   const noteCls = n => n >= 7 ? 'ok' : n >= 5.5 ? 'amb' : 'neg';
   // le dernier match : le score, puis les joueurs mis en avant (tes recrues) avec leur note ; « 1er match » pour des débuts
   const carteMatch = m => {
@@ -348,7 +362,7 @@
     const g = m.dom ? [m.nous, m.adv] : [m.adv, m.nous], s = m.dom ? [m.bp, m.bc] : [m.bc, m.bp];
     const li = x => `<div class="mrow${x.premier ? ' deb' : ''}"><span class="ava mini2">${iniJ(x.J)}${window.FS_IMG(x.J)}</span><span class="grow"><b>${esc(nomCourt(x.J))}${x.entre ? ` <span class="tag">${tt('club.entre_min', { m: x.min || 60 })}</span>` : ''}</b><small>${posteB(x.J.poste)}${x.premier ? `<span class="tag gold">${tt('club.premier_match')}</span>` : ''}</small></span><span class="mev">${'⚽'.repeat(x.buts || 0)}${x.pd ? `<i>${tt('club.pd', { n: x.pd })}</i>` : ''}</span>${formeFleche(x.forme)}<span class="mnote ${noteCls(x.note)}">${noteTxt(x.note)}</span></div>`;
     const ec = n => n && window.FS_CLUBS && FS_CLUBS.ecusson ? FS_CLUBS.ecusson(n, 26) : '', gn = m.dom ? [m.nousNom, m.advNom] : [m.advNom, m.nousNom];
-    return `<div class="cmc cmatch ${res}"><div class="msc"><span class="mt">${ec(gn[0])}${esc(g[0])}</span><b>${s[0]}<i>-</i>${s[1]}</b><span class="mt">${esc(g[1])}${ec(gn[1])}</span></div><p class="mini mlab">${esc(m.lab || '')}${m.derby ? ` <span class="tag derby">${tt('club.derby')}</span>` : ''}</p>${m.pos != null ? statsMatchHtml(m) : ''}${(m.lignes || []).length ? `<div class="mrows">${m.lignes.map(li).join('')}</div>` : m.vide ? `<p class="mini" style="margin:6px 0 0">${m.vide}</p>` : ''}${m.eq != null ? `<div class="meq"><span>${tt('club.moy_equipe')}</span><span class="mnote">${noteTxt(m.eq)}</span></div>` : ''}</div>`;
+    return `<div class="cmc cmatch ${res}"><div class="msc"><span class="mt">${ec(gn[0])}<span class="mtn">${esc(g[0])}</span></span><b>${s[0]}<i>-</i>${s[1]}</b><span class="mt"><span class="mtn">${esc(g[1])}</span>${ec(gn[1])}</span></div><p class="mini mlab">${esc(m.lab || '')}${m.derby ? ` <span class="tag derby">${tt('club.derby')}</span>` : ''}</p>${m.pos != null ? statsMatchHtml(m) : ''}${(m.lignes || []).length ? `<div class="mrows">${m.lignes.map(li).join('')}</div>` : m.vide ? `<p class="mini" style="margin:6px 0 0">${m.vide}</p>` : ''}${m.eq != null ? `<div class="meq"><span>${tt('club.moy_equipe')}</span><span class="mnote">${noteTxt(m.eq)}</span></div>` : ''}</div>`;
   };
   // 19/12 (lot C) : sous le score, la possession et les tirs, chaque chiffre sous son équipe
   const statsMatchHtml = m => { const p = m.dom ? [m.pos, 100 - m.pos] : [100 - m.pos, m.pos], t = m.ti ? (m.dom ? m.ti : [m.ti[1], m.ti[0]]) : null;
@@ -387,7 +401,7 @@
     const i = Math.max(0, T.findIndex(t => t.nom === nous)), d0 = Math.max(0, Math.min(T.length - 3, i - 1)), garde = new Set(tout ? T.map((_, k) => k) : [0, ...[0, 1, 2].map(k => d0 + k)].filter(k => k >= 0 && k < T.length));
     let prec = -1; const rows = [];
     for (const k of [...garde].sort((a, b) => a - b)) { if (prec >= 0 && k > prec + 1) rows.push('<tr class="sep"><td colspan="4">…</td></tr>'); prec = k; const t = T[k]; rows.push(`<tr class="${t.nom === nous ? 'nous' : ''}${Z[k] ? ' z-' + Z[k] : ''}"><td>${k + 1}</td><td class="cn">${window.FS_CLUBS && FS_CLUBS.ecusson ? FS_CLUBS.ecusson(t.nom, 16) : ''}<span>${esc(window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(t.nom) : t.nom)}</span></td><td class="n">${t.j}</td><td class="n"><b>${t.pts}</b></td></tr>`); }
-    return `<table class="clt"><tr><th>#</th><th>${tt('club.club')}</th><th class="n">J</th><th class="n">${tt('commun.ficheClassement_innerHTM.pts')}</th></tr>${rows.join('')}</table>${tout ? legendeZones(Z) : ''}`;
+    return `<table class="clt"><tr><th>#</th><th>${tt('club.club')}</th><th class="n">${tt('club.joues')}</th><th class="n">${tt('commun.ficheClassement_innerHTM.pts')}</th></tr>${rows.join('')}</table>${tout ? legendeZones(Z) : ''}`;
   };
   // l'objectif d'une saison, cohérent avec la force réelle de l'équipe dans sa vraie division : la place attendue → un objectif lisible
   const objectifDe = (place, n, desc) => place <= 1 ? tt('carr.of.titre') : place <= Math.max(3, Math.round(n / 4)) ? tt('carr.of.top', { n: Math.max(2, place) }) : place >= n - (desc || 3) - 1 ? tt('carr.of.maintien') : tt('carr.of.finir', { n: Math.min(n - (desc || 3) - 1, place + 1), o: tt.ord(Math.min(n - (desc || 3) - 1, place + 1)) });
@@ -404,13 +418,17 @@
   // l'objectif de classement d'un club : la place que promet sa force, l'ambition de son histoire, et (DS) l'exigence qui monte chaque saison au même club
   const objectifClub = (place, n, desc, nom, exig = 0) => objectifPlace(Math.max(1, Math.min(n, place - ambition(nom).d - exig)), n, desc);
   const rayonDe = (W, nom) => { const M = window.FS_MONDE; return W && M && M.rayon ? M.rayon(M.club(W, nom)) : null; };
+  // le pied, dans la langue (la partie garde « droit » / « gauche »)
+  const pied = f => tt(f === 'gauche' ? 'commun.pied.gauche' : 'commun.pied.droit');
+  // le surnom d'un club ; sa traduction entre parenthèses est en français : gardée seulement en français (en japonais : pas de surnom)
+  const surnom = h => tt.langue === 'fr' ? h.sur : h.sur.replace(/ \([^)]*\)/g, '');
   // le bloc « le club » : surnom, statut, palmarès, une phrase, le rival, le rayonnement (et sa variation depuis r0)
   const blocClub = (nom, W, r0) => {
     const h = histoire(nom), ray = rayonDe(W, nom), d = ray != null && r0 != null ? ray - r0 : 0;
     const pal = h ? [[h.t, 'hist.ch'], [h.c, 'hist.cp'], [h.e, 'hist.eu']].filter(x => x[0] > 0).map(([n, k]) => `<span class="tag gray">🏆 ${tt(k, { n })}</span>`).join('') : '';
-    return `<div class="panel hclub"><div class="row between" style="gap:8px"><b>${esc(h && h.sur ? h.sur : nom)}</b>${h && h.s ? `<span class="tag gold">${tt('hist.s.' + h.s)}</span>` : ''}</div>
+    return `<div class="panel hclub"><div class="row between" style="gap:8px"><b>${esc(h && h.sur && tt.langue !== 'ja' ? surnom(h) : nom)}</b>${h && h.s ? `<span class="tag gold">${tt('hist.s.' + h.s)}</span>` : ''}</div>
       ${pal ? `<div class="hpal">${pal}</div>` : ''}${h && (h['r_' + tt.langue] || (tt.langue === 'fr' && h.r)) ? `<p class="mini" style="margin:6px 0 0">${esc(h['r_' + tt.langue] || h.r)}</p>` : ''}
-      ${h && h.riv ? `<p class="mini" style="margin:4px 0 0">${tt('hist.rival', { r: esc(h.rivN || h.riv) })}</p>` : ''}
+      ${h && h.riv ? `<p class="mini" style="margin:4px 0 0">${tt('hist.rival', { r: esc(FS_PROPRES.derby(h.rivN || h.riv)) })}</p>` : ''}
       ${ray != null ? `<div class="hray"><span>${tt('hist.rayonnement')}</span><span class="hbar"><i style="width:${ray}%"></i></span><b>${ray}</b>${d ? `<small class="${d > 0 ? 'pos' : 'neg'}">${d > 0 ? '+' : ''}${d}</small>` : ''}</div>` : ''}</div>`;
   };
   // le rappel « À suivre » : non, dans 6 mois, dans 1 an ; le moment venu, ce qui a changé (club, âge, valeur). Le temps se compte en mois depuis
@@ -507,7 +525,7 @@
       dm ? tro('etoile', tt('club.tro.mois', { a: dm.a, b: dm.b }), o.nomJ(dm.k), tt('club.tro.moy', { n: noteTxt(dm.moy) })) : '',
       V.elu ? tro('coeur', tt(o.fin ? 'club.tro.elu_fin' : 'club.tro.elu'), o.nomJ(V.elu.k), tt('club.tro.elu_s', { moy: noteTxt(V.elu.moy), b: V.elu.b, pd: V.elu.pd })) : '',
       ja ? tro('trophee', tt(o.fin ? 'club.tro.annee_fin' : 'club.tro.annee', { div: o.divNom }), ja.nom, `${ja.club ? esc(court(ja.club)) + ' · ' : ''}${tt('club.tro.bp', { b: ja.b, pd: ja.pd })}`) : ''].join('');
-    return `<div class="cmc sup s${hi}"><div class="row between"><span class="mini">${tt('club.sup.titre')}</span><b class="suph">${tt('club.sup.n' + hi)}</b></div><span class="supbar"><i style="width:${o.humeur}%"></i></span><p class="supq">« ${esc(ph)} »</p></div>
+    return `<div class="cmc sup s${hi}"><div class="row between"><span class="mini">${tt('club.sup.titre')}</span><b class="suph">${tt('club.sup.n' + hi)}</b></div><span class="supbar"><i style="width:${o.humeur}%"></i></span><p class="supq">«&nbsp;${esc(ph)}&nbsp;»</p></div>
       ${der.length ? `<h2 class="cmsh">${tt('club.derby')}</h2><div class="cmc lines der">${derL}</div>` : ''}
       <h2 class="cmsh">${tt('club.tro.titre')}</h2>${tros ? `<div class="cmc tros">${tros}</div>` : `<div class="cmc"><p class="mini" style="margin:0">${tt('club.tro.rien')}</p></div>`}
       ${V.mois.length > 1 ? `<details class="more"><summary>${tt('club.tro.tous_mois')}</summary><div class="in lines">${V.mois.slice().reverse().map(x => `<div class="e"><span class="d">J${x.a}-${x.b}</span><span class="x">${esc(o.nomJ(x.k))}</span><b>${noteTxt(x.moy)}</b></div>`).join('')}</div></details>` : ''}
@@ -529,7 +547,7 @@
   const resLettre = m => { const x = m.bp > m.bc ? 'v' : m.bp < m.bc ? 'd' : 'n'; return `<i class="${x}">${tt('club.res.' + x)}</i>`; };
   // le calendrier : tous les matchs joués, le dernier en haut ; o.mr = un toucher rouvre le match (recruteur)
   const calendrierHtml = o => { const t = o.mr ? 'button' : 'div', court = n => window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(n) : n;
-    return `<div class="cmc lines clcl">${o.matchs.slice().reverse().map(m => `<${t} class="e"${o.mr ? ` type="button" data-mr="${m.n}"` : ''}><span class="d">J${m.j}</span><span class="x">${esc(tt(m.dom ? 'club.cal.dom' : 'club.cal.ext', { adv: court(m.adv) }))} ${derbyTag(o.nous, m.adv)}</span><span class="dl ${m.bp > m.bc ? 'p' : m.bp === m.bc ? 'z' : 'm'}">${m.bp}–${m.bc}</span></${t}>`).join('')}</div>`; };
+    return `<div class="cmc lines clcl">${o.matchs.slice().reverse().map(m => `<${t} class="e"${o.mr ? ` type="button" data-mr="${m.n}"` : ''}><span class="d">${tt('commun.jn', { n: m.j })}</span><span class="x">${esc(tt(m.dom ? 'club.cal.dom' : 'club.cal.ext', { adv: court(m.adv) }))} ${derbyTag(o.nous, m.adv)}</span><span class="dl ${m.bp > m.bc ? 'p' : m.bp === m.bc ? 'z' : 'm'}">${m.bp}–${m.bc}</span></${t}>`).join('')}</div>`; };
   // nos buteurs et passeurs (ceux de toute la division sont dans Compétitions)
   const decisifsHtml = o => { const L = Object.values(o.vie.st).filter(x => x.b || x.pd).sort((a, b) => (b.b * 2 + b.pd) - (a.b * 2 + a.pd)).slice(0, 12);
     return L.length ? `<div class="cmc lines">${L.map(x => `<div class="e"><span class="x"><b>${esc(o.nomJ(x.k))}</b></span><span class="mini">${tt('club.tro.bp', { b: x.b, pd: x.pd })}</span></div>`).join('')}</div>` : `<div class="cmc"><p class="mini" style="margin:0">${tt('club.aucun_but')}</p></div>`; };
@@ -555,11 +573,11 @@
   // on arrive au Club par la barre du bas ou par un lien : toujours Équipe › terrain
   document.addEventListener('click', e => { if (e.target.closest('#nav [data-tab], [data-go="club"], [data-dtab]')) Object.assign(CLV, { t: 'e', v: 't', p: null }); }, true);
   // la carte du club (son stade en fond, écusson, nom, division, place, objectif), la même dans les deux métiers ; un toucher ouvre son histoire. o.lg : sa division
-  const clubTete = o => `<button type="button" class="cmc clhd" data-clo="h" style="--stade:url(decors/${stadeDe(o.lg)}.webp)"><span class="ic">${window.FS_CLUBS && FS_CLUBS.ecusson ? FS_CLUBS.ecusson(o.nom, 40) : ''}</span><span class="grow"><b>${esc(o.court || o.nom)}</b><small>${esc(o.div || '')}</small></span><span class="clpl"><b class="${o.rang && o.obj ? (o.rang <= o.obj ? 'pos' : o.rang > o.obj + 3 ? 'neg' : 'amb') : ''}">${o.rang ? tt.ord(o.rang) : '—'}</b><small>${tt('club.obj_court', { o: o.objTxt })}</small></span><span class="chev">›</span></button>`;
+  const clubTete = o => `<button type="button" class="cmc clhd" data-clo="h" style="--stade:url(decors/${stadeDe(o.lg)}.webp)"><span class="ic">${window.FS_CLUBS && FS_CLUBS.ecusson ? FS_CLUBS.ecusson(o.nom, 40) : ''}</span><span class="grow"><b>${esc(o.court || o.nom)}</b><small>${esc(o.div || '')}</small></span><span class="clpl"><b class="${o.rang && o.obj ? (o.rang <= o.obj ? 'pos' : o.rang > o.obj + 3 ? 'neg' : 'amb') : ''}">${o.rang ? tt('club.rang', { o: tt.ord(o.rang) }) : '—'}</b><small>${tt('club.obj_court', { o: o.objTxt })}</small></span><span class="chev">›</span></button>`;
   // en fin de saison, au bilan : les trophées de l'équipe en une carte
   const tropheesBilan = o => { const V = o.vie, ja = joueurAnnee(o.W, o.lg, o.T, o.butO), L = [V.elu ? [tt('club.tro.elu_fin'), o.nomJ(V.elu.k)] : null, ja ? [tt('club.tro.annee_fin', { div: o.divNom }), `${ja.nom}${ja.club ? ' · ' + (window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(ja.club) : ja.club) : ''}`] : null].filter(Boolean);
     return L.length ? `<div class="cmc tros">${L.map(([l, n]) => `<div class="tro"><span class="ic">${picto('trophee', 24)}</span><span class="grow"><small>${l}</small><b>${esc(n)}</b></span></div>`).join('')}</div>` : ''; };
   // 21/12 : quand on dépense, les deux budgets restent sous les yeux (barre collée en haut de la page), mis à jour à chaque choix
   const barreBudgets = (t, s) => `<div class="bstk" role="status"><span><small>${tt('bud.transferts')}</small><b class="${t < 0 ? 'neg' : ''}">${t < 0 ? '−' + mv(-t) : mv(t)}</b></span><span><small>${tt('bud.marge_sal')}</small><b class="${s < 0 ? 'neg' : ''}">${s < 0 ? '−' + mv(-s) : mv(s)}</b></span></div>`;
-  window.FS_COM = { pc, barreBudgets, navHtml, nomRival, derbysDe, estDerby, derbyTag, vieClub, humeur, humeurIdx, joueurAnnee, supportersHtml, competHtml, clubHtml, clubTete, tropheesBilan, p2J, postes2B, mv, mvEcart, fete, feteHtml, exploits, repExploits, statsMatchHtml, nomMonde, buteursHtml, zonesDe, barrageHtml, barrageDe, legendeZones, histoire, ambition, objectifClub, rayonDe, blocClub, rapSeg, rapPoser, rapDe, rapDus, rapEvol, rapHtml, appreciation, bilanCarriere, hashF, forme, formeSens, formeFleche, noteMatch, noteTxt, noteCls, carteMatch, equipeHtml, posteHtml, nomTerrain, classementCourt, objectifDe, objectifPlace, tuyChip, tuyBloc, tuyFil, tuyAppel, tuyTxt, parcoursHtml, coupeHtml, listeCoupesHtml, tourCourt, scoreData, evolGarde, celluleGarde, reperage, ouvertureHtml, noteRel, noteFiab, notesC, visageC, carteContact, enteteContact, telHaut, bulle, posteB, sig, SVG_DIA, jauge15, NIV0, NIVP, iniJ, bilanHaut, faits, drapeau, haut, decor, carteJoueur, enteteJoueur, nomCourt, gabarit, posteB, statut, ROLES, profil, profilData, stats, prix, lignesStats, panelStats, ROLE_VISE, roleTxt, roleTag, palier, decoupe, nomPalier, etoiles, etTexte, etoilesQ, METAUX, PICTOS, picto };
+  window.FS_COM = { abrClub, btnCompte, monNom, nomPartie, metierNom, champNom, lireNom, pc, pied, barreBudgets, navHtml, nomRival, derbysDe, estDerby, derbyTag, vieClub, humeur, humeurIdx, joueurAnnee, supportersHtml, competHtml, clubHtml, clubTete, tropheesBilan, p2J, postes2B, mv, mvEcart, fete, feteHtml, exploits, repExploits, statsMatchHtml, nomMonde, buteursHtml, zonesDe, barrageHtml, barrageDe, legendeZones, histoire, ambition, objectifClub, rayonDe, blocClub, rapSeg, rapPoser, rapDe, rapDus, rapEvol, rapHtml, appreciation, bilanCarriere, hashF, forme, formeSens, formeFleche, noteMatch, noteTxt, noteCls, carteMatch, classementCourt, objectifDe, objectifPlace, tuyChip, tuyBloc, tuyFil, tuyAppel, tuyTxt, parcoursHtml, coupeHtml, listeCoupesHtml, tourCourt, scoreData, evolGarde, celluleGarde, reperage, ouvertureHtml, noteRel, noteFiab, notesC, visageC, carteContact, enteteContact, telHaut, bulle, posteB, sig, SVG_DIA, jauge15, NIV0, NIVP, iniJ, bilanHaut, faits, drapeau, haut, decor, carteJoueur, enteteJoueur, nomCourt, gabarit, posteB, statut, ROLES, profil, profilData, stats, prix, lignesStats, panelStats, ROLE_VISE, roleTxt, roleTag, palier, decoupe, nomPalier, etoiles, etTexte, etoilesQ, METAUX, PICTOS, picto, equipeHtml, posteHtml, nomTerrain };
 })();

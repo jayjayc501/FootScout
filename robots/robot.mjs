@@ -42,7 +42,7 @@ function lirePage() {
   const vis = el => { if (!el.isConnected) return false; const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false; const st = getComputedStyle(el); return st.visibility !== 'hidden' && st.display !== 'none'; };
   const interdit = el => { // #cq = « Quitter la partie » (Mon compte) : testé par le parcours ; ici il ferait abandonner la partie en route
     const t = (el.textContent || '').trim();
-    return el.closest('#top') && /↺|Recommencer|Start again/.test(t) || el.matches('[data-role-choice],[data-reset],#rz,#rzok,#fsblocb,#cq,[data-lg],#sonb') || !!el.closest('#sonp') || /Recommencer|Changer de rôle|Rejouer|Nouvelle carrière|Start again|Change role|Play again|New career/.test(t) && !el.closest('#ov');
+    return el.closest('#top') && /↺|Recommencer|Start again/.test(t) || el.matches('[data-role-choice],[data-reset],#rz,#rzok,#fsblocb,[data-lg],#cptb,#cpts,[data-bur="cpt"]') || !!el.closest('#cpte') || /Recommencer|Changer de rôle|Rejouer|Nouvelle carrière|Start again|Change role|Play again|New career/.test(t) && !el.closest('#ov');
   };
   const ov = document.getElementById('ov'), main = document.getElementById('main'), foot = document.getElementById('foot');
   const racine = ov && ov.innerHTML.trim() ? ov : document;
@@ -159,6 +159,7 @@ async function jouer(ctx, role, strat, graine) {
   const journal = [], res = { role, strat, graine, actions: 0, problemes: [], fin: null };
   const probleme = (type, detail) => { if (!res.problemes.some(p => p.type === type && p.detail === detail)) res.problemes.push({ type, detail, ecran: journal.at(-1) && journal.at(-1).ecran, dernieres: journal.slice(-12).map(j => `${j.ecran} › ${j.txt}`) }); };
   await page.evaluate(rl => document.querySelector(`[data-role="${rl}"]`).click(), role);
+  await page.evaluate(() => document.getElementById('nomgo').click());
   await page.clock.runFor(800);
   let dernierProgres = 0, derniereAvance = null, basMuet = 0;
   const vus = new Set(), patience = strat === 'hasard' ? 3 * SANS_PROGRES : SANS_PROGRES; // le pur hasard se perd longtemps dans les fiches

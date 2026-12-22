@@ -74,6 +74,32 @@ jobs:
             robots/resultats.json
           retention-days: 14
 
+  # Robot des LANGUES : joue en anglais et en japonais (parties neuves, parties commencées en français, stage, accueil)
+  # et échoue si un texte affiché n'est pas dans la langue. Le rapport est dans le résumé du run.
+  langues:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Installer le navigateur
+        working-directory: robots
+        run: |
+          npm install --no-audit --no-fund
+          npx playwright install --with-deps chromium
+
+      - name: Aucun texte non traduit, en anglais et en japonais
+        working-directory: robots
+        run: node langues.mjs --parties 2 --actions 350
+
+      - name: Rapport dans le résumé du run
+        if: always()
+        run: cat robots/rapport-langues.md >> "$GITHUB_STEP_SUMMARY" || true
+
   # Robot VISUEL : parcourt les écrans scout et DS en 360 et 412 px et signale chevauchements, textes coupés,
   # textes qui débordent, textes illisibles. Échoue seulement pour les problèmes absents de robots/visuel-connus.txt.
   # Le rapport (avec les captures entourées en rouge) est dans l'artefact « rapport-visuel ».

@@ -26,6 +26,8 @@ const PAGE = `http://127.0.0.1:${serveur.address().port}/index.html#rapide-captu
 
 const browser = await chromium.launch();
 const problemes = [], faits = [];
+// --seulement carriere,boutique : ne rejouer que ces parcours
+const SEULEMENT = process.argv.includes('--seulement') ? process.argv[process.argv.indexOf('--seulement') + 1].split(',') : null;
 const pb = (parcours, detail) => { problemes.push({ parcours, detail }); console.log(`✗ ${parcours} : ${detail}`); };
 const ok = (parcours, detail) => { faits.push({ parcours, detail }); console.log(`✓ ${parcours} : ${detail}`); };
 
@@ -59,7 +61,7 @@ const unPas = () => {
   const r = document.querySelector('[data-wait]') || document.querySelector('[data-repos]'); if (vis(r)) { r.click(); return 'jour'; }
   // un choix dans la page (ex. « Qui sur le banc ? ») quand le bas attend une sélection
   if (!window.__pc) window.__pc = 0;
-  const m = [...document.querySelectorAll('#main button, #main .tile, #main [data-pick]')].filter(x => vis(x) && !x.matches('.back, .ghostlink, #dbg, #rz, [data-role-choice], #sonb'));
+  const m = [...document.querySelectorAll('#main button, #main .tile, #main [data-pick]')].filter(x => vis(x) && !x.matches('.back, .ghostlink, #dbg, #rz, [data-role-choice], #cptb'));
   if (m.length) { const b = m[window.__pc++ % m.length]; b.click(); return 'main:' + b.textContent.trim().slice(0, 30); }
   return null;
 };
@@ -80,11 +82,11 @@ async function avancerJusqua(page, parcours, cond, max = 400, lab = '') {
   return false;
 }
 const debutScout = async (page, club = 'Amiens') => {
-  await page.click('[data-role=scout]'); await page.waitForTimeout(120);
+  await page.click('[data-role=scout]'); await page.click('#nomgo'); await page.waitForTimeout(120);
   await page.evaluate(c => [...document.querySelectorAll('#main button')].find(x => x.textContent.includes(c)).click(), club); await page.waitForTimeout(150);
 };
 const debutDS = async (page, club = 'Amiens') => {
-  await page.click('[data-role=ds]'); await page.waitForTimeout(120);
+  await page.click('[data-role=ds]'); await page.click('#nomgo'); await page.waitForTimeout(120);
   await page.evaluate(c => [...document.querySelectorAll('#main button')].find(x => x.textContent.includes(c)).click(), club); await page.waitForTimeout(200);
 };
 
@@ -340,9 +342,9 @@ async function boutique() {
       if (!b) pb(P, 'pas de « Mon compte » dans le Bureau');
       else {
         await b.click(); await page.waitForTimeout(120);
-        const c = await page.evaluate(() => ({ q: !!document.querySelector('#cq'), p: !!document.querySelector('#cp'), h1: (document.querySelector('#main h1') || {}).textContent }));
-        if (!c.q || !c.p) pb(P, `Mon compte incomplet (quitter ${c.q}, confidentialité ${c.p})`);
-        else { await page.click('#bk'); await page.waitForTimeout(120); ok(P, 'Mon compte : quitter la partie, confidentialité, retour'); }
+        const c = await page.evaluate(() => ({ q: ['cs', 'ch', 'clg', 'cmu', 'cst'].every(i => document.getElementById(i)), p: !!document.querySelector('#cp'), h1: (document.querySelector('#cpte h1') || {}).textContent }));
+        if (!c.q || !c.p) pb(P, `Mon compte incomplet (sauvegardes, accueil, langue, musique, stade : ${c.q}, confidentialité ${c.p})`);
+        else { await page.click('#cpbk'); await page.waitForTimeout(120); ok(P, 'Mon compte : sauvegardes, accueil, réglages, confidentialité, retour'); }
       }
     }
     for (const e of erreurs) pb(P, 'erreur : ' + e);
@@ -543,12 +545,55 @@ async function bureauDS() {
   await ctx.close();
 }
 
+/* ---------- 22/12 : ton nom à la création, Mon compte par-dessus l'écran, changement de langue en cours de partie, petit club monté ---------- */
+async function nomEtCompte() {
+  for (const role of ['scout', 'ds']) {
+    const P = 'nom, compte et langue · ' + (role === 'ds' ? 'directeur sportif' : 'recruteur');
+    const { ctx, page, erreurs } = await nouvellePage(role === 'ds' ? 92 : 91);
+    await page.click(`[data-role=${role}]`); await page.fill('#nomj', 'Marc Lecoq'); await page.click('#nomgo'); await page.waitForTimeout(120);
+    await page.evaluate(() => [...document.querySelectorAll('#main button')].find(x => x.textContent.includes('Amiens')).click()); await page.waitForTimeout(150);
+    if (!(await avancerJusqua(page, P, role === 'ds' ? () => !!document.querySelector('#nx') : () => !!document.querySelector('.ajd'), 80, '(première journée)'))) { await ctx.close(); continue; }
+    // Mon compte s'ouvre par-dessus et rend l'écran intact
+    const avant = await page.evaluate(() => document.getElementById('main').innerHTML.length);
+    await page.click('#cptb'); await page.click('#clg'); await page.waitForTimeout(60);
+    const L = await page.evaluate(() => [...document.querySelectorAll('#ov [data-lg]')].map(x => [x.dataset.lg, x.getAttribute('aria-pressed')]));
+    if (L.length < 3 || L.filter(x => x[1] === 'true').map(x => x[0]).join() !== 'fr') pb(P, 'liste des langues : ' + JSON.stringify(L));
+    await page.click('#lcx'); await page.click('#cpbk');
+    if (await page.evaluate(() => document.getElementById('main').innerHTML.length) !== avant) pb(P, 'Mon compte a changé l\'écran en dessous');
+    await page.click('#nav [data-tab="bureau"]'); await page.waitForTimeout(100);
+    if (!(await page.evaluate(() => document.querySelector('#main .cmh').textContent.includes('Marc Lecoq')))) pb(P, 'le nom saisi n\'est pas dans le Bureau');
+    if (await page.$('#main #rz, #main [data-reset]')) pb(P, '« Recommencer » est encore dans le Bureau');
+    // la partie, reprise en anglais : traduite, avec le même nom
+    const e = await page.evaluate(async r => {
+      const k = Object.keys(localStorage).find(x => x.startsWith('footscout-' + r) && x.endsWith('-partie')), pk = JSON.parse(localStorage.getItem(k));
+      return { langue: JSON.parse(pk.s).langue, moi: pk.s.includes('Marc Lecoq') };
+    }, role);
+    if (e.langue !== 'fr' || !e.moi) pb(P, 'la sauvegarde ne garde pas la langue et le nom : ' + JSON.stringify(e));
+    // l'accueil, sans effacer la partie
+    await page.click('#cptb'); await page.click('#ch'); await page.waitForTimeout(100);
+    if (!(await page.$('.roles4')) || !(await page.evaluate(() => window.FS_SAVE.listeLocale().length))) pb(P, 'retour à l\'accueil : écran ou sauvegarde absents');
+    else ok(P, 'nom gardé, langues, écran intact, retour à l\'accueil sans perdre la partie');
+    for (const x of erreurs) pb(P, 'erreur : ' + x);
+    await ctx.close();
+  }
+  // un petit club du réservoir (sous la dernière division) propose un poste : la partie s'ouvre et avance
+  const P = 'petit club monté';
+  for (const role of ['SCOUT', 'DS']) {
+    const { ctx, page, erreurs } = await nouvellePage(93);
+    await page.evaluate(r => { const M = window.FS_MONDE; window.FS_SAVE.nouveau(r.toLowerCase()); window['FS_' + r + '_CLUB']('Victoriano Arenas', { carriere: true }); return !!M; }, role); await page.waitForTimeout(150);
+    for (let i = 0; i < 12; i++) { await page.evaluate(unPas); await page.waitForTimeout(40); }
+    const s = await page.evaluate(ecranEtat);
+    if (erreurs.length || s.vide) pb(P, `${role} à Victoriano Arenas : ${erreurs[0] || 'écran vide'}`); else ok(P, `${role} à Victoriano Arenas : la partie s'ouvre et avance`);
+    await ctx.close();
+  }
+}
+
 const t0 = Date.now();
 /* ---------- 1c. calendrier par pays (14/12) : fenêtres de mercato, coupes jouées, déficit du DS ---------- */
 async function calendrierPays() {
   const P = 'calendrier par pays';
   let { ctx, page, erreurs } = await nouvellePage(21);
-  await page.click('[data-role=scout]'); await page.waitForTimeout(120);
+  await page.click('[data-role=scout]'); await page.click('#nomgo'); await page.waitForTimeout(120);
   await page.click('[data-pays=br]'); await page.waitForTimeout(80); await page.click('[data-lgx=BR]'); await page.waitForTimeout(80);
   await page.evaluate(() => [...document.querySelectorAll('#main [data-club]')].find(x => x.dataset.club === 'Flamengo').click()); await page.waitForTimeout(150);
   const fb = await page.evaluate(() => window.FS_SCOUT_DBG.fenetres().map(f => [f.de, f.a]));
@@ -563,7 +608,7 @@ async function calendrierPays() {
   await ctx.close();
   // DS au Brésil : 12 semaines de mercato d'hiver ; ses matchs de coupe sont joués par son équipe
   ({ ctx, page, erreurs } = await nouvellePage(23));
-  await page.click('[data-role=ds]'); await page.waitForTimeout(120);
+  await page.click('[data-role=ds]'); await page.click('#nomgo'); await page.waitForTimeout(120);
   await page.click('[data-pays=br]'); await page.waitForTimeout(80); await page.click('[data-lgx=BR]'); await page.waitForTimeout(80);
   await page.evaluate(() => [...document.querySelectorAll('#main [data-club]')].find(x => x.dataset.club === 'Flamengo').click()); await page.waitForTimeout(200);
   if (await avancerJusqua(page, P, () => !!document.querySelector('#nx'), 60, '(hub du DS au Brésil)')) {
@@ -666,7 +711,8 @@ async function academie() {
   await ctx.close();
 }
 
-for (const f of [rapportDecision, monClub, graineNegative, saisonScout, barrageScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, boutiqueGratuite, suivisRumeurs, bureauDS, financesDS, academie, visagesSexe, formationStage]) {
+for (const f of [rapportDecision, monClub, graineNegative, saisonScout, barrageScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, boutiqueGratuite, suivisRumeurs, bureauDS, financesDS, academie, visagesSexe, formationStage, nomEtCompte]) {
+  if (SEULEMENT && !SEULEMENT.includes(f.name)) continue;
   try { await f(); } catch (e) { pb(f.name, 'le parcours a planté : ' + String(e.message || e).split('\n')[0]); }
 }
 await browser.close();

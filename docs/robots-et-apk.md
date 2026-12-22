@@ -37,3 +37,9 @@ Le site tel quel, emballé avec Capacitor et fabriqué par GitHub Actions (pas E
 
 Chaque nouvel APK s'installe par-dessus le précédent (même signature, clé d'essai `apk/debug.keystore`), et la partie en cours reste.
 Pour publier un jour sur le Play Store, il faudra une vraie clé privée, gardée dans les secrets du dépôt.
+
+## Robot des langues (22/12)
+`node robots/langues.mjs --langues en,ja --parties 2 --actions 350` joue les deux rôles dans chaque langue (parties neuves, parties commencées
+en français puis reprises, stage, accueil, Mon compte) et liste tout texte affiché qui n'est pas dans la langue. Bloquant en CI (job « langues »).
+Une nouvelle langue : `textes/<langue>.js`, `textes/noms-<langue>.js`, `index.html`, `tt.LANGUES`, puis ce robot.
+Rejouer un seul parcours : `node robots/parcours.mjs --seulement nomEtCompte`.

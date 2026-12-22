@@ -21,7 +21,7 @@ await p.goto(PAGE); await p.waitForTimeout(300);
 const res = await p.evaluate(async N => {
   const sl = ms => new Promise(r => setTimeout(r, ms));
   const vu = {}; tt.trace = k => { if (tt.voix) (vu[tt.voix] = vu[tt.voix] || new Set()).add(k); };
-  document.querySelector('[data-role=scout]').click(); await sl(50);
+  document.querySelector('[data-role=scout]').click(); document.getElementById('nomgo').click(); await sl(50);
   [...document.querySelectorAll('#main button')].find(x => /Amiens/.test(x.textContent)).click(); await sl(50);
   const D0 = window.FS_SCOUT_DBG;
   for (let i = 0; i < 30 && !D0.G.dossiers.length; i++) { const f = document.querySelector('#foot button:not([disabled])'); const sel = document.querySelector('[data-sel]'); if (sel && !document.querySelector('[data-sel].on')) sel.click(); else if (f) f.click(); await sl(30); }

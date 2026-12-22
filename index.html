@@ -20,10 +20,16 @@
 </div>
 <div id="ov"></div>
 <script src="textes/fr.js"></script>
-<script>/* la langue du téléphone (ou celle choisie dans Mon compte) : seul son fichier est chargé ; le français sert de secours */
-(function () { var L = ['en', 'ja'], v; try { v = localStorage.getItem('cm-langue'); } catch (e) {} v = v || (navigator.language || 'fr').slice(0, 2);
-  if (L.indexOf(v) >= 0) document.write('<script src="textes/' + v + '.js"><\/script>'); })();</script>
+<script>/* la langue du téléphone (ou celle choisie dans Mon compte) : son fichier et ses noms propres ; le français sert de secours.
+   Aussi les langues des parties déjà enregistrées ici (cm-langues) : leurs textes sont retraduits à la reprise (js/retraduire.js) */
+(function () { var L = ['en', 'ja'], v, u, i; try { v = localStorage.getItem('cm-langue'); u = localStorage.getItem('cm-langues'); } catch (e) {} v = v || (navigator.language || 'fr').slice(0, 2);
+  u = u ? u.split(',') : L; // avant le 22/12, une partie ne disait pas sa langue : on charge tout
+  for (i = 0; i < L.length; i++) if (L[i] === v || u.indexOf(L[i]) >= 0) document.write('<script src="textes/' + L[i] + '.js"><\/script>');
+  if (L.indexOf(v) >= 0) document.write('<script src="textes/noms-' + v + '.js"><\/script>'); })();</script>
 <script src="js/textes.js"></script>
+<script>document.getElementById('nav').setAttribute('aria-label', tt('accueil.menu'));</script>
+<script src="js/noms.js"></script>
+<script src="js/retraduire.js"></script>
 <script src="js/moteur.js"></script>
 <script src="monde.js"></script>
 <script src="js/clubs.js"></script>

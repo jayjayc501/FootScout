@@ -6,6 +6,14 @@ const h = s => String(s == null ? '' : s).replace(/[<>&"]/g, '');
 // le logo du dossier Club Mercato (icone/logo-complet.webp : avec « Le jeu du recrutement » ; icone/logo.webp : sans)
 const LOGO = (slogan = tt('accueil.LOGO.jeu_recrutement')) => `<div class="cmlogo${slogan ? '' : ' court'}" role="img" aria-label="${tt('commun.haut.club_mercato')}"><img src="icone/${slogan ? 'logo-complet' : 'logo'}.webp" alt="${tt('commun.haut.club_mercato')}" decoding="async"></div>`;
 const GOOGLE = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6C6.6 42.6 14.6 48 24 48z"/></svg>';
+// une nouvelle partie : ton nom (Recruteur et DS ; la Carrière et le stage ont le même champ sur leur premier écran)
+function nommer(role, retour) {
+  $('top').innerHTML = `<button class="back" id="bk">${tt('commun.haut.retour')}</button><div class="tmain"><b>${tt(role === 'ds' ? 'accueil.choixRole_innerHTML.directeur_sportif' : 'accueil.choixRole_innerHTML.recruteur')}</b></div>${FS_COM.btnCompte()}`;
+  $('bk').onclick = retour;
+  $('main').innerHTML = `${FS_COM.decor(role === 'ds' ? 'metier-ds' : 'metier-recruteur')}<h1 class="hd">${tt('accueil.choixRole_innerHTML.nouvelle_partie')}</h1>${FS_COM.champNom('nomj')}`;
+  $('foot').innerHTML = `<button class="btn" id="nomgo">${tt('form.continuer')}</button>`;
+  $('nomgo').onclick = () => { FS_COM.lireNom('nomj'); if (window.FS_SAVE && window.FS_SAVE.nouveau) window.FS_SAVE.nouveau(role); (role === 'ds' ? window.FS_DS : window.FS_SCOUT)(); };
+}
 // une nouvelle partie : le choix du métier
 function choixRole(retour) {
   if (window.FS_SON) FS_SON.ambiance('');
@@ -14,14 +22,14 @@ function choixRole(retour) {
   $('phone').classList.add('nonav');
   $('nav').hidden = true; $('nav').innerHTML = '';
   $('top').classList.remove('club');
-  $('top').innerHTML = retour ? `<button class="back" id="bk">${tt('commun.haut.retour')}</button><div class="tmain"><b>${tt('accueil.choixRole_innerHTML.nouvelle_partie')}<span>${tt('commun.haut.club_mercato')}</span></div>` : `<span class="cmmini">${LOGO('')}</span>${window.FS_SON ? FS_SON.bouton() : ''}`;
+  $('top').innerHTML = retour ? `<button class="back" id="bk">${tt('commun.haut.retour')}</button><div class="tmain"><b>${tt('accueil.choixRole_innerHTML.nouvelle_partie')}<span>${tt('commun.haut.club_mercato')}</span></b></div>${FS_COM.btnCompte()}` : `<span class="cmmini">${LOGO('')}</span>${FS_COM.btnCompte()}`;
   if (retour) $('bk').onclick = choix;
   $('foot').innerHTML = '';
   $('main').innerHTML = `
     <h1 class="hd">${tt('accueil.choixRole_innerHTML.quel_metier')}</h1>
     <button class="tile hot role" data-role="scout"><span class="rimg" style="background-image:url(decors/metier-recruteur.webp)"></span><span class="rbody"><span class="ib gold">${FS_COM.picto('jumelles', 24)}</span><span class="grow"><span class="lab" style="font-size:22px">${tt('accueil.choixRole_innerHTML.recruteur')}</span></span><span class="chev">›</span></span></button>
     <button class="tile hot role" data-role="ds"><span class="rimg" style="background-image:url(decors/metier-ds.webp)"></span><span class="rbody"><span class="ib gold">${FS_COM.picto('president', 24)}</span><span class="grow"><span class="lab" style="font-size:22px">${tt('accueil.choixRole_innerHTML.directeur_sportif')}</span></span><span class="chev">›</span></span></button>`;
-  document.querySelectorAll('[data-role]').forEach(b => b.onclick = () => { if (window.FS_SAVE && window.FS_SAVE.nouveau) window.FS_SAVE.nouveau(b.dataset.role); (b.dataset.role === 'ds' ? window.FS_DS : window.FS_SCOUT)(); });
+  document.querySelectorAll('[data-role]').forEach(b => b.onclick = () => nommer(b.dataset.role, () => choixRole(retour)));
   // 08/12 nuit : le mode carrière (en premier) et la boutique (test gratuit)
   $('main').insertAdjacentHTML('afterbegin', `<button class="tile hot role" data-carr="1"><span class="rimg" style="background-image:url(decors/connexion-2-globe.webp)"></span><span class="rbody"><span class="ib gold">${FS_COM.picto('trophee', 24)}</span><span class="grow"><span class="lab" style="font-size:22px">${tt('carr.carte')}</span></span><span class="chev">›</span></span></button>`);
   $('main').querySelector('h1.hd') && $('main').prepend($('main').querySelector('h1.hd'));
@@ -36,7 +44,7 @@ function choixRole(retour) {
 }
 
 /* ================= MODE CARRIÈRE (08/12 nuit) =================
-   Un personnage (nom, nationalité, portrait), un pays de départ, un premier poste en bas (D3) ;
+   Un personnage (nom, nationalité), un pays de départ, un premier poste en bas (D3) ;
    à la fin de chaque saison, des offres (recruteur ou directeur sportif) selon la réputation : rester, monter avec son club, ou partir plus haut.
    Tout est gardé sur l'appareil (cm-carriere). La boutique (test gratuit, aucun paiement) donne de petits coups de pouce. */
 const CARR_K = 'cm-carriere';
@@ -69,7 +77,6 @@ function departCarriere(C, base) {
   const B = btq(), b = Math.max(base, B.d1 ? 55 : B.d2 ? 30 : 0);
   C.repB = Math.min(B.rep || 0, Math.ceil((100 - b) / 10)); C.rep = Math.min(100, b + 10 * C.repB); return C;
 }
-const PORTRAITS_PERSO = ['staff-1', 'staff-3', 'staff-6', 'staff-7', 'staff-2', 'femmes-1', 'femmes-2', 'femmes-4'];
 const MO = () => window.FS_MONDE;
 const nivLg = lg => (MO().LIGUES[lg] || {}).niv || 55;
 // 20/12 : UNE échelle pour tous les pays : le niveau réel d'un club = la force de son championnat (LIGUES[lg].niv)
@@ -125,20 +132,19 @@ function infoOffre(o, p) {
     [tt('carr.of.cote'), '★'.repeat(Math.round((MO().PAYS_C[MO().LIGUES[o.lg].pays] || {}).cote || 3))],
     [tt('carr.of.objectif'), obj <= 1 ? tt('carr.of.titre') : obj <= 4 ? tt('carr.of.top', { n: obj }) : obj >= n - 4 ? tt('carr.of.maintien') : tt('carr.of.finir', { n: obj, o: tt.ord(obj) })]];
 }
-const carr = () => lireJ(CARR_K, null);
+// 22/12 : son parcours (bilans, divisions, historique) suit la langue choisie
+const carr = () => { let C = lireJ(CARR_K, null); if (C && C.langue !== tt.langue) { C = FS_RETRAD.objet(C, C.langue || null); C.langue = tt.langue; ecrireJ(CARR_K, C); } return C; };
 // 10/12 : chaque carrière est rangée sous l'identifiant de sa partie (cm-carr-<pid>) ; cm-carriere = celle en cours
-const ecrireC = C => { ecrireJ(CARR_K, C); if (C && C.pid) ecrireJ('cm-carr-' + C.pid, C); };
+const ecrireC = C => { if (C) C.langue = tt.langue; ecrireJ(CARR_K, C); if (C && C.pid) ecrireJ('cm-carr-' + C.pid, C); };
 function carrPerso(retour) {
   // une nouvelle carrière = une NOUVELLE partie (nouvel identifiant) ; on reprend juste le personnage de la précédente
   const P = carr() || {};
-  const C = { nom: P.nom || '', nat: P.nat || 'fr', ph: P.ph || PORTRAITS_PERSO[0], pays: P.pays || 'fr', rep: 10, hist: [], pid: window.FS_SAVE ? window.FS_SAVE.idPartie() : null, migre: 1 };
+  const C = { nom: P.nom || '', nat: P.nat || 'fr', pays: P.pays || 'fr', rep: 10, hist: [], pid: window.FS_SAVE ? window.FS_SAVE.idPartie() : null, migre: 1 };
   const draw = () => {
-    $('top').innerHTML = `<button class="back" id="bk">${tt('commun.haut.retour')}</button><div class="tmain"><b>${tt('carr.carte')}</b></div>`;
+    $('top').innerHTML = `<button class="back" id="bk">${tt('commun.haut.retour')}</button><div class="tmain"><b>${tt('carr.carte')}</b></div>${FS_COM.btnCompte()}`;
     $('bk').onclick = retour;
     $('main').innerHTML = `${FS_COM.decor('connexion-2-globe')}<h1 class="hd">${tt('carr.perso')}</h1>
-      <div class="cmc carrp"><span class="ava carra"><img class="ph" src="portraits/i/${C.ph}.webp" alt=""></span><label class="grow"><span class="mini">${tt('carr.nom')}</span><input id="cnom" class="cinp" maxlength="24" value="${h(C.nom)}" placeholder="${tt('carr.nom_ex')}"></label></div>
-      <div class="sh"><h2 class="h2">${tt('carr.portrait')}</h2></div>
-      <div class="carrph">${PORTRAITS_PERSO.map(p => `<button class="ava ${p === C.ph ? 'on' : ''}" data-ph="${p}" aria-label="${p}"><img class="ph" src="portraits/i/${p}.webp" alt=""></button>`).join('')}</div>
+      ${FS_COM.champNom('cnom', C.nom)}
       <div class="sh"><h2 class="h2">${tt('carr.nat')}</h2></div>
       <div class="row wrap" style="gap:6px">${MO().PAYS.map(([k, n]) => `<button class="chip ${k === C.nat ? 'on' : ''}" data-nat="${k}">${FS_COM.drapeau(k)} ${h(n)}</button>`).join('')}</div>
       <div class="sh"><h2 class="h2">${tt('carr.pays')}</h2></div>
@@ -146,12 +152,11 @@ function carrPerso(retour) {
       <button class="ghostlink" id="btq2">${FS_COM.picto('budget', 18)} ${tt('btq.titre')}</button>`;
     $('foot').innerHTML = `<button class="btn" id="cgo">${tt('carr.voir_offres')}</button>`;
     $('cnom').oninput = e => { C.nom = e.target.value; };
-    document.querySelectorAll('[data-ph]').forEach(b => b.onclick = () => { C.ph = b.dataset.ph; draw(); });
     document.querySelectorAll('[data-nat]').forEach(b => b.onclick = () => { C.nat = b.dataset.nat; draw(); });
     document.querySelectorAll('[data-py]').forEach(b => b.onclick = () => { C.pays = b.dataset.py; draw(); });
     $('btq2').onclick = () => boutique(draw);
     $('cgo').onclick = () => {
-      C.nom = (C.nom || '').trim() || tt('carr.nom_ex');
+      C.nom = FS_COM.lireNom('cnom');
       if (!C.hist.length) departCarriere(C, 10);
       ecrireC(C); offres(C, null, retour);
     };
@@ -163,7 +168,7 @@ function offres(C, garde, retour) {
   const ici0 = garde ? garde.lg : (C.poste && ((MONDE_O && FS_CLUBS.profilMonde ? FS_CLUBS.profilMonde(C.poste.nom, MONDE_O) : FS_CLUBS.profil(C.poste.nom)) || {}).lg) || null;
   const O = genOffres(C, garde, ici0);
   $('ov').innerHTML = ''; $('phone').classList.add('nonav'); $('nav').hidden = true;
-  $('top').innerHTML = `${retour ? `<button class="back" id="bk">${tt('commun.haut.retour')}</button>` : ''}<div class="tmain"><b>${tt('carr.carte')}</b></div>`;
+  $('top').innerHTML = `${retour ? `<button class="back" id="bk">${tt('commun.haut.retour')}</button>` : ''}<div class="tmain"><b>${tt('carr.carte')}</b></div>${FS_COM.btnCompte()}`;
   if (retour) $('bk').onclick = retour;
   const RL = { scout: tt('accueil.choixRole_innerHTML.recruteur'), ds: tt('accueil.choixRole_innerHTML.directeur_sportif') };
   // 12/12 : chaque offre est une scène (appel, dîner, lettre…), avec une image selon le niveau du club, une phrase et 3 chiffres
@@ -177,12 +182,12 @@ function offres(C, garde, retour) {
   const ecart = o => { if (o.reste) return ''; if (ici && MO().LIGUES[ici] && MO().LIGUES[o.lg].pays !== MO().LIGUES[ici].pays) return `<span class="ofd et">${tt('carr.of.etranger')}</span>`; const d = ici ? nivDe(o.lg) - nivDe(ici) : 0; return d > 3 ? `<span class="ofd up">${tt(d > 12 ? 'carr.of.deux_plus_haut' : 'carr.of.plus_haut')}</span>` : d < -3 ? `<span class="ofd">${tt('carr.of.plus_bas')}</span>` : ''; };
   const phrase = o => hasard(tt(`carr.q.${o.reste ? 'reste' : o.role}`).split('|'));
   const kv = (o, I) => [I[4], I[1], I[0]].map(([k, v]) => `<span><small>${k}</small><b>${v}</b></span>`).join('');
-  $('main').innerHTML = `<div class="ofhero" style="background-image:linear-gradient(90deg,rgba(6,20,20,.96) 32%,rgba(6,20,20,.25)),url(decors/scene-president.webp)"><img class="ph" src="portraits/i/${C.ph}.webp" alt=""><span class="grow"><b>${h(C.nom)} ${FS_COM.drapeau(C.nat)}</b><span class="mini">${C.hist.length ? tt('carr.saisons', { n: C.hist.length }) : tt('carr.debut')}</span><span class="ofrep"><i style="width:${Math.round(C.rep)}%"></i></span><span class="mini">${tt('carr.rep', { n: Math.round(C.rep) })}</span></span></div>
+  $('main').innerHTML = `<div class="ofhero" style="background-image:linear-gradient(90deg,rgba(6,20,20,.96) 32%,rgba(6,20,20,.25)),url(decors/scene-president.webp)"><span class="grow"><b><span data-brut>${h(C.nom)}</span> ${FS_COM.drapeau(C.nat)}</b><span class="mini">${C.hist.length ? tt('carr.saisons', { n: C.hist.length }) : tt('carr.debut')}</span><span class="ofrep"><i style="width:${Math.round(C.rep)}%"></i></span><span class="mini">${tt('carr.rep', { n: Math.round(C.rep) })}</span></span></div>
     <h1 class="hd">${hasard(tt(C.hist.length ? 'carr.titres' : 'carr.titres_debut').split('|'))}</h1>
     ${O.map((o, i) => { const p = (MONDE_O && FS_CLUBS.profilMonde ? FS_CLUBS.profilMonde(o.nom, MONDE_O) : FS_CLUBS.profil(o.nom)) || {}, I = infoOffre(o, p), k = (FS_CLUBS.couleurs && FS_CLUBS.couleurs(o.nom)) || ['#4A5A5C', '#25302F'], lgx = MO().LIGUES[o.lg];
       return `<button class="offre2 ${o.reste ? 'reste' : ''}" data-of="${i}" style="--k:${k[0]}">${o.reste ? `<span class="ofrib">${tt('carr.ton_club')}</span>` : ''}<span class="ofimg" style="background-image:url(decors/${img(o)}.webp)"><span class="ofhow">${tt('carr.sc.' + scenes[i])}</span><span class="ofec">${FS_CLUBS.ecusson(o.nom, 54)}</span></span>
         <span class="ofbody"><span class="ofnom">${h(o.nom)}</span><span class="ofmet ${o.role}">${o.role === 'ds' ? RL.ds : RL.scout}</span><span class="mini">${h(lgx.nom)} ${FS_COM.drapeau(lgx.pays)} ${ecart(o)}</span></span>
-        <span class="ofq">« ${h(phrase(o))} »</span><span class="ofkv">${kv(o, I)}</span></button>`; }).join('')}
+        <span class="ofq">«&nbsp;${h(phrase(o))}&nbsp;»</span><span class="ofkv">${kv(o, I)}</span></button>`; }).join('')}
     ${C.hist.length ? `<div class="sh"><h2 class="h2">${tt('carr.parcours')}</h2></div><div class="panel lines">${C.hist.slice().reverse().map(x => `<div class="e"><span class="x">${h(x.club)}<small>${RL[x.role]}${x.div ? ' · ' + h(x.div) : ''}</small>${x.bilan ? `<small class="cbil">${h(x.bilan)}</small>` : ''}</span></div>`).join('')}</div>` : ''}`;
   $('foot').innerHTML = '';
   document.querySelectorAll('[data-of]').forEach(b => b.onclick = () => {
@@ -293,33 +298,38 @@ function ongletBoutique(role, redraw) { BTQ_MSG = BTQ_MSG || ''; $('main').inner
 const SITE = 'https://clubmercato.jayjayc501.workers.dev';
 const enLigne = () => /^https?:$/.test(location.protocol) && !/github\.io$/.test(location.hostname);
 function ouvrirWeb(url) { const { Browser } = PLUG(); if (Browser) Browser.open({ url }); else window.open(url, '_blank', 'noopener'); }
-// o = { retour, enPartie } ; retour() revient à l'écran d'où l'on vient
-function compte(o = {}) {
-  const tok = ++CHOIX_T;
+// 22/12 : une page posée PAR-DESSUS l'écran en cours (#cpte) : on l'ouvre de partout, et « Retour » laisse l'écran exactement comme il était
+const fermerCompte = () => { const p = $('cpte'); if (p) p.remove(); };
+function compte() {
+  fermerCompte();
+  const P = document.createElement('div'); P.id = 'cpte'; P.className = 'cpte'; P.setAttribute('role', 'dialog'); P.setAttribute('aria-modal', 'true'); P.setAttribute('aria-label', tt('compte.titre'));
+  $('phone').appendChild(P);
+  const accueil = $('main').querySelector('.choixk,.roles4'); // déjà à l'accueil : pas de « Retour à l'accueil »
   const draw = e => {
-    if (tok !== CHOIX_T) return;
-    const moi = e && e.connecte;
-    $('top').innerHTML = `${o.retour ? `<button class="back" id="bk">${tt('commun.haut.retour')}</button>` : ''}<div class="tmain"><b>${tt('compte.titre')}</b></div>`;
-    if (o.retour) $('bk').onclick = o.retour;
-    const li = (id, ic, lab, cls = '') => `<button class="cmli ${cls}" id="${id}"><span class="ic">${FS_COM.picto(ic, 26)}</span><span class="grow">${lab}</span><span class="chev">›</span></button>`;
-    $('main').innerHTML = `<h1 class="hd">${tt('compte.titre')}</h1>
-      <div class="acct cpt">${moi && moi.image ? `<img class="ava s" src="${h(moi.image)}" alt="" referrerpolicy="no-referrer">` : `<span class="ava s">${FS_COM.picto('profil', 22)}</span>`}<span class="grow"><b>${moi ? h(moi.nom || moi.email) : tt('compte.invite')}</b><span class="mini">${moi ? h(moi.email || '') : e === undefined ? tt('accueil.choix_onclick.chargement') : tt('compte.sur_appareil')}</span></span></div>
+    if ($('cpte') !== P) return;
+    const moi = e && e.connecte, y = P.scrollTop, son = window.FS_SON && FS_SON.reglages();
+    const li = (id, ic, lab, cls = '', val = '') => `<button class="cmli ${cls}" id="${id}"><span class="ic">${FS_COM.picto(ic, 26)}</span><span class="grow">${lab}</span>${val ? `<span class="cpv" data-brut>${val}</span>` : ''}<span class="chev">›</span></button>`;
+    P.innerHTML = `<div class="cptt"><button class="back" id="cpbk">${tt('commun.haut.retour')}</button><h1 class="hd">${tt('compte.titre')}</h1></div>
+      <div class="acct cpt">${moi && moi.image ? `<img class="ava s" src="${h(moi.image)}" alt="" referrerpolicy="no-referrer">` : `<span class="ava s">${FS_COM.picto('profil', 22)}</span>`}<span class="grow"><b data-brut>${moi ? h(moi.nom || moi.email) : tt('compte.invite')}</b><span class="mini" data-brut>${moi ? h(moi.email || '') : e === undefined ? tt('accueil.choix_onclick.chargement') : tt('compte.sur_appareil')}</span></span></div>
       <h2 class="cmsh">${tt('compte.partie')}</h2>
-      <div class="cmc cmlist" style="padding:2px 0">${o.enPartie ? li('cq', 'porte', tt('compte.quitter')) : li('cs', 'historique', tt('accueil.choix_innerHTML.mes_sauvegardes'))}</div>
+      <div class="cmc cmlist">${li('cs', 'historique', tt('accueil.choix_innerHTML.mes_sauvegardes'))}${accueil ? '' : li('ch', 'porte', tt('compte.accueil'))}</div>
+      <h2 class="cmsh">${tt('compte.reglages')}</h2>
+      <div class="cmc cmlist">${li('clg', 'globe', tt('compte.langue'), '', tt.LANGUES[tt.langue])}${son ? li('cmu', 'note', tt('son.musique'), '', tt(son.musique === 'off' ? 'son.coupee' : `son.style.${son.musique}`)) + li('cst', 'stade', tt('son.bruitages'), '', tt(son.sons ? 'son.oui' : 'son.non')) : ''}</div>
       <h2 class="cmsh">${tt('compte.google')}</h2>
-      <div class="cmc cmlist" style="padding:2px 0">${moi ? li('cd', 'porte', tt('accueil.choix_innerHTML.se_deconnecter')) + li('cg', 'google', tt('compte.gerer_google')) : e && e.google ? li('cc', 'google', tt('accueil.connexionObligatoire_inn.se_connecter_avec_google')) : ''}${li('cp', 'cadenas', tt('compte.confidentialite'))}</div>
-      <h2 class="cmsh">${tt('compte.langue')}</h2>
-      <div class="cmc cmlist" style="padding:2px 0">${Object.keys(tt.LANGUES).map(l => `<button class="cmli" data-lg="${l}"><span class="grow">${tt.LANGUES[l]}</span>${l === tt.langue ? '<span class="chev">✓</span>' : ''}</button>`).join('')}</div>
-      ${moi ? `<div class="cmc cmlist" style="padding:2px 0;margin-top:14px">${li('cx', 'poubelle', tt('compte.supprimer'), 'neg')}</div>` : ''}`;
-    $('foot').innerHTML = '';
+      <div class="cmc cmlist">${moi ? li('cd', 'porte', tt('accueil.choix_innerHTML.se_deconnecter')) + li('cg', 'google', tt('compte.gerer_google')) : e && e.google ? li('cc', 'google', tt('accueil.connexionObligatoire_inn.se_connecter_avec_google')) : ''}${li('cp', 'cadenas', tt('compte.confidentialite'))}</div>
+      ${moi ? `<div class="cmc cmlist" style="margin-top:14px">${li('cx', 'poubelle', tt('compte.supprimer'), 'neg')}</div>` : ''}`;
+    P.scrollTop = y;
     const go = (id, f) => { if ($(id)) $(id).onclick = f; };
-    // quitter : la partie est déjà sauvegardée ; on revient aux sauvegardes, d'où l'on peut en ouvrir une autre
-    go('cq', () => choix());
-    go('cs', () => choix());
+    go('cpbk', fermerCompte);
+    // la partie est déjà sauvegardée : on la retrouve dans Mes sauvegardes
+    go('cs', () => { fermerCompte(); choix(); });
+    go('ch', () => { fermerCompte(); choixRole(false); });
+    go('clg', () => liste(tt('compte.langue'), Object.keys(tt.LANGUES).map(l => [l, tt.LANGUES[l]]), tt.langue, 'lg', l => { try { localStorage.setItem('cm-langue', l); } catch (er) { /* pas de stockage */ } location.reload(); }));
+    go('cmu', () => liste(tt('son.musique'), FS_SON.STYLES.map(s => [s, tt(`son.style.${s}`)]).concat([['off', tt('son.coupee')]]), son.musique, 'mu', m => { FS_SON.regler({ musique: m }); draw(e); }));
+    go('cst', () => { FS_SON.regler({ sons: !son.sons }); draw(e); });
     go('cd', () => window.FS_SAVE.deconnecter().then(() => location.reload()));
     go('cg', () => ouvrirWeb('https://myaccount.google.com/connections'));
     go('cc', allerVersGoogle);
-    document.querySelectorAll('[data-lg]').forEach(b => b.onclick = () => { if (b.dataset.lg === tt.langue) return; try { localStorage.setItem('cm-langue', b.dataset.lg); } catch (er) {} location.reload(); });
     go('cp', () => ouvrirWeb((enLigne() ? location.origin : SITE) + '/confidentialite'));
     go('cx', () => {
       $('ov').innerHTML = `<div class="ov"><div class="modal"><h2>${tt('compte.supprimer_q')}</h2><p>${tt('compte.supprimer_p', { e: h(moi.email || '') })}</p><div class="row"><button class="btn sec" id="xn">${tt('commun.confirmerRecommencerScou.annuler')}</button><button class="btn danger" id="xo">${tt('accueil.onclick_innerHTML.supprimer_2')}</button></div></div></div>`;
@@ -339,6 +349,14 @@ function compte(o = {}) {
   const S = window.FS_SAVE;
   (S && S.etat ? S.etat().catch(() => null) : Promise.resolve(null)).then(draw);
 }
+// une liste à choix (langue, musique) : une fenêtre qui défile, le choix actuel coché
+function liste(titre, L, actuel, k, fn) {
+  $('ov').innerHTML = `<div class="ov"><div class="modal lchoix"><h2>${titre}</h2><div class="cmc cmlist lcl">${L.map(([v, n]) => `<button class="cmli" data-${k}="${v}" aria-pressed="${v === actuel}"><span class="grow" data-brut>${n}</span>${v === actuel ? '<span class="lok">✓</span>' : ''}</button>`).join('')}</div><button class="btn sec" id="lcx">${tt('commun.debug_innerHTML.fermer')}</button></div></div>`;
+  const clore = () => { $('ov').innerHTML = ''; };
+  $('lcx').onclick = clore;
+  $('ov').querySelectorAll(`[data-${k}]`).forEach(b => b.onclick = () => { clore(); if (b.dataset[k] !== actuel) fn(b.dataset[k]); });
+}
+document.addEventListener('click', e => { if (e.target.closest('#cptb')) { e.preventDefault(); e.stopPropagation(); compte(); } }, true);
 window.FS_CARR = { carr, finSaison, offres, boutique, ongletBoutique, compte, btq, prendreReserve, departCarriere };
 // « Mon compte / Mes sauvegardes » : toutes les carrières en cours (plusieurs par métier), à reprendre d'un toucher ; un seul bouton « Nouvelle partie »
 let CHOIX_T = 0;
@@ -371,8 +389,8 @@ function unique(L) {
 }
 // 18/12 : la sauvegarde ne montre que la saison (plus la phase : « en accéléré », « Mercato d'été semaine 3 »…), anciennes sauvegardes comprises
 function labSaison(lab) {
-  const m = String(lab || '').match(/^Saison \d+/) || String(lab || '').match(/^\d{4}-\d{2}/);
-  return m ? (/^\d/.test(m[0]) ? tt('accueil.sauvegarde.saison', { s: m[0] }) : m[0]) : '';
+  const s = String(lab || ''), m = s.match(/\d{4}-\d{2}/) || s.match(/\d+/);
+  return m ? tt('accueil.sauvegarde.saison', { s: m[0] }) : '';
 }
 function choix() {
   if (!window.FS_SAVE) return choixRole(false);
@@ -382,7 +400,7 @@ function choix() {
   const loc = window.FS_SAVE.listeLocale ? window.FS_SAVE.listeLocale() : [];
   // l'accueil s'affiche tout de suite avec les sauvegardes de l'appareil ; le compte en ligne complète ensuite
   if (loc.length) montrer(loc, null);
-  else { document.body.classList.remove('ds'); $('phone').classList.add('nonav'); $('nav').hidden = true; $('foot').innerHTML = ''; $('top').innerHTML = `<span class="cmmini">${LOGO('')}</span>`; $('main').innerHTML = `<p class="sub choixk" style="margin-top:30px">${tt('accueil.choix_onclick.chargement')}</p>`; }
+  else { document.body.classList.remove('ds'); $('phone').classList.add('nonav'); $('nav').hidden = true; $('foot').innerHTML = ''; $('top').innerHTML = `<span class="cmmini">${LOGO('')}</span>${FS_COM.btnCompte()}`; $('main').innerHTML = `<p class="sub choixk" style="margin-top:30px">${tt('accueil.choix_onclick.chargement')}</p>`; }
   Promise.all([window.FS_SAVE.liste().catch(() => []), window.FS_SAVE.etat ? window.FS_SAVE.etat().catch(() => null) : Promise.resolve(null)]).then(([L, e]) => {
     if (!ici()) return; // l'écran a changé entre-temps
     if (!L.length && !(e && e.connecte)) return choixRole(false);
@@ -393,16 +411,15 @@ function choix() {
     L = unique(L);
     const parts = L.map(pk => ({ n: pk.nom, r: pk.role, m: METIER[pk.role], pk }));
     document.body.classList.remove('ds'); $('phone').classList.add('nonav'); $('nav').hidden = true; $('ov').innerHTML = '';
-    $('top').innerHTML = `<span class="cmmini">${LOGO('')}</span>`;
+    $('top').innerHTML = `<span class="cmmini">${LOGO('')}</span>${FS_COM.btnCompte()}`;
     $('main').innerHTML = `<p class="kick choixk">${tt('accueil.choix_innerHTML.mon_compte')}</p><h1 class="hd">${tt('accueil.choix_innerHTML.mes_sauvegardes')}</h1>
-      ${e && e.connecte ? `<div class="acct"><span class="ava s">${FS_COM.picto('profil', 22)}</span><span class="grow"><b>${h(e.connecte.nom || e.connecte.email)}</b><span class="mini">${h(e.connecte.email || '')}</span></span><button class="chip ghost" id="mcpt">${tt('compte.titre')}</button></div>
+      ${e && e.connecte ? `<div class="acct"><span class="ava s">${FS_COM.picto('profil', 22)}</span><span class="grow"><b>${h(e.connecte.nom || e.connecte.email)}</b><span class="mini">${h(e.connecte.email || '')}</span></span></div>
         <p class="mini" style="margin:4px 2px 12px">${tt('accueil.choix_innerHTML.sauvegarde_automatique_sur_compte')}</p>` : `<p class="mini" style="margin:0 2px 12px">${tt('accueil.choix_innerHTML.sauvegardes_sur_cet_appareil', { x: e && e.google ? ` ${tt('accueil.choix_innerHTML.encore_connecte')}` : '' })}</p>`}
       ${parts.length ? parts.map(x => `<div class="savec"><button class="savem" data-rep="${x.n}"><span class="ava">${FS_COM.picto(x.r === 'ds' ? 'president' : 'jumelles', 24)}</span><span class="grow"><b>${h(x.pk.club || tt('commun.VUES_innerHTML.ma_carriere'))}</b><span class="mini">${x.m}${labSaison(x.pk.lab) ? ' · ' + h(labSaison(x.pk.lab)) : ''}</span><span class="mini">${tt('accueil.choix_innerHTML.sauvegardee', { h: h(window.FS_SAVE.quand(x.pk.at)) })}</span></span></button><button class="chip ghost xs" data-menu="${x.n}" aria-label="${tt('accueil.choix_innerHTML.options_partie')}">${FS_COM.picto('menu', 20)}</button></div>`).join('')
         : `<div class="panel"><p class="mini" style="margin:0">${tt('accueil.choix_innerHTML.aucune_carriere_cours_lance')}</p></div>`}
       ${e && e.admin ? `<a class="btn sec" href="/admin" style="text-decoration:none;display:flex;align-items:center;justify-content:center;margin-top:10px">${tt('accueil.choix_innerHTML.statistiques')}</a>` : ''}`;
     $('foot').innerHTML = `<button class="btn" id="np">${tt('accueil.choixRole_innerHTML.nouvelle_partie_2')}</button>`;
     $('np').onclick = () => choixRole(true);
-    if ($('mcpt')) $('mcpt').onclick = () => compte({ retour: choix });
     const illisible = b => b.querySelector('.grow').insertAdjacentHTML('beforeend', `<span class="mini neg">${tt('accueil.choix_illisible.cette_sauvegarde_se_lit')}</span>`);
     document.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => {
       if (b.dataset.lit) return; b.dataset.lit = '1';
@@ -466,7 +483,7 @@ if (PLUG().App) PLUG().App.addListener('appUrlOpen', ({ url }) => {
 });
 // 13/12 : bouton retour d'Android = la flèche ← du jeu ; sans flèche (accueil), on demande avant de quitter
 if (PLUG().App) PLUG().App.addListener('backButton', () => {
-  const b = [...document.querySelectorAll('#bk, .back')].find(x => x.offsetParent !== null);
+  const b = $('lcx') || $('cpbk') || [...document.querySelectorAll('#bk, .back')].find(x => x.offsetParent !== null);
   if (b) b.click(); else if (window.confirm(tt('com.quitter'))) PLUG().App.exitApp();
 });
 if (window.FS_SAVE && window.FS_SAVE.etat && /^https?:$/.test(location.protocol) && !(window.FS_SAVE.listeLocale && window.FS_SAVE.listeLocale().length)) {
