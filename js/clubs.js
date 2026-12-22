@@ -17,9 +17,10 @@
   // les championnats d'un niveau proche, ailleurs : là où un club de cette taille va chercher
   const voisins = (lg, n) => M.ORDRE.filter(k => M.LIGUES[k].pays !== M.LIGUES[lg].pays && !/[2-9AB]$|BE3|PF|SC/.test(k) || false).sort((a, b) => Math.abs(M.LIGUES[a].niv - M.LIGUES[lg].niv) - Math.abs(M.LIGUES[b].niv - M.LIGUES[lg].niv)).slice(0, n);
   function profil(nom) {
-    const lg = M.ORDRE.find(k => M.LIGUES[k].clubs.some(c => c[0] === nom)); if (!lg) return null;
-    const L = M.LIGUES[lg], tri = L.clubs.filter(c => c[2] !== 'B').slice().sort((a, b) => b[1] - a[1]), rev = L.clubs.find(c => c[0] === nom)[1];
-    const rang = Math.max(1, tri.findIndex(c => c[0] === nom) + 1), n = L.clubs.length;
+    // 22/12 : un petit club monté du réservoir (sous la dernière division) a aussi son profil : revenus modestes de cette division
+    const lg = M.ORDRE.find(k => M.LIGUES[k].clubs.some(c => c[0] === nom)) || M.ORDRE.find(k => (M.LIGUES[k].reservoir || []).includes(nom)); if (!lg) return null;
+    const L = M.LIGUES[lg], tri = L.clubs.filter(c => c[2] !== 'B').slice().sort((a, b) => b[1] - a[1]), ici = L.clubs.find(c => c[0] === nom), rev = ici ? ici[1] : r1(tri[tri.length >> 1][1] * 0.6);
+    const rang = ici ? Math.max(1, tri.findIndex(c => c[0] === nom) + 1) : tri.length, n = L.clubs.length;
     const T0 = Math.round(M.cible(rev, lg));
     const maxT = Math.max(0.2, r1(rev * 0.2));
     const modele = rev >= 300 ? 'vedettes' : rev >= 40 && L.niv >= 70 ? 'revente' : 'formation';
