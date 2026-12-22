@@ -14,7 +14,23 @@ function nommer(role, retour) {
   $('foot').innerHTML = `<button class="btn" id="nomgo">${tt('form.continuer')}</button>`;
   $('nomgo').onclick = () => { FS_COM.lireNom('nomj'); if (window.FS_SAVE && window.FS_SAVE.nouveau) window.FS_SAVE.nouveau(role); (role === 'ds' ? window.FS_DS : window.FS_SCOUT)(); };
 }
-// une nouvelle partie : le choix du métier
+// 22/12 (Jérome) : seul le compte admin choisit son mode (Carrière, Stage, Recruteur, DS). Tous les autres : le stage (diplôme), puis leur carrière.
+// L'admin est reconnu par le serveur (/api/etat, secret ADMINS du Worker), aucune adresse dans le code ; les robots posent window.FS_ADMIN.
+const estAdmin = e => !!(window.FS_ADMIN || (e && e.admin));
+function nouvellePartie(retour, parties = 0) {
+  if (estAdmin()) return choixRole(retour);
+  const S = window.FS_SAVE, avant = $('main').firstChild;
+  const suite = e => { if ($('main').firstChild !== avant) return; if (estAdmin(e)) choixRole(retour); else jeuCarriere(retour, parties); }; // l'écran a changé entre-temps : on n'y touche pas
+  if (!S || !S.etat) return suite(null);
+  // une réponse manquée (réseau) est redemandée une fois : sinon l'admin perdrait son choix jusqu'au prochain rechargement
+  S.etat().then(e => e || S.etat(true)).then(suite, () => suite(null));
+}
+// le stage peut être passé quand le diplôme est déjà obtenu (sur cet appareil, ou une partie existe déjà sur le compte)
+function jeuCarriere(retour, parties) {
+  const deja = parties || FS_FORM.fait() || window.FS_SAVE.listeLocale().length;
+  FS_FORM.lancer({ retour: retour ? choix : null, passer: deja ? () => carrPerso(choix) : null });
+}
+// une nouvelle partie : le choix du métier (admin)
 function choixRole(retour) {
   if (window.FS_SON) FS_SON.ambiance('');
   document.body.classList.remove('ds'); $('phone').classList.remove('login');
@@ -197,7 +213,7 @@ function offres(C, garde, retour) {
     const S = window.FS_SAVE, ancien = C.slot;
     if (!C.pid) C.pid = (ancien && S.pidDe(ancien)) || S.idPartie();
     if (!C.poste && !C.hist.length) consommerDepart(C);
-    C.poste = { role: o.role, nom: o.nom }; delete C.stage;
+    C.poste = { role: o.role, nom: o.nom }; if (C.stage) { delete C.stage; FS_FORM.oublier(); }
     C.slot = S.nouveau(o.role, C.pid);
     ecrireC(C);
     // 20/12 : l'ancien emplacement (autre métier) n'est effacé qu'à la PREMIÈRE sauvegarde du nouveau (FS_SAVE.sauver) : sinon, quitter
@@ -304,7 +320,7 @@ function compte() {
   fermerCompte();
   const P = document.createElement('div'); P.id = 'cpte'; P.className = 'cpte'; P.setAttribute('role', 'dialog'); P.setAttribute('aria-modal', 'true'); P.setAttribute('aria-label', tt('compte.titre'));
   $('phone').appendChild(P);
-  const accueil = $('main').querySelector('.choixk,.roles4'); // déjà à l'accueil : pas de « Retour à l'accueil »
+  const accueil = $('main').querySelector('.choixk,.roles4'); // déjà à l'accueil : pas de « Retour à l'accueil » (et seulement pour l'admin : ailleurs, l'accueil = Mes sauvegardes)
   const draw = e => {
     if ($('cpte') !== P) return;
     const moi = e && e.connecte, y = P.scrollTop, son = window.FS_SON && FS_SON.reglages();
@@ -312,7 +328,7 @@ function compte() {
     P.innerHTML = `<div class="cptt"><button class="back" id="cpbk">${tt('commun.haut.retour')}</button><h1 class="hd">${tt('compte.titre')}</h1></div>
       <div class="acct cpt">${moi && moi.image ? `<img class="ava s" src="${h(moi.image)}" alt="" referrerpolicy="no-referrer">` : `<span class="ava s">${FS_COM.picto('profil', 22)}</span>`}<span class="grow"><b data-brut>${moi ? h(moi.nom || moi.email) : tt('compte.invite')}</b><span class="mini" data-brut>${moi ? h(moi.email || '') : e === undefined ? tt('accueil.choix_onclick.chargement') : tt('compte.sur_appareil')}</span></span></div>
       <h2 class="cmsh">${tt('compte.partie')}</h2>
-      <div class="cmc cmlist">${li('cs', 'historique', tt('accueil.choix_innerHTML.mes_sauvegardes'))}${accueil ? '' : li('ch', 'porte', tt('compte.accueil'))}</div>
+      <div class="cmc cmlist">${li('cs', 'historique', tt('accueil.choix_innerHTML.mes_sauvegardes'))}${accueil || !estAdmin(e) ? '' : li('ch', 'porte', tt('compte.accueil'))}</div>
       <h2 class="cmsh">${tt('compte.reglages')}</h2>
       <div class="cmc cmlist">${li('clg', 'globe', tt('compte.langue'), '', tt.LANGUES[tt.langue])}${son ? li('cmu', 'note', tt('son.musique'), '', tt(son.musique === 'off' ? 'son.coupee' : `son.style.${son.musique}`)) + li('cst', 'stade', tt('son.bruitages'), '', tt(son.sons ? 'son.oui' : 'son.non')) : ''}</div>
       <h2 class="cmsh">${tt('compte.google')}</h2>
@@ -393,7 +409,7 @@ function labSaison(lab) {
   return m ? tt('accueil.sauvegarde.saison', { s: m[0] }) : '';
 }
 function choix() {
-  if (!window.FS_SAVE) return choixRole(false);
+  if (!window.FS_SAVE) return nouvellePartie(false);
   const tok = ++CHOIX_T, ici = () => tok === CHOIX_T && $('main').querySelector('.choixk');
   const METIER = { ds: tt('accueil.choixRole_innerHTML.directeur_sportif'), scout: tt('accueil.choixRole_innerHTML.recruteur') };
   try { migrerCarriere(); } catch (e) { console.warn('migration des sauvegardes', e); }
@@ -403,7 +419,7 @@ function choix() {
   else { document.body.classList.remove('ds'); $('phone').classList.add('nonav'); $('nav').hidden = true; $('foot').innerHTML = ''; $('top').innerHTML = `<span class="cmmini">${LOGO('')}</span>${FS_COM.btnCompte()}`; $('main').innerHTML = `<p class="sub choixk" style="margin-top:30px">${tt('accueil.choix_onclick.chargement')}</p>`; }
   Promise.all([window.FS_SAVE.liste().catch(() => []), window.FS_SAVE.etat ? window.FS_SAVE.etat().catch(() => null) : Promise.resolve(null)]).then(([L, e]) => {
     if (!ici()) return; // l'écran a changé entre-temps
-    if (!L.length && !(e && e.connecte)) return choixRole(false);
+    if (!L.length && !(e && e.connecte)) return nouvellePartie(false);
     if (loc.length && !(e && e.connecte) && L.length === loc.length) return; // rien de neuf
     montrer(L, e);
   });
@@ -419,7 +435,7 @@ function choix() {
         : `<div class="panel"><p class="mini" style="margin:0">${tt('accueil.choix_innerHTML.aucune_carriere_cours_lance')}</p></div>`}
       ${e && e.admin ? `<a class="btn sec" href="/admin" style="text-decoration:none;display:flex;align-items:center;justify-content:center;margin-top:10px">${tt('accueil.choix_innerHTML.statistiques')}</a>` : ''}`;
     $('foot').innerHTML = `<button class="btn" id="np">${tt('accueil.choixRole_innerHTML.nouvelle_partie_2')}</button>`;
-    $('np').onclick = () => choixRole(true);
+    $('np').onclick = () => nouvellePartie(true, parts.length);
     const illisible = b => b.querySelector('.grow').insertAdjacentHTML('beforeend', `<span class="mini neg">${tt('accueil.choix_illisible.cette_sauvegarde_se_lit')}</span>`);
     document.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => {
       if (b.dataset.lit) return; b.dataset.lit = '1';
@@ -446,7 +462,7 @@ function choix() {
   }
 }
 window.FS_CHOIX = choix;
-window.FS_CHOIX_ROLE = () => choixRole(false);
+window.FS_CHOIX_ROLE = () => nouvellePartie(false);
 window.FS_LOGO = LOGO;
 window.FS_CONNEXION = () => connexionObligatoire(); // pour les captures et les tests
 document.addEventListener('click', e => { if (e.target.closest('[data-role-choice]')) { e.preventDefault(); choix(); } });

@@ -43,3 +43,7 @@ Pour publier un jour sur le Play Store, il faudra une vraie clé privée, gardé
 en français puis reprises, stage, accueil, Mon compte) et liste tout texte affiché qui n'est pas dans la langue. Bloquant en CI (job « langues »).
 Une nouvelle langue : `textes/<langue>.js`, `textes/noms-<langue>.js`, `index.html`, `tt.LANGUES`, puis ce robot.
 Rejouer un seul parcours : `node robots/parcours.mjs --seulement nomEtCompte`.
+
+## Choix du mode réservé à l'admin (22/12)
+Seul un compte admin (secret `ADMINS` du Worker, renvoyé par `/api/etat`) voit Carrière / Stage / Recruteur / DS. Les autres : stage, puis carrière.
+Les robots posent `window.FS_ADMIN = true` pour garder le choix ; le parcours `modeReserve` joue les deux cas.

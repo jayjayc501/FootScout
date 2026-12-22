@@ -37,7 +37,7 @@ async function nouvellePage(graine = 7) {
   const page = await ctx.newPage(), erreurs = [];
   page.on('pageerror', e => erreurs.push(String(e.message || e).slice(0, 300)));
   await page.addInitScript(() => localStorage.setItem('cm-langue', 'fr')); // français : le navigateur du robot est en anglais
-  await page.addInitScript(g => { window.FS_SANS_FORMATION = true; if (sessionStorage.getItem('graine')) g = +sessionStorage.getItem('graine') + 1; sessionStorage.setItem('graine', g); let s = g; Math.random = () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x6D2B79F5 | 0) >>> 0) / 4294967296; }, graine);
+  await page.addInitScript(g => { window.FS_SANS_FORMATION = true; window.FS_ADMIN = true; if (sessionStorage.getItem('graine')) g = +sessionStorage.getItem('graine') + 1; sessionStorage.setItem('graine', g); let s = g; Math.random = () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x6D2B79F5 | 0) >>> 0) / 4294967296; }, graine);
   await page.goto(PAGE); await page.waitForTimeout(300);
   return { ctx, page, erreurs };
 }
@@ -532,6 +532,44 @@ async function formationStage() {
   }
 }
 
+/* 22/12 : le choix du mode est réservé à l'admin (/api/etat → admin). Un joueur : Nouvelle partie → stage → offres ; diplôme obtenu : il peut passer le stage */
+async function modeReserve() {
+  const P = 'choix du mode réservé à l\'admin';
+  for (const admin of [false, true]) {
+    const { ctx, page, erreurs } = await nouvellePage(83);
+    await page.addInitScript(() => { window.FS_ADMIN = false; window.FS_SANS_FORMATION = false; });
+    await ctx.route('**/api/etat', rt => rt.fulfill({ json: { serveur: true, google: true, connecte: { nom: 'Robot', email: 'robot@test.fr', image: null }, admin } }));
+    const nouvelle = async () => { await page.click('#np'); await page.waitForTimeout(150); };
+    await page.reload(); await page.waitForSelector('#np'); await nouvelle();
+    const choixVu = () => page.evaluate(() => !!document.querySelector('.roles4, [data-role], [data-carr], #fstage'));
+    if (admin) {
+      if (!(await choixVu())) pb(P, 'l\'admin n\'a plus le choix du mode'); else ok(P, 'l\'admin garde le choix');
+    } else {
+      if (await choixVu() || !(await page.$('#fnom'))) pb(P, 'un joueur ne va pas droit au stage');
+      if (await page.$('#fpass')) pb(P, 'le premier stage peut être passé');
+      // une fois diplômé : quitter avant d'accepter une offre garde les propositions
+      await page.evaluate(() => { localStorage.setItem('cm-diplome', '{"nom":"Robot","mention":"tb","at":1}'); localStorage.setItem('cm-formation', JSON.stringify({ e: 'diplome', k: 0, nom: 'Robot', coach: 0, rec: 'faria', offre: 40, vente: 'v', pres: 'n' })); });
+      await page.reload(); await page.waitForSelector('#np'); await nouvelle();
+      await page.click('#fgo'); await page.waitForTimeout(100);
+      if (await page.evaluate(() => document.querySelectorAll('[data-of]').length) !== 3) pb(P, 'les 3 propositions du diplôme sont perdues');
+      else { await page.click('[data-of="0"]'); await page.waitForTimeout(400); }
+      if (await page.evaluate(() => localStorage.getItem('cm-formation'))) pb(P, 'le stage reste ouvert après l\'offre acceptée');
+      // Mon compte : pas d'accès au choix ; partie suivante : le stage se passe, puis la carrière
+      await page.click('#cptb'); await page.waitForTimeout(150);
+      if (await page.$('#ch')) pb(P, 'Mon compte mène encore au choix du mode');
+      await page.click('#cs'); await page.waitForSelector('#np'); await nouvelle();
+      if (await choixVu() || !(await page.$('#fpass')) || !(await page.$('#bk'))) pb(P, 'diplôme obtenu : pas de « Passer le stage » ou de retour');
+      else {
+        await page.click('#fpass'); await page.waitForTimeout(100);
+        if (!(await page.$('#cgo'))) pb(P, '« Passer le stage » ne mène pas à la carrière');
+        else { await page.click('#cgo'); await page.waitForTimeout(100); await page.click('[data-of]'); await page.waitForTimeout(300); if (await choixVu()) pb(P, 'la carrière ne démarre pas'); else ok(P, 'un joueur : stage, offres, puis stage passé à la partie suivante'); }
+      }
+    }
+    for (const e of erreurs) pb(P, 'erreur : ' + e);
+    await ctx.close();
+  }
+}
+
 /* ---------- 6. directeur sportif : toujours quelque chose à faire ---------- */
 async function bureauDS() {
   const P = 'directeur sportif · début de saison';
@@ -711,7 +749,7 @@ async function academie() {
   await ctx.close();
 }
 
-for (const f of [rapportDecision, monClub, graineNegative, saisonScout, barrageScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, boutiqueGratuite, suivisRumeurs, bureauDS, financesDS, academie, visagesSexe, formationStage, nomEtCompte]) {
+for (const f of [rapportDecision, monClub, graineNegative, saisonScout, barrageScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, boutiqueGratuite, suivisRumeurs, bureauDS, financesDS, academie, visagesSexe, formationStage, modeReserve, nomEtCompte]) {
   if (SEULEMENT && !SEULEMENT.includes(f.name)) continue;
   try { await f(); } catch (e) { pb(f.name, 'le parcours a planté : ' + String(e.message || e).split('\n')[0]); }
 }

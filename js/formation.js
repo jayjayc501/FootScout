@@ -1,5 +1,5 @@
 /* 21/12 : la formation du recruteur, un stage scénarisé de deux semaines chez le directeur sportif d'un grand club.
-   Obligatoire à la toute première partie ; ensuite, « Passer ». Une seule action à la fois (point doré), des dialogues courts.
+   Obligatoire à la toute première partie ; ensuite, « Passer » (o.passer, voir jeuCarriere dans carriere.js). Une seule action à la fois (point doré), des dialogues courts.
    Semaine 1 : le DS choisit l'entraîneur (le stagiaire donne son avis), l'entraîneur demande un latéral droit titulaire,
    le stagiaire devient le recruteur : 3 joueurs, 2 matchs (mercredi, dimanche), rapport le lundi, 2e avis d'un recruteur confirmé,
    décision du DS. Semaine 2 : le métier de DS (négociation, vente, président), le premier match de la recrue.
@@ -60,7 +60,8 @@
     document.body.classList.remove('ds'); $('ov').innerHTML = '';
     $('phone').classList.add('nonav'); $('nav').hidden = true; $('nav').innerHTML = '';
     $('top').classList.remove('club');
-    $('top').innerHTML = `<span class="cmh4"><img src="icone/logo.webp" alt="${tt('commun.haut.club_mercato')}" decoding="async"></span><span class="tpills"><span class="tpill">${FS_COM.picto('calendrier', 17)}<b>${esc(o.date || tt('form.titre'))}</b></span></span>${FS_COM.btnCompte()}`;
+    $('top').innerHTML = o.retour ? `<button class="back" id="bk">${tt('commun.haut.retour')}</button><div class="tmain"><b>${tt('accueil.choixRole_innerHTML.nouvelle_partie')}</b></div>${FS_COM.btnCompte()}` : `<span class="cmh4"><img src="icone/logo.webp" alt="${tt('commun.haut.club_mercato')}" decoding="async"></span><span class="tpills"><span class="tpill">${FS_COM.picto('calendrier', 17)}<b>${esc(o.date || tt('form.titre'))}</b></span></span>${FS_COM.btnCompte()}`;
+    if (o.retour) $('bk').onclick = o.retour;
     $('main').innerHTML = `<div class="form">${o.decor ? FS_COM.decor(o.decor, { cl: 'bd' }) : ''}${o.titre ? `<h1 class="hd">${o.titre}</h1>` : ''}${o.html || ''}</div>`;
     $('foot').innerHTML = (o.boutons || []).map(b => `<button class="btn${b.ghost ? ' ghost' : ''}" id="${b.id}"${b.off ? ' disabled' : ''}>${b.lab}${b.dot === false || b.off || b.ghost ? '' : dot}</button>`).join('');
     (o.boutons || []).forEach(b => { if (b.fn) $(b.id).onclick = b.fn; });
@@ -72,9 +73,8 @@
   // ---------- les étapes ----------
   const ETAPES = {
     intro() {
-      const D = lire(KD);
-      ecran({ decor: 'stade-grand', titre: tt('form.intro.titre'), html: `<p class="fsub">${FS_CLUBS.ecusson(CLUB, 28)} <b>${CLUB}</b> · ${tt('form.intro.duree')}</p>${FS_COM.champNom('fnom', S.nom)}`,
-        boutons: [{ id: 'fgo', lab: tt('form.intro.go'), fn: () => { S.nom = FS_COM.lireNom('fnom'); aller('arrivee'); } }].concat(D ? [{ id: 'fpass', lab: tt('form.passer'), ghost: 1, fn: () => { localStorage.removeItem(K); window.FS_CHOIX_ROLE(); } }] : []) });
+      ecran({ retour: RETOUR, decor: 'stade-grand', titre: tt('form.intro.titre'), html: `<p class="fsub">${FS_CLUBS.ecusson(CLUB, 28)} <b>${CLUB}</b> · ${tt('form.intro.duree')}</p>${FS_COM.champNom('fnom', S.nom)}`,
+        boutons: [{ id: 'fgo', lab: tt('form.intro.go'), fn: () => { S.nom = FS_COM.lireNom('fnom'); aller('arrivee'); } }].concat(PASSER ? [{ id: 'fpass', lab: tt('form.passer'), ghost: 1, fn: () => { oublier(); PASSER(); } }] : []) });
     },
     arrivee() {
       ecran({ date: tt('form.d.15'), decor: 'stade-grand', titre: tt('form.arrivee.titre'), html: fil([bulle('ds', tt('form.arrivee.b1', { nom: S.nom })), bulle('ds', tt('form.arrivee.b2'))]), boutons: [{ id: 'fgo', lab: tt('form.arrivee.go'), fn: () => aller('coach') }] });
@@ -194,14 +194,21 @@
     ecran({ date, decor: 'stade-grand', titre: tt('form.match.retiens'), html: vus.map(J => carte(J, { vu: 1 })).join('') + fil([bulle('ds', tt('form.' + id + '.ds'))]), boutons: [suite(ensuite)] });
   }
   // la fin : les premières propositions (carrière), avec une réputation selon la mention
+  // l'étape « diplome » reste enregistrée jusqu'à l'offre acceptée (FS_FORM.oublier) : quitter avant ne fait pas perdre la mention
   function propositions(m) {
-    localStorage.removeItem(K);
     const P = (window.FS_CARR && FS_CARR.carr()) || {};
     const C = { nom: S.nom, nat: P.nat || 'fr', pays: P.pays || 'fr', rep: 0, stage: 1, hist: [], pid: window.FS_SAVE ? window.FS_SAVE.idPartie() : null, migre: 1 };
     FS_CARR.departCarriere(C, m === 'tb' ? 45 : m === 'b' ? 40 : 36);
     FS_CARR.offres(C, null, () => window.FS_CHOIX_ROLE());
   }
-  function lancer() { S = lire(K) || { e: 'intro', k: 0 }; if (S.nom) FS_PROPRES.moi(S.nom); (ETAPES[S.e] || ETAPES.intro)(); }
-  function refaire() { localStorage.removeItem(K); lancer(); }
-  window.FS_FORM = { fait, lancer, refaire, ETAPES: () => Object.keys(ETAPES) };
+  // o.retour : la flèche ← du premier écran ; o.passer : diplôme déjà obtenu, on peut aller droit à la suite (le stage repart alors du début)
+  let RETOUR = null, PASSER = null;
+  const oublier = () => localStorage.removeItem(K);
+  function lancer(o = {}) {
+    RETOUR = o.retour || null; PASSER = o.passer || null;
+    S = lire(K); if (!S || (PASSER && S.e !== 'diplome')) S = { e: 'intro', k: 0 };
+    if (S.nom) FS_PROPRES.moi(S.nom); (ETAPES[S.e] || ETAPES.intro)();
+  }
+  function refaire() { oublier(); lancer({ passer: lire(KD) ? () => window.FS_CHOIX_ROLE() : null }); }
+  window.FS_FORM = { fait, lancer, refaire, oublier, ETAPES: () => Object.keys(ETAPES) };
 }

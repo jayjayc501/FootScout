@@ -48,7 +48,7 @@ const suspects = (lg, t) => {
 
 /* ---------- dans la page ---------- */
 const prng = s => () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x6D2B79F5 | 0) >>> 0) / 4294967296;
-const init = g => { window.FS_SANS_FORMATION = true; Object.defineProperty(navigator, 'webdriver', { get: () => false }); let s = g * 7919 + 13; Math.random = () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x6D2B79F5 | 0) >>> 0) / 4294967296; };
+const init = g => { window.FS_SANS_FORMATION = true; window.FS_ADMIN = true; Object.defineProperty(navigator, 'webdriver', { get: () => false }); let s = g * 7919 + 13; Math.random = () => ((s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x6D2B79F5 | 0) >>> 0) / 4294967296; };
 // un pas de robot : clique quelque chose (surtout le bas), puis rend les textes affichés
 function pas([x, y, calme]) {
   const vis = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
