@@ -40,9 +40,9 @@ const initScript = g => { window.FS_SANS_FORMATION = true; // le stage de recrut
 // Lit tout ce que le robot a besoin de voir, dans la page.
 function lirePage() {
   const vis = el => { if (!el.isConnected) return false; const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false; const st = getComputedStyle(el); return st.visibility !== 'hidden' && st.display !== 'none'; };
-  const interdit = el => {
+  const interdit = el => { // #cq = « Quitter la partie » (Mon compte) : testé par le parcours ; ici il ferait abandonner la partie en route
     const t = (el.textContent || '').trim();
-    return el.closest('#top') && /↺|Recommencer|Start again/.test(t) || el.matches('[data-role-choice],[data-reset],#rz,#rzok,#fsblocb,[data-lg],#sonb') || !!el.closest('#sonp') || /Recommencer|Changer de rôle|Rejouer|Nouvelle carrière|Start again|Change role|Play again|New career/.test(t) && !el.closest('#ov');
+    return el.closest('#top') && /↺|Recommencer|Start again/.test(t) || el.matches('[data-role-choice],[data-reset],#rz,#rzok,#fsblocb,#cq,[data-lg],#sonb') || !!el.closest('#sonp') || /Recommencer|Changer de rôle|Rejouer|Nouvelle carrière|Start again|Change role|Play again|New career/.test(t) && !el.closest('#ov');
   };
   const ov = document.getElementById('ov'), main = document.getElementById('main'), foot = document.getElementById('foot');
   const racine = ov && ov.innerHTML.trim() ? ov : document;
@@ -100,7 +100,11 @@ function agir([i, x]) {
 
 // Lit la sauvegarde du rôle et vérifie que l'état du jeu est possible.
 function verifierEtat(role) {
-  const pk = (() => { try { return JSON.parse(localStorage.getItem('footscout-' + (window.FS_SAVE.slot ? window.FS_SAVE.slot(role) : role) + '-partie')); } catch (e) { return null; } })();
+  // 22/12 : le robot peut quitter sa partie (Mon compte) et en lancer une dans l'autre métier : on suit la partie sauvegardée en dernier
+  const lirePk = rl => { try { return JSON.parse(localStorage.getItem('footscout-' + (window.FS_SAVE.slot ? window.FS_SAVE.slot(rl) : rl) + '-partie')); } catch (e) { return null; } };
+  const autre = role === 'ds' ? 'scout' : 'ds', pkA = lirePk(autre);
+  let pk = lirePk(role);
+  if (pkA && pkA.s && (!pk || !pk.s || pkA.at > pk.at)) { pk = pkA; role = autre; }
   if (!pk || !pk.s) return { ok: true, avance: null };
   const pb = [];
   if (/"\$n"/.test(pk.s)) pb.push('un nombre impossible (NaN ou infini) dans la sauvegarde');
@@ -127,7 +131,7 @@ function verifierEtat(role) {
     for (const k of ['conf', 'rep']) if (!(G[k] >= 0 && G[k] <= 100)) pb.push(`${k} hors de 0 à 100 : ${G[k]}`);
     Object.assign(m, { conf: G.conf, rep: G.rep, saison: G.saison, jour: G.d });
   }
-  return { ok: !pb.length, pb, m, avance: pk.lab + '|' + pk.at, lab: pk.lab };
+  return { ok: !pb.length, pb, m, role, avance: pk.lab + '|' + pk.at, lab: pk.lab };
 }
 
 // Le résultat d'une partie de directeur sportif, lu sur l'écran de fin.
@@ -173,7 +177,7 @@ async function jouer(ctx, role, strat, graine) {
       if (!etat.ok) etat.pb.forEach(p => /^à regarder/.test(p) ? probleme('à regarder', p.replace(/^à regarder : /, '')) : probleme('état impossible', p));
       if (etat.avance && etat.avance !== derniereAvance) { derniereAvance = etat.avance; dernierProgres = res.actions; res.etape = etat.lab; res.m = etat.m; }
       if (!vus.has(v.haut)) { vus.add(v.haut); dernierProgres = res.actions; }
-      if (v.fin) { res.fin = role === 'ds' ? await page.evaluate(resultatFin) : { verdict: `confiance ${res.m && res.m.conf} %`, gagne: !!(res.m && res.m.conf >= 60) }; break; }
+      if (v.fin) { res.role = etat.role || role; res.fin = res.role === 'ds' ? await page.evaluate(resultatFin) : { verdict: `confiance ${res.m && res.m.conf} %`, gagne: !!(res.m && res.m.conf >= 60) }; break; }
       if (res.actions - dernierProgres > patience) { probleme('partie coincée', `${patience} actions sans que la partie avance (écran « ${v.titre} », étape « ${res.etape || 'début'} »)`); break; }
       if (!v.cibles.length) { probleme('impasse', `aucun bouton utilisable sur l'écran « ${v.titre} »`); break; }
       if (strat !== 'hasard' && v.titre === 'Mon rapport' && r() < 0.8) { await page.evaluate(remplirRapport, r()); await page.clock.runFor(300); res.actions++; journal.push({ ecran: v.titre, txt: 'remplit le rapport' }); continue; }

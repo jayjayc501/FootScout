@@ -1322,7 +1322,7 @@ html[lang=ja] .cjt,html[lang=ja] .cjt.long{flex:1 1 0;padding-left:0;padding-rig
 /* 22/12 : l'onglet Club simplifié : la carte du club (stade en fond), une rangée d'onglets, un seul terrain, des pages ouvertes par-dessus */
 .clw .cmc.clhd{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin:0;padding:11px 14px;background:linear-gradient(90deg,rgba(6,24,26,.92),rgba(6,24,26,.45) 55%,rgba(6,24,26,.82)) padding-box,var(--stade) center 62%/cover padding-box,var(--v3bd) border-box!important}
 .clhd .chev,.clln .chev,.clsu .chev{color:#8fe9b6;font:700 20px/1 var(--cm-ttl)}
-.cltabs.ftabs{display:flex;gap:6px;margin:8px 0}.cltabs.ftabs button{flex:1 1 auto;min-height:42px;padding:0 6px;font-size:15px;white-space:nowrap}
+.cltabs.ftabs{display:flex;gap:6px;margin:8px 0}.cltabs.ftabs button{flex:1 1 auto;min-height:42px;padding:0 6px;font-size:15px;white-space:nowrap}.cltabs.ftabs button{position:relative}.cltabs.ftabs .rdot{position:absolute;top:5px;right:6px;margin:0}
 .eqh{display:flex;align-items:center;gap:8px;height:46px;padding:0 6px 0 12px;border:1.5px solid rgba(132,237,175,.4);background:rgba(4,24,22,.85);border-radius:16px 16px 0 0}
 .eqw.l .eqh{border-radius:14px;margin-bottom:8px}
 .eqc,.eqn{flex:1;font:600 15px/1.1 var(--cm-ttl);color:#cfe6da}.eqc .lk{font:inherit;font-weight:700}
