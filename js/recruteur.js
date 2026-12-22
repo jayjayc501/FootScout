@@ -37,7 +37,7 @@ const chanceVu = (p, k) => { const x = w(p, k); if (x === 3) return 0.9; if (x =
 const niveau = (vals, p) => { let s = 0, t = 0; for (const [k] of ATT) { s += vals[k] * w(p, k); t += w(p, k); } return s / t; };
 const COTE = { DD: 'd', AD: 'd', DG: 'g', AG: 'g' };
 const POSTE2 = { DD: ['DC', 'AD'], DG: ['DC', 'AG'], DC: ['MC', 'DD'], MC: ['MOC', 'DC'], MOC: ['MC', 'AD', 'BU'], AD: ['AG', 'BU', 'MOC'], AG: ['AD', 'BU'], BU: ['AD', 'MOC'] };
-const EXP = 2; const bruit = () => Math.max(4, 12 - 1.5 * EXP) * (window.FS_CARR && window.FS_CARR.btq().oeil ? 0.7 : 1); // expérience 2 : bruit 9 (œil d'expert de la boutique : −30 %, tout de suite)
+const EXP = 2; const bruit = () => Math.max(4, 12 - 1.5 * EXP) * (oeilOn() ? 0.7 : 1); // expérience 2 : bruit 9 (œil d'expert de la boutique : −30 % pendant une saison)
 
 /* ---------- le monde : nationalités, championnats, clubs (joueurs inventés, clubs réels) ---------- */
 const NATS = {
@@ -2024,7 +2024,11 @@ function resumeMatch(notes, K, sd, se, fin) {
 }
 /* ---------- les écrans ---------- */
 // 21/12 : ce qu'un bonus de la boutique change tout de suite dans la partie du recruteur
-const btqHook = () => { window.FS_BTQ_HOOK = id => { if (id === 'conf') { G.conf = clamp(G.conf + 10, 0, 100); sauverScout(); } }; };
+// œil d'expert : un par saison ; ceux en réserve prennent la suite tout seuls à la saison d'après
+const oeilOn = () => !!(G && G.oeilS === G.saison);
+const oeilSaison = () => { if (!oeilOn() && window.FS_CARR && window.FS_CARR.prendreReserve('oeil')) { G.oeilS = G.saison; sauverScout(); } };
+window.FS_OEIL = oeilOn;
+const btqHook = () => { window.FS_BTQ_HOOK = id => { if (id === 'oeil') oeilSaison(); if (id === 'conf') { G.conf = clamp(G.conf + 10, 0, 100); sauverScout(); } }; };
 const VUES = {
   // 21/12 : l'onglet Boutique (le même que le directeur sportif : FS_CARR.ongletBoutique)
   boutique() { btqHook(); window.FS_CARR.ongletBoutique('scout', refaire); },
@@ -2080,6 +2084,7 @@ const VUES = {
     if (OUTILS) $('dbg').onclick = debug;
   },
   aujourdhui() {
+    oeilSaison();
     if ((G.deCote || []).length) G.deCote.slice().forEach(u => suivrePerso(u, true));
     // un jour qui commence passe d'abord par les nouvelles demandes et les verdicts
     if (G.d >= FIN || (!fenetre(G.d) && !(G.accVu || {})[phaseSaison(G.d)]) || G.dossiers.some(D => D.statut === 'nouveau' || (D.statut === 'ouvert' && !D.vuArr) || (D.statut === 'rendu' && !D.six && G.d >= D.rapD + 182) || newsDue(D))) return suite();

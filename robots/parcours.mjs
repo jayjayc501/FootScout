@@ -271,26 +271,29 @@ async function boutiqueGratuite() {
     await page.click('#nav [data-tab="boutique"]'); await page.waitForTimeout(120);
     const b = await page.$$eval('[data-bq]', L => L.map(x => ({ id: x.dataset.bq, t: x.textContent.trim(), off: x.disabled })));
     if (b.length !== 5 || b.some(x => x.off || x.t !== 'Gratuit')) pb(P, `boutons ${role} : ${JSON.stringify(b)}`); else ok(P, `${role} : 5 boutons « Gratuit » actifs`);
-    const lire = () => page.evaluate(r => { const G = (r === 'ds' ? window.FS_DS_DBG : window.FS_SCOUT_DBG).G; return { conf: G.conf, pres: G.pres, budget: G.budget, env: G.env, b: window.FS_CARR.btq() }; }, role);
+    const lire = () => page.evaluate(r => { const G = (r === 'ds' ? window.FS_DS_DBG : window.FS_SCOUT_DBG).G; return { conf: G.conf, pres: G.pres, budget: G.budget, env: G.env, oeil: window.FS_OEIL && window.FS_OEIL(), b: window.FS_CARR.btq() }; }, role);
     const a = await lire();
     if (role === 'ds') {
       await prendre(page, 'pres'); await prendre(page, 'budget'); const c = await lire();
       if (c.pres !== Math.min(100, a.pres + 10)) pb(P, `président ${a.pres} → ${c.pres}`); else ok(P, 'soutien du président : +10');
       if (Math.abs(c.budget - a.budget - a.env * 0.15) > 1e-6) pb(P, `budget ${a.budget} → ${c.budget} (enveloppe ${a.env})`); else ok(P, 'budget : +15 % tout de suite');
-      await prendre(page, 'budget'); await prendre(page, 'budget'); const d = await lire();
-      if (d.budget !== c.budget) pb(P, 'éteindre puis rallumer le budget redonne de l\'argent'); else ok(P, 'budget : une seule fois par saison');
+      await prendre(page, 'budget'); const d = await lire();
+      if (Math.abs(d.budget - a.budget - a.env * 0.3) > 1e-6) pb(P, `2e budget : ${a.budget} → ${d.budget}`); else ok(P, 'budget pris deux fois : +30 %');
     } else {
       await prendre(page, 'conf'); await prendre(page, 'oeil'); const c = await lire();
       if (c.conf !== Math.min(100, a.conf + 10)) pb(P, `confiance ${a.conf} → ${c.conf}`); else ok(P, 'confiance : +10');
-      if (!c.b.oeil) pb(P, 'œil d\'expert pas actif'); else ok(P, 'œil d\'expert actif');
+      await prendre(page, 'oeil'); await prendre(page, 'conf'); const d = await lire();
+      if (!c.oeil || c.b.oeil || d.b.oeil !== 1 || d.conf !== Math.min(100, a.conf + 20)) pb(P, `œil ou confiance pris deux fois : ${JSON.stringify([c, d])}`); else ok(P, 'œil d\'expert : cette saison, le 2e en réserve ; confiance prise deux fois');
+      const e = await page.evaluate(() => { const D = window.FS_SCOUT_DBG, G = D.G, s = G.saison; G.saison++; const avant = window.FS_OEIL(); D.ecran('aujourdhui'); const r = [avant, window.FS_OEIL(), window.FS_CARR.btq().oeil]; G.saison = s; G.oeilS = s; D.ecran('boutique'); return r; });
+      if (JSON.stringify(e) !== '[false,true,0]') pb(P, `œil à la saison suivante : ${JSON.stringify(e)}`); else ok(P, 'œil d\'expert : fini à la saison suivante, la réserve prend la suite');
     }
     for (const id of ['d2', 'd1', 'rep']) await prendre(page, id);
     const r = await page.evaluate(() => ({ paye: window.__paye, b: window.FS_CARR.btq(), dep: window.FS_CARR.repDepart(10) }));
-    if (r.paye || r.b.d2 || !r.b.d1 || !r.b.rep || r.dep !== 65) pb(P, `bonus de carrière : ${JSON.stringify(r)}`); else ok(P, 'carrière : D1 (remplace D2) et réputation actifs, aucun paiement demandé');
+    if (r.paye || r.b.d2 !== 1 || r.b.d1 !== 1 || r.b.rep !== 1 || r.dep !== 65) pb(P, `bonus de carrière : ${JSON.stringify(r)}`); else ok(P, 'carrière : D1, D2 et réputation en réserve, aucun paiement demandé');
     // les premières offres : dans la bonne division, à la création comme après le stage
     for (const [bonus, haut] of [['d1', 0], ['d2', 1]]) for (const stage of [0, 1]) for (const pays of ['en', 'fr', 'ar', 'jp']) {
       const lg = await page.evaluate(([bonus, stage, pays]) => {
-        localStorage.setItem('cm-boutique', JSON.stringify({ [bonus]: true }));
+        localStorage.setItem('cm-reserve-essai', JSON.stringify({ [bonus]: 2, rep: 1 }));
         window.FS_CARR.offres({ nom: 'R', nat: 'fr', ph: 'staff-1', pays, rep: window.FS_CARR.repDepart(stage ? 45 : 10), hist: [], ...(stage ? { stage: 1 } : {}) }, null, null);
         const M = window.FS_MONDE, noms = [...document.querySelectorAll('#main [data-of] .ofnom')].map(x => x.textContent);
         const rang = k => { let n = 0; for (let l = M.LIGUES[k]; l && l.haut; l = M.LIGUES[l.haut]) n++; return n; };
@@ -301,15 +304,11 @@ async function boutiqueGratuite() {
     for (const e of erreurs) pb(P, 'erreur : ' + e);
     await ctx.close();
   }
-  // le budget +15 % pris AVANT la partie survit à l'écran des objectifs (il y était écrasé)
-  const env = [];
-  for (const avec of [false, true]) {
-    const { ctx, page } = await nouvellePage(42);
-    if (avec) await page.evaluate(() => localStorage.setItem('cm-boutique', JSON.stringify({ budget: true })));
-    await debutDS(page); await avancerJusqua(page, P, () => !!document.querySelector('#nx'), 40, '(hub du club)');
-    env.push(await page.evaluate(() => window.FS_DS_DBG.G.env)); await ctx.close();
-  }
-  if (Math.abs(env[1] / env[0] - 1.15) > 0.001) pb(P, `budget pris avant la partie : ${env[0]} → ${env[1]}`); else ok(P, 'budget pris avant la partie : +15 %');
+  // accepter la première offre utilise UN départ et la réputation, pas toute la réserve
+  { const { ctx, page } = await nouvellePage(43);
+    const r = await page.evaluate(() => { localStorage.setItem('cm-reserve-essai', JSON.stringify({ d1: 2, rep: 1 })); window.FS_CARR.offres({ nom: 'R', nat: 'fr', ph: 'staff-1', pays: 'fr', rep: 65, hist: [] }, null, null); document.querySelector('#main [data-of]').click(); return window.FS_CARR.btq(); });
+    if (r.d1 !== 1 || r.rep) pb(P, `réserve après la première offre : ${JSON.stringify(r)}`); else ok(P, 'première offre acceptée : un départ utilisé, l\'autre reste en réserve');
+    await ctx.close(); }
 }
 /* ---------- 4. boutique : un onglet de la barre du bas (recruteur et DS) ; Mon compte depuis le Bureau ---------- */
 async function boutique() {
@@ -325,10 +324,10 @@ async function boutique() {
       if (n < 4) pb(P, `boutique vide (${n} articles)`);
       const id = role === 'ds' ? 'budget' : 'oeil';
       await page.click(`[data-bq="${id}"]`); await page.waitForTimeout(80);
-      const r = await page.evaluate(k => ({ on: !!document.querySelector(`.btqc.on [data-bq="${k}"]`), nav: !document.querySelector('#nav').hidden, actif: (document.querySelector('#nav button.on') || {}).dataset?.tab, B: JSON.parse(localStorage.getItem('cm-boutique') || '{}')[k] }), id);
-      if (!r.on || !r.B) pb(P, `l'achat d'essai « ${id} » ne s'allume pas`);
+      const r = await page.evaluate(k => ({ on: !!(document.querySelector(`[data-bq="${k}"]`).closest('.btqc').querySelector('.btqe') && !document.querySelector(`[data-bq="${k}"]`).disabled), nav: !document.querySelector('#nav').hidden, actif: (document.querySelector('#nav button.on') || {}).dataset?.tab }), id);
+      if (!r.on) pb(P, `l'achat d'essai « ${id} » n'est pas confirmé, ou ne peut pas être repris`);
       else if (!r.nav || r.actif !== 'boutique') pb(P, 'la barre du bas disparaît ou n\'est pas sur Boutique');
-      else ok(P, `${n} articles, achat d'essai allumé, barre du bas visible`);
+      else ok(P, `${n} articles, achat d'essai confirmé, barre du bas visible`);
       // Mon compte depuis le Bureau
       await page.click('#nav [data-tab="bureau"]'); await page.waitForTimeout(120);
       const b = await page.$(role === 'ds' ? '[data-bur="cpt"]' : '#cpts');

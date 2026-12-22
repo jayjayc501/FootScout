@@ -1101,7 +1101,7 @@ function president() {
     
     ${FS_COM.blocClub(G.club.nom, G.monde, suite_ ? G.ray0 : null)}
     <div class="grid2" style="margin:14px 0">
-      <div class="metric"><b>${mv(G.env * kBtq())}</b><span>${tt('ds.president_html.budget_transferts_pour_saison')}</span></div>
+      <div class="metric"><b>${mv(G.env)}</b><span>${tt('ds.president_html.budget_transferts_pour_saison')}</span></div>
       <div class="metric"><b>${mv(0.7 * ratio().rev)}</b><span>${tt('ds.president_html.budget_salaires_par_an')}</span></div>
     </div>
     <p class="mini">${tt('ds.president_html.salaires_plafonnes_70_revenus', { mv: mv(G.rev) })}</p>`,
@@ -1188,16 +1188,14 @@ const AXES = { resultats: ['ray', 'solde', 'titulaire'], finances: ['ray', 'mass
 const etatObj = o => { const F = OBJ_FN[o.k]; if (STEPS[G.step] && STEPS[G.step].t === 'bilan' || G.phase === 'fin') { return F.fin ? (F.fin(o) ? 1 : -1) : F.etat(o) > 0 ? 1 : -1; } return F.etat(o); };
 const objIcone = e => e > 0 ? '<span class="pos" style="font-weight:800">✓</span>' : e < 0 ? '<span class="neg" style="font-weight:800">✗</span>' : `<span class="mini">${tt('commun.VUES_innerHTML.cours')}</span>`;
 const poidsTag = w => w >= 2 ? `<span class="tag gold">${tt('ds.PRIO_haute.prioritaire')}</span>` : `<span class="tag gray">${tt('ds.poidsTag.important')}</span>`;
-// « Budget +15 % » (boutique) : une fois par saison, dès les objectifs ou au moment où on l'allume en partie
-const kBtq = () => (window.FS_CARR ? window.FS_CARR.bonusBudget() : 1);
+// « Budget +15 % » (boutique) : chaque achat ajoute 15 % de l'enveloppe de la saison (sans compter les achats déjà faits)
 function bonusBudgetPris() {
-  const s = G.saison || 1, k = kBtq(); if (k <= 1 || G.btqS === s) return;
-  const x = G.env * (k - 1); G.btqS = s; G.budget += x; G.env += x; if (G.env0 != null) G.env0 += x;
+  const x = (G.env - (G.btqB || 0)) * 0.15; G.btqB = (G.btqB || 0) + x; G.budget += x; G.env += x; if (G.env0 != null) G.env0 += x;
   sauver(); const y = $('main').scrollTop; hub(); $('main').scrollTop = y;
 }
 function objectifs() {
   const pr = pronostic(), POOL = poolObjectifs();
-  const pp = prioPres(), base = FS_COM.objectifClub(pr.r, nEq(), (LIGUES[G.D.lg] || {}).desc || 3, G.club.nom, exigence()), env0 = G.D.env * kBtq();
+  const pp = prioPres(), base = FS_COM.objectifClub(pr.r, nEq(), (LIGUES[G.D.lg] || {}).desc || 3, G.club.nom, exigence()), env0 = G.D.env;
   const impos = AXES[pp];
   const st = G.objState || (G.objState = { prio: pp, amb: 0 });
   const draw = () => {
@@ -1218,7 +1216,7 @@ function objectifs() {
     $('go').onclick = () => {
       G.prio = st.prio; G.obj = hi; G.objH = lo; G.objPoids = st.prio === 'resultats' ? 2 : 1;
       G.objs = impos.map((k, i) => ({ ...POOL[k], w: i === 2 ? 2 : 1 })); G.ray0 = FS_COM.rayonDe(G.monde, G.club.nom);
-      G.env = env; G.budget = env; if (kBtq() > 1) G.btqS = G.saison || 1;
+      G.env = env; G.budget = env; G.btqB = 0;
       G.pres = (G.saison > 1 ? G.pres : 55) + (st.amb < 0 ? 3 : st.amb > 0 ? -5 : 0); G.pres = clamp(G.pres, 0, 100);
       if (G.saison > 1 && G.coach) (G.coachBilan && G.coachBilan.saison === G.saison && !G.coachBilan.fait ? bilanCoach() : budgetEcran()); else choixCoach();
     };
