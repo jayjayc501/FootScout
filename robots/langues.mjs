@@ -34,7 +34,7 @@ const CODE = /(?:^|· )(DD|DC|DG|MC|MOC|AD|AG|BU)(?: ·|$)/; // un code de poste
 const etranger = {
   ja: t => (t.match(/[A-Za-zÀ-žḀ-ỿ]{2,}/g) || []).filter(m => !PERMIS_JA.test(m) && !SIGLE.test(m) && !/^(FA|DFB|KNVB|KRC|SO|SAS|RCD|UDA?|CDA?|CP|VfR|SpVgg|WSG|TSC?|RSV|DSC|MLS)$/.test(m)),
 };
-const SURNOMS = [...readFileSync(join(RACINE, 'js', 'histoire.js'), 'utf8').matchAll(/"sur":"([^"]+)"/g)].map(m => m[1].replace(/ \([^)]*\)/g, ''));
+const SURNOMS = [...readFileSync(join(RACINE, 'js', 'histoire.js'), 'utf8').matchAll(/"sur":"([^"]+)"/g)].map(m => m[1].replace(/ \([^)]*\)/g, '')).concat([...readFileSync(join(RACINE, 'js', 'histoire.js'), 'utf8').matchAll(/"riv":"[^"(]*\(([^)"]+)\)/g)].map(m => m[1])); // et les noms des derbys
 const vocab = {};
 const suspects = (lg, t) => {
   const c = CODE.exec(t); if (c) return [c[1]];
@@ -42,7 +42,7 @@ const suspects = (lg, t) => {
   if (etranger[lg]) return etranger[lg](t);
   const V = vocab[lg] || (vocab[lg] = mots(textes(lg)));
   for (const p of PHRASES) if (t.includes(p)) t = t.split(p).join(' ');
-  t = t.replace(/\p{Lu}[\p{L}'’]*(?:[- ](?:de|la|del|los|las|en|sur|Le|Ait|\p{Lu}[\p{L}'’]*))*/gu, m => (m.split(/[- ]/).every(w => /^(de|la|del|los|las|en|sur|Le|Ait)$/.test(w) || NOM.has(w) || NOM.has(sansAccent(w))) ? ' ' : m));
+  t = t.replace(/\p{Lu}[\p{L}'’]*(?:[- ](?:(?:de|la|del|los|las|en|sur|Le|Ait)(?!\p{L})|\p{Lu}[\p{L}'’]*))*/gu, m => (m.split(/[- ]/).every(w => /^(de|la|del|los|las|en|sur|Le|Ait)$/.test(w) || NOM.has(w) || NOM.has(sansAccent(w))) ? ' ' : m));
   return (t.match(MOT) || []).filter(m => FR.has(m.toLowerCase()) && !V.has(m.toLowerCase()) && !/^(Zone)$/.test(m) && !SIGLE.test(m));
 };
 
