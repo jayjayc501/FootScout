@@ -4337,5 +4337,7 @@ window.FS_TEXTES.en = {
  "com.tab": "pens",
  "club.joues": "P",
  "scout.jm.dans": "{n} {n|day|days}",
- "club.rang": "{o}"
+ "club.rang": "{o}",
+ "commun.et": " and ",
+ "ds.bilan.recrues": "{n} {n|signing|signings}"
 };

@@ -304,7 +304,7 @@
   const celluleGarde = (carte, attr, fait, lab, labFait) => `<div class="lcell">${carte}<div class="ctga"><button class="btn sec" ${attr} ${fait ? 'disabled' : ''} type="button">${fait ? '✓ ' + labFait : lab}</button></div></div>`;
   const reperage = o => `<div class="supt"><span><h1>${tt('com.hm.reperer')}</h1><span class="sw"></span></span></div>
     <div class="pchips rpl">${o.ligues.map(([k, nm]) => `<button class="chip ${k === o.lg ? 'on' : ''}" data-rlg="${k}" type="button">${esc(nm)}</button>`).join('')}</div>
-    <div class="pchips rpp">${o.postes.map(([p, nm]) => `<button class="chip ${p === o.po ? 'on' : ''}" data-rpo="${p}" type="button" aria-label="${esc(nm)}">${esc(p)}</button>`).join('')}</div>
+    <div class="pchips rpp">${o.postes.map(([p, nm]) => `<button class="chip ${p === o.po ? 'on' : ''}" data-rpo="${p}" type="button" aria-label="${esc(nm)}">${esc(pc(p))}</button>`).join('')}</div>
     ${o.classement ? `<p style="margin:2px 2px 10px"><button class="link" data-rcl="1" type="button">${picto('classement', 16)} ${tt('com.hm.classement')}</button></p>` : ''}
     ${o.cellules.join('')}`;
   // l'écran d'ouverture du mercato : chaque joueur gardé, encore là (cote d'avant → d'aujourd'hui) ou parti

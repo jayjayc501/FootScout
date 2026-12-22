@@ -223,7 +223,8 @@ function mesurer() {
       const r = im.getBoundingClientRect(); if (r.width < 8 || r.height < 8 || !dansVue(r)) continue;
       const nat = im.naturalHeight / im.naturalWidth, aff = r.height / r.width, fit = st(im).objectFit;
       if (!/cover|contain/.test(fit) && Math.abs(aff / nat - 1) > 0.06) ajoute('portrait déformé', [im], [r], `l'image est étirée : proportions ${aff.toFixed(2)} affichées pour ${nat.toFixed(2)} à l'origine`);
-      else if (fit === 'cover' && (aff / nat > 1.45 || aff / nat < 0.69)) ajoute('portrait déformé', [im], [r], `le visage est trop recadré (cadre ${Math.round(r.width)} × ${Math.round(r.height)} px pour une image carrée) : il paraît étiré ou zoomé`);
+      // 22/12 : la photo remplit toute la hauteur de la carte joueur (décision de Jérome), donc plus recadrée sur une carte haute
+      else if (fit === 'cover' && (aff / nat > (im.closest('.cj.std .cjp') ? 2.8 : 1.45) || aff / nat < 0.69)) ajoute('portrait déformé', [im], [r], `le visage est trop recadré (cadre ${Math.round(r.width)} × ${Math.round(r.height)} px pour une image carrée) : il paraît étiré ou zoomé`);
     }
     const grs = racines.flatMap(r => [...r.querySelectorAll('.stmm, .st')]).filter(e => !e.parentElement.closest('.stmm, .st') && visible(e));
     for (const e of grs) {

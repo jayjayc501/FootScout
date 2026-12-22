@@ -5972,5 +5972,7 @@ window.FS_TEXTES.fr = {
  "com.tab": "tab",
  "club.joues": "J",
  "scout.jm.dans": "J-{n}",
- "club.rang": "{o}"
+ "club.rang": "{o}",
+ "commun.et": " et ",
+ "ds.bilan.recrues": "{n} {n|recrue|recrues}"
 };

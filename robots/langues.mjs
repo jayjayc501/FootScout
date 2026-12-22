@@ -26,7 +26,7 @@ const FR = mots(textes('fr'));
 const PERMIS_JA = /^(Club|Mercato|Google|Play|Pro|Language|English|Français|vs|VS|PK|MVP|AI|EU|SNS|TV|OK|GK|RB|CB|LB|CM|AM|RM|LM|RW|LW|ST|DF|MF|FW|SB|BtoB|FC|CF|SC|AC|II|SD|No|ID|VAR|km|cm|kg|min|USA|Top)$/;
 // les noms propres : ceux de la liste japonaise (elle les a tous) ; un nom connu ne compte pas comme un mot français
 const NOMS = (() => { const window = {}; new Function('window', readFileSync(join(RACINE, 'textes', 'noms-ja.js'), 'utf8'))(window); return window.FS_NOMS; })();
-const PHRASES = NOMS.phrases.split('\n').filter(Boolean).map(l => l.slice(0, l.indexOf('='))).filter(p => / |-/.test(p)).sort((x, y) => y.length - x.length);
+const PHRASES = NOMS.phrases.split('\n').filter(Boolean).map(l => l.slice(0, l.indexOf('='))).concat(readFileSync(join(RACINE, 'monde.js'), 'utf8').match(/(?<=\[')[^']+(?=', \d)/g) || [], ['Roche-sur-Yon VF', 'Bourg-en-Bresse', 'Puy Foot']).filter(p => / |-/.test(p)).sort((x, y) => y.length - x.length);
 const NOM = new Set([NOMS.mots, ...(NOMS.jp || []), ...(NOMS.kr || [])].join(' ').split(/\s+/).map(m => m.split(':')[0]));
 const sansAccent = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const SIGLE = new RegExp(/const SIGLE = \/(.*)\/;/.exec(readFileSync(join(RACINE, 'js', 'noms.js'), 'utf8'))[1]);
@@ -34,14 +34,16 @@ const CODE = /(?:^|· )(DD|DC|DG|MC|MOC|AD|AG|BU)(?: ·|$)/; // un code de poste
 const etranger = {
   ja: t => (t.match(/[A-Za-zÀ-žḀ-ỿ]{2,}/g) || []).filter(m => !PERMIS_JA.test(m) && !SIGLE.test(m) && !/^(FA|DFB|KNVB|KRC|SO|SAS|RCD|UDA?|CDA?|CP|VfR|SpVgg|WSG|TSC?|RSV|DSC|MLS)$/.test(m)),
 };
+const SURNOMS = [...readFileSync(join(RACINE, 'js', 'histoire.js'), 'utf8').matchAll(/"sur":"([^"]+)"/g)].map(m => m[1].replace(/ \([^)]*\)/g, ''));
 const vocab = {};
 const suspects = (lg, t) => {
   const c = CODE.exec(t); if (c) return [c[1]];
+  for (const s of SURNOMS) if (t.includes(s)) t = t.split(s).join(' '); // les surnoms de clubs restent tels quels
   if (etranger[lg]) return etranger[lg](t);
   const V = vocab[lg] || (vocab[lg] = mots(textes(lg)));
   for (const p of PHRASES) if (t.includes(p)) t = t.split(p).join(' ');
   t = t.replace(/\p{Lu}[\p{L}'’]*(?:[- ](?:de|la|del|en|sur|Le|Ait|\p{Lu}[\p{L}'’]*))*/gu, m => (m.split(/[- ]/).every(w => /^(de|la|del|en|sur|Le|Ait)$/.test(w) || NOM.has(w) || NOM.has(sansAccent(w))) ? ' ' : m));
-  return (t.match(MOT) || []).filter(m => FR.has(m.toLowerCase()) && !V.has(m.toLowerCase()) && !SIGLE.test(m));
+  return (t.match(MOT) || []).filter(m => FR.has(m.toLowerCase()) && !V.has(m.toLowerCase()) && !/^(Zone)$/.test(m) && !SIGLE.test(m));
 };
 
 /* ---------- dans la page ---------- */

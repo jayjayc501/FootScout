@@ -4337,5 +4337,7 @@ window.FS_TEXTES.ja = {
  "com.tab": "PK",
  "club.joues": "試合",
  "scout.jm.dans": "あと{n}日",
- "club.rang": "{o}位"
+ "club.rang": "{o}位",
+ "commun.et": "と",
+ "ds.bilan.recrues": "新加入{n}人"
 };

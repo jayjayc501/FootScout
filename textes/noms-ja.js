@@ -3,7 +3,9 @@
 /* mots : un mot à la fois (prénoms, noms, mots des noms de clubs), sans accent ; jp et kr : prénoms puis noms de famille, affichés dans l'ordre nom + prénom ;
    derbysInconnus vide = un derby absent de la liste n'est pas nommé */
 window.FS_NOMS = {
-  phrases: `Ten Kate=テン・カテ
+  phrases: `Union SG U23=ユニオンSG U23
+sc Heerenveen=SCヘーレンフェーン
+Ten Kate=テン・カテ
 Paris Saint-Germain=パリ・サンジェルマン
 Olympique de Marseille=オリンピック・マルセイユ
 Olympique Lyonnais=オリンピック・リヨン
@@ -351,7 +353,7 @@ Derby de Takeda=武田ダービー
 Derby d'Inyō=陰陽ダービー
 Derby d'Higashi-Shikoku=東四国ダービー`,
   derbysInconnus: '',
-  mots: `Will:ウィル Carver:カーヴァー Aalborg:オールボー Aalen:アーレン Aarhus:オーフス Aberdeen:アバディーン Abuja:アブジャ Academica:アカデミカ Academico:アカデミコ Acassuso:アカスッソ Achilles:アヒレス Adrogue:アドロゲ Agropecuario:アグロペクアリオ Aguilas:アギラス Ahead:アヘッド
+  mots: `Kate:ケイト Will:ウィル Carver:カーヴァー Aalborg:オールボー Aalen:アーレン Aarhus:オーフス Aberdeen:アバディーン Abuja:アブジャ Academica:アカデミカ Academico:アカデミコ Acassuso:アカスッソ Achilles:アヒレス Adrogue:アドロゲ Agropecuario:アグロペクアリオ Aguilas:アギラス Ahead:アヘッド
 Air:エール Aires:アイレス Aix:エクス Ajaccio:アジャクシオ Ajax:アヤックス Alaves:アラベス Albacete:アルバセテ Albinoleffe:アルビノレッフェ Albion:アルビオン Alcione:アルチョーネ Alcorcon:アルコルコン Alcoyano:アルコヤーノ Aldosivi:アルドシビ Alem:アレム
 Alemannia:アレマニア Algeciras:アルヘシラス Alger:アルジェ Alkmaar:アルクマール All:オール Almagro:アルマグロ Almelo:アルメロ Almere:アルメレ Almeria:アルメリア Almirante:アルミランテ Alost:アールスト Altamura:アルタムーラ Altos:アルトス Alvarado:アルバラード
 Alverca:アルヴェルカ Amadora:アマドーラ Amarante:アマランテ Amazonas:アマゾナス America:アメリカ Amiens:アミアン Amorebieta:アモレビエタ Anapolina:アナポリーナ Anapolis:アナポリス Ancona:アンコーナ Anderlecht:アンデルレヒト Andes:アンデス Andorra:アンドラ
