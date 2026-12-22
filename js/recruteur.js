@@ -1682,7 +1682,7 @@ const roleD = D => FS_COM.roleTag(D.dem.type), posteRole = D => `${posteNom(D)} 
 let ECR = 'accueil', ARG = null, M = null, PILE = [];
 const CARRIERE = [];
 const IMMERSIF = ['barrage', 'debuts', 'accelere', 'ouverture', 'revue', 'nego', 'accueil', 'arrivees', 'avantMatch', 'match', 'visite', 'entretien', 'rapport', 'decision', 'nouvelles', 'six', 'finSaison', 'verite', 'bilan', 'pistes'];
-const TABDE = { boutique: 'boutique', coupes: 'club', recrue: 'club', club: 'club', bureau: 'bureau', suivis: 'bureau', memoire: 'bureau', archive: 'bureau', carriere: 'bureau', effectif: 'club', classements: 'club', tempsForts: 'club', matchsSaison: 'club', aujourdhui: 'aujourdhui', reperer: 'aujourdhui', actions: 'aujourdhui', contacts: 'aujourdhui', demandes: 'demandes', demande: 'demandes', comparer: 'demandes', fiche: 'demandes', vivier: 'demandes', rendus: 'demandes', mesSuivis: 'demandes', reseau: 'reseau', info: 'reseau', contactJ: 'reseau', contactG: 'reseau', appel: 'reseau' };
+const TABDE = { boutique: 'boutique', coupes: 'club', recrue: 'club', club: 'club', bureau: 'bureau', suivis: 'bureau', memoire: 'bureau', archive: 'bureau', carriere: 'bureau', classements: 'club', tempsForts: 'club', aujourdhui: 'aujourdhui', reperer: 'aujourdhui', actions: 'aujourdhui', contacts: 'aujourdhui', demandes: 'demandes', demande: 'demandes', comparer: 'demandes', fiche: 'demandes', vivier: 'demandes', rendus: 'demandes', mesSuivis: 'demandes', reseau: 'reseau', info: 'reseau', contactJ: 'reseau', contactG: 'reseau', appel: 'reseau' };
 // barre du bas (décision de Jérome, 08/12) : Aujourd'hui (page d'arrivée, à gauche) · Rapports · Réseau · Bureau (la carrière)
 const ONGLETS = [['aujourdhui', tt('scout.ONGLETS.aujourd_hui'), 'calendrier'], ['demandes', tt('scout.ONGLETS.rapports'), 'rapport'], ['club', tt('club.onglet'), 'terrain'], ['reseau', tt('scout.ONGLETS.reseau'), 'reseau'], ['bureau', tt('commun.ONGLETS.bureau'), 'bureau']];
 
@@ -1962,6 +1962,41 @@ function slotsXI() {
   // un nom inventé ne reprend jamais le nom de famille d'une de tes recrues (sinon on croirait la voir titulaire)
   return XI.map(([k, x, y]) => { while (!X[k] || (!miens.has(X[k]) && famM.has(nomF(X[k]))) || Object.keys(X).some(j => j !== k && X[j].split(' ').slice(1).join(' ') === X[k].split(' ').slice(1).join(' '))) X[k] = `${pick(N.pre)} ${pick(N.nom)}`; const nm = X[k].split(' ');
     return { k, x, y, nom: nm[0][0] + '. ' + nm.slice(1).join(' '), niv: niveauXI(k), moi: miens.has(X[k]) }; });
+}
+// 22/12 : un joueur du club (nom inventé) a un visage et un âge à lui, gardés avec la partie
+function figurant(nom, poste) {
+  const F = G.figs = G.figs || {}, [prenom, ...n] = nom.split(' '), k = G.club.pays && NATS[G.club.pays] ? G.club.pays : 'fr';
+  return F[nom] = Object.assign(F[nom] || { id: 'f' + nom, prenom, nom: n.join(' '), nk: k, nat: k, age: 20 + Math.floor(FS_COM.hashF('age', nom) * 13), v: 1 }, { poste });
+}
+// le terrain de l'onglet Équipe : tes recrues en doré (avec leur note), le poste d'une demande ouverte en vert (jours restants)
+const RANGS_XI = [['AG', 'BU', 'AD'], ['MC', 'MOC', 'MC2'], ['DG', 'DC', 'DC2', 'DD'], ['GB']];
+const rechTxt = D => D.ech > G.d ? tt('club.eq.recherche', { j: jm(D.ech) }) : tt('club.eq.recherche_seule');
+const demandeAu = p => ouverts().find(D => !D.dem.perso && D.dem.poste === p);
+function rangsXI() {
+  const S = Object.fromEntries(slotsXI().map(x => [x.k, x])), miens = mesRecrues(), dit = new Set();
+  return RANGS_XI.map(R => R.map(k => { const x = S[k], p = k === 'GB' ? 'G' : k.replace('2', ''), rec = x.moi && miens.find(y => y.J.nom === G.xi[k]), J = rec ? rec.J : figurant(G.xi[k], p), D = dit.has(p) ? null : demandeAu(p), moy = rec ? saisonRecrue(rec).moy : null;
+    if (D) dit.add(p);
+    return { p, J, nom: FS_COM.nomTerrain(J.nom.startsWith(J.prenom + ' ') ? J.nom.slice(J.prenom.length + 1) : J.nom), niv: rec ? nivRecrue(rec) : x.niv, ton: D ? 'vert' : rec ? 'or' : '', mot: D ? rechTxt(D) : rec ? tt('club.eq.recrue') + (moy != null ? ' · ' + FS_COM.noteTxt(moy) : '') : '' }; }));
+}
+// tout l'effectif : le onze de départ puis le banc ; tes recrues d'abord quand o.recrues
+function joueursClub() {
+  const S = slotsXI(), miens = mesRecrues(), xi = new Set(Object.values(G.xi || {})), BN = G.bancN || {}, L = [];
+  for (const sl of S) { const p = sl.k === 'GB' ? 'G' : sl.k.replace('2', ''), x = sl.moi && miens.find(y => y.J.nom === G.xi[sl.k]); L.push({ p, x, J: x ? x.J : figurant(G.xi[sl.k], p), niv: x ? nivRecrue(x) : sl.niv, tit: true }); }
+  for (const x of miens) if (!xi.has(x.J.nom) && !(G.partis || {})[x.J.uid]) L.push({ p: x.J.poste === 'GB' ? 'G' : x.J.poste, x, J: x.J, niv: nivRecrue(x) });
+  for (const p of BANC_P) if (BN[p]) L.push({ p, J: figurant(BN[p], p), niv: p === 'G' ? (G.club.T0 || G.eff.DC[0]) - 5 : G.eff[p][1] });
+  return L;
+}
+const carteClub = y => { const moy = y.x ? saisonRecrue(y.x).moy : null, st = y.x ? [tt('club.eq.recrue') + (moy != null ? ' · ' + FS_COM.noteTxt(moy) : ''), 'or'] : y.tit ? [tt('commun.VUES_innerHTML.titulaire'), 'ok'] : [tt('commun.VUES_innerHTML.remplacant'), 'gr'];
+  return FS_COM.carteJoueur(y.J, { el: y.x ? 'button' : 'div', cl: 'eff hist', attrs: y.x ? `data-rec="${y.x.J.uid}"` : '', est: [y.niv, y.niv], poste: y.p, club: '', tuiles: false, profil: null, prix: null, chev: y.x ? 1 : 0, droite: FS_COM.statut(st[0], st[1]) }); };
+// un poste du terrain : ses joueurs, et la demande ouverte s'il y en a une
+function fichePosteClub(p) {
+  const D = demandeAu(p), n = D ? D.actifs.length : 0;
+  $('ov').innerHTML = `<div class="ov bas" id="ovb"><div class="modal">${FS_COM.posteHtml({ p, nom: p === 'G' ? tt('commun.ROLES_Gardien.gardien') : cap(NOMPOSTE[p]), sous: D ? `<span class="tag">${rechTxt(D)}</span> ${esc(FS_COM.roleTxt(D.dem.type))}` : '',
+    cartes: joueursClub().filter(y => y.p === p).map(carteClub).join(''), bouton: D ? (n ? tt('club.eq.candidats', { n }) : tt('club.eq.demande')) : '' })}</div></div>`;
+  const f = () => { $('ov').innerHTML = ''; };
+  $('ovb').onclick = e => { if (e.target.id === 'ovb') f(); }; $('pstx').onclick = f;
+  if ($('pstb')) $('pstb').onclick = () => { f(); aller('demande', D); };
+  on('#ov [data-rec]', d => { f(); aller('recrue', +d.rec); });
 }
 // 13/12 : un jour de match du bandeau → qui joue ce jour-là (portrait, nom, poste, adversaire)
 function joueursDuJour(di) {
@@ -2931,23 +2966,22 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
     on('[data-mo]', d => { VUES.memoire.o = d.mo; VUES.memoire(); });
     on('[data-rec]', d => aller('recrue', +d.rec));
   },
-  /* ---------- 15/12 : l'onglet Club : classement, objectif, dernier match (tes recrues en avant), tes recrues, équipe type, départs ---------- */
+  /* ---------- 15/12 : l'onglet Club (22/12 : un seul terrain, une seule rangée d'onglets) ---------- */
   club() {
     // 20/12 (lot D) : l'onglet Club COMMUN (FS_COM.clubHtml) : Match · Compétitions · Équipe · Supporters, le même que le DS
     const ob = objectifSaison(), rg = rangClub(), res = resSaison(), der = res[res.length - 1];
     if (der) G.vuRes = Math.max(G.vuRes || 0, der.n);
-    const R2 = mesRecrues(), W = G.monde, T = W && G.lgC && W.saisons[G.lgC] ? FM().classement(W, G.lgC) : [];
-    const ligneR = x => { const st = saisonRecrue(x), f = FS_COM.forme('s' + x.J.uid, semF());
-      return `<div class="mrow" role="button" tabindex="0" data-rec="${x.J.uid}"><span class="ava mini2">${FS_COM.iniJ(x.J)}${window.FS_IMG(x.J)}</span><span class="grow"><b>${esc(FS_COM.nomCourt(x.J))}</b><small>${FS_COM.posteB(x.J.poste)}<span class="mini">${tt('club.stats', { m: st.m, b: st.b, pd: st.pd })}</span></small></span>${FS_COM.formeFleche(f)}<span class="mnmoy"><span class="mnote ${st.moy == null ? '' : FS_COM.noteCls(st.moy)}">${st.moy == null ? '–' : FS_COM.noteTxt(st.moy)}</span><small>${tt('club.moy')}</small></span></div>`; };
-    const eqS = noteEquipeSaison(), vie = FS_COM.vieClub(res, G.club.nom + G.saison), fin = G.d >= FIN;
-    const match = `${der ? matchCarte(der) : `<div class="cmc"><p class="mini" style="margin:0">${tt('club.pas_de_match')}</p></div>`}<div class="clbt">${der && tempsForts(der).length ? `<button class="btn cltf" data-tf="1">▶ ${tt('club.tf.voir')}</button>` : ''}${res.length > 1 ? `<button class="btn ghost cltf clcal" data-go="matchsSaison">${tt('club.cal.lien')}</button>` : ''}</div>`;
-    const equipe = `${R2.length ? `<h2 class="cmsh">${tt('club.mes_recrues')}</h2><div class="cmc mrows">${R2.map(ligneR).join('')}${eqS != null ? `<div class="meq"><span>${tt('club.moy_equipe_saison')}</span><span class="mnmoy"><span class="mnote">${FS_COM.noteTxt(eqS)}</span><small>${tt('club.moy')}</small></span></div>` : ''}</div>` : ''}
-    ${(G.departs || []).length ? `<h2 class="cmsh">${tt('club.departs')}</h2><div class="cmc lines">${G.departs.slice(0, 4).map(d => `<div class="e"><span class="x">${esc(departTxt(d))}</span></div>`).join('')}</div>` : ''}
-    ${FS_COM.terrainXI(slotsXI())}<button class="ghostlink cleff" data-go="effectif">${tt('scout.VUES_innerHTML.effectif_club')} ›</button>`;
-    $('main').innerHTML = FS_COM.decorStade(G.lgC) + FS_COM.clubHtml({ tete: FS_COM.clubTete({ nom: G.club.nom, court: G.club.court, div: G.club.div, rang: rg, obj: ob.o, objTxt: objTexte(ob) }),
-      match, equipe, nous: G.club.nom, W, lg: G.lgC, T, divNom: G.club.div, butO: butO(), ray: ob.ray, vie, fin, matchs: res,
+    const W = G.monde, T = W && G.lgC && W.saisons[G.lgC] ? FM().classement(W, G.lgC) : [], vie = FS_COM.vieClub(res, G.club.nom + G.saison), fin = G.d >= FIN;
+    const match = `${der ? matchCarte(der) : `<div class="cmc"><p class="mini" style="margin:0">${tt('club.pas_de_match')}</p></div>`}${der && tempsForts(der).length ? `<button class="btn cltf" data-tf="1">▶ ${tt('club.tf.voir')}</button>` : ''}`;
+    const J = joueursClub(), eqS = noteEquipeSaison();
+    const equipe = FS_COM.equipeHtml({ titre: `<b>${tt('club.eq.type')}</b>${eqS != null ? ` · ${tt('club.eq.note', { n: FS_COM.noteTxt(eqS) })}` : ''}`, rangs: rangsXI(), nb: J.length,
+      liste: `${J.filter(y => y.x).concat(J.filter(y => !y.x)).map(carteClub).join('')}${(G.departs || []).length ? `<h2 class="cmsh">${tt('club.departs')}</h2><div class="cmc lines">${G.departs.slice(0, 4).map(d => `<div class="e"><span class="x">${esc(departTxt(d))}</span></div>`).join('')}</div>` : ''}` });
+    $('main').innerHTML = FS_COM.clubHtml({ tete: FS_COM.clubTete({ nom: G.club.nom, court: G.club.court, div: G.club.div, rang: rg, obj: ob.o, objTxt: objTexte(ob), lg: G.lgC }),
+      match, equipe, mr: 1, nous: G.club.nom, W, lg: G.lgC, T, divNom: G.club.div, butO: butO(), ray: ob.ray, vie, fin, matchs: res,
       humeur: FS_COM.humeur(res, rg, ob.o, G.club.nom), nomJ: k => nomCle(k) || '?',
       lienCls: `<button class="ghostlink clall" data-cls="1">${tt('club.cls.toutes')} ›</button>`, lienCoupes: `<button class="ghostlink clall" data-go="coupes">${tt('club.coupes.toutes')} ›</button>` });
+    on('[data-pst]', d => fichePosteClub(d.pst));
+    on('[data-mr]', d => aller('tempsForts', res.find(r => r.n === +d.mr)));
     on('[data-go]', d => aller(d.go));
     on('[data-tf]', () => aller('tempsForts', der));
     on('[data-cls]', () => { if (VUES.classements.st) VUES.classements.st = {}; aller('classements'); });
@@ -2969,12 +3003,6 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
     <div class="cmc lines">${evo.map(([sn, n]) => `<div class="e"><span class="d">${tt('rec.saison_n', { sn })}</span><span class="x">${FS_COM.etoiles(n, null, { taille: 'p' })}</span></div>`).join('')}</div>
     ${R.length ? `<h2 class="cmsh">${tt('rec.ses_matchs')}</h2><div class="cmc lines">${R.map(([r, l]) => `<div class="e"><span class="d">${tt('rec.j', { j: r.j })}</span><span class="x">${esc(adv(r))} <small>${r.bp}-${r.bc}${l.entre ? ' · ' + tt('rec.entre', { min: l.min }) : ''}${l.buts ? ' · ' + tt('rec.n_buts', { n: l.buts }) : ''}${l.pd ? ' · ' + tt('rec.n_passes', { n: l.pd }) : ''}</small></span><span class="mnote ${FS_COM.noteCls(l.note)}">${FS_COM.noteTxt(l.note)}</span></div>`).join('')}</div>` : ''}`;
   },
-  // tous les matchs de la saison : un appui rouvre le match (score, tes recrues, temps forts)
-  matchsSaison() {
-    const R = resSaison().slice().reverse(), adv = r => window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(r.adv) : r.adv;
-    $('main').innerHTML = `${H1(G.club.court, tt('club.cal.titre'))}<div class="cmc lines clcl">${R.map(r => `<button class="e" data-mr="${r.n}"><span class="d">J${r.j}</span><span class="x">${esc(tt(r.dom ? 'club.cal.dom' : 'club.cal.ext', { adv: adv(r) }))}</span><span class="dl ${r.bp > r.bc ? 'p' : r.bp === r.bc ? 'z' : 'm'}">${r.bp}–${r.bc}</span></button>`).join('')}</div>`;
-    on('[data-mr]', d => aller('tempsForts', resSaison().find(r => r.n === +d.mr)));
-  },
   // les temps forts du dernier match, recrue par recrue (portrait et nom bien visibles)
   tempsForts(a) {
     const r = a.r || a, M = tempsForts(r, a.u);
@@ -2993,20 +3021,6 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
     ${L.map(mot).join('')}`;
     on('[data-tf]', () => aller('tempsForts', { r, u: L.map(x => x.J.uid) }));
     foot([[tt('commun.VUES.continuer'), () => suite()]]);
-  },
-  // 20/12 : l'effectif au complet : le onze de départ, puis le banc (tes recrues comprises), nom, poste et niveau
-  effectif() {
-    const XS = slotsXI(), miens = mesRecrues(), xi = new Set(Object.values(G.xi || {})), BN = G.bancN || {};
-    const po = k => k === 'G' ? 'GB' : k.replace('2', '');
-    const lig = (nom, p, niv, moi, uid) => `<div class="e efl ${moi ? 'moi' : ''}" ${uid != null ? `data-rec="${uid}" role="button" tabindex="0"` : ''}>${FS_COM.posteB(p)}<span class="x"><b>${esc(nom)}</b>${moi ? ` <small class="eftag">${tt('club.eff.recrue')}</small>` : ''}</span><span class="efs">${etH(niv)}</span></div>`;
-    const ti = XS.map(sl => { const x = sl.moi && miens.find(y => y.J.nom === G.xi[sl.k]); return lig(sl.nom, po(sl.k), x ? nivRecrue(x) : sl.niv, sl.moi, x ? x.J.uid : null); });
-    const ba = [];
-    for (const x of miens) if (!xi.has(x.J.nom) && !(G.partis || {})[x.J.uid]) ba.push(lig(FS_COM.nomCourt(x.J), x.J.poste, nivRecrue(x), 1, x.J.uid));
-    for (const p of BANC_P) { const nm = BN[p] ? BN[p].split(' ') : null; ba.push(lig(nm ? nm[0][0] + '. ' + nm.slice(1).join(' ') : '—', po(p), p === 'G' ? (G.club.T0 || G.eff.DC[0]) - 5 : G.eff[p][1], 0)); }
-    $('main').innerHTML = `${H1(G.club.court, tt('scout.VUES_innerHTML.effectif_club'))}
-    <h2 class="cmsh">${tt('club.eff.titulaires')}</h2><div class="cmc lines eff">${ti.join('')}</div>
-    <h2 class="cmsh">${tt('club.eff.remplacants')}</h2><div class="cmc lines eff">${ba.join('')}</div>`;
-    on('[data-rec]', d => aller('recrue', +d.rec));
   },
   // 20/12 : les classements : sa division par défaut, et toutes les autres (pays, puis division)
   classements(o) {

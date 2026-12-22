@@ -251,6 +251,9 @@ function mesurer() {
     if ((A.graphique && B.graphique) || dedans(A.el, B.el) || calque(A.el) !== calque(B.el)) continue;
     // pastilles des postes secondaires posées exprès sur le bas du portrait
     if ((A.el.closest('.cjp2') && B.el.closest('.cjp')) || (B.el.closest('.cjp2') && A.el.closest('.cjp'))) continue;
+    // badge de poste posé exprès sur le bas du portrait du même joueur (terrain de l'écran Club)
+    const jA = A.el.closest('.eqp'), jB = B.el.closest('.eqp');
+    if (jA && jA === jB && ((A.el.closest('.cjpo') && B.el.closest('.eqv')) || (B.el.closest('.cjpo') && A.el.closest('.eqv')))) continue;
     // un bouton qui contient l'autre élément visuellement (ex. étiquette posée dans une carte cliquable) : seulement si l'un est une commande et l'autre un texte hors de lui
     let hit = null;
     for (const ra of boites(A)) { for (const rb of boites(B)) {
