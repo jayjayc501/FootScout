@@ -326,6 +326,7 @@ const salPro = J => G.kSal * salBrut(J);
 // il signe pro et rejoint l'effectif
 function monterPro(J) {
   G.centre = G.centre.filter(x => x !== J);
+  if (G.squad.includes(J) || G.pretes.includes(J)) return; // deux décisions le même mois sur le même jeune : il ne signe qu'une fois
   Object.assign(J, { pro: true, proS: G.saison || 1, sal: salPro(J), contrat: 3, moral: 70, val0: valeur(J) });
   G.squad.push(J); G.supp = clamp(G.supp + 2, 0, 100);
   log(tt('acad.log.pro', { nom: nomc(J) }), 'pos');
