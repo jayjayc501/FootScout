@@ -567,7 +567,48 @@ async function graineNegative() {
   await ctx.close();
 }
 
-for (const f of [rapportDecision, monClub, graineNegative, saisonScout, barrageScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, suivisRumeurs, bureauDS, financesDS, visagesSexe, formationStage]) {
+/* ---------- 22/12 : l'académie : des jeunes loin des titulaires sans investir, l'argent qui paie, la signature pro, l'été, une ancienne partie reprise ---------- */
+async function academie() {
+  const P = 'directeur sportif · académie';
+  const { ctx, page, erreurs } = await nouvellePage(83);
+  const r = await page.evaluate(() => {
+    const D = window.FS_DS_DBG, faux = [], moy = L => L.reduce((a, b) => a + b, 0) / L.length, dit = [];
+    // 1. au départ : aucun jeune dans l'effectif, et presque jamais un jeune du niveau d'un remplaçant
+    for (const n of ['FC Augsbourg', 'Amiens SC', 'Manchester City']) {
+      const E = []; for (let k = 0; k < 15; k++) { window.FS_DS_CLUB(n); const G = D.G; if (G.squad.some(J => J.acad)) faux.push(`${n} : un jeune du centre dans l'effectif`); G.centre.forEach(J => E.push(J.niv - G.T0)); }
+      if (moy(E) > -12 || E.filter(x => x > -5).length > E.length * 0.05) faux.push(`${n} : jeunes trop forts au départ (écart moyen ${moy(E).toFixed(1)})`);
+      dit.push(`${n} ${moy(E).toFixed(0)}`);
+    }
+    // 2. quatre étés : l'investissement fait monter le centre, le minimum le laisse au plus bas ; les jeunes sont meilleurs
+    const suite = inv => { const L = []; let niv = 0; for (let k = 0; k < 8; k++) { window.FS_DS_CLUB('FC Augsbourg'); const G = D.G; G.coach = D.genCoachs()[0]; for (let y = 0; y < 4; y++) { G.acad = inv; for (let m = 0; m < 10; m++) D.tickMois(m); D.eteCentre({}); if (G.centre.length > 8) faux.push('plus de 8 jeunes au centre'); if (G.centre.some(J => J.age >= 20)) faux.push('un jeune de 20 ans encore au centre'); } niv = G.acadN; G.centre.forEach(J => L.push(J.niv - G.T0)); } return { niv, m: moy(L) }; };
+    const a = suite(0), b = suite(2);
+    if (a.niv !== 1 || b.niv !== 5 || b.m < a.m + 3) faux.push(`l'investissement ne paie pas (${JSON.stringify([a, b])})`);
+    dit.push(`après 4 saisons : minimum ${a.m.toFixed(0)}, priorité ${b.m.toFixed(0)}`);
+    // 3. la signature pro : il quitte le centre pour l'effectif, avec un salaire
+    window.FS_DS_CLUB('FC Augsbourg'); let G = D.G; G.coach = D.genCoachs()[0]; G.phase = 'jeu';
+    const J = G.centre[0]; D.monterPro(J); if (G.centre.includes(J) || !G.squad.includes(J) || !(J.sal > 0)) faux.push('signature pro ratée');
+    // 4. une partie d'avant (jeunes dans l'effectif, pas de centre) : reprise sans perte, jeunes au centre, au nouveau niveau
+    const vieux = G.centre.slice(), n = vieux.length; vieux.forEach(x => { x.niv = G.T0 - 7; x.niv0 = x.niv; x.pot = G.T0 + 2; delete x.pro; }); G.squad = G.squad.concat(vieux); delete G.centre; delete G.acadN;
+    D.reprendre({ s: D.packG() }); G = D.G;
+    if (G.centre.length !== n || G.squad.some(x => x.acad && !x.pro) || G.centre.some(x => x.niv > G.T0 - 12)) faux.push(`ancienne partie mal reprise (${G.centre.length} jeunes sur ${n})`);
+    // 5. un DS qui ne recrute pas : l'effectif garde assez de joueurs, sans jeune du centre dedans
+    G.squad = G.squad.slice(0, 9); G.phase = 'fin'; D.saisonSuivante(); if (D.G.squad.length < 18 || !D.G.squad.some(x => x.poste === 'G')) faux.push(`effectif vidé après l'été (${D.G.squad.length} joueurs)`);
+    G.squad.forEach(x => { x.inj = 0; }); G.phase = 'jeu';
+    return { faux: [...new Set(faux)], dit };
+  });
+  r.faux.forEach(x => pb(P, x));
+  // 6. à l'écran : l'onglet, investir, la fiche d'un jeune, signer
+  await page.evaluate(() => { const D = window.FS_DS_DBG; D.setTab('club'); document.querySelector('[data-clt="a"]').click(); document.querySelector('[data-centre]').click(); document.querySelector('[data-inv="1"]').click(); });
+  const inv = await page.evaluate(() => { const G = window.FS_DS_DBG.G, b = G.budget; document.querySelector('#inv').click(); return { d: b - G.budget, att: 0.03 * G.rev, acad: G.acad }; });
+  if (Math.abs(inv.d - inv.att) > 1e-6 || inv.acad !== 1) pb(P, `investissement mal payé (${JSON.stringify(inv)})`);
+  const sig = await page.evaluate(() => { const D = window.FS_DS_DBG, n = D.G.squad.length; document.querySelector('[data-clt="a"]').click(); document.querySelector('[data-clp="a"] [data-j]').click(); document.querySelector('#spro').click(); return D.G.squad.length - n; });
+  if (sig !== 1) pb(P, 'le bouton « Signer pro » ne fait pas entrer le jeune dans l\'effectif');
+  if (!r.faux.length && sig === 1) ok(P, `écart des jeunes avec les titulaires : ${r.dit.join(', ')} ; investir, signer et reprendre une ancienne partie marchent`);
+  for (const e of erreurs) pb(P, 'erreur : ' + e);
+  await ctx.close();
+}
+
+for (const f of [rapportDecision, monClub, graineNegative, saisonScout, barrageScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, suivisRumeurs, bureauDS, financesDS, academie, visagesSexe, formationStage]) {
   try { await f(); } catch (e) { pb(f.name, 'le parcours a planté : ' + String(e.message || e).split('\n')[0]); }
 }
 await browser.close();
