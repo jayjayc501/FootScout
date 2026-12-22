@@ -37,7 +37,7 @@ const chanceVu = (p, k) => { const x = w(p, k); if (x === 3) return 0.9; if (x =
 const niveau = (vals, p) => { let s = 0, t = 0; for (const [k] of ATT) { s += vals[k] * w(p, k); t += w(p, k); } return s / t; };
 const COTE = { DD: 'd', AD: 'd', DG: 'g', AG: 'g' };
 const POSTE2 = { DD: ['DC', 'AD'], DG: ['DC', 'AG'], DC: ['MC', 'DD'], MC: ['MOC', 'DC'], MOC: ['MC', 'AD', 'BU'], AD: ['AG', 'BU', 'MOC'], AG: ['AD', 'BU'], BU: ['AD', 'MOC'] };
-const EXP = 2; let BRUIT = Math.max(4, 12 - 1.5 * EXP) * (((() => { try { const B = JSON.parse(localStorage.getItem('cm-boutique')) || {}, A = JSON.parse(localStorage.getItem('cm-achats')) || {}, pay = !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativePurchases); return B.oeil && (!pay || A.oeil); } catch (e) { return false; } })()) ? 0.7 : 1); // scout d'expérience 2 : bruit 9 (œil d'expert : −30 % ; dans l'APK, seulement s'il est acheté)
+const EXP = 2; const bruit = () => Math.max(4, 12 - 1.5 * EXP) * (oeilOn() ? 0.7 : 1); // expérience 2 : bruit 9 (œil d'expert de la boutique : −30 % pendant une saison)
 
 /* ---------- le monde : nationalités, championnats, clubs (joueurs inventés, clubs réels) ---------- */
 const NATS = {
@@ -598,7 +598,7 @@ function fourchette(k) {
   if (!o.length) return null;
   let m = o.reduce((a, b) => a + b, 0) / o.length;
   if (S.moralSu) m -= moralFx();
-  let hw = Math.min(30, 1.3 * Math.sqrt(BRUIT * BRUIT + 25) / Math.sqrt(o.length));
+  let hw = Math.min(30, 1.3 * Math.sqrt(bruit() ** 2 + 25) / Math.sqrt(o.length));
   // ce qu'on sait déjà (division, prix) resserre l'estimation : elle reste cohérente avec eux (moyenne pondérée par la précision)
   const ap = aPriori(), c = (ap.lo + ap.hi) / 2, hp = 12;
   if (ap !== INCONNU) { m = (m / (hw * hw) + c / (hp * hp)) / (1 / (hw * hw) + 1 / (hp * hp)); hw = 1 / Math.sqrt(1 / (hw * hw) + 1 / (hp * hp)); }
@@ -936,7 +936,7 @@ function preparerMatch(def) {
     if (def.gros && K.traits.includes(tt('scout.genJoueur.se_transcende'))) fx += 6;
     if (def.gros && K.traits.includes(tt('scout.genJoueur.febrile'))) fx -= 6;
     if (K.pf <= 2 && (k === 'pas' || k === 'fin')) fx -= 2.5;
-    const ind = K.v[k] + moralFx() + fx + FLATTE + formeJour + gauss() * formeSd + gauss() * BRUIT;
+    const ind = K.v[k] + moralFx() + fx + FLATTE + formeJour + gauss() * formeSd + gauss() * bruit();
     const ti = def.video && k === 'fin' ? Math.max(2, tierOf(ind)) : tierOf(ind);
     const t1 = pick(TX[k][ti]);
     notes.push({ k, ti, txt: t1, tags: [[AN[k], ti >= 2 ? 'pos' : ti === 0 ? 'neg' : '']], apply: () => { S.obs[k].push(ind); S.vuMatch.push(k); }, but: k === 'fin' && ti === 3 });
@@ -977,7 +977,7 @@ function preparerMatch(def) {
   // assez d'actions à lire : une vidéo reçue montre 5 à 8 séquences ; un match en vrai, au moins 4 actions par mi-temps (souvent 5 à 7)
   { const cible = def.video ? 5 + Math.floor(rnd() * 4) : 8 + Math.floor(rnd() * 7), ks = shuffle(Object.keys(POIDS[poste]));
     for (let i = 0; notes.length < cible && i < 30; i++) {
-      const k = ks[i % ks.length], ind = K.v[k] + moralFx() + FLATTE + formeJour + gauss() * formeSd + gauss() * BRUIT, ti = def.video ? Math.max(1, tierOf(ind)) : tierOf(ind);
+      const k = ks[i % ks.length], ind = K.v[k] + moralFx() + FLATTE + formeJour + gauss() * formeSd + gauss() * bruit(), ti = def.video ? Math.max(1, tierOf(ind)) : tierOf(ind);
       notes.push({ k, ti, txt: pick(TX[k][ti]), tags: [[AN[k], ti >= 2 ? 'pos' : ti === 0 ? 'neg' : '']], apply: () => { S.obs[k].push(ind); S.vuMatch.push(k); }, but: k === 'fin' && ti === 3 }); } }
   for (const n of notes) n.pic = n.pic || pictoDe(n);
   const fix = notes.filter(n => n.debut), fins = notes.filter(n => n.fin), rest = shuffle(notes.filter(n => !n.debut && !n.fin));
@@ -2059,7 +2059,11 @@ function resumeMatch(notes, K, sd, se, fin) {
 }
 /* ---------- les écrans ---------- */
 // 21/12 : ce qu'un bonus de la boutique change tout de suite dans la partie du recruteur
-const btqHook = () => { window.FS_BTQ_HOOK = id => { if (id === 'oeil') BRUIT = Math.max(4, 12 - 1.5 * EXP) * (window.FS_CARR.btq().oeil ? 0.7 : 1); if (id === 'conf') { G.conf = clamp(G.conf + 10, 0, 100); sauverScout(); } }; };
+// œil d'expert : un par saison ; ceux en réserve prennent la suite tout seuls à la saison d'après
+const oeilOn = () => !!(G && G.oeilS === G.saison);
+const oeilSaison = () => { if (!oeilOn() && window.FS_CARR && window.FS_CARR.prendreReserve('oeil')) { G.oeilS = G.saison; sauverScout(); } };
+window.FS_OEIL = oeilOn;
+const btqHook = () => { window.FS_BTQ_HOOK = id => { if (id === 'oeil') oeilSaison(); if (id === 'conf') { G.conf = clamp(G.conf + 10, 0, 100); sauverScout(); } }; };
 const VUES = {
   // 21/12 : l'onglet Boutique (le même que le directeur sportif : FS_CARR.ongletBoutique)
   boutique() { btqHook(); window.FS_CARR.ongletBoutique('scout', refaire); },
@@ -2115,6 +2119,7 @@ const VUES = {
     if (OUTILS) $('dbg').onclick = debug;
   },
   aujourdhui() {
+    oeilSaison();
     if ((G.deCote || []).length) G.deCote.slice().forEach(u => suivrePerso(u, true));
     // un jour qui commence passe d'abord par les nouvelles demandes et les verdicts
     if (G.d >= FIN || (!fenetre(G.d) && !(G.accVu || {})[phaseSaison(G.d)]) || G.dossiers.some(D => D.statut === 'nouveau' || (D.statut === 'ouvert' && !D.vuArr) || (D.statut === 'rendu' && !D.six && G.d >= D.rapD + 182) || newsDue(D))) return suite();

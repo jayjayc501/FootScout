@@ -195,10 +195,13 @@
     const ec = club && !J.libre && window.FS_CLUBS && FS_CLUBS.ecusson ? FS_CLUBS.ecusson(club, 18) : '';
     const fl = drapeau(natDe(J));
     const prof = o.profil !== undefined ? o.profil : J.dataProf;
+    // 22/12 : un nom complet trop long passait sur deux lignes (carte plus haute que les autres) → initiale du prénom
+    const nomL = n => String(n).replace(/<[^>]*>/g, '').replace(/&#?\w+;/g, 'x').length;
+    const nomA = o.nom == null || (nomL(o.nom) > 22 && o.nom === esc(J.nom)) ? nomCourt(J) : o.nom;
     // 08/12 soir : portrait intégré (collé au bord gauche, pleine hauteur, fondu), nom jamais coupé, une seule ligne d'étoiles,
     // ce que la page ajoute (statut, rapport rendu…) sur la ligne du poste, à droite, sans rien chevaucher
     return `<${t} class="cj std${o.cl ? ' ' + o.cl : ''}"${t === 'button' ? ' type="button"' : ''}${o.attrs ? ' ' + o.attrs : ''}>${o.avant || ''}<span class="ava cjp" aria-hidden="true">${iniJ(J)}${window.FS_IMG(J)}</span>${o.poste !== undefined ? '' : postes2B(role.postes2 ? role.postes2(J) : [])}<span class="cjb">`
-      + `<span class="cjn${String(o.nom != null ? o.nom : nomCourt(J)).replace(/<[^>]*>|&\w+;/g, 'x').length > 16 ? ' lg' : ''}"><span class="cjnn">${o.nom != null ? o.nom : nomCourt(J)}</span>${fl ? `<span class="cjf" title="${esc(J.nat && J.nat.pays || '')}">${fl}</span>` : ''}<span class="cja">${tt('commun.carte.age', { age: J.age })}</span>${o.apresNom || ''}</span>`
+      + `<span class="cjn${nomL(nomA) > 16 ? ' lg' : ''}"><span class="cjnn">${nomA}</span>${fl ? `<span class="cjf" title="${esc(J.nat && J.nat.pays || '')}">${fl}</span>` : ''}<span class="cja">${tt('commun.carte.age', { age: J.age })}</span>${o.apresNom || ''}</span>`
       + `<span class="cjm">${posteB(o.poste !== undefined ? o.poste : J.poste)}${o.forme !== false && role.forme ? formeFleche(role.forme(J)) : ''}${prof && !o.droite ? `<span class="cjpr">${esc(prof)}</span>` : ''}${o.droite ? `<span class="cjd">${o.droite}</span>` : ''}</span>`
       + (club ? `<span class="cjc2">${ec}<span>${esc(window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(club) : club)}${div ? ` · ${esc(div)}` : ''}</span></span>` : '')
       + `<span class="cje">${est === false ? '' : est ? etoiles(est[0], est[1], { taille: 'p', minmax: 1 }) : etoiles(null, null, { inconnu: 1, taille: 'p' })}${px ? `<span class="prix ${px.cls || ''}">${mv(px.v)}</span>` : ''}</span>`
