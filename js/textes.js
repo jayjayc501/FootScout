@@ -17,7 +17,7 @@
   const manque = new Set();
   // la voix : pendant un entretien, chaque réplique est écrite pour l'interlocuteur précis (mère, compagne, kiné…) :
   // « clé@mere » d'abord, puis « clé@<groupe> » (fratrie, coequipier), sinon la clé commune (texte qui va à tout le monde)
-  const GROUPE = { soeur: 'fratrie', frere: 'fratrie', capitaine: 'coequipier' };
+  const GROUPE = { soeur: 'fratrie', frere: 'fratrie', ami: 'fratrie', capitaine: 'coequipier' };
   const parVoix = k => { const v = tt.voix; if (!v) return k; if (D[k + '@' + v] != null || FR[k + '@' + v] != null) return k + '@' + v; const g = GROUPE[v]; if (g && (D[k + '@' + g] != null || FR[k + '@' + g] != null)) return k + '@' + g; return k; };
   const tt = (k, v) => {
     k = parVoix(k); if (tt.trace) tt.trace(k);

@@ -18,7 +18,7 @@ const lit = (re, nom) => { const m = src.match(re); if (!m) throw new Error('int
 const QROLE = lit(/^const QROLE = (\{.*\});$/m, 'QROLE');
 const ENJEUX = lit(/^const ENJEUX = (\{[\s\S]*?\n\});/m, 'ENJEUX');
 // les questions générales de chaque base (PERS) : [type, clé, sujet]
-const BASE = { pere: 'parents', mere: 'parents', soeur: 'parents', frere: 'parents', epouse: 'parents', coequipier: 'coach', formateur: 'coach', capitaine: 'coach', kine: 'coach', coach: 'coach' };
+const BASE = { pere: 'parents', mere: 'parents', soeur: 'parents', frere: 'parents', epouse: 'parents', ami: 'parents', joueur: 'joueur', coequipier: 'coach', formateur: 'coach', capitaine: 'coach', kine: 'coach', coach: 'coach' };
 const PERSQ = {};
 for (const b of ['parents', 'coach']) { const m = src.match(new RegExp(`^  ${b}: \\{[^\\n]*\\n    q: (\\[.*\\]) \\},?$`, 'm')); PERSQ[b] = m ? vm.runInNewContext(m[1]) : []; }
 // le lexique de chaque sujet : une réponse doit en contenir au moins un mot
@@ -52,7 +52,20 @@ const QLEX = {
   'capitaine.0': /anciens|répond|vestiaire|arrange|vie|conseil|écoute/i, 'capitaine.1': /brassard|groupe|un jour|envie|faim|suivent/i,
   'capitaine.2': /entraînement|gère|week-end|jours|fort|jeudi|joue/i, 'capitaine.3': /jeunes|ignore|preuves|vers eux|frère|invite/i,
   'kine.0': /soins|douleur|souvent|autres|jamais|massages/i, 'kine.1': /récupère|courbatures|match|normalement|lendemain|prêt/i,
-  'kine.2': /soins|sèche|attends|vient|heure|bandes|là avant/i, 'kine.3': /blessé|noir|club|râle|patience|étape|vit/i
+  'kine.2': /soins|sèche|attends|vient|heure|bandes|là avant/i, 'kine.3': /blessé|noir|club|râle|patience|étape|vit/i,
+  // 22/12 : trois questions de plus par proche, l'ami d'enfance, le joueur et l'entraîneur
+  'pere.4': /ici|haut|ambition/i, 'pere.5': /repas|apprend|cuisine|compliqué/i, 'pere.6': /montres|plaisir|voiture/i,
+  'mere.4': /bagarre|petites|professeurs/i, 'mere.5': /ici|parfois|grands matchs/i, 'mere.6': /minuit|avant les matchs|heures/i,
+  'soeur.4': /claquée|cartes|énerve/i, 'soeur.5': /rentre|adresses|boulanger/i, 'soeur.6': /burgers|semaines|pâtes/i,
+  'frere.4': /agent|tout le monde|avis/i, 'frere.5': /changé|défendre|criait/i, 'frere.6': /vacances|rues|quartier/i,
+  'epouse.4': /reconnaisse|redescend|courses/i, 'epouse.5': /carton|défaite|stade/i, 'epouse.6': /bouger|temps|haut/i,
+  'coequipier.4': /retenir|parle|calme/i, 'coequipier.5': /gens|agent|famille/i, 'coequipier.6': /ailleurs|un jour|ambiance/i,
+  'formateur.4': /pleurait|mois|installer/i, 'formateur.5': /copains|pro\b|clubs/i, 'formateur.6': /appelait|jours|gens/i,
+  'capitaine.4': /seul|temps|table/i, 'capitaine.5': /cache|souvent|travail/i, 'capitaine.6': /rien|va|sourire/i,
+  'kine.4': /doigts|correct|prénom/i, 'kine.5': /yeux|fête|emmener/i, 'kine.6': /repos|arrange/i,
+  'ami.0': /répond|anniversaires|quartier/i, 'ami.1': /cousins|quelques-uns|autour/i, 'ami.2': /annule|semaines|joyeux/i, 'ami.3': /rêve|pro\b|coupe/i, 'ami.4': /arrive|lendemain|neuf heures/i, 'ami.5': /courir|laissait|rentrait/i,
+  'joueur.0': /dors|soins|revois/i, 'joueur.1': /ici|joue|valise/i, 'joueur.2': /nom|premier match|parents/i, 'joueur.3': /arbitre|taire|excusé/i, 'joueur.4': /chez moi|café|visite/i, 'joueur.5': /agent|ma mère/i,
+  'coach.0': /boude|tête|encourage/i, 'coach.1': /seul|temps|chez lui/i, 'coach.2': /moitié|fait|redemande/i, 'coach.3': /ici|ans|pense/i
 };
 const fautes = [];
 let nq = 0, nr = 0;
@@ -71,8 +84,9 @@ for (const [role, Q] of Object.entries(QROLE)) {
     const ql = QLEX[`${role}.${i}`], autresQ = Object.entries(QLEX).filter(([k]) => k.startsWith(role + '.') && k !== `${role}.${i}`);
     if (!ql) fautes.push(`${role}.${i} « ${textes[i]} » : pas de lexique dans QLEX (robots/dialogues.mjs) : l'ajouter avec la question`);
     else R.forEach((a, t) => { const hors = autresQ.find(([, re]) => re.test(a)); if (!ql.test(a) && (a.split(/\s+/).length > 6 || hors)) fautes.push(`${role}.${i} « ${textes[i]} » → réponse ${t} ne répond pas à la question${hors ? ` (elle répond à ${hors[0]})` : ''} : « ${a} »`); });
-    R.forEach((a, t) => { nr++; const autre = Object.entries(LEX).find(([k, re]) => k !== sujet && re.test(a)); if (!lx.test(a) && autre) fautes.push(`${role}.${i} « ${textes[i]} » → réponse ${t} hors sujet (${sujet}, parle de ${autre[0]}) : « ${a} »`); });
-    if (!R.some(a => lx.test(a))) fautes.push(`${role}.${i} « ${textes[i]} » : aucune des trois réponses ne parle de son sujet (${sujet})`);
+    // (le lexique large du sujet ne sert que si la réponse ne porte pas déjà un mot du lexique précis de SA question)
+    R.forEach((a, t) => { nr++; const autre = Object.entries(LEX).find(([k, re]) => k !== sujet && re.test(a)); if (!lx.test(a) && !(ql && ql.test(a)) && autre) fautes.push(`${role}.${i} « ${textes[i]} » → réponse ${t} hors sujet (${sujet}, parle de ${autre[0]}) : « ${a} »`); });
+    if (!R.some(a => lx.test(a) || (ql && ql.test(a)))) fautes.push(`${role}.${i} « ${textes[i]} » : aucune des trois réponses ne parle de son sujet (${sujet})`);
   });
 }
 // 17/12 : le joueur, son entraîneur, l'agent (et les parents) : chaque question générale dont la réponse vient de REP2 a SON lexique ;
@@ -82,7 +96,7 @@ const PK = { joueur: 'k', parents: 'p', coach: 'c', agent: 'c' };
 const QLEXP = {
   'joueur.amb': /ici|bouger|ligue|division|monter|champions|objectifs|nationale|ans/i, 'joueur.ser': /entraînement|séance|bosse|courses|frappes|carnet|demande|réveille/i,
   'joueur.hum': /au-dessus|apprendre|rien fait|assez|appris|regarde|bosser|bon/i, 'joueur.ent': /famille|père|mère|parents/i,
-  'joueur.dis': /arbitre|énerve|carton|poussé|frappe|relève/i, 'joueur.ada': /pays|manque|habitue|amis|chez moi|adapte|langue|vestiaire/i,
+  'joueur.dis': /arbitre|énerv|carton|poussé|frappe|relève/i, 'joueur.ada': /pays|manque|habitue|amis|chez moi|adapte|langue|vestiaire/i,
   'parents.ser': /lit|console|séance|sérieux|entraînement|courir|filmer|garçon/i, 'parents.ent': /agent|argent|papiers|études|négocie/i,
   'parents.dis': /sang|battu|râle|respecte|cartons|mot|gentil|lettre/i, 'parents.hum': /contrat|changé|lui|tête|fier|écoute|salaire|rien n'est fait/i,
   'parents.ada': /ville|grand-mère|amis|adapté|seul|rejoindre|mieux/i,
@@ -106,7 +120,7 @@ for (const [e, E] of Object.entries(ENJEUX)) {
   if (!FR[`ent.enjeu.${e}.nom`]) fautes.push(`enjeu ${e} : pas de nom (ent.enjeu.${e}.nom)`);
   for (const role of E.roles) {
     ne++;
-    const cles = ['indice', 'piege', ...(E.cle.medical ? ['cle_oui', 'cle_non'] : ['cle'])];
+    const cles = ['indice', 'piege', ...(E.cle.medical || E.cle.rival ? ['cle_oui', 'cle_non'] : ['cle'])];
     for (const k of cles) { const v = FR[`ent.enjeu.${e}.${k}@${role}`]; if (!v || (Array.isArray(v) && !v.length)) fautes.push(`enjeu ${e} · ${role} : texte manquant ent.enjeu.${e}.${k}@${role}`); }
     const qs = [...(QROLE[role] || []), ...(PERSQ[BASE[role]] || []).map(q => [q[0], q[2]])];
     const tombe = x => qs.some(([ty, su]) => x.t.includes(su) && (!x.ty || x.ty.includes(ty)));
@@ -117,7 +131,7 @@ for (const [e, E] of Object.entries(ENJEUX)) {
 // 19/12 : 4. chaque phrase d'accroche (ent.acc.<catégorie>.<style>) a SA réponse, chaleureuse et froide (ent.acc_ans / ent.acc_ans_froid, même rang),
 //   pour que la personne réponde à ce qu'on lui a demandé (« Ton match de samedi ? » → pas « Vous avez fait vos devoirs ») ;
 let na = 0;
-for (const k of Object.keys(FR).filter(k => /^ent\.acc\.[a-z]+\.[a-z]+$/.test(k))) {
+for (const k of Object.keys(FR).filter(k => /^ent\.acc\.[a-z]+\.[a-z]+(@[a-z]+)?$/.test(k))) {
   const L = FR[k], c = k.replace(/^ent\.acc\./, ''), A = FR['ent.acc_ans.' + c], F = FR['ent.acc_ans_froid.' + c];
   if (!Array.isArray(A) || A.length !== L.length) fautes.push(`accroche ${c} : ${L.length} phrases, ${A ? A.length : 0} réponses (ent.acc_ans.${c})`);
   if (!Array.isArray(F) || F.length !== L.length) fautes.push(`accroche ${c} : ${L.length} phrases, ${F ? F.length : 0} réponses froides (ent.acc_ans_froid.${c})`);
@@ -134,6 +148,10 @@ for (const k of Object.keys(FR).filter(k => /^ent\.rea\./.test(k))) for (const x
 const TELL = vm.runInNewContext('(' + src.match(/^const TELL = [^\n]*\n\s*(\{.*\});$/m)[1] + ')');
 for (const [t, k] of Object.entries(TELL)) { const x = FR[k]; if (!x) { fautes.push(`remarque ${t} : texte manquant (${k})`); continue; } if (/\b(lui|ses|son|sa)\b/.test(x) && !/prenom/.test(x) && !['autres', 'prix', 'ent'].includes(t)) fautes.push(`remarque ${t} : « ${x} » ne dit pas de qui on parle ({prenom}) ; la version du joueur va dans ${k}@joueur`); }
 console.log(`${na} phrases d'accroche avec leur réponse, ${Object.keys(PROFILS).length} profils, ${Object.keys(TELL).length} remarques vérifiés.`);
+// 22/12 : les questions que la personne te pose : trois choix (franc, promettre, esquiver) et SA réponse à chacun
+let nt = 0;
+for (const c of ['joueur', 'famille', 'foot', 'agent']) for (let i = 0; i < 4; i++) { nt++; for (const k of ['tour_rep', 'tour_ans']) { const L = FR[`ent.${k}.${c}.${i}`]; if (!FR[`ent.tour.${c}.${i}`] || !Array.isArray(L) || L.length !== 3 || new Set(L).size !== 3) fautes.push(`question de la personne ${c}.${i} : il faut trois ${k === 'tour_rep' ? 'choix' : 'réponses'} (ent.${k}.${c}.${i})`); } }
+console.log(`${nt} questions posées par la personne vérifiées.`);
 console.log(`${nq} questions de proches, ${nr} réponses, ${ne} couples enjeu × rôle vérifiés.`);
 if (fautes.length) { console.log(`${fautes.length} faute(s) :\n` + fautes.join('\n')); process.exitCode = 1; }
 else console.log('Chaque réponse va avec sa question, chaque enjeu est complet et jouable.');
