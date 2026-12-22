@@ -369,14 +369,14 @@ async function monClub() {
   await page.evaluate(() => window.FS_SCOUT_DBG.sauter(100, 'repos'));
   await avancerJusqua(page, P, () => { const D0 = window.FS_SCOUT_DBG; return D0.ECR === 'aujourdhui' && (D0.G.monde.res || []).length >= 3; }, 300, '(quelques matchs joués)');
   const c = await page.evaluate(() => { const D0 = window.FS_SCOUT_DBG; D0.ecran('club'); const W = D0.G.monde, cl = window.FS_MONDE.club(W, D0.G.club.nom);
-    return { tabs: document.querySelectorAll('#nav [data-tab]').length, match: !!document.querySelector('.cmatch .msc'), obj: (document.querySelector('.clpl small') || {}).textContent || '', xi: document.querySelectorAll('.xis').length, moi: document.querySelectorAll('.xis.moi').length, f: cl && cl.f, fs: D0.forceScout(), cls: !!document.querySelector('.clt tr.nous') }; });
+    return { tabs: document.querySelectorAll('#nav [data-tab]').length, match: !!document.querySelector('.cmatch .msc'), obj: (document.querySelector('.clpl small') || {}).textContent || '', xi: document.querySelectorAll('.eqp').length, moi: document.querySelectorAll('.eqp.or').length, f: cl && cl.f, fs: D0.forceScout(), cls: !!document.querySelector('.clt tr.nous') }; });
   if (c.tabs !== 6) pb(P, `${c.tabs} onglets en bas (attendu 6 : … Club · Réseau · Boutique · Bureau)`);
   if (!c.match) pb(P, 'pas de dernier match dans l\'onglet Club');
   if (!c.obj || c.obj === '—') pb(P, 'objectif de la saison absent');
   if (c.xi !== 11) pb(P, `équipe type : ${c.xi} joueurs`);
   if (Math.abs(c.f - c.fs) > 0.05) pb(P, `le monde ne joue pas avec la force de l'effectif (${c.f} au lieu de ${c.fs})`);
   if (!c.cls) pb(P, 'classement : notre ligne absente');
-  if (c.tabs === 5 && c.match && c.xi === 11 && c.cls) ok(P, `objectif « ${c.obj} », dernier match, équipe type (${c.moi} recrue(s) en doré), classement`);
+  if (c.tabs === 6 && c.match && c.xi === 11 && c.cls) ok(P, `objectif « ${c.obj} », dernier match, équipe type (${c.moi} recrue(s) en doré), classement`);
   for (const e of erreurs) pb(P, 'erreur : ' + e);
   await ctx.close();
 }

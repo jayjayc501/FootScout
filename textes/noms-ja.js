@@ -3,7 +3,22 @@
 /* mots : un mot à la fois (prénoms, noms, mots des noms de clubs), sans accent ; jp et kr : prénoms puis noms de famille, affichés dans l'ordre nom + prénom ;
    derbysInconnus vide = un derby absent de la liste n'est pas nommé */
 window.FS_NOMS = {
-  phrases: `Union SG U23=ユニオンSG U23
+  phrases: `Machida Zelvia=町田ゼルビア
+JEF Chiba=ジェフ千葉
+Yokohama=横浜
+Iwaki=いわき
+Imabari=今治
+Tochigi=栃木
+Ehime=愛媛
+Kagoshima=鹿児島
+Gifu=岐阜
+Nara=奈良
+Nagano Parceiro=長野パルセイロ
+Sagamihara=相模原
+Fukushima=福島
+Ryukyu=琉球
+Kochi=高知
+Union SG U23=ユニオンSG U23
 sc Heerenveen=SCヘーレンフェーン
 Ten Kate=テン・カテ
 Paris Saint-Germain=パリ・サンジェルマン

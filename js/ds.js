@@ -1417,7 +1417,7 @@ function hub0() {
   const html = TAB === 'boutique' ? '' : TAB === 'jour' ? ongletJour() : TAB === 'bureau' ? ongletClub() : TAB === 'club' ? ongletClubDS() : TAB === 'recrut' ? seg + ongletRecrut() : TAB === 'rapports' ? seg + ongletRapports() : ongletReseau();
   // 12/12 : même habillage que le recruteur, une image basse par onglet
   const DEC = { jour: 'scene-rapports', bureau: 'scene-president', club: '', recrut: 'scene-rapports', rapports: 'scene-rapports', reseau: 'scene-reseau' };
-  cadre({ titre: G.club.nom, sous: `${st.lab}${G.resultats && G.resultats.length ? ` · ${tt.ord(rang())}` : ''}`, html: (TAB === 'club' ? FS_COM.decorStade(G.D.lg) : FS_COM.decor(DEC[TAB] || 'scene-supporters', TAB === 'reseau' ? { pos: 'center 65%' } : {})) + html, foot, nav: true });
+  cadre({ titre: G.club.nom, sous: `${st.lab}${G.resultats && G.resultats.length ? ` · ${tt.ord(rang())}` : ''}`, html: (TAB === 'club' ? '' : FS_COM.decor(DEC[TAB] || 'scene-supporters', TAB === 'reseau' ? { pos: 'center 65%' } : {})) + html, foot, nav: true });
   $('nx').onclick = avancer;
   brancher();
   // 21/12 : l'onglet Boutique, le même que le recruteur (FS_CARR.ongletBoutique) ; un bonus agit tout de suite
@@ -1436,6 +1436,7 @@ function brancher() {
   on('[data-repds]', () => repererDS());
   on('[data-stoprech]', d => { const r = G.recherches.find(x => x.id === +d.stoprech); r.actif = false; G.scouts.forEach(x => { x.cibles = x.cibles.filter(c => c.rid !== r.id); }); hub(); });
   on('[data-ld]', d => ficheListe(+d.ld));
+  on('[data-pst]', d => { MST = []; fichePoste(d.pst); });
   on('[data-pq]', () => voirPourquoi());
   on('[data-centre]', () => ficheCentre());
   on('[data-monde]', () => ficheMonde());
@@ -1531,17 +1532,31 @@ function ficheBureau(k) {
   on('#ov [data-go]', d => { fermer(); TAB = d.go; hub(); });
 }
 const ORDRE = ['G', 'DD', 'DC', 'DG', 'MC', 'MOC', 'AD', 'AG', 'BU'];
-function ongletEffectif(dansClub) {
-  // maquette 13 : Effectif · Besoins · Équilibre
-  const onze = G.onze.length ? G.onze : composer(), fx = facteurs();
-  const ou = new Map(onze.map(o => [o.J.id, o]));
-  const liste = G.squad.filter(J => !J.pret).sort((a, b) => ORDRE.indexOf(a.poste) - ORDRE.indexOf(b.poste) || ou.has(b.id) - ou.has(a.id) || vu(b) - vu(a));
-  const equil = `<div class="panel"><div class="row between"><span><span class="mini">${tt('commun.carnet_role.entraineur')}</span><b style="display:block">${lienC()}</b></span><span class="tag">${G.coach.sys} · ${PRINCIPES[G.coach.pr].nom}</span></div>
-      <p class="mini" style="margin:6px 0 0">${tt('ds.ongletEffectif_equil.relation_staff_academie', { toLowerCase: CLIMAT[3][2][climIdx(G.rel)].toLowerCase(), n: virg(G.acadN), x3: G.chantier ? (G.chantierFait ? ` ${tt('ds.ongletEffectif_equil.centre_entrainement_livre')}` : ` ${tt('ds.ongletEffectif_equil.centre_travaux')}`) : '' })}</p></div>
-    <div class="cmc"><b style="font:700 19px var(--cm-ttl)">${tt('ds.ongletEffectif_equil.onze', { sys: G.coach.sys, nom: PRINCIPES[G.coach.pr].nom, planHtml: planHtml(G.coach, onze) })}<p class="mini" style="margin-top:8px">${tt('ds.ongletEffectif_equil.adequation_jeu_cohesion_moral', { pct: pct(fx.A - 1), pct2: pct(fx.C - 1), pct3: pct(fx.M - 1) })}</p></div>
-    ${G.pretes.length ? `<div class="sh"><h2 class="h2">${tt('ds.ongletEffectif_equil.pretes')}</h2></div>${G.pretes.map(J => `<div class="panel"><b>${lienJ(J)}</b> <span class="mini">${tt('ds.ongletEffectif_equil.ans_prete', { age: J.age, poste: FS_COM.pc(J.poste), pretClub: esc(J.pretClub) })}</span></div>`).join('')}` : ''}`;
-  return `${dansClub ? '' : `<div class="supt"><span><h1>${tt('ds.ongletEffectif.effectif')}</h1><span class="sw"></span></span><span class="chip">${tt('ds.ongletEffectif.joueurs', { liste: liste.length })}</span></div>`}
-    ${onglets('eff', [['e', tt('ds.ongletEffectif.effectif'), liste.map(J => ligneP(J)).join('')], ['b', tt('ds.ongletEffectif.besoins'), listeCoach()], ['q', tt('ds.ongletEffectif.equilibre'), equil]])}`;
+// 22/12 : l'onglet Équipe du Club : un seul terrain (le onze de l'entraîneur), un bouton pour la liste. AUCUN repère de manque
+// (décision de Jérome) : c'est au directeur sportif de voir ce qui manque à son équipe. Toucher un poste ouvre fichePoste.
+function rangsOnze() {
+  const C = G.coach, onze = G.onze.length ? G.onze : composer(), usés = new Set();
+  const trouver = p => { const o = onze.find(y => !usés.has(y) && y.p === p); if (o) usés.add(o); return o; };
+  return FORM[C.sys].map(R => R.map(trouver).filter(Boolean).map(o => ({ p: o.p, J: o.J, nom: FS_COM.nomTerrain(o.J.nom), niv: vu(o.J) }))).filter(R => R.length);
+}
+function ongletEquipe() {
+  const ou = new Map((G.onze.length ? G.onze : composer()).map(o => [o.J.id, o]));
+  const L = G.squad.filter(J => !J.pret).sort((a, b) => ORDRE.indexOf(a.poste) - ORDRE.indexOf(b.poste) || ou.has(b.id) - ou.has(a.id) || vu(b) - vu(a));
+  return FS_COM.equipeHtml({ titre: `<button class="lk" type="button" data-coach="1">${esc(FS_COM.nomTerrain(G.coach.nom.split(' ').slice(1).join(' ')))}</button> · ${G.coach.sys} · ${PRINCIPES[G.coach.pr].nom}`, rangs: rangsOnze(), nb: L.length,
+    liste: `${L.map(J => ligneP(J)).join('')}
+    ${G.pretes.length ? `<h2 class="cmsh">${tt('ds.ongletEffectif_equil.pretes')}</h2>${G.pretes.map(J => `<div class="panel"><b>${lienJ(J)}</b> <span class="mini">${tt('ds.ongletEffectif_equil.ans_prete', { age: J.age, poste: FS_COM.pc(J.poste), pretClub: esc(J.pretClub) })}</span></div>`).join('')}` : ''}
+    <h2 class="cmsh">${tt('ds.ongletSaison.mercato_arrivees_departs')}</h2>${mercatoHtml()}` });
+}
+// un poste du terrain : le profil que veut l'entraîneur, tous ses joueurs à ce poste, et lancer une recherche
+function fichePoste(p) {
+  CUR = () => fichePoste(p);
+  const onze = G.onze.length ? G.onze : composer(), L = G.squad.filter(J => !J.pret && (J.poste === p || onze.some(o => o.J === J && o.p === p))).sort((a, b) => onze.some(o => o.J === b && o.p === p) - onze.some(o => o.J === a && o.p === p) || vu(b) - vu(a));
+  const roles = p === 'G' ? [] : [...new Set(G.coach.plan.filter(x => x.p === p).map(x => x.role))], plein = G.recherches.filter(r => r.actif).length >= 5;
+  modal(FS_COM.posteHtml({ p, nom: p === 'G' ? tt('commun.ROLES_Gardien.gardien') : NOMPOSTE[p].replace(/^./, c => c.toUpperCase()), sous: roles.length ? tt('club.eq.veut', { coach: esc(G.coach.nom.split(' ').slice(1).join(' ')), role: esc(roles.join(' / ')) }) : '',
+    cartes: L.map(J => ligneP(J)).join(''), bouton: p === 'G' ? '' : plein ? tt('club.eq.plein') : tt('club.eq.lancer'), bloque: plein }));
+  $('ovb').classList.add('bas');
+  $('pstx').onclick = fermer;
+  if ($('pstb')) $('pstb').onclick = () => { fermer(); nouvelleRecherche(p); };
 }
 // onglets façon maquette (Effectif · Besoins · Équilibre, Nouveaux · À suivre · Classés) : bascule sans recharger
 window.TABS_DS = window.TABS_DS || {};
@@ -1590,20 +1605,6 @@ function ongletRecrut() {
     <div class="sh"><h2 class="h2">${tt('ds.ongletRecrut.scouts')}</h2></div>
     
     ${G.scouts.map(s => { const pv = precVue(s), bv = biaisVus(s); const c = s.cibles[0]; return `<button class="tile" data-sc="${s.id}"><span class="ava s">${esc(s.nom.split(' ').map(x => x[0]).join(''))}</span><span class="grow"><span class="lab">${esc(s.nom)}</span><span class="meta">${tt('ds.ongletRecrut.zone', { nom: esc(LIGUES[s.zone].nom) })}</span><span class="meta">${tt('ds.ongletRecrut.precision', { txt: pv.txt, x: bv.length ? ' · ' + bv.map(b => `${BIAIS[b.k].nom}${b.conf ? ' ✓' : ' ?'}`).join(' · ') : ` ${tt('ds.ongletRecrut.biais_inconnu')}` })}</span><span class="meta amb">${c ? tt('ds.ongletRecrut.va_voir', { nomc: esc(nomc(c.J)), x: s.cibles.length > 1 ? ` (+${s.cibles.length - 1})` : '' }) : G.recherches.some(r => r.actif) ? tt('ds.ongletRecrut.sur_demandes_ouvertes') : tt('ds.ongletRecrut.sans_demande')}</span></span><span class="chev">›</span></button>`; }).join('')}`;
-}
-function listeCoach() {
-  const sl = G.coach.plan.filter(x => x.p !== 'G'), vus = new Set();
-  const lignes = sl.filter(x => { const k = x.p + x.role; if (vus.has(k)) return false; vus.add(k); return true; }).map(x => {
-    const n = sl.filter(y => y.p === x.p && y.role === x.role).length;
-    const ok = G.squad.filter(J => !J.pret && J.poste === x.p && fitRole(J, x.p, x.role) >= -2 && J.niv >= G.T0 - 6).sort((a, b) => b.niv - a.niv);
-    const st = ok.length >= n + 1 ? ['p', tt('ds.lignes_st.couvert')] : ok.length >= n ? ['z', tt('ds.lignes_st.doublure')] : ['m', ok.length ? tt('ds.lignes_st.manque') : tt('ds.lignes_st.manque_2')];
-    const r = G.recherches.find(y => y.actif && y.poste === x.p);
-    return { x, st, ok, r, prio: st[0] === 'm' ? 0 : st[0] === 'z' ? 1 : 2 };
-  }).sort((a, b) => ORDRE.indexOf(a.x.p) - ORDRE.indexOf(b.x.p));
-  const manque = lignes.filter(l => l.prio === 0 && !l.r).length;
-  return `<div class="sh"><h2 class="h2">${tt('ds.listeCoach.besoins', { x: esc(G.coach.nom.split(' ').slice(-1)[0]) })}</h2></div>
-    <p class="mini" style="margin:-4px 0 8px">${manque ? tt('ds.listeCoach.sans_recherche_touche_ligne', { manque }) : tt('ds.listeCoach.rien_pressant')}</p>
-    <div class="panel"><div class="lines">${lignes.map(l => `<div class="e mk" ${l.r ? `data-ld="${l.r.id}"` : `data-newr="${l.x.p}"`} style="${l.r ? 'opacity:.75' : ''}"><span class="d">${FS_COM.pc(l.x.p)}</span><span class="x">${esc(l.x.role)}<small>${l.ok.length ? l.ok.slice(0, 2).map(J => esc(nomc(J))).join(', ') : tt('ds.listeCoach.personne_bon_profil')}</small></span>${l.r ? `<span class="dl z" style="padding:4px 8px">${tt('ds.listeCoach.recherche')}</span>` : `<span class="dl ${l.st[0]}" style="padding:4px 8px">${l.st[1]}</span>`}</div>`).join('')}</div></div>`;
 }
 function carteRapport(rp) {
   const J = rp.J, a = rp.avis[0], s = G.scouts[a.sid];
@@ -1692,17 +1693,14 @@ function ficheJeune(id) {
   if ($('slib')) $('slib').onclick = () => { G.centre = G.centre.filter(x => x !== J); log(tt('acad.log.libre', { nom: nomc(J) })); fermer(); hub(); };
 }
 function ongletClubDS() {
-  const cl = classement(), rs = G.resultats.slice(-6).reverse(), r = G.resultats.length ? rang() : 0, lgN = G.D && LIGUES[G.D.lg] ? LIGUES[G.D.lg].nom : (G.club.div || '');
+  const cl = classement(), r = G.resultats.length ? rang() : 0, lgN = G.D && LIGUES[G.D.lg] ? LIGUES[G.D.lg].nom : (G.club.div || '');
   const matchs = G.resultats.map(x => ({ j: x.j, adv: x.adv, dom: x.dom, bp: x.bp, bc: x.bc, L: x.notes || [] }));
   const nomJ = k => { const J = G.squad.find(x => x.id === +k) || (G.partis || []).find(x => x.id === +k); return J ? nomc(J) : '?'; };
-  const match = `${G.resultats.length ? dernierMatchDS() : `<div class="cmc"><p class="mini" style="margin:0">${tt('club.pas_de_match')}</p></div>`}
-    ${rs.length > 1 ? `<h2 class="cmsh">${tt('ds.ongletSaison.derniers_matchs')}</h2><div class="cmc lines">${rs.map(x => `<div class="e"><span class="d">${tt('commun.jn', { n: x.j })}</span><span class="x">${esc(tt(x.dom ? 'club.cal.dom' : 'club.cal.ext', { adv: window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(x.adv) : x.adv }))} ${FS_COM.derbyTag(G.club.nom, x.adv)}</span><span class="dl ${x.bp > x.bc ? 'p' : x.bp === x.bc ? 'z' : 'm'}">${x.bp}–${x.bc}</span></div>`).join('')}</div>` : ''}
-    ${G.squad.some(J => J.buts || J.pd) ? `<h2 class="cmsh">${tt('ds.ongletSaison.decisifs')}</h2><div class="cmc lines">${G.squad.filter(J => J.buts || J.pd).sort((a, b) => (b.buts * 2 + b.pd) - (a.buts * 2 + a.pd)).slice(0, 4).map(J => `<div class="e"><span class="fpb ${LGN(J.poste)}" style="min-width:36px">${FS_COM.pc(J.poste)}</span><span class="x">${lienJ(J)}</span><span class="mini">${tt('ds.ongletSaison.texte', { buts: J.buts, pd: J.pd })}</span></div>`).join('')}</div>` : ''}`;
-  const equipe = `${ongletEffectif(1)}<h2 class="cmsh">${tt('ds.ongletSaison.mercato_arrivees_departs')}</h2>${mercatoHtml()}`;
+  const match = `${G.resultats.length ? dernierMatchDS() : `<div class="cmc"><p class="mini" style="margin:0">${tt('club.pas_de_match')}</p></div>`}`;
   const T = (G.resultats.length ? cl : cl.slice().sort((a, b) => a.nom.localeCompare(b.nom)));
   const butO = { nous: G.club.nom, nom: (k, j) => String(k)[0] === 'd' ? nomJ(String(k).slice(1)) : j ? FS_COM.nomMonde(j[0], j[5], NATS) : null, club: k => String(k)[0] === 'd' ? G.club.nom : null };
-  return FS_COM.clubHtml({ tete: FS_COM.clubTete({ nom: G.club.nom, court: G.club.court, div: lgN, rang: r, obj: G.obj, objTxt: objTxt() }),
-    match, equipe, acad: acadHtml(), acadDot: acadNeuf(), nous: G.club.nom, W: G.monde, lg: G.D && G.D.lg, T, divNom: lgN, butO, ray: G.ray0, vie: FS_COM.vieClub(matchs, G.club.nom + (G.saison || 1)), fin: G.phase === 'fin', matchs, humeur: Math.round(G.supp), nomJ,
+  return FS_COM.clubHtml({ tete: FS_COM.clubTete({ nom: G.club.nom, court: G.club.court, div: lgN, rang: r, obj: G.obj, objTxt: objTxt(), lg: G.D && G.D.lg }),
+    match, equipe: ongletEquipe(), acad: acadHtml(), acadDot: acadNeuf(), nous: G.club.nom, W: G.monde, lg: G.D && G.D.lg, T, divNom: lgN, butO, ray: G.ray0, vie: FS_COM.vieClub(matchs, G.club.nom + (G.saison || 1)), fin: G.phase === 'fin', matchs, humeur: Math.round(G.supp), nomJ,
     lienCls: G.monde ? `<button class="ghostlink clall" data-monde="1">${tt('club.cls.toutes')} ›</button>` : '', lienCoupes: G.monde ? `<button class="ghostlink clall" data-coupes="1">${tt('club.coupes.toutes')} ›</button>` : '' });
 }
 function ongletSaison() {
@@ -2164,7 +2162,7 @@ function ficheCoach() {
     <div class="grid2" style="margin:10px 0"><div class="metric"><b>${starsH(C.rep, C.rep)}</b><span>${tt('commun.VUES_innerHTML.reputation')}</span></div><div class="metric"><b>${starsH(clamp(c - w, 0, 5), clamp(c + w, 0, 5))}</b><span>${tt('ds.ficheCoach.vraie_qualite_apres_vois')}</span></div></div>
     <p class="mini">${tt('ds.ficheCoach.relation_avec_lui', { lecture, x2: n >= 3 && jeunes.length ? ` ${tt('ds.ficheCoach.jeunes', { x: prog >= 1 ? tt('ds.ficheCoach.progressent_bien_avec_lui') : prog >= 0.3 ? tt('ds.ficheCoach.progressent_peu') : tt('ds.ficheCoach.progressent') })}` : '', toLowerCase: CLIMAT[3][2][climIdx(G.rel)].toLowerCase() })}</p>
     <div class="sh"><h2 class="h2" style="font-size:20px">${PRINCIPES[C.pr].nom} · ${C.sys}</h2></div>
-    <p class="mini" style="margin:-4px 0 8px">${PRINCIPES[C.pr].desc}</p>
+    <p class="mini" style="margin:-4px 0 8px">${PRINCIPES[C.pr].desc}</p><p class="mini" style="margin:0 0 8px">${(fx => tt('ds.ongletEffectif_equil.adequation_jeu_cohesion_moral', { pct: pct(fx.A - 1), pct2: pct(fx.C - 1), pct3: pct(fx.M - 1) }))(facteurs())}</p>
     ${planHtml(C, onze)}
     <p class="hand" style="margin-top:10px">«&nbsp;${esc(C.mot)}&nbsp;»</p>
     <div class="stick"><p class="mini" style="margin:0 0 6px;text-align:center">${tt('ds.coach.indemnites')} : <b>${mv(C.sal * 0.8)}</b></p><div class="row duo"><button class="btn sec" id="rcd" ${G.recadre === G.step ? 'disabled' : ''}>${G.recadre === G.step ? tt('ds.coach.recadre_fait') : tt('ds.coach.recadrer')}</button><button class="btn warn" id="rnv">${tt('ds.coach.renvoyer')}</button></div></div>`);
