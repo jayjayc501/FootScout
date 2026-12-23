@@ -26,6 +26,21 @@ Sans navigateur, en quelques secondes : il fait vivre le monde (`monde.js`) pend
 que les montées, descentes, budgets, niveaux et âges restent crédibles. Il tourne avant les autres robots à chaque PR ;
 son rapport s'affiche en tête du résumé. Détails : [monde.md](monde.md).
 
+## Le robot des entretiens (`robots/entretiens.mjs`)
+
+Il joue des milliers d'entretiens complets dans la vraie page (joueur, agent, entraîneur, proches, en face et au téléphone,
+plus les appels du directeur sportif), dans chaque langue de `textes/`, sans IA : 2 000 par langue en moins d'une minute.
+Il lit les bulles, le visage et la jauge, et retrouve la clé de chaque phrase : les règles valent donc pour toutes les langues.
+
+- **Ce qu'il signale** : même réplique dite contente ou fâchée, jauge qui chute sans raison visible, promesse sans suite, réponse hors sujet,
+  contradiction, annonce non tenue, bilan faux, répétition, question reposée, entretien bloqué, description dans une bulle, tu / vous,
+  texte manquant ou resté en français.
+- **Problèmes connus** : `robots/entretiens-connus.txt`. Seul un problème absent de cette liste fait échouer le robot.
+  Après une correction : `node robots/entretiens.mjs --nombre 4000 --maj-connus`, et vérifier que la liste raccourcit.
+- **Relire le sens** : `--couples` écrit chaque question avec ses réponses possibles (`robots/couples-<langue>.md`), à relire une fois par langue.
+  Un couple jugé hors sujet s'ajoute à la table `HORS_SUJET` ; une réponse qui engage le recruteur, à la table `ENGAGEMENTS`.
+- **Les trois robots** : `dialogues.mjs` relit les textes un par un, `voix.mjs` vérifie que chaque proche a ses mots, `entretiens.mjs` joue.
+
 ## L'APK Android
 
 Le site tel quel, emballé avec Capacitor et fabriqué par GitHub Actions (pas Expo). Seulement à la demande.
