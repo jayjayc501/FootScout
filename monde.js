@@ -440,7 +440,8 @@
     for (const c of W.clubs) {
       if (c.lg.startsWith('res-')) { const lg0 = c.lg.slice(4); c.rev = r1(c.rev * 0.75 + revenuDe(c, lg0, 1, 2) * 0.6 * 0.25); c.f = r1(c.f * 0.75 + Math.min(LIGUES[lg0].niv - 2, cible(c.rev, lg0) - 3) * 0.25 + gauss(W) * 0.8); continue; }
       const T = tables[c.lg] || [], rg = T.findIndex(x => x.nom === c.nom) + 1 || Math.ceil((LIGUES[c.lg].clubs.length || 18) * 0.7);
-      const k = c.para > 0 ? 0.76 : 0.7; if (c.para) c.para--;
+      // tout en bas, l'argent de l'étage du dessus fond vite (pas de droits télé)
+      const k = c.para > 0 ? (LIGUES[c.lg].bas ? 0.76 : 0.64) : 0.7; if (c.para) c.para--;
       c.rev = r1(Math.max(0.2, c.rev * k + revenuDe(c, c.lg, rg, T.length || 18) * (1 - k)));
       // le rayonnement (c.b) : le succès qui dure fait grandir un club, au mérite (mieux que sa force promettait) ; plafond souple au-delà
       // de 1,5 fois sa taille de départ (on monte trois fois moins vite), et un club qui retombe redescend aussi

@@ -526,7 +526,7 @@ async function formationStage() {
     if (fini) {
       const r = await page.evaluate(() => ({ d: JSON.parse(localStorage.getItem('cm-diplome') || 'null'), n: document.querySelectorAll('[data-of]').length, pays: new Set([...document.querySelectorAll('[data-of] .ofbody .mini')].map(x => x.textContent.trim().split(' ').pop())).size }));
       if (!r.d) pb(P, `${pick} : pas de diplôme enregistré`);
-      else if (r.n !== 3 || r.pays !== 3) pb(P, `${pick} : ${r.n} offres dans ${r.pays} pays (attendu 3 et 3)`);
+      else if (r.n < 3 || r.n > 5 || r.pays !== r.n) pb(P, `${pick} : ${r.n} offres dans ${r.pays} pays (attendu 3 à 5, toutes de pays différents)`);
       else {
         await page.click('[data-of="0"]'); await page.waitForTimeout(400);
         const ok2 = await page.evaluate(() => !document.querySelector('[data-of]') && !document.querySelector('.form') && !!document.querySelector('#main').textContent.trim());
@@ -562,7 +562,7 @@ async function modeReserve() {
       await page.evaluate(() => { localStorage.setItem('cm-diplome', '{"nom":"Robot","mention":"tb","at":1}'); localStorage.setItem('cm-formation', JSON.stringify({ e: 'diplome', k: 0, nom: 'Robot', coach: 0, rec: 'faria', offre: 40, vente: 'v', pres: 'n' })); });
       await page.reload(); await page.waitForSelector('#np'); await nouvelle();
       await page.click('#fgo'); await page.waitForTimeout(100);
-      if (await page.evaluate(() => document.querySelectorAll('[data-of]').length) !== 3) pb(P, 'les 3 propositions du diplôme sont perdues');
+      if (await page.evaluate(() => document.querySelectorAll('[data-of]').length) < 3) pb(P, 'les propositions du diplôme sont perdues');
       else { await page.click('[data-of="0"]'); await page.waitForTimeout(400); }
       if (await page.evaluate(() => localStorage.getItem('cm-formation'))) pb(P, 'le stage reste ouvert après l\'offre acceptée');
       // Mon compte : pas d'accès au choix ; partie suivante : le stage se passe, puis la carrière

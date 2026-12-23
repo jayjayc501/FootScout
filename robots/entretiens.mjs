@@ -34,28 +34,24 @@ for (const P of Object.values(PERS)) for (const [ty, k, su] of P.q) QUESTION[k] 
 for (const P of Object.values(PROFILS)) for (const L of Object.values(P.q)) for (const [ty, k, su] of L) QUESTION[k] = [ty, su];
 for (const [r, L] of Object.entries(QROLE)) L.forEach(([ty, su], i) => { QUESTION[`ent.q.${r}#${i}`] = [ty, su]; [0, 1, 2].forEach(n => { NIVEAU[`ent.r.${r}.${i}#${n}`] = [su, n]; }); });
 for (const [su, L] of Object.entries(REP2)) L.forEach((v, n) => Object.values(v).forEach(k => { NIVEAU[k] = [su, n]; }));
+for (const su of Object.keys(REP2)) for (const w of ['k', 'a']) [0, 1, 2].forEach(n => { NIVEAU[`ent.plus.${w}.${su}#${n}`] = [su, n]; });
 for (const [su, n, L] of [['moral', 0, ['t_deprime.honnetement_dors_plus_ma', 't_deprime.tres_mal_grand_mere', 't_doute.mois_ci_dur_doute', 't_doute.doute_moment_joue_comme']], ['moral', 2, ['t_ok.me_sens_bien_vraiment', 't_ok.va_bien_heureux_ici', 't_confiance.ai_jamais_ete_aussi', 't_confiance.sur_nuage_moment']],
   ['fragile', 0, ['reponse_a.ischios_trois_fois_cette', 'reponse_a.fait_mal_cuisse_plusieurs', 'reponse_a.trois_fois_cette_saison', 'reponse_a.dechirure_club_annoncee_repete']], ['fragile', 2, ['reponse_a.jamais_blesse_touche_bois', 'reponse_a.non_solide', 'reponse_a.jamais_solide_comme_roc']]]) for (const k of L) NIVEAU['scout.' + k] = [su, n];
 NIVEAU['ent.enjeu.medical.cle_oui'] = ['fragile', 0]; NIVEAU['ent.enjeu.medical.cle_non'] = ['fragile', 2];
 
 // ce que la personne dit quand elle ne répond pas
-const REFUS = /^(scout\.r_a\.|scout\.ESQUIVE_|ent\.enjeu\.loyal\.piege|ent\.enjeu\.medical\.piege|scout\.reponse_a\.(rien_special$|mon_agent_gere_ca|hausse_epaules_pere_repond|meilleur_pour_mon_joueur|ca_va_ca_va|va_bien_merci))/;
+const REFUS = /^(scout\.r_a\.|scout\.ESQUIVE_|ent\.enjeu\.loyal\.piege|ent\.enjeu\.medical\.piege|scout\.reponse_a\.(rien_special$|mon_agent_gere_ca|meilleur_pour_mon_joueur|ca_va_ca_va|va_bien_merci)|ent\.rep\.sais_pas)/;
 // ce qui explique, dans ses mots, qu'elle prenne mal la question
-const FROID = /^(ent\.enjeu\.\w+\.piege|ent\.fin\.|ent\.acc_ans_froid\.)/;
+const FROID = /^(ent\.enjeu\.\w+\.piege|ent\.mal\.|ent\.fin\.|ent\.acc_ans_froid\.)/;
 // les réponses du recruteur qui ENGAGENT : il doit en rester une trace dans la partie (ou à l'écran, des joueurs à voir).
 // [question, réponse, ce qu'elle doit entraîner, un mot du texte français (si le texte change, le robot demande de revoir la ligne)]
 const ENGAGEMENTS = [
   ['agent.2', 0, 'joueurs', /regarde/], ['agent.2', 1, 'joueurs', /signer/],
   ['joueur.0', 1, 'trace', /place/], ['famille.1', 1, 'trace', /tous les matchs/], ['famille.3', 1, 'trace', /tribune/], ['foot.0', 1, 'trace', /Titulaire/], ['agent.0', 1, 'trace', /problème/]];
 
-// questions dont une réponse possible parle d'autre chose, trouvées en relisant tous les couples (--couples) le 23/12.
-// Des clés, donc valables dans toutes les langues : [question, réponses hors sujet, pourquoi]
-const HORS_SUJET = [
-  ['scout.PROFILS_parents.vous_decidez_pour_lui', /reponse_a\.(prime_signature|ait_soit_tenus|joue_finisse)/, '« C\'est vous qui décidez pour lui ? » → il dit ce qu\'il veut du club'],
-  ['scout.PERS_q.combien_voulez_vous_pour', /REP2_p\.(appelle_tous_jours|agent_negocie_dur)/, '« Combien voulez-vous pour qu\'il signe ? » → il parle du caractère de l\'agent'],
-  ['scout.PERS_q.etait_comment_petit', /REP2_p\./, '« Il était comment, petit ? » → il parle de lui aujourd\'hui'],
-  ['scout.PERS_q.ecoute_entraineurs', /REP2_p\.(sang_chaud|rale_peu)/, '« Il écoute ses entraîneurs ? » → bagarres et cartons'],
-  ['scout.PERS_q.comment_reagi_dernier_contrat', /REP2_c\.(peu_ego|tres_humble)/, '« Comment il a réagi à son dernier contrat ? » → son caractère en général']];
+// questions dont une réponse possible parle d'autre chose, à noter ici après avoir relu tous les couples (--couples) :
+// [clé de la question, réponses hors sujet, pourquoi]. Les cinq trouvées le 23/12 ont une nouvelle question (ent.pq.*).
+const HORS_SUJET = [];
 const TYPES = { D: 'directe', I: 'indirecte', A: 'attentionnée', R: '« dis-m\'en plus »' };
 
 const REGLES = {
@@ -209,11 +205,13 @@ function relire(lg, E, graine, avant) {
   const role = NOMS_ROLE[E.iid], ex = (a, b) => ({ lg, graine, qui: `${role} (${E.perso}${E.enjeu ? ', enjeu : ' + E.enjeu : ''}${E.tel ? ', au téléphone' : ''})`, txt: ecrit(E, a, b) });
   stats.entretiens[lg] = (stats.entretiens[lg] || 0) + 1; stats.roles[E.iid] = (stats.roles[E.iid] || 0) + 1;
   const toutes = new Set([...E.lues0, ...E.pas.flatMap(p => p.lues)]), dits = new Map(), niveaux = {}, posees = [], miens = new Set();
+  if (E.debut.length) noter('bulle', 'phrase dorée avant la première question', lg, { lg, graine, qui: role, txt: E.debut.map(x => x[1]) });
   E.debut.forEach(([, x]) => langueDe(lg, x, 'la scène d\'arrivée', { lg, graine, qui: role, txt: [x] }));
   let tour = null, sujetAvant = null, evasif = false;
   E.pas.forEach((p, i) => {
     const lui = p.neuf.filter(m => m[0] === 'lui').map(m => ({ x: m[1], ...cle(lg, m[1], toutes) })), dj = p.j1 - p.j0, ici = ex(i, i);
-    const moi = cle(lg, p.x, toutes, { ac: /^ent\.acc\./, to: /^ent\.tour_rep\./, q: /^(ent\.q\.|scout\.)/ }[p.t]);
+    const moi = cle(lg, p.x, toutes, { ac: /^ent\.acc\./, to: /^ent\.tour_rep\./, q: /^(ent\.p?q\.|scout\.)/ }[p.t]);
+    if (p.neuf.some(m => m[0] === 'd')) noter('bulle', 'phrase dorée (description) dans le fil', lg, ici);
     for (const [q, x] of p.neuf) langueDe(lg, x, q === 'moi' ? 'mes questions' : q === 'lui' ? 'ses réponses' : 'les descriptions', ici);
     // la question que la personne pose (elle vient après sa réponse) ne compte pas comme une réponse
     const demande = lui.find(m => /^ent\.tour\.\w+\.\d$/.test(m.k)), reps = lui.filter(m => m !== demande && !/^(ent\.fin\.|scout\.SECRETS_txt\.)/.test(m.k));
@@ -230,11 +228,11 @@ function relire(lg, E, graine, avant) {
       const a = /^ent\.acc\.(\w+\.\w+)#(\d+)$/.exec(moi.kr), r = reps[0] && /^ent\.acc_ans(?:_froid)?\.(\w+\.\w+)#(\d+)$/.exec(reps[0].kr);
       if (a && (!r || r[1] !== a[1] || r[2] !== a[2])) noter('sujet', `accroche ${moi.kr} → ${reps[0] ? reps[0].kr : 'rien'}`, lg, ici);
     } else if (p.t === 'to') {
-      const c = /^ent\.tour_rep\.(\w+\.\d)#(\d)$/.exec(moi.kr), r = reps[0] && /^ent\.tour_ans\.(\w+\.\d)#(\d)$/.exec(reps[0].kr);
+      const c = /^ent\.tour_rep\.(\w+\.\d)#(\d)$/.exec(moi.kr), r = reps[0] && (/^ent\.tour_ans\.(\w+\.\d)#(\d)$/.exec(reps[0].kr) || (x => x && [0, x[1], '1'])(/^ent\.tour_oui\.(\w+\.\d)$/.exec(reps[0].kr)));
       if (!c || !tour || c[1] !== tour) noter('sujet', `choix hors de sa question (${tour} → ${moi.kr})`, lg, ici);
       else {
         if (!r || r[1] !== c[1] || r[2] !== c[2]) noter('sujet', `${moi.kr} → ${reps[0] ? reps[0].kr : 'rien'}`, lg, ici);
-        const k = `${c[1]}#${c[2]}`, v = stats.tours.get(k) || {}; const w = v[p.h] || (v[p.h] = { n: 0, persos: new Set(), ex: ici, lg: new Set() }); w.n++; w.persos.add(E.perso); w.lg.add(lg); if (lg === 'fr' && w.ex.lg !== 'fr') w.ex = ici; stats.tours.set(k, v);
+        const k = `${c[1]}#${c[2]}${/tour_oui/.test(reps[0] && reps[0].kr) ? '#oui' : ''}`, v = stats.tours.get(k) || {}; const w = v[p.h] || (v[p.h] = { n: 0, persos: new Set(), ex: ici, lg: new Set() }); w.n++; w.persos.add(E.perso); w.lg.add(lg); if (lg === 'fr' && w.ex.lg !== 'fr') w.ex = ici; stats.tours.set(k, v);
         const g = ENGAGEMENTS.find(e => e[0] === c[1] && e[1] === +c[2]);
         if (g && (g[2] === 'joueurs' ? !p.cartes : !p.trace)) noter('promesse', `${g[2] === 'joueurs' ? 'je dis oui, aucun joueur proposé' : 'engagement oublié'} : ${c[1]}, « ${FR['ent.tour_rep.' + c[1]][c[2]]} »`, lg, ici);
       }
@@ -242,7 +240,8 @@ function relire(lg, E, graine, avant) {
     } else {
       const rel = moi.k.startsWith('scout.VUES_poser.'), note = /^scout\.questionsDossier/.test(moi.k), Q = QUESTION[moi.kr] || QUESTION[moi.k], sujet = rel ? sujetAvant : note ? 'note' : Q ? Q[1] : null, type = rel ? 'R' : Q ? Q[0] : 'I';
       if (!sujet && moi.k) noter('sujet', `question inconnue du robot : ${moi.kr}`, lg, ici);
-      if (!rel) { posees.push(moi.kr); if (miens.has(p.x)) noter('redemande', 'dans le même entretien (en accroche, puis en question)', lg, ex(0, i), brut(moi.id, 'fr')); }
+      if (!rel) { posees.push(note ? `${moi.kr}|${p.x}` : moi.kr); // la même remarque du carnet, pas seulement la même tournure
+        if (miens.has(p.x)) noter('redemande', 'dans le même entretien (en accroche, puis en question)', lg, ex(0, i), brut(moi.id, 'fr')); }
       const refus = reps.some(m => REFUS.test(m.k)), froid = lui.some(m => FROID.test(m.k)), cl = reps.find(m => /^ent\.enjeu\.\w+\.cle/.test(m.k));
       evasif = evasif || refus;
       for (const [q, re, dit] of HORS_SUJET) if (moi.k === q && reps.some(m => re.test(m.k))) noter('sujet', dit, lg, ici);
@@ -252,7 +251,9 @@ function relire(lg, E, graine, avant) {
       if (dj <= -0.5 && !refus && !froid) noter('muette', E.sens.includes(sujet) ? 'sujet sensible (tiré au hasard, rien ne le dit)' : `question ${TYPES[type]}`, lg, ici, E.perso);
       if (dj >= 0.25 && refus) noter('refus', 'elle esquive ou se tait, la jauge monte quand même', lg, ici, `question ${TYPES[type]}`);
       if (cl && reps.some(m => m !== cl && (REFUS.test(m.k) || /rien_special|ai_remarque/.test(m.k)))) noter('annonce', '« je vais vous parler franchement », puis elle esquive', lg, ici, cl.k);
-      if (!refus && p.lues.some(k => /rien_appris_(reponse_evasive|sujet_sensible)$/.test(k))) noter('carnet', 'elle a répondu, mais le carnet note « rien appris »', lg, ici);
+      if (!refus && REP2[sujet] && reps.some(m => NIVEAU[m.kr] || NIVEAU[m.k]) && !p.lues.some(k => /indice_note$|enjeu\.info_vrai$/.test(k))) noter('carnet', 'elle a répondu, mais le carnet ne note rien', lg, ici);
+      if (refus && p.lues.some(k => /indice_note$|enjeu\.info_vrai$/.test(k))) noter('carnet', 'elle n\'a pas répondu, mais le carnet note quelque chose', lg, ici);
+      if (rel && refus) noter('sujet', '« dis-m\'en plus » → elle esquive', lg, ici);
       const c = couples[lg] || (couples[lg] = new Map()), cq = rel ? null : `${E.iid} | ${brut(moi.id, lg) || p.x}`;
       if (cq) { if (!c.has(cq)) c.set(cq, new Set()); c.get(cq).add(reps.map(m => brut(m.id, lg) || m.x).join(' / ')); }
       sujetAvant = sujet;
@@ -264,9 +265,8 @@ function relire(lg, E, graine, avant) {
   if (lg === 'fr') { const L = E.pas.flatMap((p, i) => p.neuf.filter(m => m[0] === 'lui').map(m => [i, m[1].replace(/chez vous|votre club/gi, '')])), a = L.find(m => /(^|[^\p{L}])(tu |te |toi[ ,.?]|t')/iu.test(m[1])), b = L.find(m => /(^|[^\p{L}])(vous|votre|vos)(?=[^\p{L}]|$)/iu.test(m[1]));
     if (a && b) noter('adresse', 'la personne me dit « tu », puis « vous » (ou l\'inverse)', lg, ex(Math.min(a[0], b[0]), Math.max(a[0], b[0])), role); }
   if (!E.fin) noter('vide', `entretien jamais terminé (${E.base})`, lg, ex(Math.max(0, E.pas.length - 2), E.pas.length - 1));
-  for (const x of E.bilan) { const { k } = cle(lg, x, toutes); if (/(^|\.)(rien_appris)/.test(k)) noter('carnet', `« rien appris » écrit dans « Ce que tu as appris » (${lg})`, lg, { lg, graine, qui: role, txt: [x] }); }
   // la même personne, revue : lui repose-t-on les mêmes questions ?
-  if (avant) for (const k of posees) if (avant.posees.includes(k)) noter('redemande', PERS[E.base].q.some(q => k.startsWith(q[1])) ? 'question générale' : /questionsDossier/.test(k) ? 'question tirée du carnet' : /PROFILS/.test(k) ? 'question sur sa situation' : 'question propre à ce rôle', lg, { lg, graine, qui: role, txt: [`Posée deux fois de suite : ${brut(k, lg) || k}`] }, NOMS_ROLE[E.iid]);
+  if (avant) for (const k of posees) if (avant.posees.includes(k)) noter('redemande', PERS[E.base].q.some(q => k.startsWith(q[1])) ? 'question générale' : /questionsDossier/.test(k) ? 'question tirée du carnet' : /PROFILS|ent\.pq\.(attend|envie|agent_clubs|coup)$/.test(k) ? 'question sur sa situation' : 'question propre à ce rôle', lg, { lg, graine, qui: role, txt: [`Posée deux fois de suite : ${brut(k, lg) || k}`] }, NOMS_ROLE[E.iid]);
   return { posees };
 }
 function relireDS(lg, E, graine) {
@@ -286,7 +286,7 @@ function relireDS(lg, E, graine) {
 
 /* ---------- les textes d'une langue, sans jouer ---------- */
 function relireTextes(lg) {
-  for (const k of Object.keys(FR)) { if (!/^(ent|ds\.res)\.|^scout\.(REP2_|ESQUIVE_|reponse|r_a|r_info|t_|T_|SECRETS|PERS_q|PROFILS|TELL|questionsDossier|EXIGS|TRAITQ|VUES_poser)/.test(k)) continue;
+  for (const k of Object.keys(FR)) { if (!/^(ent|ds\.res)\.|^scout\.(REP2_|ESQUIVE_|reponse|r_a|r_info|t_|T_|SECRETS|PERS_q|PROFILS|questionsDossier|EXIGS|TRAITQ|VUES_poser)/.test(k)) continue;
     const a = FR[k], b = T[lg][k], ex = { lg, qui: 'textes', txt: [`${k} : ${JSON.stringify(b)}`] };
     if (b == null) { noter('langue', `${lg} : manque ${k}`, lg, ex); continue; }
     if (Array.isArray(a) !== Array.isArray(b) || (Array.isArray(a) && a.length !== b.length)) noter('langue', `${lg} : ${k} n'a pas le même nombre de phrases qu'en français (les réponses se décalent)`, lg, ex);
@@ -316,7 +316,7 @@ for (const lg of LANGUES) { relireTextes(lg); for (let i = 0; i * PAR < N; i++) 
 await Promise.all([1, 2, 3, 4].map(async () => { for (let t; (t = taches.shift());) await partie(...t); }));
 await browser.close();
 // la règle « humeur » se juge sur l'ensemble : la même réplique, dite contente et dite fâchée
-for (const [k, v] of stats.tours) if (v.b && v.g) { const [q, i] = k.split('#'); for (const lg of v.b.lg) noter('humeur', `« ${FR['ent.tour_rep.' + q][i]} » → « ${FR['ent.tour_ans.' + q][i]} »`, lg, v.b.ex); const t = [...trouves.values()].pop(); t.n = v.b.n; t.sortes = new Map([...[...v.g.persos].map(p => ['contente si ' + p, '']), ...[...v.b.persos].map(p => ['fâchée si ' + p, ''])]); }
+for (const [k, v] of stats.tours) if (v.b && v.g) { const [q, i, oui] = k.split('#'); for (const lg of v.b.lg) noter('humeur', `« ${FR['ent.tour_rep.' + q][i]} » → « ${oui ? FR['ent.tour_oui.' + q] : FR['ent.tour_ans.' + q][i]} »`, lg, v.b.ex); const t = [...trouves.values()].pop(); t.n = v.b.n; t.sortes = new Map([...[...v.g.persos].map(p => ['contente si ' + p, '']), ...[...v.b.persos].map(p => ['fâchée si ' + p, ''])]); }
 { // un interlocuteur jamais joué = le robot ne sert plus à rien pour lui
   const absents = Object.keys(NOMS_ROLE).filter(r => !stats.roles[r]); if (absents.length) noter('vide', `interlocuteurs jamais joués : ${absents.join(', ')}`, 'fr', { lg: 'fr', qui: 'robot', txt: [] }); }
 

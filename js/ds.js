@@ -688,7 +688,10 @@ function genCandidat(rech, s, zoneForcee) {
   // la cellule data trouve le style demandé trois fois sur quatre
   // 18/12 : quota d'étrangers plein → plus aucun candidat hors quota (même règle que le recruteur)
   const qi = G.D && quotaInfo(), natsOk = qi && qi.n >= qi.q ? LIGUES[lg].nats.filter(n => !horsUE({ nat: n }, qi.pays)) : null;
-  const J = genJ({ lg, nat: natsOk && natsOk.length ? pick(natsOk) : undefined, poste: rech.poste, age, niv: niv + (rech.nivB || 0), pot: pr === 'jeune' ? T0 + gauss() * 7 : undefined, style: rech.style && rnd() < 0.75 ? rech.style : undefined });
+  // 23/12 : une fois sur cinq, un joueur d'un autre poste qui sait aussi jouer à celui-là
+  const ori = rech.poste !== 'G' && rnd() < 0.2 ? FS_MATCH.versP(rech.poste) : [], orig = ori.length ? pick(ori) : rech.poste;
+  const J = genJ({ lg, nat: natsOk && natsOk.length ? pick(natsOk) : undefined, poste: orig, age, niv: niv + (rech.nivB || 0), pot: pr === 'jeune' ? T0 + gauss() * 7 : undefined, style: rech.style && orig === rech.poste && rnd() < 0.75 ? rech.style : undefined });
+  if (orig !== rech.poste && !FS_COM.p2J(J).includes(rech.poste)) J.postes2 = [rech.poste, ...J.postes2].slice(0, 3);
   J.club = pick(LIGUES[lg].clubs.filter(c => c !== G.club.nom));
   J.cote = valeur(J); J.demande = J.cote * (1.1 + rnd() * 0.35); J.salD = G.kSal * salBrut(J) * (1 + rnd() * 0.3);
   return J;
@@ -1817,8 +1820,8 @@ function nouvelleRecherche(po) {
     $('ok').onclick = () => {
       const r = { id: ++UID, poste: o.poste, profil: o.profil, style: o.style, prio: o.prio, np: o.m, min: prixMin(o.m), max: prixRech(o.m), nivB: NIV_PRIX[o.m].b, actif: true, vus: {}, liste: [], plus: -1 };
       r.liste = genListe(r, 3);
-      for (const J of G.propDS || []) if (J.propS === G.saison && J.poste === r.poste && !G.recherches.some(x => x.actif && x.liste.some(y => y.id === J.id))) r.liste.push(J);
-      for (const J of gardesDS().filter(x => x.poste === r.poste)) { r.liste.push(J); G.gardDS = gardesDS().filter(x => x !== J); }
+      for (const J of G.propDS || []) if (J.propS === G.saison && FS_COM.joueA(J, r.poste) && !G.recherches.some(x => x.actif && x.liste.some(y => y.id === J.id))) r.liste.push(J);
+      for (const J of gardesDS().filter(x => FS_COM.joueA(x, r.poste))) { r.liste.push(J); G.gardDS = gardesDS().filter(x => x !== J); }
       G.recherches.push(r); repartir(r); fermer(); TAB = 'recrut'; hub(); ficheListe(r.id);
     };
   };
@@ -1940,8 +1943,8 @@ function appelTuyauDS(c) {
 }
 function ongletReseau() {
   const L = enJeu(), C = contactsDS();
-  const carte = c => { const kn = L.find(J => connaitDS(c, J) && !appele(c, J)) || L.find(J => connaitDS(c, J)); return FS_COM.carteContact(c, { attrs: `data-ct="${c.id}"`, tuy: (G.tuy || {})[c.id], connait: kn ? FS_COM.nomCourt(kn) : '' }); };
-  const poids = c => ((G.tuy || {})[c.id] ? 2 : 0) + (L.some(J => connaitDS(c, J)) ? 1 : 0);
+  const carte = c => { const kn = L.find(J => connaitDS(c, J) && !appele(c, J)); return FS_COM.carteContact(c, { attrs: `data-ct="${c.id}"`, tuy: (G.tuy || {})[c.id], connait: kn ? FS_COM.nomCourt(kn) : '' }); };
+  const poids = c => ((G.tuy || {})[c.id] ? 2 : 0) + (L.some(J => connaitDS(c, J) && !appele(c, J)) ? 1 : 0);
   C.sort((a, b) => poids(b) - poids(a));
   const props = (G.propDS || []).filter(J => J.propS === G.saison).slice().reverse();
   const ligneJ = J => { const c = C.find(x => x.id === J.propDe), r = G.recherches.find(x => x.actif && x.liste.some(y => y.id === J.id));
@@ -1954,18 +1957,14 @@ function ongletReseau() {
 function ficheContact(id) {
   CUR = () => ficheContact(id);
   const c = contactsDS().find(x => x.id === id); if (!c) return fermer();
-  const kn = enJeu().filter(J => connaitDS(c, J)), sem = G.appelStep === G.step;
+  const kn = enJeu().filter(J => connaitDS(c, J) && !appele(c, J)), sem = G.appelStep === G.step;
   const props = (G.propDS || []).filter(J => J.propS === G.saison && J.propDe === c.id);
   const tu = (G.tuy || {})[c.id];
-  modal(`<button class="mx" id="mx" aria-label="${tt('commun.debug_innerHTML.fermer')}">×</button>${FS_COM.enteteContact(c)}${tu ? FS_COM.tuyBloc(c) : ''}
-    ${kn.length ? `<div class="sh"><h2 class="h2">${tt('scout.VUES_innerHTML.joueurs_lies')}</h2></div>` + kn.map(J => { const fait = appele(c, J);
-      return `<div class="lcell">` + FS_COM.carteJoueur(J, { cl: fait ? '' : 'hot', meta: tt('commun.innerHTML_meta.ans', { age: J.age, club: esc(J.club), nom: esc(LIGUES[J.lg].nom) }), }) + `<div class="ctga"><button class="btn sec" data-tel="${J.id}" ${sem || fait ? 'disabled' : ''} type="button">${FS_COM.picto('message', 18)} ${fait ? tt('ds.res.deja_appele') : sem ? tt('res.appel_fait') : tt('res.appeler')}</button></div></div>`; }).join('') : ''}
-    <div class="sh"><h2 class="h2">${tt('res.noms_saison')}</h2></div>${props.map(J => FS_COM.carteJoueur(J, { attrs: `data-j="${J.id}"`, chev: 1 })).join('') || `<p class="mini">${tt('res.aucun')}</p>`}
-    <div class="stick"><button class="btn" id="dem" ${sem ? 'disabled' : ''} type="button">${sem ? tt('res.appel_fait') : tt('res.demander')}</button></div>`);
+  modal(`<button class="mx" id="mx" aria-label="${tt('commun.debug_innerHTML.fermer')}">×</button>${FS_COM.pageContact(c, { tuyau: tu, occupe: sem, occupeAvis: sem, suivis: kn, cle: J => J.id, props, carte: J => `data-j="${J.id}"` })}`);
   $('mx').onclick = fermer;
   on('#ov [data-tel]', d => appelDS(c, trouverJ(+d.tel)));
   if (tu) $('tuyok').onclick = () => appelTuyauDS(c);
-  $('dem').onclick = () => demJoueursDS(c.id);
+  $('ctdem').onclick = () => demJoueursDS(c.id);
 }
 // « Appeler » : un coup de fil sur un joueur qu'il connaît ; deux questions, il répond selon ce qu'il sait (et ce qu'il veut)
 function appelDS(c, J) {
@@ -1999,11 +1998,10 @@ function demJoueursDS(id, ch) {
   const ouv = G.recherches.filter(r => r.actif).map(r => r.poste);
   const choisis = ch || ouv.filter((p, i, a) => a.indexOf(p) === i).slice(0, 1);
   CUR = () => demJoueursDS(id, choisis);
-  modal(`<button class="mx" id="mx" aria-label="${tt('commun.debug_innerHTML.fermer')}">×</button><div class="supt"><span><h1>${tt('res.postes')}</h1><span class="sw"></span></span></div>
-    <div class="pchips">${POSTES.map(p => `<button class="chip ${choisis.includes(p) ? 'on' : ''}" data-pp="${p}" type="button">${esc(NOMPOSTE[p])}${ouv.includes(p) ? ' •' : ''}</button>`).join('')}</div>
+  modal(`<button class="mx" id="mx" aria-label="${tt('commun.debug_innerHTML.fermer')}">×</button>${FS_COM.choixPostes({ postes: POSTES, noms: NOMPOSTE, choisis, tactique: G.coach ? SYSTEMES[G.coach.sys] : POSTES })}
     <div class="stick"><button class="btn" id="ok" ${choisis.length ? '' : 'disabled'} type="button">${tt('res.lancer', { n: choisis.length })}</button></div>`);
   $('mx').onclick = () => ficheContact(id);
-  on('#ov [data-pp]', d => { const i = choisis.indexOf(d.pp); if (i >= 0) choisis.splice(i, 1); else if (choisis.length < 3) choisis.push(d.pp); demJoueursDS(id, choisis); });
+  on('#ov [data-pp]', d => { FS_COM.basculerPoste(choisis, d.pp); demJoueursDS(id, choisis); });
   $('ok').onclick = () => {
     G.appelStep = G.step; G.propDS = G.propDS || [];
     const L = choisis.map(p => {
@@ -2583,7 +2581,7 @@ function suite() {
 const gardesDS = () => (G.gardDS = G.gardDS || []);
 const estGardeDS = J => gardesDS().includes(J) || G.recherches.some(r => r.actif && r.liste.includes(J));
 function garderDS(J) {
-  const r = G.recherches.find(x => x.actif && x.poste === J.poste);
+  const r = G.recherches.find(x => x.actif && x.poste === J.poste) || G.recherches.find(x => x.actif && FS_COM.joueA(J, x.poste));
   if (r) { if (!r.liste.includes(J)) r.liste.push(J); repartir(r); return 'rech'; }
   if (!gardesDS().includes(J)) gardesDS().push(J);
   return 'garde';

@@ -250,8 +250,6 @@ function mesurer() {
   for (let i = 0; i < pres.length; i++) for (let j = i + 1; j < pres.length && haut(pres[j]) < bas(pres[i]); j++) {
     const A = pres[i], B = pres[j];
     if ((A.graphique && B.graphique) || dedans(A.el, B.el) || calque(A.el) !== calque(B.el)) continue;
-    // pastilles des postes secondaires posées exprès sur le bas du portrait
-    if ((A.el.closest('.cjp2') && B.el.closest('.cjp')) || (B.el.closest('.cjp2') && A.el.closest('.cjp'))) continue;
     // badge de poste posé exprès sur le bas du portrait du même joueur (terrain de l'écran Club)
     const jA = A.el.closest('.eqp'), jB = B.el.closest('.eqp');
     if (jA && jA === jB && ((A.el.closest('.cjpo') && B.el.closest('.eqv')) || (B.el.closest('.cjpo') && A.el.closest('.eqv')))) continue;

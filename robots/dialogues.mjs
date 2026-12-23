@@ -1,9 +1,9 @@
 // Robot des dialogues d'entretien (sans navigateur, quelques millisecondes) :
 //  1. chaque question propre à un proche (ent.q.<rôle>) a SES trois réponses (ent.r.<rôle>.<i>, du pire au meilleur), toutes différentes ;
 //  2. chaque réponse reste sur le sujet de SA question (lexiques : moral, discipline, entourage…) : une réponse qui parle d'un autre sujet = faute ;
-//  3. chaque enjeu (argent, peur, jaloux, loyal, medical, fan) a, pour chaque rôle qui peut l'avoir, son indice, son piège et sa clé,
+//  3. chaque enjeu (argent, peur, jaloux, loyal, medical, fan) a, pour chaque rôle qui peut l'avoir, son piège et sa clé,
 //     écrits pour ce rôle (@rôle), et sa clé est ATTEIGNABLE : au moins une question de ce rôle tombe dessus (sinon l'enjeu serait injouable) ;
-//  4-7. (19/12) accroches avec leur réponse, questions de situation seulement avec leur scène, réactions qui ne jugent pas la réponse, remarques qui nomment le joueur.
+//  4-7. (19/12) accroches avec leur réponse, plus de description (23/12), jauge expliquée, vouvoiement.
 // Lancer : node robots/dialogues.mjs
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -120,7 +120,7 @@ for (const [e, E] of Object.entries(ENJEUX)) {
   if (!FR[`ent.enjeu.${e}.nom`]) fautes.push(`enjeu ${e} : pas de nom (ent.enjeu.${e}.nom)`);
   for (const role of E.roles) {
     ne++;
-    const cles = ['indice', 'piege', ...(E.cle.medical || E.cle.rival ? ['cle_oui', 'cle_non'] : ['cle'])];
+    const cles = ['piege', ...(E.cle.medical || E.cle.rival ? ['cle_oui', 'cle_non'] : ['cle'])];
     for (const k of cles) { const v = FR[`ent.enjeu.${e}.${k}@${role}`]; if (!v || (Array.isArray(v) && !v.length)) fautes.push(`enjeu ${e} · ${role} : texte manquant ent.enjeu.${e}.${k}@${role}`); }
     const qs = [...(QROLE[role] || []), ...(PERSQ[BASE[role]] || []).map(q => [q[0], q[2]])];
     const tombe = x => qs.some(([ty, su]) => x.t.includes(su) && (!x.ty || x.ty.includes(ty)));
@@ -137,20 +137,18 @@ for (const k of Object.keys(FR).filter(k => /^ent\.acc\.[a-z]+\.[a-z]+(@[a-z]+)?
   if (!Array.isArray(F) || F.length !== L.length) fautes.push(`accroche ${c} : ${L.length} phrases, ${F ? F.length : 0} réponses froides (ent.acc_ans_froid.${c})`);
   na += L.length;
 }
-//   5. une question liée à la situation du joueur (son agent qui répond, son père qui finit ses phrases…) n'existe que si la scène est racontée (PROFILS.intro.joueur) ;
-const PROFILS = vm.runInNewContext('(' + src.match(/^const PROFILS = (\{[\s\S]*?\n\});/m)[1] + ')', { tt: k => k });
-for (const [p, P] of Object.entries(PROFILS)) if ((P.q.joueur || []).length && !(P.intro && P.intro.joueur)) fautes.push(`profil ${p} : des questions au joueur sans scène racontée (intro.joueur)`);
-if (!/scene \? \(prof\.q\[pid\]/.test(src) && !/I\.id === 'joueur' && scene\)/.test(src)) fautes.push('les questions de situation du joueur ne dépendent plus de la scène (const scene dans l\'entretien)');
-//   6. une réaction ne juge pas la réponse (« tu as touché juste » après « Un coup de chance ») : elle réagit à la question ;
-for (const k of Object.keys(FR).filter(k => /^ent\.rea\./.test(k))) for (const x of [].concat(FR[k])) if (/touché juste|qui a vu\b/i.test(x)) fautes.push(`${k} : réaction qui juge la réponse : « ${x} »`);
-//   7. une remarque (TELL) dite par un proche nomme le joueur ({prenom}) : « une voix qui baisse quand on parle de lui » = de qui ?
-//      (sauf les remarques sur la personne elle-même : son téléphone, sa serviette)
-const TELL = vm.runInNewContext('(' + src.match(/^const TELL = [^\n]*\n\s*(\{.*\});$/m)[1] + ')');
-for (const [t, k] of Object.entries(TELL)) { const x = FR[k]; if (!x) { fautes.push(`remarque ${t} : texte manquant (${k})`); continue; } if (/\b(lui|ses|son|sa)\b/.test(x) && !/prenom/.test(x) && !['autres', 'prix', 'ent'].includes(t)) fautes.push(`remarque ${t} : « ${x} » ne dit pas de qui on parle ({prenom}) ; la version du joueur va dans ${k}@joueur`); }
-console.log(`${na} phrases d'accroche avec leur réponse, ${Object.keys(PROFILS).length} profils, ${Object.keys(TELL).length} remarques vérifiés.`);
+//   5. (23/12) plus aucune phrase qui décrit la scène ou la tête de la personne : ni indice, ni réaction, ni remarque, ni geste dans une bulle ;
+for (const k of Object.keys(FR)) if (/^ent\.(indice|rea|remarque|enjeu\.\w+\.indice)\b|^scout\.TELL_/.test(k)) fautes.push(`${k} : phrase descriptive (supprimées le 23/12)`);
+for (const k of Object.keys(FR).filter(k => /^(ent\.(fin|mal|plus|tour_oui|rep)\.|scout\.SECRETS_txt\.)/.test(k))) for (const x of [].concat(FR[k])) if (/^«|»$|\b[Uu]n regard\b|à la main/.test(x)) fautes.push(`${k} : description ou guillemets dans la bulle : « ${x} »`);
+//   6. ce qui explique la jauge (ent.mal.*) et la suite de « dis-m'en plus » (ent.plus.*) : complets, chaque niveau différent de la première réponse ;
+for (const k of ['sens', 'direct', 'doux', 'defaut', 'argent', 'encore', 'piege']) if (!Array.isArray(FR['ent.mal.' + k]) || FR['ent.mal.' + k].length < 3) fautes.push(`ent.mal.${k} : il faut au moins 3 phrases`);
+for (const su of Object.keys(REP2)) for (const w of ['k', 'a']) { const L = FR[`ent.plus.${w}.${su}`]; if (!Array.isArray(L) || L.length !== 3 || new Set(L).size !== 3) fautes.push(`ent.plus.${w}.${su} : il faut 3 suites (bas, moyen, haut)`); }
+//   7. tout le monde vouvoie le recruteur ;
+for (const k of Object.keys(FR).filter(k => /^(ent\.(r|acc_ans|acc_ans_froid|acc_rep|tour|tour_ans|tour_oui|fin|mal|plus|rep|enjeu\.\w+\.(piege|cle\w*))\b|scout\.(REP2_|ESQUIVE_|reponse_[aA]\.|r_a\.|t_|T_|SECRETS_txt))/.test(k))) for (const x of [].concat(FR[k])) if (/(^|[^\p{L}])(tu |te |t'|toi[ ,.?])|crois-moi|(^|[.!?…] )(Écoute|Demande|Regarde)[ ,-]/u.test(x)) fautes.push(`${k} : tutoie le recruteur : « ${x} »`);
+console.log(`${na} phrases d'accroche avec leur réponse, descriptions et vouvoiement vérifiés.`);
 // 22/12 : les questions que la personne te pose : trois choix (franc, promettre, esquiver) et SA réponse à chacun
 let nt = 0;
-for (const c of ['joueur', 'famille', 'foot', 'agent']) for (let i = 0; i < 4; i++) { nt++; for (const k of ['tour_rep', 'tour_ans']) { const L = FR[`ent.${k}.${c}.${i}`]; if (!FR[`ent.tour.${c}.${i}`] || !Array.isArray(L) || L.length !== 3 || new Set(L).size !== 3) fautes.push(`question de la personne ${c}.${i} : il faut trois ${k === 'tour_rep' ? 'choix' : 'réponses'} (ent.${k}.${c}.${i})`); } }
+for (const c of ['joueur', 'famille', 'foot', 'agent']) for (let i = 0; i < 4; i++) { nt++; if (!FR[`ent.tour_oui.${c}.${i}`]) fautes.push(`question de la personne ${c}.${i} : pas de réponse quand elle croit la promesse (ent.tour_oui.${c}.${i})`); for (const k of ['tour_rep', 'tour_ans']) { const L = FR[`ent.${k}.${c}.${i}`]; if (!FR[`ent.tour.${c}.${i}`] || !Array.isArray(L) || L.length !== 3 || new Set(L).size !== 3) fautes.push(`question de la personne ${c}.${i} : il faut trois ${k === 'tour_rep' ? 'choix' : 'réponses'} (ent.${k}.${c}.${i})`); } }
 console.log(`${nt} questions posées par la personne vérifiées.`);
 console.log(`${nq} questions de proches, ${nr} réponses, ${ne} couples enjeu × rôle vérifiés.`);
 if (fautes.length) { console.log(`${fautes.length} faute(s) :\n` + fautes.join('\n')); process.exitCode = 1; }
