@@ -23,20 +23,10 @@ const AN = Object.fromEntries(ATT.map(a => [a[0], a[1]]));
 const FAM = [['phy', tt('commun.FAM.physique')], ['tec', tt('commun.FAM.technique')], ['att', tt('commun.FAM.attaque')], ['def', tt('commun.FAM.defense')]];
 
 /* ---------- postes ---------- */
-const POSTES = ['DD', 'DC', 'DG', 'MC', 'MOC', 'AD', 'AG', 'BU'];
-const NOMPOSTE = { DD: tt('commun.NOMPOSTE_DD.lateral_droit'), DC: tt('commun.NOMPOSTE_DC.defenseur_central'), DG: tt('commun.NOMPOSTE_DG.lateral_gauche'), MC: tt('commun.NOMPOSTE_MC.milieu_central'), MOC: tt('commun.NOMPOSTE_MOC.meneur_jeu'), AD: tt('commun.NOMPOSTE_AD.ailier_droit'), AG: tt('commun.NOMPOSTE_AG.ailier_gauche'), BU: tt('commun.NOMPOSTE_BU.avant_centre') };
-const LAT = { vit: 3, end: 3, mar: 3, tac: 2, pas: 2 }, AIL = { vit: 3, dri: 3, app: 3, fin: 2, pas: 2 };
-const POIDS = {
-  DD: LAT, DG: LAT, DC: { mar: 3, tac: 3, tet: 3, pui: 2, sf: 2 },
-  MC: { pas: 3, vis: 3, end: 3, tac: 2, dri: 2, sf: 2 }, MOC: { vis: 3, pas: 3, dri: 3, fin: 2, app: 2, sf: 2 },
-  AD: AIL, AG: AIL, BU: { fin: 3, app: 3, sf: 3, tet: 2, pui: 2, vit: 2 }
-};
-const ATTQ = ['AD', 'AG', 'BU', 'MOC'];
+const { POSTES, NOMPOSTE, POIDS, ATTQ, COTE, POSTE2 } = FS_COM; // les postes : communs aux deux rôles (js/commun.js)
 const w = (p, k) => POIDS[p][k] || 0.5;
 const chanceVu = (p, k) => { const x = w(p, k); if (x === 3) return 0.9; if (x === 2) return 0.5; if (ATTQ.includes(p)) return k === 'tet' && p !== 'BU' ? 0.15 : ['mar', 'tac'].includes(k) ? 0.3 : 0.5; return ['fin', 'app'].includes(k) ? 0.15 : 0.45; };
 const niveau = (vals, p) => { let s = 0, t = 0; for (const [k] of ATT) { s += vals[k] * w(p, k); t += w(p, k); } return s / t; };
-const COTE = { DD: 'd', AD: 'd', DG: 'g', AG: 'g' };
-const POSTE2 = { DD: ['DC', 'AD'], DG: ['DC', 'AG'], DC: ['MC', 'DD'], MC: ['MOC', 'DC'], MOC: ['MC', 'AD', 'BU'], AD: ['AG', 'BU', 'MOC'], AG: ['AD', 'BU'], BU: ['AD', 'MOC'] };
 const EXP = 2, BRUIT = Math.max(4, 12 - 1.5 * EXP); // scout d'expérience 2 : bruit 9
 
 /* ---------- le monde : nationalités, championnats, clubs (joueurs inventés, clubs réels) ---------- */
@@ -104,22 +94,20 @@ POIDS.G = { sf: 3, pui: 2, tet: 2, vit: 2 };
 NOMPOSTE.G = tt('commun.ROLES_Gardien.gardien').toLowerCase();
 const ONZE = ['G', 'DD', 'DC', 'DC', 'DG', 'MC', 'MC', 'MOC', 'AD', 'AG', 'BU'];
 // 23 joueurs + 3 jeunes du centre = 26 (un effectif pro réel : 25 environ)
-const COMPO = { G: 3, DD: 2, DC: 4, DG: 2, MC: 4, MOC: 2, AD: 2, AG: 2, BU: 2 };
-const LIGNE = p => p === 'G' ? null : ['DD', 'DC', 'DG'].includes(p) ? 'def' : ['MC', 'MOC'].includes(p) ? 'mil' : 'att';
+const COMPO = { G: 3, DD: 2, DC: 4, DG: 2, MC: 4, MOC: 2, AD: 2, AG: 2, BU: 2 }, COMPO442 = { G: 3, DD: 2, DC: 4, DG: 2, MC: 4, MD: 2, MG: 2, MOC: 1, BU: 3 };
+// l'effectif suit le système du club : milieux de côté (4-4-2) ou ailiers ; en cours de partie, ce sont ses joueurs qui le disent
+const sysEffectif = () => G.squad.length ? (FS_MATCH.formDe(G.squad.map(J => J.poste)).includes('MD') ? '4-4-2' : '4-2-3-1') : FS_MATCH.sysDe(G.club.nom);
+const compo = () => sysEffectif() === '4-4-2' ? COMPO442 : COMPO;
+const LIGNE = p => p === 'G' ? null : ['DD', 'DC', 'DG'].includes(p) ? 'def' : ['MC', 'MOC', 'MD', 'MG'].includes(p) ? 'mil' : 'att';
 
 /* ---------- le jeu : l'entraîneur apporte un système, des principes et un profil voulu à chaque poste ---------- */
 const ROLES = FS_COM.ROLES; // commun scout + DS
-const SYSTEMES = {
-  '4-3-3': ['G', 'DD', 'DC', 'DC', 'DG', 'MC', 'MC', 'MC', 'AD', 'AG', 'BU'],
-  '4-2-3-1': ['G', 'DD', 'DC', 'DC', 'DG', 'MC', 'MC', 'MOC', 'AD', 'AG', 'BU'],
-  '4-4-2': ['G', 'DD', 'DC', 'DC', 'DG', 'MC', 'MC', 'AD', 'AG', 'BU', 'BU'],
-  '3-5-2': ['G', 'DC', 'DC', 'DC', 'DD', 'DG', 'MC', 'MC', 'MOC', 'BU', 'BU']
-};
+const { SYSTEMES, FORM } = FS_COM; // communs aux deux rôles
 const PRINCIPES = {
-  pressing: { nom: tt('ds.PRINCIPES_nom.pressing_haut'), desc: tt('ds.PRINCIPES_desc.recuperer_vite_haut_attaquer'), pref: [tt('commun.ROLES_Dfenseurrapide.defenseur_rapide'), tt('commun.ROLES_Latraloffensif.lateral_offensif'), tt('commun.ROLES_Boxtobox.box_to_box'), tt('commun.ROLES_Rcuprateur.recuperateur'), tt('commun.ROLES_Ailierdecouloir.ailier_couloir'), tt('commun.ROLES_Attaquantdeprofond.attaquant_profondeur'), tt('commun.ROLES_Neufetdemi.neuf_demi')] },
-  possession: { nom: tt('ds.PRINCIPES_nom.jeu_possession'), desc: tt('ds.PRINCIPES_desc.construire_court_depuis_arriere'), pref: [tt('commun.ROLES_Relanceur.relanceur'), tt('commun.ROLES_Latraloffensif.lateral_offensif'), tt('commun.ROLES_Meneurrecul.meneur_recule'), tt('commun.ROLES_Boxtobox.box_to_box'), tt('commun.ROLES_Meneurdejeu.meneur_jeu'), tt('commun.ROLES_Ailierdribbleur.ailier_dribbleur'), tt('commun.ROLES_Neufquidcroche.neuf_decroche')] },
-  bloc: { nom: tt('ds.PRINCIPES_nom.bloc_median_transitions'), desc: tt('ds.PRINCIPES_desc.defendre_place_frapper_vite'), pref: [tt('commun.ROLES_Stoppeur.stoppeur'), tt('commun.ROLES_Dfenseurrapide.defenseur_rapide'), tt('commun.ROLES_Latraldfensif.lateral_defensif'), tt('commun.ROLES_Rcuprateur.recuperateur'), tt('commun.ROLES_Boxtobox.box_to_box'), tt('commun.ROLES_Ailierbuteur.ailier_buteur'), tt('commun.ROLES_Attaquantdeprofond.attaquant_profondeur'), tt('commun.ROLES_Neufetdemi.neuf_demi')] },
-  direct: { nom: tt('ds.PRINCIPES_nom.jeu_direct'), desc: tt('ds.PRINCIPES_desc.ballons_longs_vers_avant'), pref: [tt('commun.ROLES_Stoppeur.stoppeur'), tt('commun.ROLES_Latraldfensif.lateral_defensif'), tt('commun.ROLES_Piston.piston'), tt('commun.ROLES_Rcuprateur.recuperateur'), tt('commun.ROLES_Ailierdecouloir.ailier_couloir'), tt('commun.ROLES_Pivot.pivot'), tt('commun.ROLES_Neufdesurface.neuf_surface')] }
+  pressing: { nom: tt('ds.PRINCIPES_nom.pressing_haut'), desc: tt('ds.PRINCIPES_desc.recuperer_vite_haut_attaquer'), pref: [tt('commun.ROLES_Dfenseurrapide.defenseur_rapide'), tt('commun.ROLES_Latraloffensif.lateral_offensif'), tt('commun.ROLES_Boxtobox.box_to_box'), tt('commun.ROLES_Rcuprateur.recuperateur'), tt('commun.ROLES_Ailierdecouloir.ailier_couloir'), tt('commun.ROLES_Milieudecouloir.milieu_couloir'), tt('commun.ROLES_Milieutravailleur.milieu_travailleur'), tt('commun.ROLES_Attaquantdeprofond.attaquant_profondeur'), tt('commun.ROLES_Neufetdemi.neuf_demi')] },
+  possession: { nom: tt('ds.PRINCIPES_nom.jeu_possession'), desc: tt('ds.PRINCIPES_desc.construire_court_depuis_arriere'), pref: [tt('commun.ROLES_Relanceur.relanceur'), tt('commun.ROLES_Latraloffensif.lateral_offensif'), tt('commun.ROLES_Meneurrecul.meneur_recule'), tt('commun.ROLES_Boxtobox.box_to_box'), tt('commun.ROLES_Meneurdejeu.meneur_jeu'), tt('commun.ROLES_Ailierdribbleur.ailier_dribbleur'), tt('commun.ROLES_Meneurexcentre.meneur_excentre'), tt('commun.ROLES_Neufquidcroche.neuf_decroche')] },
+  bloc: { nom: tt('ds.PRINCIPES_nom.bloc_median_transitions'), desc: tt('ds.PRINCIPES_desc.defendre_place_frapper_vite'), pref: [tt('commun.ROLES_Stoppeur.stoppeur'), tt('commun.ROLES_Dfenseurrapide.defenseur_rapide'), tt('commun.ROLES_Latraldfensif.lateral_defensif'), tt('commun.ROLES_Rcuprateur.recuperateur'), tt('commun.ROLES_Boxtobox.box_to_box'), tt('commun.ROLES_Ailierbuteur.ailier_buteur'), tt('commun.ROLES_Milieutravailleur.milieu_travailleur'), tt('commun.ROLES_Attaquantdeprofond.attaquant_profondeur'), tt('commun.ROLES_Neufetdemi.neuf_demi')] },
+  direct: { nom: tt('ds.PRINCIPES_nom.jeu_direct'), desc: tt('ds.PRINCIPES_desc.ballons_longs_vers_avant'), pref: [tt('commun.ROLES_Stoppeur.stoppeur'), tt('commun.ROLES_Latraldfensif.lateral_defensif'), tt('commun.ROLES_Piston.piston'), tt('commun.ROLES_Rcuprateur.recuperateur'), tt('commun.ROLES_Ailierdecouloir.ailier_couloir'), tt('commun.ROLES_Milieudecouloir.milieu_couloir'), tt('commun.ROLES_Pivot.pivot'), tt('commun.ROLES_Neufdesurface.neuf_surface')] }
 };
 const MODELES = {
   formation: { nom: tt('ds.MODELES_nom.club_formateur'), desc: tt('ds.MODELES_desc.jeunes_centre_jouent_font') },
@@ -308,7 +296,7 @@ function jeuneAcad(age, n = G.acadN) {
   const T0 = G.T0, pep = rnd() < acadPepite(n), L = LIGUES[G.D.lg];
   const niv = T0 * (0.72 + 0.014 * (n - 1)) + (age - 17) * 2 + gauss() * 2.5 + (pep ? 3 : 0);
   const pot = pep ? T0 + 1 + Math.abs(gauss()) * 4 : Math.min(T0 + 1, T0 * (0.87 + 0.026 * (n - 1)) + gauss() * 4);
-  return entrerCentre(genJ({ lg: G.D.lg, nat: rnd() < 0.85 ? L.pays : undefined, poste: pick(['G', 'DC', 'DC', 'MC', 'MC', 'AD', 'AG', 'BU', 'BU', 'DG', 'DD', 'MOC']), age, niv, pot }));
+  return entrerCentre(genJ({ lg: G.D.lg, nat: rnd() < 0.85 ? L.pays : undefined, poste: pick(['G', 'DC', 'DC', 'MC', 'MC', 'AD', 'AG', 'BU', 'BU', 'DG', 'DD', 'MOC', 'MD', 'MG']), age, niv, pot }));
 }
 function entrerCentre(J) {
   Object.assign(J, { club: G.club.nom, acad: true, pro: false, contrat: 3, biaisStaff: gauss() * 1.5, biaisPot: gauss() * 5, entreS: G.saison || 1, niv0: J.niv, sal: 0, val0: valeur(J) });
@@ -379,7 +367,7 @@ function nouvellePartie(club, monde) {
   calDS();
   chargerReseau();
   // l'effectif
-  for (const [p, n] of Object.entries(COMPO)) for (let i = 0; i < n; i++) {
+  for (const [p, n] of Object.entries(compo())) for (let i = 0; i < n; i++) {
     const tit = i === 0, age = tit ? 22 + Math.floor(rnd() * 11) : 19 + Math.floor(rnd() * 14);
     const J = genJ({ lg: D.lg, nat: rnd() < 0.6 ? L.pays : undefined, poste: p, age, niv: tit ? T0 + gauss() * 2.5 : T0 - 6 + gauss() * 3 });
     J.club = club.nom; J.contrat = 1 + Math.floor(rnd() * 4); G.squad.push(J);
@@ -491,18 +479,14 @@ function planDe(C, sys) {
     return { p, role: (pf.length ? pf : rs)[Math.floor(FS_COM.hashF('role', C.nom, p) * (pf.length || rs.length))] };
   });
 }
+// 23/12 : une ancienne partie avait des ailiers dans le 4-4-2 ; ce sont maintenant des milieux de côté
+function majPlan(C) { if (C && C.plan && C.sys === '4-4-2' && C.plan.some(x => x.p === 'AD' || x.p === 'AG')) { C.plan = planDe(C, C.sys); return true; } return false; }
 // 21/12 : jamais deux fois le même nom de famille dans la même liste (« Julien Lambert » et « Alexis Lambert »)
 function genCoachs() { const st = shuffle(Object.keys(PRINCIPES)), L = []; for (const pr of st.slice(0, 3)) { let C = genCoach(pr), n = 0; while (n++ < 20 && L.some(x => x.nom.split(' ').slice(1).join(' ') === C.nom.split(' ').slice(1).join(' '))) C = genCoach(pr); L.push(C); } return L; }
-const LIGNES_PLAN = [[tt('commun.FAM.defense'), ['DD', 'DC', 'DG']], [tt('ds.LIGNES_PLAN.milieu'), ['MC', 'MOC']], [tt('commun.FAM.attaque'), ['AD', 'AG', 'BU']]];
-const FORM = {
-  '4-3-3': [['AG', 'BU', 'AD'], ['MC', 'MC', 'MC'], ['DG', 'DC', 'DC', 'DD'], ['G']],
-  '4-2-3-1': [['BU'], ['AG', 'MOC', 'AD'], ['MC', 'MC'], ['DG', 'DC', 'DC', 'DD'], ['G']],
-  '4-4-2': [['BU', 'BU'], ['AG', 'MC', 'MC', 'AD'], ['DG', 'DC', 'DC', 'DD'], ['G']],
-  '3-5-2': [['BU', 'BU'], ['MOC'], ['DG', 'MC', 'MC', 'DD'], ['DC', 'DC', 'DC'], ['G']]
-};
-const LGN = p => p === 'G' ? 'g' : ['DD', 'DC', 'DG'].includes(p) ? 'd' : ['MC', 'MOC'].includes(p) ? 'm' : 'a';
+const LGN = FS_COM.ligneP;
 /* le onze voulu, dessiné : 11 pastilles à leur place, chacune avec son profil (ou le nom du joueur si on passe le onze) */
 function planHtml(C, onze) {
+  majPlan(C);
   const pris = new Set();
   const usés = new Set();
   const slot = p => { const i = C.plan.findIndex((x, k) => x.p === p && !pris.has(k)); if (i < 0) return null; pris.add(i); const sl = C.plan[i]; const o = onze ? onze.find(y => y.p === sl.p && y.role === sl.role && !usés.has(y)) : null; if (o) usés.add(o); return { ...sl, o }; };
@@ -547,6 +531,7 @@ function systemePour(C) {
 }
 function composer(rot) {
   const C = G.coach;
+  majPlan(C);
   const sys = systemePour(C); if (sys !== C.sys || !C.plan || C.plan.length !== 11) { C.sys = sys; C.plan = planDe(C, sys); }
   const { onze } = onzePour(C, C.plan);
   // la rotation : à un poste, un remplaçant proche (ou un titulaire fatigué) ; jamais le joueur que le DS a demandé de faire jouer
@@ -1190,7 +1175,7 @@ function president() {
 }
 /* ---------- les objectifs de la saison ---------- */
 function posteFaible() {
-  const ps = ['DD', 'DC', 'DG', 'MC', 'MOC', 'AD', 'AG', 'BU'];
+  const ps = [...new Set(SYSTEMES[sysEffectif()])].filter(p => p !== 'G');
   return ps.map(p => ({ p, n: Math.max(...G.squad.filter(J => J.poste === p).map(J => J.niv), 0) })).sort((a, b) => a.n - b.n)[0].p;
 }
 const ord = n => tt.ord(n);
@@ -1208,7 +1193,7 @@ function pronostic() {
 }
 function etatDesLieux() {
   const pr = pronostic(), rt = ratio();
-  const lignes = [[tt('commun.ROLES_Gardien.gardien'), ['G']], [tt('commun.FAM.defense'), ['DD', 'DC', 'DG']], [tt('ds.LIGNES_PLAN.milieu'), ['MC', 'MOC']], [tt('commun.FAM.attaque'), ['AD', 'AG', 'BU']]];
+  const lignes = [[tt('commun.ROLES_Gardien.gardien'), ['G']], [tt('commun.FAM.defense'), ['DD', 'DC', 'DG']], [tt('ds.LIGNES_PLAN.milieu'), ['MC', 'MD', 'MG', 'MOC']], [tt('commun.FAM.attaque'), ['AD', 'AG', 'BU']]];
   const tit = ps => { const pris = new Set(), xs = []; ps.forEach(pp => { const n = pp === 'DC' || pp === 'MC' ? 2 : 1; for (let i = 0; i < n; i++) { const c = G.squad.filter(J => J.poste === pp && !pris.has(J.id)).sort((x, y) => vu(y) - vu(x))[0]; if (c) { pris.add(c.id); xs.push(c); } } }); return xs; };
   const pf = posteFaible();
   cadre({ titre: G.club.nom, sous: tt('ds.etatDesLieux_sous.juin_etat_lieux'), back: president, html: `
@@ -1224,7 +1209,7 @@ function etatDesLieux() {
   $('go').onclick = objectifs;
 }
 function posteFaible() {
-  const ps = ['DD', 'DC', 'DG', 'MC', 'MOC', 'AD', 'AG', 'BU'];
+  const ps = [...new Set(SYSTEMES[sysEffectif()])].filter(p => p !== 'G');
   return ps.map(p => ({ p, n: Math.max(...G.squad.filter(J => J.poste === p).map(J => vu(J)), 0) })).sort((a, b) => a.n - b.n)[0].p;
 }
 const PRIOS = {
@@ -1535,7 +1520,7 @@ function ficheBureau(k) {
   $('ok').onclick = fermer;
   on('#ov [data-go]', d => { fermer(); TAB = d.go; hub(); });
 }
-const ORDRE = ['G', 'DD', 'DC', 'DG', 'MC', 'MOC', 'AD', 'AG', 'BU'];
+const ORDRE = FS_COM.ORDRE_P;
 // 22/12 : l'onglet Équipe du Club : un seul terrain (le onze de l'entraîneur), un bouton pour la liste. AUCUN repère de manque
 // (décision de Jérome) : c'est au directeur sportif de voir ce qui manque à son équipe. Toucher un poste ouvre fichePoste.
 function rangsOnze() {
@@ -1802,7 +1787,7 @@ function nouvelleRecherche(po) {
     const chez = G.squad.filter(J => J.poste === o.poste).sort((a, b) => vu(b) - vu(a)).slice(0, 2), coachS = roleVoulu(o.poste);
     const warn = prixMin(o.m) > G.budget ? tt('ds.nouvelleRecherche_draw.plus_te_reste_faudra', { mv: mv(Math.max(0, G.budget)) }) : o.m !== 'paquet' && prixRech(o.m) > G.budget ? tt('ds.nouvelleRecherche_draw.haut_fourchette_depasse_te', { mv: mv(Math.max(0, G.budget)) }) : '';
     modal(`<h2 class="ndh">${tt('ds.ongletRecrut.nouvelle_demande')}</h2>
-      <div class="ndl">${tt('ds.nd.poste')}</div><div class="ndp">${Object.keys(COMPO).map(p => `<button class="${o.poste === p ? 'on' : ''}" data-po="${p}">${FS_COM.pc(p)}</button>`).join('')}</div>
+      <div class="ndl">${tt('ds.nd.poste')}</div><div class="ndp">${FS_COM.ORDRE_P.map(p => `<button class="${o.poste === p ? 'on' : ''}" data-po="${p}">${FS_COM.pc(p)}</button>`).join('')}</div>
       <p class="ndc ndj"><b>${NOMPOSTE[o.poste]}</b>${chez.length ? chez.map(J => `<span>${FS_COM.nomCourt(J)} ${pal(vu(J))}</span>`).join('') : `<span>${tt('ds.nd.personne')}</span>`}</p>
       ${ROLES[o.poste] && Object.keys(ROLES[o.poste]).length > 1 ? `<div class="ndl">${tt('ds.nd.style')}</div><div class="ndx">${Object.keys(ROLES[o.poste]).map(k => `<button class="${o.style === k ? 'on' : ''}" data-sty="${esc(k)}">${esc(k)}${k === coachS ? ` <i class="ndco" title="${tt('ds.nd.coach')}"></i>` : ''}</button>`).join('')}<button class="${!o.style ? 'on' : ''}" data-sty="">${tt('ds.nd.peu_importe')}</button></div>
       <p class="ndc">${o.style && ROLES[o.poste][o.style] ? ROLES[o.poste][o.style].map(x => QUAL[x].toLowerCase()).join(', ') : tt('ds.nd.meilleur')}${coachS ? ` · <i class="ndco"></i> ${tt('ds.nd.coach')}` : ''}</p>` : ''}
@@ -2557,7 +2542,7 @@ const lireSauvegarde = () => FS_SAVE.lire('ds');
 const effacerSauvegarde = () => FS_SAVE.effacer('ds');
 function reprendre(pk) {
   const r = unpackG(pk.s); if (!r) return false;
-  G = r.g; UID = Math.max(UID, r.uid); reprendreCentre(); if (!G.reseau) chargerReseau(); calDS(); syncLigues(); TAB = 'jour'; VUE = null; MST = []; CUR = null; QUEUE.length = 0;
+  G = r.g; UID = Math.max(UID, r.uid); reprendreCentre(); if (!G.reseau) chargerReseau(); calDS(); syncLigues(); if (majPlan(G.coach) && G.onze.length) composer(); TAB = 'jour'; VUE = null; MST = []; CUR = null; QUEUE.length = 0;
   hub(); return true;
 }
 function confirmerRecommencer() {
@@ -2805,7 +2790,7 @@ function evenements(st) {
   const nst = STEPS[G.step], i = G.step;
   // le président « vitrine » impose un nom en semaine 3
   if (i === 2 && G.profil === 'vitrine') {
-    const poste = pick(['AD', 'AG', 'BU', 'MOC']);
+    const poste = pick(['AD', 'AG', 'BU', 'MOC', 'MD', 'MG']);
     const J = genJ({ lg: G.D.lg, poste, age: 31, niv: G.T0 + 1 + gauss() * 2 }); J.club = pick(LIGUES[G.D.lg].clubs.filter(c => c !== G.club.nom));
     J.cote = valeur(J) * 2.2; J.demande = J.cote; J.salD = G.kSal * salBrut(J) * 2.2;
     const prix = Math.min(J.demande, G.budget * 0.6);
@@ -2911,7 +2896,7 @@ function evDiscours(cas) {
 function evTournoi() {
   const L = LIGUES[G.D.lg], s = [...G.scouts].sort((a, b) => b.flair - a.flair)[0], T0 = G.T0;
   const ville = pick(NATS[L.pays] ? NATS[L.pays].villes || [G.club.ville] : [G.club.ville]);
-  const kids = [0, 1, 2].map(() => { const J = genJ({ lg: G.D.lg, nat: rnd() < 0.7 ? L.pays : undefined, poste: pick(['DC', 'MC', 'MOC', 'AD', 'AG', 'BU', 'DD']), age: 15 + Math.floor(rnd() * 2), niv: T0 * 0.67 + gauss() * 3, pot: T0 * 0.89 + gauss() * 7 }); J.potE = R(J.pot + gauss() * (10 - s.flair)); return J; });
+  const kids = [0, 1, 2].map(() => { const J = genJ({ lg: G.D.lg, nat: rnd() < 0.7 ? L.pays : undefined, poste: pick(['DC', 'MC', 'MOC', 'MD', 'MG', 'AD', 'AG', 'BU', 'DD']), age: 15 + Math.floor(rnd() * 2), niv: T0 * 0.67 + gauss() * 3, pot: T0 * 0.89 + gauss() * 7 }); J.potE = R(J.pot + gauss() * (10 - s.flair)); return J; });
   ev(tt('ds.evTournoi.tournoi_u17', { ville }), tt.l('ds.evTournoi.directeur_academie'),
     tt('ds.evTournoi.scout_plus_flair_peut', { nom: esc(s.nom) }), [
       { l: tt('ds.evTournoi_l.envoyer', { x: s.nom.split(' ')[0] }), s: tt('ds.evTournoi_s.ramenera_deux_ou_trois'), f: () => {
@@ -3203,9 +3188,9 @@ function saisonSuivante() {
   // le centre : un an de plus, les jeunes non signés à 20 ans s'en vont, une nouvelle promotion arrive ; le niveau suit l'argent mis
   I.jeunes = eteCentre(I);
   // jamais un poste vide : des joueurs de la réserve complètent (ce ne sont pas des jeunes du centre)
-  for (const [p, k] of Object.entries(COMPO)) { const manque = Math.max(0, Math.min(k, ['G', 'DC', 'MC'].includes(p) ? 2 : 1) - G.squad.filter(J => J.poste === p).length); for (let i = 0; i < manque; i++) G.squad.push(reserviste(p)); }
+  for (const [p, k] of Object.entries(compo())) { const manque = Math.max(0, Math.min(k, ['G', 'DC', 'MC'].includes(p) ? 2 : 1) - G.squad.filter(J => J.poste === p).length); for (let i = 0; i < manque; i++) G.squad.push(reserviste(p)); }
   // et assez de monde pour remplacer les blessés : au moins 18 joueurs, aux postes les plus dégarnis
-  while (G.squad.length < 18) { const vide = p => COMPO[p] - G.squad.filter(J => J.poste === p).length; G.squad.push(reserviste(Object.keys(COMPO).sort((a, x) => vide(x) - vide(a))[0])); }
+  while (G.squad.length < 18) { const CP = compo(), vide = p => CP[p] - G.squad.filter(J => J.poste === p).length; G.squad.push(reserviste(Object.keys(CP).sort((a, x) => vide(x) - vide(a))[0])); }
   G.amort = G.squad.reduce((s, J) => s + (J.amortA || 0), 0) || G.amort * 0.6;
   for (const J of G.squad) {
     J.buts = 0; J.pd = 0; J.min = 0; J.nouveau = false; J.integre = true; J.arrive = null; J.promis = false; J.rompue = 0; J.enVente = false; J.prolo = null;

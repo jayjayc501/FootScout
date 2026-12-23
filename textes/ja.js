@@ -4718,5 +4718,10 @@ window.FS_TEXTES.ja = {
  "scout.SECRETS_txt.veut_reste_serieux_si@ami": "あいつの親はあいつがちゃんと面倒を見てもらえることを望んでる。そっちでそうなら、イエスだって。",
  "scout.reponse_a.ait_soit_tenus_courant@ami": "{x}をもらえること。あいつの親は何でも報告してほしいって。",
  "scout.reponse_a.joue_finisse_etudes_reste@ami": "試合に出ること。それと試験に受かること、じゃないとあいつの親に殺される。",
- "scout.reponse_a.prime_signature_pour_famille@ami": "あいつの親は契約金の話をしてる。でなければ、他を当たるって。"
+ "scout.reponse_a.prime_signature_pour_famille@ami": "あいつの親は契約金の話をしてる。でなければ、他を当たるって。",
+ "commun.NOMPOSTE_MD.milieu_droit": "右サイドMF",
+ "commun.NOMPOSTE_MG.milieu_gauche": "左サイドMF",
+ "commun.ROLES_Milieudecouloir.milieu_couloir": "サイド突破型MF",
+ "commun.ROLES_Milieutravailleur.milieu_travailleur": "ハードワーク型MF",
+ "commun.ROLES_Meneurexcentre.meneur_excentre": "サイドの司令塔"
 };

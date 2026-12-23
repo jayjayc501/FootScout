@@ -8,14 +8,19 @@
   'use strict';
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
   const FORM = ['G', 'DD', 'DC', 'DC', 'DG', 'MC', 'MC', 'MOC', 'AD', 'AG', 'BU'];
-  const LGN = p => p === 'G' ? 'G' : p === 'DD' || p === 'DC' || p === 'DG' ? 'D' : p === 'MC' || p === 'MOC' ? 'M' : 'A';
+  const LGN = p => p === 'G' ? 'G' : p === 'DD' || p === 'DC' || p === 'DG' ? 'D' : p === 'MC' || p === 'MOC' || p === 'MD' || p === 'MG' ? 'M' : 'A';
+  // le 4-4-2 et ses milieux de côté : environ un club sur trois ; tiré du nom du club (stable). Un effectif déjà formé (ancienne partie)
+  // garde le système de ses joueurs : on compte ses ailiers et ses milieux de côté
+  const FORM442 = ['G', 'DD', 'DC', 'DC', 'DG', 'MC', 'MC', 'MD', 'MG', 'BU', 'BU'];
+  const sysDe = nom => hashF('sys', nom) < 0.35 ? '4-4-2' : '4-2-3-1';
+  const formDe = P => P.reduce((n, p) => n + (p === 'MD' || p === 'MG' ? 1 : p === 'AD' || p === 'AG' ? -1 : 0), 0) > 0 ? FORM442 : FORM;
   // un poste voisin : un joueur peut dépanner là (moins bien)
-  const VOISIN = { G: [], DD: ['DG', 'DC'], DG: ['DD', 'DC'], DC: ['DD', 'DG', 'MC'], MC: ['MOC', 'DC'], MOC: ['MC', 'AD', 'AG'], AD: ['AG', 'MOC', 'BU'], AG: ['AD', 'MOC', 'BU'], BU: ['AD', 'AG', 'MOC'] };
+  const VOISIN = { G: [], DD: ['DG', 'DC', 'MD'], DG: ['DD', 'DC', 'MG'], DC: ['DD', 'DG', 'MC'], MC: ['MOC', 'DC'], MOC: ['MC', 'AD', 'AG'], MD: ['MG', 'AD', 'DD', 'MC'], MG: ['MD', 'AG', 'DG', 'MC'], AD: ['AG', 'MD', 'MOC', 'BU'], AG: ['AD', 'MG', 'MOC', 'BU'], BU: ['AD', 'AG', 'MOC'] };
   // 20/12 : les postes SECONDAIRES d'un joueur, comme en vrai (latéral des deux côtés, ailier droit ou gauche, meneur qui joue
   // attaquant…) : de 0 à 3, tirés de son identifiant (stables, rien à sauver). Là, il joue presque aussi bien (−1,5).
   const P2 = { G: [], DD: [['DG', 0.35], ['AD', 0.4], ['DC', 0.2]], DG: [['DD', 0.35], ['AG', 0.4], ['DC', 0.2]], DC: [['DD', 0.25], ['DG', 0.2], ['MC', 0.3]],
-    MC: [['MOC', 0.5], ['DC', 0.3]], MOC: [['MC', 0.5], ['BU', 0.3], ['AD', 0.25], ['AG', 0.25]], AD: [['AG', 0.6], ['MOC', 0.3], ['BU', 0.3]],
-    AG: [['AD', 0.6], ['MOC', 0.3], ['BU', 0.3]], BU: [['MOC', 0.3], ['AD', 0.3], ['AG', 0.3]] };
+    MC: [['MOC', 0.5], ['DC', 0.3]], MOC: [['MC', 0.5], ['BU', 0.3], ['AD', 0.25], ['AG', 0.25]], AD: [['AG', 0.6], ['MOC', 0.3], ['BU', 0.3], ['MD', 0.4]],
+    AG: [['AD', 0.6], ['MOC', 0.3], ['BU', 0.3], ['MG', 0.4]], MD: [['AD', 0.5], ['MG', 0.35], ['DD', 0.25], ['MC', 0.25]], MG: [['AG', 0.5], ['MD', 0.35], ['DG', 0.25], ['MC', 0.25]], BU: [['MOC', 0.3], ['AD', 0.3], ['AG', 0.3]] };
   function postes2(cle, p) { const L = []; for (const [q, w] of P2[p] || []) if (L.length < 3 && hashF('p2', cle, q) < w) L.push(q); return L; }
   // les postes d'où vient un joueur qui sait aussi jouer à ce poste-là
   const versP = p => Object.keys(P2).filter(q => P2[q].some(x => x[0] === p));
@@ -26,7 +31,7 @@
   const POS = { possession: 0.06, pressing: 0.02, bloc: -0.05, direct: -0.04 };
   const SLICE = [0.15, 0.16, 0.16, 0.17, 0.17, 0.19];
   // qui marque, qui fait la passe : selon le poste (et la finition / la passe quand on les connaît)
-  const WB = { BU: 5, AD: 2.5, AG: 2.5, MOC: 2.5, MC: 1, DC: 0.5, DD: 0.4, DG: 0.4, G: 0 }, WP = { MOC: 4, AD: 3, AG: 3, MC: 2, BU: 1.5, DD: 1.2, DG: 1.2, DC: 0.3, G: 0.05 };
+  const WB = { BU: 5, AD: 2.5, AG: 2.5, MOC: 2.5, MD: 1.6, MG: 1.6, MC: 1, DC: 0.5, DD: 0.4, DG: 0.4, G: 0 }, WP = { MOC: 4, AD: 3, AG: 3, MD: 2.6, MG: 2.6, MC: 2, BU: 1.5, DD: 1.2, DG: 1.2, DC: 0.3, G: 0.05 };
   // buts attendus : l'écart de niveau compte, mais même un géant contre un petit marque environ 3 buts en moyenne (pas de 11-0)
   const lam = d => 3.2 * Math.tanh(1.3 * Math.exp(d / 13) / 3.2);
   const poisson = (r, l) => { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= r(); } while (p > L); return k - 1; };
@@ -75,7 +80,7 @@
   function equipeMonde(c, o = {}) {
     if (!c || !c.E) return { nom: c && c.nom, style: o.style, L: null, f: c ? c.f : 60 };
     const L = c.E.map(j => ({ k: j[0], p: j[4], p2: j[6] || postes2(j[0], j[4]), niv: j[2] + (o.cale || 0), age: j[1], nat: j[5] }));
-    const { J, B } = composer(L, FORM, { r: o.r });
+    const { J, B } = composer(L, formDe(L.map(x => x.p)), { r: o.r });
     return { nom: c.nom, style: o.style, J, B, ch: 5 };
   }
   // une équipe sans joueurs nommés (une invitée de coupe) : ses 4 lignes valent sa force
@@ -196,7 +201,7 @@
     return out;
   }
 
-  const M = { postes2, versP, P2, FORM, LGN, VOISIN, STYLES, BAT, styleFx, styleDe, repos, composer, equipeMonde, equipeForce, jouer, note, lam, moyEquipe, joueursDuMois, hashF };
+  const M = { sysDe, formDe, postes2, versP, P2, FORM, LGN, VOISIN, STYLES, BAT, styleFx, styleDe, repos, composer, equipeMonde, equipeForce, jouer, note, lam, moyEquipe, joueursDuMois, hashF };
   racine.FS_MATCH = M;
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -30,7 +30,7 @@ const PHRASES = NOMS.phrases.split('\n').filter(Boolean).map(l => l.slice(0, l.i
 const NOM = new Set([NOMS.mots, ...(NOMS.jp || []), ...(NOMS.kr || [])].join(' ').split(/\s+/).map(m => m.split(':')[0]));
 const sansAccent = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const SIGLE = new RegExp(/const SIGLE = \/(.*)\/;/.exec(readFileSync(join(RACINE, 'js', 'noms.js'), 'utf8'))[1]);
-const CODE = /(?:^|· )(DD|DC|DG|MC|MOC|AD|AG|BU)(?: ·|$)/; // un code de poste français, seul ou entre deux « · »
+const CODE = /(?:^|· )(DD|DC|DG|MC|MD|MG|MOC|AD|AG|BU)(?: ·|$)/; // un code de poste français, seul ou entre deux « · »
 const etranger = {
   ja: t => (t.match(/[A-Za-zÀ-žḀ-ỿ]{2,}/g) || []).filter(m => !PERMIS_JA.test(m) && !SIGLE.test(m) && !/^(FA|DFB|KNVB|KRC|SO|SAS|RCD|UDA?|CDA?|CP|VfR|SpVgg|WSG|TSC?|RSV|DSC|MLS)$/.test(m)),
 };

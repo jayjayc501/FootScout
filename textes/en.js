@@ -4718,5 +4718,10 @@ window.FS_TEXTES.en = {
  "scout.SECRETS_txt.veut_reste_serieux_si@ami": "His parents want him to be well looked after. If that's the case with you, they'll say yes.",
  "scout.reponse_a.ait_soit_tenus_courant@ami": "That he gets {x}. His parents want to be kept informed of everything.",
  "scout.reponse_a.joue_finisse_etudes_reste@ami": "That he plays. And passes his exams, or his parents will kill him.",
- "scout.reponse_a.prime_signature_pour_famille@ami": "His parents are talking about a signing fee. Otherwise, they'll look elsewhere."
+ "scout.reponse_a.prime_signature_pour_famille@ami": "His parents are talking about a signing fee. Otherwise, they'll look elsewhere.",
+ "commun.NOMPOSTE_MD.milieu_droit": "right midfielder",
+ "commun.NOMPOSTE_MG.milieu_gauche": "left midfielder",
+ "commun.ROLES_Milieudecouloir.milieu_couloir": "Wide midfielder",
+ "commun.ROLES_Milieutravailleur.milieu_travailleur": "Hard-working midfielder",
+ "commun.ROLES_Meneurexcentre.meneur_excentre": "Wide playmaker"
 };

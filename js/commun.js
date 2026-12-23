@@ -7,6 +7,28 @@
   const mv = x => x < 1 ? tt.argent(R(x * 100) * 10, 'k') : x < 10 ? tt.argent(virg(x.toFixed(1)), 'M') : tt.argent(R(x), 'M');
   // 20/12 : un prix demandé et une limite, arrondis de façon à ce que le prix se lise TOUJOURS au-dessus de la limite
   const mvEcart = (a, b) => { if (a > b && mv(a) !== mv(b)) return [mv(a), mv(b)]; const st = b < 1 ? 0.01 : b < 10 ? 0.1 : 1, hb = Math.floor(b / st + 1e-9) * st; let ha = Math.ceil(a / st - 1e-9) * st; if (ha <= hb + 1e-9) ha = hb + st; return [mv(ha), mv(hb)]; };
+  // les postes du jeu (hors gardien), leurs qualités, leur côté et leurs voisins : une seule liste pour les deux rôles
+  const POSTES = ['DD', 'DC', 'DG', 'MC', 'MD', 'MG', 'MOC', 'AD', 'AG', 'BU'];
+  const NOMPOSTE = { DD: tt('commun.NOMPOSTE_DD.lateral_droit'), DC: tt('commun.NOMPOSTE_DC.defenseur_central'), DG: tt('commun.NOMPOSTE_DG.lateral_gauche'), MC: tt('commun.NOMPOSTE_MC.milieu_central'), MOC: tt('commun.NOMPOSTE_MOC.meneur_jeu'), MD: tt('commun.NOMPOSTE_MD.milieu_droit'), MG: tt('commun.NOMPOSTE_MG.milieu_gauche'), AD: tt('commun.NOMPOSTE_AD.ailier_droit'), AG: tt('commun.NOMPOSTE_AG.ailier_gauche'), BU: tt('commun.NOMPOSTE_BU.avant_centre') };
+  const LAT = { vit: 3, end: 3, mar: 3, tac: 2, pas: 2 }, AIL = { vit: 3, dri: 3, app: 3, fin: 2, pas: 2 }, COU = { end: 3, pas: 3, vit: 3, dri: 2, tac: 2 };
+  const POIDS = {
+    DD: LAT, DG: LAT, DC: { mar: 3, tac: 3, tet: 3, pui: 2, sf: 2 },
+    MC: { pas: 3, vis: 3, end: 3, tac: 2, dri: 2, sf: 2 }, MOC: { vis: 3, pas: 3, dri: 3, fin: 2, app: 2, sf: 2 }, MD: COU, MG: COU,
+    AD: AIL, AG: AIL, BU: { fin: 3, app: 3, sf: 3, tet: 2, pui: 2, vit: 2 }
+  };
+  const ATTQ = ['AD', 'AG', 'BU', 'MOC'];
+  const COTE = { DD: 'd', MD: 'd', AD: 'd', DG: 'g', MG: 'g', AG: 'g' };
+  const POSTE2 = { DD: ['DC', 'MD', 'AD'], DG: ['DC', 'MG', 'AG'], DC: ['MC', 'DD'], MC: ['MOC', 'DC'], MOC: ['MC', 'AD', 'BU'], MD: ['AD', 'DD', 'MC', 'MG'], MG: ['AG', 'DG', 'MC', 'MD'], AD: ['AG', 'MD', 'BU', 'MOC'], AG: ['AD', 'MG', 'BU'], BU: ['AD', 'MOC'] };
+  // les systèmes des entraîneurs, dessinés de l'attaque au but : le terrain et la liste des postes viennent du même endroit
+  const FORM = {
+    '4-3-3': [['AG', 'BU', 'AD'], ['MC', 'MC', 'MC'], ['DG', 'DC', 'DC', 'DD'], ['G']],
+    '4-2-3-1': [['BU'], ['AG', 'MOC', 'AD'], ['MC', 'MC'], ['DG', 'DC', 'DC', 'DD'], ['G']],
+    '4-4-2': [['BU', 'BU'], ['MG', 'MC', 'MC', 'MD'], ['DG', 'DC', 'DC', 'DD'], ['G']],
+    '3-5-2': [['BU', 'BU'], ['MOC'], ['DG', 'MC', 'MC', 'DD'], ['DC', 'DC', 'DC'], ['G']],
+    '3-4-3': [['AG', 'BU', 'AD'], ['MG', 'MC', 'MC', 'MD'], ['DC', 'DC', 'DC'], ['G']]
+  };
+  const ORDRE_P = ['G', 'DD', 'DC', 'DG', 'MC', 'MD', 'MG', 'MOC', 'AD', 'AG', 'BU'];
+  const SYSTEMES = Object.fromEntries(Object.entries(FORM).map(([k, R]) => [k, R.flat().sort((a, b) => ORDRE_P.indexOf(a) - ORDRE_P.indexOf(b))]));
   // les profils de jeu par poste (ce que l'entraîneur demande, ce que la data annonce)
   const ROLES = {
     G: { [tt('commun.ROLES_Gardien.gardien')]: ['sf', 'pui', 'tet'] },
@@ -14,18 +36,19 @@
     DD: { [tt('commun.ROLES_Latraloffensif.lateral_offensif')]: ['vit', 'end', 'pas'], [tt('commun.ROLES_Latraldfensif.lateral_defensif')]: ['mar', 'tac', 'pui'], [tt('commun.ROLES_Piston.piston')]: ['end', 'vit', 'dri'] },
     MC: { [tt('commun.ROLES_Rcuprateur.recuperateur')]: ['tac', 'end', 'pui'], [tt('commun.ROLES_Meneurrecul.meneur_recule')]: ['pas', 'vis', 'sf'], [tt('commun.ROLES_Boxtobox.box_to_box')]: ['end', 'pas', 'tac'] },
     MOC: { [tt('commun.ROLES_Meneurdejeu.meneur_jeu')]: ['vis', 'pas', 'dri'], [tt('commun.ROLES_Neufetdemi.neuf_demi')]: ['fin', 'app', 'dri'] },
+    MD: { [tt('commun.ROLES_Milieudecouloir.milieu_couloir')]: ['end', 'vit', 'pas'], [tt('commun.ROLES_Milieutravailleur.milieu_travailleur')]: ['end', 'tac', 'mar'], [tt('commun.ROLES_Meneurexcentre.meneur_excentre')]: ['vis', 'pas', 'dri'] },
     AD: { [tt('commun.ROLES_Ailierdribbleur.ailier_dribbleur')]: ['dri', 'vit', 'app'], [tt('commun.ROLES_Ailierdecouloir.ailier_couloir')]: ['end', 'vit', 'pas'], [tt('commun.ROLES_Ailierbuteur.ailier_buteur')]: ['fin', 'app', 'vit'] },
     BU: { [tt('commun.ROLES_Neufdesurface.neuf_surface')]: ['fin', 'tet', 'app'], [tt('commun.ROLES_Neufquidcroche.neuf_decroche')]: ['pas', 'dri', 'vis'], [tt('commun.ROLES_Pivot.pivot')]: ['pui', 'tet', 'fin'], [tt('commun.ROLES_Attaquantdeprofond.attaquant_profondeur')]: ['vit', 'app', 'fin'] }
   };
-  ROLES.DG = ROLES.DD; ROLES.AG = ROLES.AD;
+  ROLES.DG = ROLES.DD; ROLES.AG = ROLES.AD; ROLES.MG = ROLES.MD;
   const profil = J => { const rs = ROLES[J.poste]; let b = null, bs = -1e9; for (const r in rs) { const f = avg(rs[r].map(k => J.v[k])); if (f > bs) { bs = f; b = r; } } return b; };
   // le profil annoncé par la data : juste avec la probabilité pJuste, sinon un autre profil du poste
   const profilData = (J, pJuste, rnd) => { if (rnd() < pJuste) return profil(J); const k = Object.keys(ROLES[J.poste]); return k[Math.floor(rnd() * k.length)]; };
   // les stats de la saison, selon le poste : elles gonflent dans un championnat faible (niv = niveau de son championnat)
   function stats(J, niv, rnd, gauss, o = {}) {
-    const rel = k => J.v[k] - niv + 70 + gauss() * 4, P = J.poste, off = ['BU', 'AD', 'AG', 'MOC'].includes(P);
-    const m = 18 + Math.floor(rnd() * 14), b = Math.max(0, R(m * (J.v.fin - 35) / 160 * (off ? 1 : 0.2) + gauss()));
-    const pd = Math.max(0, R(m * (J.v.pas + J.v.vis - 80) / 600 * (off || P === 'MC' || P === 'DD' || P === 'DG' ? 1 : 0.3) + gauss())) + (o.pd || 0);
+    const rel = k => J.v[k] - niv + 70 + gauss() * 4, P = J.poste, off = ATTQ.includes(P), cou = P === 'MD' || P === 'MG';
+    const m = 18 + Math.floor(rnd() * 14), b = Math.max(0, R(m * (J.v.fin - 35) / 160 * (off ? 1 : cou ? 0.6 : 0.2) + gauss()));
+    const pd = Math.max(0, R(m * (J.v.pas + J.v.vis - 80) / 600 * (off || cou || P === 'MC' || P === 'DD' || P === 'DG' ? 1 : 0.3) + gauss())) + (o.pd || 0);
     const pc = x => `${clamp(R(x), 15, 97)} %`, pm = x => tt('commun.par_match', { x: virg(Math.max(0.1, x).toFixed(1)) });
     const t = [tt('com.stats_t.matchs', { m })]; if (P !== 'G') { if (b) t.push(tt('commun.stats.texte', { b })); if (pd) t.push(tt('com.stats.dec', { pd })); }
     if (P === 'G') t.push(tt('com.stats.buts_encaisses', { max: Math.max(0, R(m * (1.35 - (rel('sf') - 70) / 45) + gauss() * 2)) }), tt('com.stats.arrets', { pc: pc(68 + (rel('sf') - 70) * 0.6) }), tt('com.stats.sorties_aeriennes', { pc: pc(55 + (rel('tet') - 70)) }));
@@ -33,6 +56,7 @@
     else if (P === 'DD' || P === 'DG') t.push(tt('com.stats.duels_gagnes', { pc: pc(55 + (avg([rel('mar'), rel('tac')]) - 70) * 0.8) }), tt('com.stats.centres_reussis', { pc: pc(26 + (rel('pas') - 70) * 0.6) }), tt('com.stats.pointe', { n: R(32 + (rel('vit') - 70) / 6) }));
     else if (P === 'MC') t.push(tt('com.stats.passes_reussies', { pc: pc(84 + (rel('pas') - 70) * 0.4) }), tt('com.stats.recuperations', { pm: pm(5 + (rel('tac') - 70) / 7) }), tt('com.stats.km', { n: R(10.5 + (rel('end') - 70) / 12) }));
     else if (P === 'MOC') t.push(tt('com.stats.passes_cles', { pm: pm(1.6 + (rel('vis') - 70) / 12) }), tt('com.stats.dribbles_reussis', { pm: pm(1.8 + (rel('dri') - 70) / 10) }));
+    else if (cou) t.push(tt('com.stats.centres_reussis', { pc: pc(29 + (rel('pas') - 70) * 0.6) }), tt('com.stats.recuperations', { pm: pm(3.5 + (rel('tac') - 70) / 8) }), tt('com.stats.km', { n: R(10.8 + (rel('end') - 70) / 12) }));
     else if (P === 'AD' || P === 'AG') t.push(tt('com.stats.dribbles_reussis', { pm: pm(2 + (rel('dri') - 70) / 9) }), tt('com.stats.pointe', { n: R(33 + (rel('vit') - 70) / 6) }), tt('com.stats.centres_reussis', { pc: pc(28 + (rel('pas') - 70) * 0.6) }));
     else if (P === 'BU') t.push(tt('com.stats.tirs_cadres', { pc: pc(45 + (rel('fin') - 70) * 0.8) }), tt('com.stats.duels_aeriens', { pc: pc(45 + (rel('tet') - 70)) }), tt('com.stats.pointe', { n: R(32 + (rel('vit') - 70) / 6) }));
     // les tuiles de la carte joueur : toujours des pourcentages de réussite (jamais « par match »), mêmes valeurs que le texte
@@ -44,6 +68,7 @@
       else if (P === 'DD' || P === 'DG') T.push(['duel', q(55 + (avg([J.v.mar, J.v.tac]) - niv) * 0.8)], ['cent', q(26 + (J.v.pas - niv) * 0.6)], ['vit', R(32 + (J.v.vit - niv) / 6)]);
       else if (P === 'MC') T.push(['pas', q(84 + (J.v.pas - niv) * 0.4)], ['duel', q(52 + (avg([J.v.tac, J.v.pui]) - niv) * 0.7)]);
       else if (P === 'MOC') T.push(['pas', q(80 + (J.v.pas - niv) * 0.4)], ['dri', q(48 + (J.v.dri - niv) * 0.8)]);
+      else if (cou) T.push(['cent', q(29 + (J.v.pas - niv) * 0.6)], ['duel', q(51 + (avg([J.v.tac, J.v.end]) - niv) * 0.7)], ['vit', R(32 + (J.v.vit - niv) / 6)]);
       else if (P === 'AD' || P === 'AG') T.push(['dri', q(50 + (J.v.dri - niv) * 0.8)], ['cent', q(28 + (J.v.pas - niv) * 0.6)], ['vit', R(33 + (J.v.vit - niv) / 6)]);
       else if (P === 'BU') T.push(['tir', q(45 + (J.v.fin - niv) * 0.8)], ['aer', q(45 + (J.v.tet - niv))], ['vit', R(32 + (J.v.vit - niv) / 6)]);
     }
@@ -174,7 +199,7 @@
   const postesB = J => { const L = p2Vus(J); return L.length ? `<span class="cjps">${posteB(J.poste)}${L.map(p => `<span class="cjpo cjpa ${ligneP(p)}">${esc(pc(p))}</span>`).join('')}</span>` : posteB(J.poste); };
   const joueA = (J, p) => J.poste === p || p2Vus(J).includes(p); // il ressort aussi quand on cherche un de ses autres postes
   // taille et poids : infos publiques, tirées une fois pour toutes du joueur (même valeur partout)
-  const gabarit = J => { const n = (+J.uid || String(J.nom).length) * 2654435761 >>> 0, b = { G: 189, DC: 186, DD: 178, DG: 177, MC: 180, MOC: 176, AD: 175, AG: 175, BU: 183 }[J.poste] || 180, t = b + (n % 11) - 5, p = Math.round((t - 100) * 0.92 + ((n >> 5) % 7) - 3); return { t: (t / 100).toFixed(2).replace('.', ',') + ' m', p: p + ' kg' }; };
+  const gabarit = J => { const n = (+J.uid || String(J.nom).length) * 2654435761 >>> 0, b = { G: 189, DC: 186, DD: 178, DG: 177, MC: 180, MOC: 176, MD: 177, MG: 177, AD: 175, AG: 175, BU: 183 }[J.poste] || 180, t = b + (n % 11) - 5, p = Math.round((t - 100) * 0.92 + ((n >> 5) % 7) - 3); return { t: (t / 100).toFixed(2).replace('.', ',') + ' m', p: p + ' kg' }; };
   // l'en-tête joueur des maquettes (supervision, rapport, entretien, négociation) : photo, nom, âge, poste | club | pays
   const enteteJoueur = (J, o = {}) => { const cl = o.club != null ? o.club : J.club, ec = !J.libre && window.FS_CLUBS && FS_CLUBS.ecusson ? FS_CLUBS.ecusson(cl, 32) : '', fl = drapeau(natDe(J)), dv = J.libre ? '' : o.div != null ? o.div : ligueDe(J); // 18/12 : un joueur libre = « Libre », sans écusson ni division
     // nationalité du joueur = drapeau près du nom ; pays du club = sa division, à côté de l'écusson
@@ -638,5 +663,5 @@
     return L.length ? `<div class="cmc tros">${L.map(([l, n]) => `<div class="tro"><span class="ic">${picto('trophee', 24)}</span><span class="grow"><small>${l}</small><b>${esc(n)}</b></span></div>`).join('')}</div>` : ''; };
   // 21/12 : quand on dépense, les deux budgets restent sous les yeux (barre collée en haut de la page), mis à jour à chaque choix
   const barreBudgets = (t, s) => `<div class="bstk" role="status"><span><small>${tt('bud.transferts')}</small><b class="${t < 0 ? 'neg' : ''}">${t < 0 ? '−' + mv(-t) : mv(t)}</b></span><span><small>${tt('bud.marge_sal')}</small><b class="${s < 0 ? 'neg' : ''}">${s < 0 ? '−' + mv(-s) : mv(s)}</b></span></div>`;
-  window.FS_COM = { decorBureau, abrClub, btnCompte, monNom, nomPartie, metierNom, champNom, lireNom, pc, pied, barreBudgets, navHtml, nomRival, derbysDe, estDerby, derbyTag, vieClub, humeur, humeurIdx, joueurAnnee, supportersHtml, competHtml, clubHtml, clubTete, tropheesBilan, p2J, postesB, joueA, pageContact, choixPostes, basculerPoste, mv, mvEcart, fete, feteHtml, exploits, repExploits, statsMatchHtml, nomMonde, buteursHtml, zonesDe, barrageHtml, barrageDe, legendeZones, histoire, ambition, objectifClub, rayonDe, blocClub, rapSeg, rapPoser, rapDe, rapDus, rapEvol, rapHtml, appreciation, bilanCarriere, hashF, forme, formeSens, formeFleche, noteMatch, noteTxt, noteCls, carteMatch, classementCourt, objectifDe, objectifPlace, tuyChip, tuyBloc, tuyFil, tuyAppel, tuyTxt, parcoursHtml, coupeHtml, listeCoupesHtml, tourCourt, scoreData, evolGarde, celluleGarde, reperage, ouvertureHtml, noteRel, noteFiab, notesC, visageC, carteContact, enteteContact, telHaut, bulle, posteB, sig, SVG_DIA, jauge15, NIV0, NIVP, iniJ, bilanHaut, faits, drapeau, haut, decor, carteJoueur, enteteJoueur, nomCourt, gabarit, posteB, statut, ROLES, profil, profilData, stats, prix, lignesStats, panelStats, ROLE_VISE, roleTxt, roleTag, palier, decoupe, nomPalier, etoiles, etTexte, etoilesQ, METAUX, PICTOS, picto, equipeHtml, posteHtml, nomTerrain };
+  window.FS_COM = { ligneP, POSTES, NOMPOSTE, POIDS, ATTQ, COTE, POSTE2, FORM, SYSTEMES, ORDRE_P, decorBureau, abrClub, btnCompte, monNom, nomPartie, metierNom, champNom, lireNom, pc, pied, barreBudgets, navHtml, nomRival, derbysDe, estDerby, derbyTag, vieClub, humeur, humeurIdx, joueurAnnee, supportersHtml, competHtml, clubHtml, clubTete, tropheesBilan, p2J, postesB, joueA, pageContact, choixPostes, basculerPoste, mv, mvEcart, fete, feteHtml, exploits, repExploits, statsMatchHtml, nomMonde, buteursHtml, zonesDe, barrageHtml, barrageDe, legendeZones, histoire, ambition, objectifClub, rayonDe, blocClub, rapSeg, rapPoser, rapDe, rapDus, rapEvol, rapHtml, appreciation, bilanCarriere, hashF, forme, formeSens, formeFleche, noteMatch, noteTxt, noteCls, carteMatch, classementCourt, objectifDe, objectifPlace, tuyChip, tuyBloc, tuyFil, tuyAppel, tuyTxt, parcoursHtml, coupeHtml, listeCoupesHtml, tourCourt, scoreData, evolGarde, celluleGarde, reperage, ouvertureHtml, noteRel, noteFiab, notesC, visageC, carteContact, enteteContact, telHaut, bulle, posteB, sig, SVG_DIA, jauge15, NIV0, NIVP, iniJ, bilanHaut, faits, drapeau, haut, decor, carteJoueur, enteteJoueur, nomCourt, gabarit, posteB, statut, ROLES, profil, profilData, stats, prix, lignesStats, panelStats, ROLE_VISE, roleTxt, roleTag, palier, decoupe, nomPalier, etoiles, etTexte, etoilesQ, METAUX, PICTOS, picto, equipeHtml, posteHtml, nomTerrain };
 })();
