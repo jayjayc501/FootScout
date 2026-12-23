@@ -23,20 +23,10 @@ const AN = Object.fromEntries(ATT.map(a => [a[0], a[1]]));
 const FAM = [['phy', tt('commun.FAM.physique')], ['tec', tt('commun.FAM.technique')], ['att', tt('commun.FAM.attaque')], ['def', tt('commun.FAM.defense')]];
 
 /* ---------- postes ---------- */
-const POSTES = ['DD', 'DC', 'DG', 'MC', 'MOC', 'AD', 'AG', 'BU'];
-const NOMPOSTE = { DD: tt('commun.NOMPOSTE_DD.lateral_droit'), DC: tt('commun.NOMPOSTE_DC.defenseur_central'), DG: tt('commun.NOMPOSTE_DG.lateral_gauche'), MC: tt('commun.NOMPOSTE_MC.milieu_central'), MOC: tt('commun.NOMPOSTE_MOC.meneur_jeu'), AD: tt('commun.NOMPOSTE_AD.ailier_droit'), AG: tt('commun.NOMPOSTE_AG.ailier_gauche'), BU: tt('commun.NOMPOSTE_BU.avant_centre') };
-const LAT = { vit: 3, end: 3, mar: 3, tac: 2, pas: 2 }, AIL = { vit: 3, dri: 3, app: 3, fin: 2, pas: 2 };
-const POIDS = {
-  DD: LAT, DG: LAT, DC: { mar: 3, tac: 3, tet: 3, pui: 2, sf: 2 },
-  MC: { pas: 3, vis: 3, end: 3, tac: 2, dri: 2, sf: 2 }, MOC: { vis: 3, pas: 3, dri: 3, fin: 2, app: 2, sf: 2 },
-  AD: AIL, AG: AIL, BU: { fin: 3, app: 3, sf: 3, tet: 2, pui: 2, vit: 2 }
-};
-const ATTQ = ['AD', 'AG', 'BU', 'MOC'];
+const { POSTES, NOMPOSTE, POIDS, ATTQ, COTE, POSTE2 } = FS_COM; // les postes : communs aux deux rôles (js/commun.js)
 const w = (p, k) => POIDS[p][k] || 0.5;
 const chanceVu = (p, k) => { const x = w(p, k); if (x === 3) return 0.9; if (x === 2) return 0.5; if (ATTQ.includes(p)) return k === 'tet' && p !== 'BU' ? 0.15 : ['mar', 'tac'].includes(k) ? 0.3 : 0.5; return ['fin', 'app'].includes(k) ? 0.15 : 0.45; };
 const niveau = (vals, p) => { let s = 0, t = 0; for (const [k] of ATT) { s += vals[k] * w(p, k); t += w(p, k); } return s / t; };
-const COTE = { DD: 'd', AD: 'd', DG: 'g', AG: 'g' };
-const POSTE2 = { DD: ['DC', 'AD'], DG: ['DC', 'AG'], DC: ['MC', 'DD'], MC: ['MOC', 'DC'], MOC: ['MC', 'AD', 'BU'], AD: ['AG', 'BU', 'MOC'], AG: ['AD', 'BU'], BU: ['AD', 'MOC'] };
 const EXP = 2; const bruit = () => Math.max(4, 12 - 1.5 * EXP) * (oeilOn() ? 0.7 : 1); // expérience 2 : bruit 9 (œil d'expert de la boutique : −30 % pendant une saison)
 
 /* ---------- le monde : nationalités, championnats, clubs (joueurs inventés, clubs réels) ---------- */
@@ -188,7 +178,7 @@ function genJoueur(o) {
   ALLP[J.uid] = J;
   return J;
 }
-const titreP = p => tt('scout.titreP.ans', { nom: p.nom, age: p.age, poste: p.poste, club: p.club });
+const titreP = p => tt('scout.titreP.ans', { nom: p.nom, age: p.age, poste: FS_COM.pc(p.poste), club: p.club });
 
 /* ---------- la pépite : le masque et le geste qui la trahit ---------- */
 const MASQUES = { poste: tt.l('scout.MASQUES_poste.mal_place'), moral: tt.l('scout.MASQUES_moral.moral_casse'), corps: tt.l('scout.MASQUES_corps.corps_retard'), contexte: tt.l('scout.MASQUES_contexte.mauvais_contexte') };
@@ -368,7 +358,7 @@ function genDemandes(o = {}) {
   const types = shuffle(['jeune', 'jeune', 'jeune', 'jeune', 'titulaire', 'titulaire', 'titulaire', 'remplacant', 'remplacant', 'remplacant', 'normal', 'normal', 'normal', 'normal', 'normal']);
   let prev = null;
   return DEM.map(([s, dl], i) => {
-    const faibles = POSTES.slice().sort((a, b) => (G.eff[a][0] + rnd() * 8) - (G.eff[b][0] + rnd() * 8)).filter(p => p !== prev);
+    const faibles = postesClub().sort((a, b) => (G.eff[a][0] + rnd() * 8) - (G.eff[b][0] + rnd() * 8)).filter(p => p !== prev);
     const poste = prev = faibles[Math.floor(rnd() * 4)];
     // 14/12 : calées sur les fenêtres du championnat du club (l'été du Brésil ouvre le 20 juillet, l'hiver dure jusqu'à fin mars…)
     const F = FENETRES[s >= 27 ? 1 : 0], s0 = s >= 27 ? Math.ceil(F.de / 7) + 1 + (s - 27) : Math.max(s, Math.ceil(F.de / 7) + 1 + s - 1), ech = Math.max(Math.min(F.a, (s0 - 1 + dl) * 7), (s0 - 1) * 7 + 7);
@@ -378,7 +368,7 @@ function genDemandes(o = {}) {
   }).filter(d => !part || (part === 'ete') === !!d.ete).concat(part !== 'ete' && G.calV && rnd() < 0.6 ? [(() => {
     // le joker médical : une fois par saison (souvent), en pleine saison, quinze jours pour trouver un joueur libre
     const p1 = [FENETRES[0].a + 21, FENETRES[1].de - 14], p2 = [FENETRES[1].a + 7, FIN - 35], P = rnd() < 0.6 && p1[1] > p1[0] ? p1 : p2;
-    const d = P[0] + Math.floor(rnd() * Math.max(1, P[1] - P[0])), s = sem(d), poste = pick(POSTES.filter(p => p !== 'G'));
+    const d = P[0] + Math.floor(rnd() * Math.max(1, P[1] - P[0])), s = sem(d), poste = pick(postesClub());
     return { id: (sn - 1) * 100 + 9, s, ech: (s - 1) * 7 + 14, poste, type: 'joker', joker: true, impose: false };
   })()] : []);
 }
@@ -1119,7 +1109,7 @@ const couleurTier = ti => ti >= 2 ? 'var(--blue)' : ti === 0 ? 'var(--red)' : 'v
 // Dessine l'action d'une note sur le terrain (on attaque vers la droite, on défend à gauche).
 // Rouge : adversaires ; blanc : partenaires et ballon ; vert clair : la course du joueur suivi.
 // Renvoie { st, fin } : où le joueur part et où il finit.
-const ZONE = { DC: [60, 185], DD: [90, 235], DG: [90, 235], MC: [165, 255], MOC: [205, 285], AD: [215, 300], AG: [215, 300], BU: [235, 320] };
+const ZONE = { DC: [60, 185], DD: [90, 235], DG: [90, 235], MC: [165, 255], MOC: [205, 285], MD: [180, 285], MG: [180, 285], AD: [215, 300], AG: [215, 300], BU: [235, 320] };
 const CLE_ECLAIR = ['dri', 'vis', 'vit', 'sf', 'fin', 'tac'];
 function dessiner(n, svg, gsvg, pos) {
   svg.querySelectorAll('g.act').forEach(x => x.remove());
@@ -1127,7 +1117,7 @@ function dessiner(n, svg, gsvg, pos) {
   svg.insertBefore(g, $('kofi'));
   const p = M.poste, cote = COTE[p] || 'c', Z = ZONE[p] || [150, 260], ti = n.ti, txt = n.txt || '';
   const k = n.eclair ? (CLE_ECLAIR[ECLAIR.indexOf(txt)] || n.k) : n.k;
-  const DEF = ['DC', 'DD', 'DG', 'MC'].includes(p);
+  const DEF = ['DC', 'DD', 'DG', 'MC', 'MD', 'MG'].includes(p);
   const ly = cote === 'd' ? 210 + jt(10) : cote === 'g' ? 52 + jt(10) : 131 + jt(40);
   const sv = ly > 131 ? -1 : 1; // vers l'intérieur du terrain
   const cx = x => clamp(x, 16, 384), cy = y => clamp(y, 14, 248);
@@ -1743,6 +1733,7 @@ function reprendreScout(pk) {
     CARRIERE.length = 0; CARRIERE.push(...d.CARRIERE);
     G = d.G; S = d.S; UID = Math.max(UID, x.uid); seed = x.seed || seed; M = null;
     if (G.club && G.club.bl) BLASON[G.club.id] = G.club.bl;
+    for (const [p, q] of [['MD', 'AD'], ['MG', 'AG']]) if (G.eff && !G.eff[p]) G.eff[p] = (G.eff[q] || G.eff.MC).slice(); // 23/12 : anciennes parties sans milieux de côté
     fixerFenetres();
     if (G.mondeS) { G.monde = JSON.parse(G.mondeS); delete G.mondeS; if (window.FS_MONDE) for (const k in LIGUES) if (FS_MONDE.LIGUES[k]) LIGUES[k].clubs = FS_MONDE.clubsDe(G.monde, k).filter(c => !c.B).map(c => c.nom); for (const k in CAL) delete CAL[k]; }
     ecran(POSE.includes(x.ecr) && x.ecr !== 'bureau' ? x.ecr : 'aujourdhui');
@@ -1977,13 +1968,20 @@ function adversaireDu(di) {
   on('#ov [data-gd]', x => { suivrePerso(+x.gd, true); const y = $('main').scrollTop; refaire(); $('main').scrollTop = y; adversaireDu(di); });
 }
 // 14/12 : l'équipe type du club, sur un terrain (lecture seule) : nom + étoiles du titulaire à chaque poste
-const XI = [['GB', 50, 92], ['DG', 14, 72], ['DC', 38, 76], ['DC2', 62, 76], ['DD', 86, 72], ['MC', 30, 52], ['MC2', 70, 52], ['MOC', 50, 38], ['AG', 16, 20], ['BU', 50, 12], ['AD', 84, 20]];
+// le système du club (4-2-3-1, ou 4-4-2 avec ses milieux de côté) : le même terrain que côté DS ; un poste doublé porte « 2 »
+const sysClub = () => G.sys || '4-2-3-1';
+const rangsClub = () => FS_COM.FORM[sysClub()].map(R => { const vus = {}; return R.map(p => { vus[p] = (vus[p] || 0) + 1; return (p === 'G' ? 'GB' : p) + (vus[p] > 1 ? vus[p] : ''); }); });
+const placesXI = () => rangsClub().slice().reverse().flat();
+const postesClub = () => [...new Set(FS_COM.SYSTEMES[sysClub()])].filter(p => p !== 'G');
+// la place d'un joueur dans ce système : un ailier y devient milieu de côté (et l'inverse), un meneur milieu central
+const VERS = { AD: 'MD', AG: 'MG', MD: 'AD', MG: 'AG', MOC: 'MC' };
+const placeClub = p => p === 'G' || p === 'GB' || postesClub().includes(p) ? p : VERS[p] || p;
 // 15/12 : les onze du club (noms, niveaux) ; un joueur arrivé grâce à toi est marqué « moi » (contour doré)
 function slotsXI() {
   const N = NATS[G.club.pays] || NATS.fr, X = G.xi = G.xi || {}, miens = new Set(mesRecrues().map(x => x.J.nom)), nomF = n => n.split(' ').slice(1).join(' '), famM = new Set([...miens].map(nomF));
   // un nom inventé ne reprend jamais le nom de famille d'une de tes recrues (sinon on croirait la voir titulaire)
-  return XI.map(([k, x, y]) => { while (!X[k] || (!miens.has(X[k]) && famM.has(nomF(X[k]))) || Object.keys(X).some(j => j !== k && X[j].split(' ').slice(1).join(' ') === X[k].split(' ').slice(1).join(' '))) X[k] = `${pick(N.pre)} ${pick(N.nom)}`; const nm = X[k].split(' ');
-    return { k, x, y, nom: nm[0][0] + '. ' + nm.slice(1).join(' '), niv: niveauXI(k), moi: miens.has(X[k]) }; });
+  return placesXI().map(k => { while (!X[k] || (!miens.has(X[k]) && famM.has(nomF(X[k]))) || Object.keys(X).some(j => j !== k && X[j].split(' ').slice(1).join(' ') === X[k].split(' ').slice(1).join(' '))) X[k] = `${pick(N.pre)} ${pick(N.nom)}`; const nm = X[k].split(' ');
+    return { k, nom: nm[0][0] + '. ' + nm.slice(1).join(' '), niv: niveauXI(k), moi: miens.has(X[k]) }; });
 }
 // 22/12 : un joueur du club (nom inventé) a un visage et un âge à lui, gardés avec la partie
 function figurant(nom, poste) {
@@ -1991,12 +1989,11 @@ function figurant(nom, poste) {
   return F[nom] = Object.assign(F[nom] || { id: 'f' + nom, prenom, nom: n.join(' '), nk: k, nat: k, age: 20 + Math.floor(FS_COM.hashF('age', nom) * 13), v: 1 }, { poste });
 }
 // le terrain de l'onglet Équipe : tes recrues en doré (avec leur note), le poste d'une demande ouverte en vert (jours restants)
-const RANGS_XI = [['AG', 'BU', 'AD'], ['MC', 'MOC', 'MC2'], ['DG', 'DC', 'DC2', 'DD'], ['GB']];
 const rechTxt = D => D.ech > G.d ? tt('club.eq.recherche', { j: jm(D.ech) }) : tt('club.eq.recherche_seule');
 const demandeAu = p => ouverts().find(D => !D.dem.perso && D.dem.poste === p);
 function rangsXI() {
   const S = Object.fromEntries(slotsXI().map(x => [x.k, x])), miens = mesRecrues(), dit = new Set();
-  return RANGS_XI.map(R => R.map(k => { const x = S[k], p = k === 'GB' ? 'G' : k.replace('2', ''), rec = x.moi && miens.find(y => y.J.nom === G.xi[k]), J = rec ? rec.J : figurant(G.xi[k], p), D = dit.has(p) ? null : demandeAu(p), moy = rec ? saisonRecrue(rec).moy : null;
+  return rangsClub().map(R => R.map(k => { const x = S[k], p = k === 'GB' ? 'G' : k.replace('2', ''), rec = x.moi && miens.find(y => y.J.nom === G.xi[k]), J = rec ? rec.J : figurant(G.xi[k], p), D = dit.has(p) ? null : demandeAu(p), moy = rec ? saisonRecrue(rec).moy : null;
     if (D) dit.add(p);
     return { p, J, nom: FS_COM.nomTerrain(J.nom.startsWith(J.prenom + ' ') ? J.nom.slice(J.prenom.length + 1) : J.nom), niv: rec ? nivRecrue(rec) : x.niv, ton: D ? 'vert' : rec ? 'or' : '', mot: D ? rechTxt(D) : rec ? tt('club.eq.recrue') + (moy != null ? ' · ' + FS_COM.noteTxt(moy) : '') : '' }; }));
 }
@@ -2005,7 +2002,7 @@ function joueursClub() {
   const S = slotsXI(), miens = mesRecrues(), xi = new Set(Object.values(G.xi || {})), BN = G.bancN || {}, L = [];
   for (const sl of S) { const p = sl.k === 'GB' ? 'G' : sl.k.replace('2', ''), x = sl.moi && miens.find(y => y.J.nom === G.xi[sl.k]); L.push({ p, x, J: x ? x.J : figurant(G.xi[sl.k], p), niv: x ? nivRecrue(x) : sl.niv, tit: true }); }
   for (const x of miens) if (!xi.has(x.J.nom) && !(G.partis || {})[x.J.uid]) L.push({ p: x.J.poste === 'GB' ? 'G' : posteRec(x.J), x, J: x.J, niv: nivRecrue(x) });
-  for (const p of BANC_P) if (BN[p]) L.push({ p, J: figurant(BN[p], p), niv: p === 'G' ? (G.club.T0 || G.eff.DC[0]) - 5 : G.eff[p][1] });
+  for (const p of bancP()) if (BN[p]) L.push({ p, J: figurant(BN[p], p), niv: p === 'G' ? (G.club.T0 || G.eff.DC[0]) - 5 : G.eff[p][1] });
   return L;
 }
 const carteClub = y => { const moy = y.x ? saisonRecrue(y.x).moy : null, st = y.x ? [tt('club.eq.recrue') + (moy != null ? ' · ' + FS_COM.noteTxt(moy) : ''), 'or'] : y.tit ? [tt('commun.VUES_innerHTML.titulaire'), 'ok'] : [tt('commun.VUES_innerHTML.remplacant'), 'gr'];
@@ -2840,7 +2837,7 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
     for (const D of G.dossiers.filter(D => D.statut === 'rendu' && !D.attendu && !D.six)) { S = D; const l = sixMois(D), tot = l.reduce((x, y) => x + y[1], 0); D.six = { L: l, tot }; conf(tot, tt('scout.VUES.six_mois', { nom: D.k.nom })); sixL.push([`${D.k.nom} : ${l.map(x => x[0]).join(' ; ')}`, tot]); }
     if (!G.sigFait) { G.sigFait = 1; G.sigL = []; for (const x of G.sig) { const p = ALLP[x.uid], vp = verite(p), [T, Rr] = G.eff[p.poste], top = vp >= T + 3, bon = vp >= Rr;
       const pts = top ? (x.revu ? 6 : 3) : bon ? (x.revu ? 2 : 1) : -2;
-      G.sigL.push([tt('scout.VUES.atteint', { nom: p.nom, poste: p.poste, etT: etT(vp), x: p.pep ? tt('scout.VUES.pepite_avais_flairee') : top ? tt('scout.jugement.vraie_trouvaille') : bon ? tt('scout.jugement.bon_joueur_pour_poste') : tt('scout.jugement.niveau'), x2: x.revu ? '' : ` ${tt('scout.VUES.jamais_revu')}` }), pts]); if (p.pep) G.rep = clamp(G.rep + 3, 0, 100);
+      G.sigL.push([tt('scout.VUES.atteint', { nom: p.nom, poste: FS_COM.pc(p.poste), etT: etT(vp), x: p.pep ? tt('scout.VUES.pepite_avais_flairee') : top ? tt('scout.jugement.vraie_trouvaille') : bon ? tt('scout.jugement.bon_joueur_pour_poste') : tt('scout.jugement.niveau'), x2: x.revu ? '' : ` ${tt('scout.VUES.jamais_revu')}` }), pts]); if (p.pep) G.rep = clamp(G.rep + 3, 0, 100);
       conf(pts, tt('scout.VUES.signalement', { nom: p.nom })); if (top) G.rep = clamp(G.rep + (x.revu ? 3 : 1), 0, 100); } }
     G.c6 = G.conf;
     // 09/12 : plus de page par joueur : les verdicts sont calculés ici, le bilan tient sur un écran (détail au clic)
@@ -2936,7 +2933,7 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
     // 18/12 (maquette validée) : une ligne par joueur, d'un coup d'œil : visage, nom, cote ↑/↓, pastille bien vu / mal vu ; le détail au toucher
     const TOUS = [];
     const ligne = x => { const k = TOUS.push(x) - 1, ju = x.ju || (x.pts > 0 ? 'ok' : x.pts < 0 ? 'ko' : 'nt'), up = x.cote >= x.J.val;
-      return `<button class="rl" type="button" data-rl="${k}"><span class="ava s">${ini(x.J)}${FS_IMG(x.J)}</span><span class="nm">${esc(x.J.nom)}${x.J.pep ? ' <span class="tag gold">★</span>' : ''}<small>${tt('scout.revue.sous', { poste: x.J.poste, age: x.J.age + x.ans, x: esc(x.role || x.club || '') })}</small></span><span class="ct ${up ? 'up' : 'dn'}">${up ? '↑' : '↓'} ${mv(x.cote)}</span><span class="ju ${ju}" aria-label="${tt('scout.revue.' + ju)}">${ju === 'ok' ? '✓' : ju === 'ko' ? '✗' : '–'}</span></button>`; };
+      return `<button class="rl" type="button" data-rl="${k}"><span class="ava s">${ini(x.J)}${FS_IMG(x.J)}</span><span class="nm">${esc(x.J.nom)}${x.J.pep ? ' <span class="tag gold">★</span>' : ''}<small>${tt('scout.revue.sous', { poste: FS_COM.pc(x.J.poste), age: x.J.age + x.ans, x: esc(x.role || x.club || '') })}</small></span><span class="ct ${up ? 'up' : 'dn'}">${up ? '↑' : '↓'} ${mv(x.cote)}</span><span class="ju ${ju}" aria-label="${tt('scout.revue.' + ju)}">${ju === 'ok' ? '✓' : ju === 'ko' ? '✗' : '–'}</span></button>`; };
     const detail = x => { $('ov').innerHTML = `<div class="ov" id="rlov"><div class="modal"><h2>${esc(x.J.nom)}</h2><p>${esc(x.txt || '')}</p><p class="mini">${esc(x.ta || '')}</p><p class="mini">${tt('scout.revue.cote', { mv: mv(x.J.val), mv2: mv(x.cote) })}</p>${x.pts && !Rv.final ? `<p>${dl(x.pts)}</p>` : ''}<div class="row"><button class="btn" id="rlok">${tt('commun.VUES.continuer')}</button></div></div></div>`;
       $('rlok').onclick = () => { $('ov').innerHTML = ''; }; $('rlov').onclick = ev => { if (ev.target.id === 'rlov') $('ov').innerHTML = ''; }; };
     const bloc = (t, L) => L.length ? SH(t, `<span class="tag gray">${L.length}</span>`) + `<div class="rls">${L.map(ligne).join('')}</div>` : '';
@@ -3032,7 +3029,7 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
     const W = G.monde, T = W && G.lgC && W.saisons[G.lgC] ? FM().classement(W, G.lgC) : [], vie = FS_COM.vieClub(res, G.club.nom + G.saison), fin = G.d >= FIN;
     const match = `${der ? matchCarte(der) : `<div class="cmc"><p class="mini" style="margin:0">${tt('club.pas_de_match')}</p></div>`}${der && tempsForts(der).length ? `<button class="btn cltf" data-tf="1">▶ ${tt('club.tf.voir')}</button>` : ''}`;
     const J = joueursClub(), eqS = noteEquipeSaison();
-    const equipe = FS_COM.equipeHtml({ titre: `<b>${tt('club.eq.type')}</b>${eqS != null ? ` · ${tt('club.eq.note', { n: FS_COM.noteTxt(eqS) })}` : ''}`, rangs: rangsXI(), nb: J.length,
+    const equipe = FS_COM.equipeHtml({ titre: `<b>${tt('club.eq.type')}</b> · ${sysClub()}${eqS != null ? ` · ${tt('club.eq.note', { n: FS_COM.noteTxt(eqS) })}` : ''}`, rangs: rangsXI(), nb: J.length,
       liste: `${J.filter(y => y.x).concat(J.filter(y => !y.x)).map(carteClub).join('')}${(G.departs || []).length ? `<h2 class="cmsh">${tt('club.departs')}</h2><div class="cmc lines">${G.departs.slice(0, 4).map(d => `<div class="e"><span class="x">${esc(departTxt(d))}</span></div>`).join('')}</div>` : ''}` });
     $('main').innerHTML = FS_COM.clubHtml({ tete: FS_COM.clubTete({ nom: G.club.nom, court: G.club.court, div: G.club.div, rang: rg, obj: ob.o, objTxt: objTexte(ob), lg: G.lgC }),
       match, equipe, mr: 1, nous: G.club.nom, W, lg: G.lgC, T, divNom: G.club.div, butO: butO(), ray: ob.ray, vie, fin, matchs: res,
@@ -3269,7 +3266,7 @@ function donnerTuyau(c, t) {
   const v = { club: G.club.court };
   let u = t.u, did = t.did;
   if (t.k === 'nom') {
-    const D = ouverts().filter(x => !x.dem.perso).length ? pick(ouverts().filter(x => !x.dem.perso)) : null, poste = D ? D.dem.poste : pick(POSTES), [T] = G.eff[poste];
+    const D = ouverts().filter(x => !x.dem.perso).length ? pick(ouverts().filter(x => !x.dem.perso)) : null, poste = D ? D.dem.poste : pick(postesClub()), [T] = G.eff[poste];
     const cible = t.vrai ? T + 1 + rnd() * 4 : T - 6 + gauss() * 2;
     const J = D ? genPiste(D, { cible }) : genJoueur({ lg: feeder(), poste, age: 17 + Math.floor(rnd() * 8), cible });
     J.vuTxt = tt('scout.VUES_vuTxt.propose_par', { nom: c.nom }); J.par = `${c.nom} (${c.role})`;
@@ -3427,7 +3424,7 @@ function nouvelleSaison() {
   for (const D of gardes) for (const u of D.actifs) ALLP[u].age++;
   // l'effectif bouge un peu ; un titulaire s'en va
   for (const p of POSTES) { const [T, Rr] = G.eff[p]; G.eff[p] = [R(T + gauss() * 1.2), R(Rr + gauss() * 1.2)]; if (G.eff[p][1] >= G.eff[p][0]) G.eff[p][1] = G.eff[p][0] - 2; }
-  const p0 = pick(POSTES.filter(p => !Object.entries(G.xi || {}).some(([k, v]) => k.replace('2', '') === p && mesRecrues().some(x => x.J.nom === v)))) || pick(POSTES); G.eff[p0][0] = Math.max(G.eff[p0][1] + 2, G.eff[p0][0] - 6); G.majEff.push(tt('scout.nouvelleSaison.titulaire_parti_poste_pourvoir', { cap: cap(NOMPOSTE[p0]), etT: etT(G.eff[p0][0]) }));
+  const p0 = pick(postesClub().filter(p => !Object.entries(G.xi || {}).some(([k, v]) => k.replace('2', '') === p && mesRecrues().some(x => x.J.nom === v)))) || pick(POSTES); G.eff[p0][0] = Math.max(G.eff[p0][1] + 2, G.eff[p0][0] - 6); G.majEff.push(tt('scout.nouvelleSaison.titulaire_parti_poste_pourvoir', { cap: cap(NOMPOSTE[p0]), etT: etT(G.eff[p0][0]) }));
   for (const k of Object.keys(G.xi || {})) if (k.replace('2', '') === p0 && !mesRecrues().some(x => x.J.nom === G.xi[k])) delete G.xi[k];
   // 15/12 : des recrues partent (vendues, poussées dehors, fin de carrière) ; l'objectif de la saison est refait
   G.majEff.push(...departsRecrues()); G.obj = null;
@@ -3511,7 +3508,7 @@ function appliquerMonde() {
    La forme (commune avec le DS), le dernier match avec tes recrues en avant, leurs débuts, leurs départs (plus-value ou non). */
 const CAL_F = 2.3; // calage : un effectif « normal » vaut à peu près la force que le monde donne au club
 const niveauXI = k => { const p = k.replace('2', ''); if (p === 'GB') return G.club.T0 || G.eff.DC[0]; const [T, Rr] = G.eff[p]; return k.endsWith('2') ? R((T + Rr) / 2) : T; };
-const forceScout = () => Math.round((XI.reduce((a, [k]) => a + niveauXI(k), 0) / XI.length + CAL_F) * 10) / 10;
+const forceScout = () => Math.round((placesXI().reduce((a, k) => a + niveauXI(k), 0) / 11 + CAL_F) * 10) / 10;
 function forcerClub() {
   if (!G || !G.monde) return;
   G.monde.suivi = G.club.nom;
@@ -3554,7 +3551,7 @@ function recrueDe(u) {
 const nivRecrue = x => G.saison > x.s ? niveauApres(x.J, G.saison - x.s) : x.J.niveau;
 // un joueur que le club vient de signer : il entre dans l'effectif tout de suite (titulaire ou remplaçant selon son niveau)
 // 23/12 : recruté pour un de ses autres postes, il joue là où le club l'attend (J.posteC)
-const posteRec = J => J.posteC || J.poste;
+const posteRec = J => placeClub(J.posteC || J.poste);
 function arriveeRecrue(J, D) {
   if (!G || !J) return;
   if (D && !D.attendu && !D.dem.joker && !fenetre(G.d)) return promettreArrivee(J, D);
@@ -3578,7 +3575,7 @@ FS_COM.carteJoueur.scout.forme = J => G && J && J.uid != null && J.niveau != nul
 /* 19/12 (lot C) : ton club joue chaque match avec le moteur commun (js/moteur.js) et une vraie équipe : le onze type (G.xi), un banc
    (un remplaçant par poste, G.bancN) et tes recrues, à leur vraie place. L'entraîneur fait tourner et fait ses 5 changements.
    Chaque joueur qui a joué est noté : la moyenne de l'équipe est la vraie moyenne, comme pour le DS. */
-const BANC_P = ['G', 'DD', 'DC', 'DG', 'MC', 'MOC', 'AD', 'AG', 'BU'];
+const bancP = () => [...new Set(FS_COM.SYSTEMES[sysClub()].concat('MOC'))];
 function equipeScout(W) {
   if (!G || !G.monde || W !== G.monde || !G.eff || !G.eff.DC) return null;
   const slots = slotsXI(), miens = mesRecrues(), parNom = new Map(miens.map(x => [x.J.nom, x])), n = (G.monde.resN || 0) + 1;
@@ -3587,7 +3584,7 @@ function equipeScout(W) {
   const absent = x => x.J.traits.includes(tt('commun.TRAITS_Fragile.fragile')) && FS_COM.hashF('m', x.J.uid, n) < 0.1;
   const J = slots.map(sl => { const p = sl.k === 'GB' ? 'G' : sl.k.replace('2', ''), x = parNom.get(G.xi[sl.k]); return x && !absent(x) ? rec(x, x.J.poste === 'GB' ? 'G' : p) : { k: 'x' + sl.k, p, niv: sl.niv + CAL_F }; });
   const dans = new Set(J.map(x => x.k)), B = [];
-  for (const p of BANC_P) { while (!BN[p] || Object.values(G.xi || {}).includes(BN[p])) BN[p] = `${pick(N.pre)} ${pick(N.nom)}`; B.push({ k: 'b' + p, p, niv: (p === 'G' ? (G.club.T0 || G.eff.DC[0]) - 5 : G.eff[p][1]) + CAL_F }); }
+  for (const p of bancP()) { while (!BN[p] || Object.values(G.xi || {}).includes(BN[p])) BN[p] = `${pick(N.pre)} ${pick(N.nom)}`; B.push({ k: 'b' + p, p, niv: (p === 'G' ? (G.club.T0 || G.eff.DC[0]) - 5 : G.eff[p][1]) + CAL_F }); }
   for (const x of miens) {
     if (dans.has('u' + x.J.uid) || absent(x) || x.J.uid == null) continue;
     const p = x.J.poste === 'GB' ? 'G' : posteRec(x.J), r = rec(x, p), i = B.findIndex(y => y.k === 'b' + p);
@@ -3609,7 +3606,7 @@ function nomCle(k) {
   if (k[0] === 'b') return (G.bancN || {})[k.slice(1)] || '?';
   return null;
 }
-const WBUT = { BU: 5, AD: 2.5, AG: 2.5, MOC: 2.5, MC: 1, DC: 0.5, DD: 0.4, DG: 0.4 }, WPD = { MOC: 4, AD: 3, AG: 3, MC: 2, BU: 1.5, DD: 1.2, DG: 1.2, DC: 0.3 };
+const WBUT = { BU: 5, AD: 2.5, AG: 2.5, MOC: 2.5, MD: 1.6, MG: 1.6, MC: 1, DC: 0.5, DD: 0.4, DG: 0.4 }, WPD = { MOC: 4, AD: 3, AG: 3, MD: 2.6, MG: 2.6, MC: 2, BU: 1.5, DD: 1.2, DG: 1.2, DC: 0.3 };
 // une recrue dans un match : a-t-elle joué (titulaire, entrée en jeu, blessée), ses buts, ses passes, sa note
 function joueDans(x, r) {
   const J = x.J, rA = (G.recA || {})[J.uid];
@@ -3617,7 +3614,7 @@ function joueDans(x, r) {
   if (!rA && x.s === G.saison) return null;
   // 19/12 (lot C) : le match a été joué par le moteur avec ta recrue dedans : on lit ce qu'elle a vraiment fait
   if (r.L) { const z = r.L.find(y => y[0] === 'u' + J.uid); if (!z || z[1] == null) return null; return { J, note: z[1], buts: z[2], pd: z[3], entre: z[4] > 0, min: z[4], mn: z[5] - z[4], forme: FS_COM.forme('s' + J.uid, semRes(r)) }; }
-  const p = J.poste, tit = Object.entries(G.xi || {}).some(([k, v]) => k.replace('2', '') === p && v === J.nom), niv = nivRecrue(x), h = FS_COM.hashF('m', J.uid, r.n);
+  const p = posteRec(J), tit = Object.entries(G.xi || {}).some(([k, v]) => k.replace('2', '') === p && v === J.nom), niv = nivRecrue(x), h = FS_COM.hashF('m', J.uid, r.n);
   if (J.traits.includes(tt('commun.TRAITS_Fragile.fragile')) && h < 0.1) return null;
   if (!tit && (niv < G.eff[p][1] - 0.5 || h > 0.45)) return null;
   const k = tit ? 1 : 0.35, ref = forceScout() - CAL_F, fac = clamp(niv / Math.max(40, ref), 0.8, 1.25);
@@ -3669,7 +3666,7 @@ function departsRecrues() {
   G.partis = G.partis || {}; G.departs = G.departs || [];
   for (const x of mesRecrues()) {
     const J = x.J, a = G.saison - x.s; if (a < 1) continue;
-    const nv = niveauApres(J, a), age = J.age + a, [T, Rr] = G.eff[J.poste] || [70, 60], h = rnd();
+    const nv = niveauApres(J, a), age = J.age + a, [T, Rr] = G.eff[posteRec(J)] || [70, 60], h = rnd();
     let cas = null;
     if (age >= 34 && h < 0.6) cas = 'retraite';
     else if (nv >= T + 3 && h < 0.25 + 0.1 * a) cas = 'haut';
@@ -3680,7 +3677,7 @@ function departsRecrues() {
     const prix = cas === 'retraite' ? 0 : Math.round(FM().valeur(nv, age, Math.max(J.pot, nv)) * (cas === 'haut' ? 1.1 + rnd() * 0.6 : 0.5 + rnd() * 0.3) * 20) / 20;
     const dep = { u: J.uid, nom: J.nom, poste: J.poste, saison: G.saison, cas, vers, prix, achat: x.prix || 0 };
     G.partis[J.uid] = dep; G.departs.unshift(dep); if (G.departs.length > 30) G.departs.pop();
-    for (const k of Object.keys(G.xi || {})) if (k.replace('2', '') === J.poste && G.xi[k] === J.nom) { delete G.xi[k]; G.eff[J.poste] = [Rr, R(Rr - 3)]; }
+    for (const k of Object.keys(G.xi || {})) if (k.replace('2', '') === posteRec(J) && G.xi[k] === J.nom) { delete G.xi[k]; G.eff[posteRec(J)] = [Rr, R(Rr - 3)]; }
     const pv = Math.round((prix - dep.achat) * 100) / 100;
     if (cas !== 'retraite' && pv > Math.max(0.1, dep.achat * 0.2)) conf(2, tt('club.conf_plus_value', { nom: J.nom }));
     out.push(departTxt(dep));
@@ -3723,8 +3720,9 @@ function commencer(club, monde) {
   G.monde = monde || (window.FS_MONDE ? window.FS_MONDE.creer(1 + seed % 2147483640) : null);
   G.lgC = G.monde && window.FS_MONDE.club(G.monde, club.nom) ? window.FS_MONDE.club(G.monde, club.nom).lg : null;
   if (monde) { for (const k in LIGUES) if (FM().LIGUES[k]) LIGUES[k].clubs = FM().clubsDe(G.monde, k).filter(c => !c.B).map(c => c.nom); for (const k in CAL) delete CAL[k]; }
+  G.sys = FS_MATCH.sysDe(club.nom);
   for (const p of POSTES) { const T = R(club.T0 + gauss() * 3), Rr = R(T - 4 - rnd() * 7); G.eff[p] = [T, Rr]; }
-  for (const p of shuffle(POSTES.slice()).slice(0, 2)) G.eff[p][0] = Math.max(G.eff[p][1] + 2, G.eff[p][0] - 6); // titulaire en fin de contrat : poste à pourvoir
+  for (const p of shuffle(postesClub()).slice(0, 2)) G.eff[p][0] = Math.max(G.eff[p][1] + 2, G.eff[p][0] - 6); // titulaire en fin de contrat : poste à pourvoir
   G.demandes = genDemandes();
   S = null;
   suite();

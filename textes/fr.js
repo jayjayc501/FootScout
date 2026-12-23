@@ -6681,5 +6681,10 @@ window.FS_TEXTES.fr = {
  "scout.SECRETS_txt.veut_reste_serieux_si@ami": "Ses parents veulent qu'il soit bien encadré. Si c'est le cas chez vous, ils diront oui.",
  "scout.reponse_a.ait_soit_tenus_courant@ami": "Qu'il ait {x}. Ses parents veulent être tenus au courant de tout.",
  "scout.reponse_a.joue_finisse_etudes_reste@ami": "Qu'il joue. Et qu'il passe son bac, sinon ses parents vont le tuer.",
- "scout.reponse_a.prime_signature_pour_famille@ami": "Ses parents parlent d'une prime à la signature. Sinon, ils iront voir ailleurs."
+ "scout.reponse_a.prime_signature_pour_famille@ami": "Ses parents parlent d'une prime à la signature. Sinon, ils iront voir ailleurs.",
+ "commun.NOMPOSTE_MD.milieu_droit": "milieu droit",
+ "commun.NOMPOSTE_MG.milieu_gauche": "milieu gauche",
+ "commun.ROLES_Milieudecouloir.milieu_couloir": "Milieu de couloir",
+ "commun.ROLES_Milieutravailleur.milieu_travailleur": "Milieu travailleur",
+ "commun.ROLES_Meneurexcentre.meneur_excentre": "Meneur excentré"
 };

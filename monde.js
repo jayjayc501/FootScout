@@ -241,6 +241,8 @@
   const PAYS = [['fr', 'France'], ['en', 'Angleterre'], ['es', 'Espagne'], ['de', 'Allemagne'], ['it', 'Italie'], ['pt', 'Portugal'], ['nl', 'Pays-Bas'], ['be', 'Belgique'], ['br', 'Brésil'], ['ar', 'Argentine'], ['jp', 'Japon']]
     .map(([k, n]) => [k, racine.tt ? racine.tt('monde.pays.' + k) : n]);
   const POSTES = ['G', 'G', 'DD', 'DD', 'DC', 'DC', 'DC', 'DG', 'DG', 'MC', 'MC', 'MC', 'MOC', 'MOC', 'AD', 'AD', 'AG', 'AG', 'BU', 'BU', 'MC', 'DC'];
+  // un club qui joue en 4-4-2 : des milieux de côté à la place des ailiers, un attaquant de plus et un seul meneur
+  const POSTES442 = POSTES.map((p, i) => p === 'AD' ? 'MD' : p === 'AG' ? 'MG' : p === 'MOC' && POSTES[i - 1] === 'MOC' ? 'BU' : p), postesDe = c => MOT && MOT.sysDe(c.nom) === '4-4-2' ? POSTES442 : POSTES;
   // un club qui gagne e fois plus que le club médian de sa division vaut 7 points de plus en première division (08/12 nuit : 3,8 écrasait les géants,
   // le PSG partait à ~1 étoile d'or). Pas de plafond par division : seul un plancher, et le maximum absolu de l'échelle (95 = 5 étoiles d'or).
   const K = 7;
@@ -274,13 +276,13 @@
     return [++W.uid, age, r1(niv), r1(Math.min(96, pot)), poste, pick(W, nats)];
   }
   function effectifNeuf(W, c) {
-    const t = c.t, nats = LIGUES[c.lg].nats, E = [];
-    POSTES.forEach((p, i) => {
+    const t = c.t, nats = LIGUES[c.lg].nats, E = [], PO = postesDe(c);
+    PO.forEach((p, i) => {
       const age = 19 + Math.floor(alea(W) * 14);
       const niv = i % 2 === 0 || i >= 20 ? t + gauss(W) * 2.2 : t - 5 + gauss(W) * 3; // un titulaire et une doublure par poste
       E.push(joueur(W, niv, age, nats, p));
     });
-    for (let i = 0; i < 3; i++) { const j = joueur(W, t - 14 + gauss(W) * 3, 17 + Math.floor(alea(W) * 2), nats, pick(W, POSTES)); j[3] = r1(clamp(t - 1 + gauss(W) * 5, j[2] + 2, 96)); E.push(j); }
+    for (let i = 0; i < 3; i++) { const j = joueur(W, t - 14 + gauss(W) * 3, 17 + Math.floor(alea(W) * 2), nats, pick(W, PO)); j[3] = r1(clamp(t - 1 + gauss(W) * 5, j[2] + 2, 96)); E.push(j); }
     return E;
   }
   // la force d'un club : la moyenne de ses onze meilleurs
@@ -481,8 +483,9 @@
         garde.push(j);
       }
       // le centre de formation remplace les départs : plus le club est riche, mieux il forme
-      while (garde.length < POSTES.length + 3) {
-        const manque = POSTES.find(p => garde.filter(j => j[4] === p).length < POSTES.filter(x => x === p).length) || pick(W, POSTES);
+      const PO = postesDe(c);
+      while (garde.length < PO.length + 3) {
+        const manque = PO.find(p => garde.filter(j => j[4] === p).length < PO.filter(x => x === p).length) || pick(W, PO);
         const j = joueur(W, c.t - 12 + gauss(W) * 3, 18 + Math.floor(alea(W) * 2), nats, manque);
         j[3] = r1(clamp(c.t - 2 + gauss(W) * 4.5, j[2] + 2, 96));
         garde.push(j);
