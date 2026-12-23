@@ -51,6 +51,9 @@ jobs:
         working-directory: robots
         run: node voix.mjs --entretiens 400
 
+      - name: Entretiens entiers, joués par milliers (humeur, promesses, hors sujet, répétitions, chaque langue)
+        run: node robots/entretiens.mjs --nombre 2000
+
       - name: Parcours complets (carrière, sauvegarde, boutique, suivis, été/hiver, saisons)
         working-directory: robots
         run: node parcours.mjs
@@ -61,7 +64,7 @@ jobs:
 
       - name: Rapport dans le résumé du run
         if: always()
-        run: cat robots/rapport-monde.md robots/rapport-parcours.md robots/rapport.md >> "$GITHUB_STEP_SUMMARY" || true
+        run: cat robots/rapport-monde.md robots/rapport-entretiens.md robots/rapport-parcours.md robots/rapport.md >> "$GITHUB_STEP_SUMMARY" || true
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -70,6 +73,7 @@ jobs:
           path: |
             robots/rapport.md
             robots/rapport-monde.md
+            robots/rapport-entretiens.md
             robots/rapport-parcours.md
             robots/resultats.json
           retention-days: 14

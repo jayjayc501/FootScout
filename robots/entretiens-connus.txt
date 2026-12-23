@@ -1,0 +1,54 @@
+# Problèmes d'entretien déjà connus : ils ne font pas échouer le robot (robots/entretiens.mjs). Quand un lot les corrige : --maj-connus
+adresse | la personne me dit « tu », puis « vous » (ou l'inverse)
+annonce | « je vais vous parler franchement », puis elle esquive
+bulle | ent.fin.froid
+bulle | ent.fin.presse
+bulle | scout.reponse_a.coupe_parce_deja_fait
+bulle | scout.reponse_a.entre_nous_me_dit
+bulle | scout.reponse_a.quand_sort_telephoner_se
+bulle | scout.reponse_a.repond_parce_plusieurs_clubs
+carnet | elle a répondu, mais le carnet note « rien appris »
+carnet | « rien appris » écrit dans « Ce que tu as appris » (en)
+carnet | « rien appris » écrit dans « Ce que tu as appris » (ja)
+contraire | « dis-m'en plus » → le contraire de ce qu'elle vient de dire
+humeur | « Autant que vous voulez, en tribune d'honneur. » → « En tribune d'honneur ? Rien que ça ! »
+humeur | « Bien sûr. La place t'attend. » → « La place m'attend ? Je m'en souviendrai. »
+humeur | « Des dizaines de fois. Je le connais par cœur. » → « Par cœur ? On va voir ça. »
+humeur | « Des dizaines, et tous ont réussi. » → « Tous ? J'ai du mal à y croire. »
+humeur | « Il jouera tous les matchs, c'est sûr. » → « Tous les matchs ? Je m'en souviendrai. »
+humeur | « Je le fais signer cette semaine. » → « Cette semaine ? Vous allez vite. »
+humeur | « L'argent n'est pas un problème chez nous. » → « Pas un problème ? Je note cette phrase. »
+humeur | « Le plus beau football du championnat. » → « Le plus beau ? J'ai vu vos matchs, vous savez. »
+humeur | « Les meilleurs médecins du pays, jour et nuit. » → « Les meilleurs du pays ? Je vérifierai. »
+humeur | « Moi. Ce que je dis, le club le fait. » → « Vous ? Alors je n'appellerai que vous. »
+humeur | « Non, il n'y a que vous qui comptez. » → « On me l'a déjà faite, celle-là. »
+humeur | « Non, ils vont t'adorer dès le premier jour. » → « Dès le premier jour ? J'aimerais voir ça. »
+humeur | « Non. C'est lui ou rien. » → « Lui ou rien… Je le lui répéterai. »
+humeur | « Parce que tu es le seul que je veux. » → « Le seul ? Rien que ça ! »
+humeur | « Titulaire dès le premier match. » → « Dès le premier match ? Bon courage au coach. »
+humeur | « Toujours. Il adore les nouveaux. » → « Toujours ? On verra bien. »
+muette | question directe
+muette | question indirecte
+muette | question « dis-m'en plus »
+muette | sujet sensible (tiré au hasard, rien ne le dit)
+promesse | engagement oublié : agent.0, « L'argent n'est pas un problème chez nous. »
+promesse | engagement oublié : famille.1, « Il jouera tous les matchs, c'est sûr. »
+promesse | engagement oublié : famille.3, « Autant que vous voulez, en tribune d'honneur. »
+promesse | engagement oublié : foot.0, « Titulaire dès le premier match. »
+promesse | engagement oublié : joueur.0, « Bien sûr. La place t'attend. »
+promesse | je dis oui, aucun joueur proposé : agent.2, « Je le fais signer cette semaine. »
+promesse | je dis oui, aucun joueur proposé : agent.2, « Je le regarde, sans rien garantir. »
+redemande | dans le même entretien (en accroche, puis en question)
+redemande | question générale
+redemande | question propre à ce rôle
+redemande | question sur sa situation
+redemande | question tirée du carnet
+refus | elle esquive ou se tait, la jauge monte quand même
+repete | la même phrase pour ne pas répondre
+repete | la phrase qui montre son enjeu revient
+repete | « dis-m'en plus » → exactement la même réponse
+sujet | « C'est vous qui décidez pour lui ? » → il dit ce qu'il veut du club
+sujet | « Combien voulez-vous pour qu'il signe ? » → il parle du caractère de l'agent
+sujet | « Comment il a réagi à son dernier contrat ? » → son caractère en général
+sujet | « Il écoute ses entraîneurs ? » → bagarres et cartons
+sujet | « Il était comment, petit ? » → il parle de lui aujourd'hui

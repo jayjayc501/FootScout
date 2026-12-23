@@ -5,4 +5,4 @@
 - `js/recruteur.js` et `js/ds.js` sont chacun UN bloc `{ }` : leurs `const` restent privés ; tout ce qui est commun aux deux rôles va dans `js/commun.js` (window.FS_COM), une seule fois.
 - Tous les textes vont dans `textes/fr.js` (clés), jamais en dur dans le code.
 - Un nouveau fichier à la racine doit être ajouté à `cloudflare/scripts/preparer.mjs` et à la copie de `.github/workflows/apk.yml`.
-- Robots : `robots/` (voir docs/robots-et-apk.md) ; ils doivent rester verts (robot, parcours, voix, monde, visuel à 360/412 px).
+- Robots : `robots/` (voir docs/robots-et-apk.md) ; ils doivent rester verts (robot, parcours, voix, entretiens, monde, visuel à 360/412 px).
