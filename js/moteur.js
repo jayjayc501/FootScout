@@ -12,11 +12,13 @@
   // un poste voisin : un joueur peut dépanner là (moins bien)
   const VOISIN = { G: [], DD: ['DG', 'DC'], DG: ['DD', 'DC'], DC: ['DD', 'DG', 'MC'], MC: ['MOC', 'DC'], MOC: ['MC', 'AD', 'AG'], AD: ['AG', 'MOC', 'BU'], AG: ['AD', 'MOC', 'BU'], BU: ['AD', 'AG', 'MOC'] };
   // 20/12 : les postes SECONDAIRES d'un joueur, comme en vrai (latéral des deux côtés, ailier droit ou gauche, meneur qui joue
-  // attaquant…) : 0, 1 ou 2, tirés de son identifiant (stables, rien à sauver). Là, il joue presque aussi bien (−1,5).
-  const P2 = { G: [], DD: [['DG', 0.3], ['AD', 0.25], ['DC', 0.1]], DG: [['DD', 0.3], ['AG', 0.25], ['DC', 0.1]], DC: [['DD', 0.15], ['DG', 0.12], ['MC', 0.15]],
-    MC: [['MOC', 0.35], ['DC', 0.12]], MOC: [['MC', 0.35], ['BU', 0.2], ['AD', 0.15], ['AG', 0.15]], AD: [['AG', 0.4], ['MOC', 0.2], ['BU', 0.2]],
-    AG: [['AD', 0.4], ['MOC', 0.2], ['BU', 0.2]], BU: [['MOC', 0.2], ['AD', 0.15], ['AG', 0.15]] };
-  function postes2(cle, p) { const L = []; for (const [q, w] of P2[p] || []) if (L.length < 2 && hashF('p2', cle, q) < w) L.push(q); return L; }
+  // attaquant…) : de 0 à 3, tirés de son identifiant (stables, rien à sauver). Là, il joue presque aussi bien (−1,5).
+  const P2 = { G: [], DD: [['DG', 0.35], ['AD', 0.4], ['DC', 0.2]], DG: [['DD', 0.35], ['AG', 0.4], ['DC', 0.2]], DC: [['DD', 0.25], ['DG', 0.2], ['MC', 0.3]],
+    MC: [['MOC', 0.5], ['DC', 0.3]], MOC: [['MC', 0.5], ['BU', 0.3], ['AD', 0.25], ['AG', 0.25]], AD: [['AG', 0.6], ['MOC', 0.3], ['BU', 0.3]],
+    AG: [['AD', 0.6], ['MOC', 0.3], ['BU', 0.3]], BU: [['MOC', 0.3], ['AD', 0.3], ['AG', 0.3]] };
+  function postes2(cle, p) { const L = []; for (const [q, w] of P2[p] || []) if (L.length < 3 && hashF('p2', cle, q) < w) L.push(q); return L; }
+  // les postes d'où vient un joueur qui sait aussi jouer à ce poste-là
+  const versP = p => Object.keys(P2).filter(q => P2[q].some(x => x[0] === p));
   const PEN2 = 1.5, aP2 = (x, p) => !!(x.p2 && x.p2.includes(p));
   const STYLES = ['pressing', 'possession', 'bloc', 'direct'];
   const BAT = { pressing: 'possession', possession: 'bloc', bloc: 'direct', direct: 'pressing' };
@@ -194,7 +196,7 @@
     return out;
   }
 
-  const M = { postes2, P2, FORM, LGN, VOISIN, STYLES, BAT, styleFx, styleDe, repos, composer, equipeMonde, equipeForce, jouer, note, lam, moyEquipe, joueursDuMois, hashF };
+  const M = { postes2, versP, P2, FORM, LGN, VOISIN, STYLES, BAT, styleFx, styleDe, repos, composer, equipeMonde, equipeForce, jouer, note, lam, moyEquipe, joueursDuMois, hashF };
   racine.FS_MATCH = M;
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);

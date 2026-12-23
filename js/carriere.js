@@ -126,16 +126,22 @@ function genOffres(C, garde, ici, alea) {
   const O = [];
   if (garde) O.push({ ...garde, reste: true });
   const pris = new Set(O.map(o => o.nom));
-  const ajoute = (paysL, cb, role) => { const L = clubsVers(paysL, cb, pris, div); if (!L.length) return; const c = L[Math.floor(rnd() * L.length)]; pris.add(c.nom); O.push({ role, nom: c.nom, lg: c.lg }); };
-  // 21/12 : au sortir du stage de recruteur, trois clubs de trois pays différents (postes de recruteur)
-  if (C.stage) { const L = MO().PAYS.map(p => p[0]).filter(x => MO().ORDRE.some(k => MO().LIGUES[k].pays === x)); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } for (const x of L) { if (O.length >= 3) break; ajoute([x], cible, 'scout'); } return O; }
+  const ajoute = (paysL, cb, role, dv = div) => { const L = clubsVers(paysL, cb, pris, dv); if (!L.length) return; const c = L[Math.floor(rnd() * L.length)]; pris.add(c.nom); O.push({ role, nom: c.nom, lg: c.lg }); };
+  // 21/12 : au sortir du stage de recruteur, trois à cinq clubs, tous de pays différents (postes de recruteur)
+  if (C.stage) { const L = MO().PAYS.map(p => p[0]).filter(x => MO().ORDRE.some(k => MO().LIGUES[k].pays === x)); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } const n = 3 + (rnd() < 0.5 ? 1 : 0) + (rnd() < 0.25 ? 1 : 0); for (const x of L) { if (O.length >= n) break; ajoute([x], cible, 'scout'); } return O; }
+  // 23/12 (retours de Jérome) : entre 3 et 5 offres (rester compris), plus nombreuses quand on est connu ; l'étranger n'attend plus une grosse
+  // réputation (toujours au moins une offre d'un autre pays dès 4 offres, sinon une fois sur deux) ; tant qu'on est peu connu, un club de
+  // troisième division cherche souvent un directeur sportif
+  const x3 = C.rep / 100, N = 3 + (rnd() < 0.5 + x3 * 0.5 ? 1 : 0) + (rnd() < 0.25 + x3 * 0.5 ? 1 : 0);
+  const autres = MO().PAYS.map(p => p[0]).filter(x => x !== pays && MO().ORDRE.some(k => MO().LIGUES[k].pays === x));
+  const nEtr = N >= 4 ? (N === 5 && rnd() < 0.2 + x3 * 0.6 ? 2 : 1) : rnd() < 0.5 ? 1 : 0;
+  const dsD3 = (!div || div === 3) && C.rep < 45 && rnd() < 0.65 - x3 * 0.6;
   ajoute([pays], cible, C.rep >= 25 && rnd() < 0.5 ? 'ds' : 'scout');
-  ajoute([pays], cible + (C.rep % 25 >= 15 ? 5 : 0), C.rep >= 40 ? 'ds' : 'scout');
-  // avec une bonne réputation, un club d'un autre pays peut appeler, au MÊME niveau réel (équivalence entre championnats)
-  if (C.rep >= 35) { const autres = MO().PAYS.map(p => p[0]).filter(x => x !== pays && MO().ORDRE.some(k => MO().LIGUES[k].pays === x)); ajoute(autres, cible, C.rep >= 50 ? 'ds' : 'scout'); }
-  if (O.length < 3) ajoute([pays], cible, 'scout');
+  for (let i = 0; i < nEtr; i++) ajoute(autres, cible, rnd() < (C.rep >= 50 ? 0.7 : C.rep >= 25 ? 0.4 : 0.15) ? 'ds' : 'scout');
+  if (dsD3 && O.length < N) ajoute(rnd() < 0.75 ? [pays] : autres, Math.min(cible, repNiv(20)), 'ds', 3);
+  for (let i = 0; i < 6 && O.length < N; i++) ajoute([pays], cible + (C.rep % 25 >= 15 && !i ? 5 : 0), rnd() < (C.rep >= 40 ? 0.75 : C.rep >= 25 ? 0.4 : 0.15) ? 'ds' : 'scout');
   if (ici) for (const o of O) if (!o.reste && o.role === 'scout' && nivLg(o.lg) < nivLg(ici) - 1) o.role = 'ds';
-  return O.slice(0, 3);
+  return O.slice(0, N);
 }
 // 09/12 : chaque offre dit tout pour choisir : classement prévu, budget, salaire, objectif
 const mvA = x => x >= 1 ? tt.argent(tt.virg(Math.round(x * 10) / 10), 'M') : tt.argent(Math.round(x * 1000), 'k');
@@ -374,7 +380,7 @@ function liste(titre, L, actuel, k, fn) {
   $('ov').querySelectorAll(`[data-${k}]`).forEach(b => b.onclick = () => { clore(); if (b.dataset[k] !== actuel) fn(b.dataset[k]); });
 }
 document.addEventListener('click', e => { if (e.target.closest('#cptb')) { e.preventDefault(); e.stopPropagation(); compte(); } }, true);
-window.FS_CARR = { carr, finSaison, offres, boutique, ongletBoutique, compte, btq, prendreReserve, departCarriere };
+window.FS_CARR = { carr, finSaison, offres, boutique, ongletBoutique, compte, btq, prendreReserve, departCarriere, genOffres };
 // « Mon compte / Mes sauvegardes » : toutes les carrières en cours (plusieurs par métier), à reprendre d'un toucher ; un seul bouton « Nouvelle partie »
 let CHOIX_T = 0;
 // 10/12 : chaque partie a un identifiant unique (pid) qui relie ses sauvegardes, quoi qu'il arrive.
