@@ -35,13 +35,14 @@ const etranger = {
   ja: t => (t.match(/[A-Za-zÀ-žḀ-ỿ]{2,}/g) || []).filter(m => !PERMIS_JA.test(m) && !SIGLE.test(m) && !/^(FA|DFB|KNVB|KRC|SO|SAS|RCD|UDA?|CDA?|CP|VfR|SpVgg|WSG|TSC?|RSV|DSC|MLS)$/.test(m)),
 };
 const SURNOMS = [...readFileSync(join(RACINE, 'js', 'histoire.js'), 'utf8').matchAll(/"sur":"([^"]+)"/g)].map(m => m[1].replace(/ \([^)]*\)/g, '')).concat([...readFileSync(join(RACINE, 'js', 'histoire.js'), 'utf8').matchAll(/"riv":"[^"(]*\(([^)"]+)\)/g)].map(m => m[1])); // et les noms des derbys
+const TELS_QUELS = SURNOMS.concat(PHRASES).sort((x, y) => y.length - x.length);
 const vocab = {};
 const suspects = (lg, t) => {
   const c = CODE.exec(t); if (c) return [c[1]];
-  for (const s of SURNOMS) if (t.includes(s)) t = t.split(s).join(' '); // les surnoms de clubs restent tels quels
+  // les surnoms et les noms de clubs restent tels quels ; le plus long d'abord (« Unionistas de Salamanca » avant « Salamanca »)
+  for (const s of etranger[lg] ? SURNOMS : TELS_QUELS) if (t.includes(s)) t = t.split(s).join(' ');
   if (etranger[lg]) return etranger[lg](t);
   const V = vocab[lg] || (vocab[lg] = mots(textes(lg)));
-  for (const p of PHRASES) if (t.includes(p)) t = t.split(p).join(' ');
   t = t.replace(/\d+(?:st|nd|rd|th)\b/g, ' '); // « 3rd » n'est pas le « RD » de RD Congo
   t = t.replace(/\p{Lu}[\p{L}'’]*(?:[- ](?:(?:de|la|del|los|las|en|sur|Le|Ait)(?!\p{L})|\p{Lu}[\p{L}'’]*))*/gu, m => (m.split(/[- ]/).every(w => /^(de|la|del|los|las|en|sur|Le|Ait)$/.test(w) || NOM.has(w) || NOM.has(sansAccent(w))) ? ' ' : m));
   return (t.match(MOT) || []).filter(m => FR.has(m.toLowerCase()) && !V.has(m.toLowerCase()) && !/^(Zone)$/.test(m) && !SIGLE.test(m));

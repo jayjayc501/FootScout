@@ -646,7 +646,7 @@ function pourquoi(nbm) {
   lignes.push({ k: tt('ds.pourquoi_k.niveau_onze'), v: FS_COM.etoiles(fx.niv, null, { taille: 'p' }), d: (fx.niv - L) / L, txt: tt('ds.pourquoi_txt.moyenne_championnat', { etTexte: FS_COM.etTexte(L) }) });
   const worst = G.onze.filter(o => o.p !== 'G').map(o => ({ o, f: fitRole(o.J, o.p, o.role) })).sort((a, b) => a.f - b.f).slice(0, 2).filter(x => x.f < -3);
   const manque = o => ROLES[o.p][o.role].filter(k => o.J.v[k] < o.J.niv).map(k => AN[k].toLowerCase());
-  lignes.push({ k: tt('ds.pourquoi_k.adequation_jeu'), v: pct(fx.A - 1), d: fx.A - 1, txt: worst.length ? worst.map(x => tt('ds.pourquoi_txt.veut_profil', { x: C.nom.split(' ')[0], toLowerCase: x.o.role.toLowerCase(), p: x.o.p, prenom: x.o.J.prenom, nom: x.o.J.nom, x2: manque(x.o).length ? ` (${manque(x.o).join(', ')})` : '' })).join(' ; ') + '.' : tt('ds.pourquoi_txt.titulaires_ont_profils_demande', { toLowerCase: PRINCIPES[C.pr].nom.toLowerCase() }) });
+  lignes.push({ k: tt('ds.pourquoi_k.adequation_jeu'), v: pct(fx.A - 1), d: fx.A - 1, txt: worst.length ? worst.map(x => tt('ds.pourquoi_txt.veut_profil', { x: C.nom.split(' ')[0], toLowerCase: x.o.role.toLowerCase(), p: FS_COM.pc(x.o.p), prenom: x.o.J.prenom, nom: x.o.J.nom, x2: manque(x.o).length ? ` (${manque(x.o).join(', ')})` : '' })).join(' ; ') + '.' : tt('ds.pourquoi_txt.titulaires_ont_profils_demande', { toLowerCase: PRINCIPES[C.pr].nom.toLowerCase() }) });
   const nouv = G.onze.filter(o => o.J.nouveau).length;
   lignes.push({ k: tt('ds.pourquoi_k.cohesion'), v: pct(fx.C - 1), d: fx.C - 1, txt: fx.C < 0.99 ? tt('ds.pourquoi_txt.dans_onze_groupe_se', { nouv, x: G.coachNew ? tt('ds.pourquoi_txt.nouvel_entraineur') : '' }) : tt('ds.pourquoi_txt.groupe_se_connait_automatismes') });
   lignes.push({ k: tt('ds.pourquoi_k.moral_vestiaire'), v: pct(fx.M - 1), d: fx.M - 1, txt: G.vest < 45 ? tt('ds.pourquoi_txt.vestiaire_doute_promesses_salaires') : G.vest > 65 ? tt('ds.pourquoi_txt.vestiaire_vit_bien') : tt('ds.pourquoi_txt.vestiaire_calme') });
@@ -2803,7 +2803,7 @@ function evenements(st) {
   // hiver : l'entraîneur réclame
   if (nst && nst.hiver && STEPS[i - 1].t !== 'sem') {
     const pire = G.onze.filter(o => o.p !== 'G').sort((a, b) => fitRole(a.J, a.p, a.role) - fitRole(b.J, b.p, b.role))[0];
-    G.dernierMot = { qui: tt('ds.CLIMAT.entraineur'), t: tt('ds.dernierMot_t.mercato_rouvre_me_faut', { toLowerCase: pire.role.toLowerCase(), p: pire.p, nomc: nomc(pire.J) }) };
+    G.dernierMot = { qui: tt('ds.CLIMAT.entraineur'), t: tt('ds.dernierMot_t.mercato_rouvre_me_faut', { toLowerCase: pire.role.toLowerCase(), p: FS_COM.pc(pire.p), nomc: nomc(pire.J) }) };
     log(tt('ds.log.reclame_un', { a: pire.role.toLowerCase() }));
     evMiSaison();
   }

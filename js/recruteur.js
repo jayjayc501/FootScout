@@ -178,7 +178,7 @@ function genJoueur(o) {
   ALLP[J.uid] = J;
   return J;
 }
-const titreP = p => tt('scout.titreP.ans', { nom: p.nom, age: p.age, poste: p.poste, club: p.club });
+const titreP = p => tt('scout.titreP.ans', { nom: p.nom, age: p.age, poste: FS_COM.pc(p.poste), club: p.club });
 
 /* ---------- la pépite : le masque et le geste qui la trahit ---------- */
 const MASQUES = { poste: tt.l('scout.MASQUES_poste.mal_place'), moral: tt.l('scout.MASQUES_moral.moral_casse'), corps: tt.l('scout.MASQUES_corps.corps_retard'), contexte: tt.l('scout.MASQUES_contexte.mauvais_contexte') };
@@ -2837,7 +2837,7 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
     for (const D of G.dossiers.filter(D => D.statut === 'rendu' && !D.attendu && !D.six)) { S = D; const l = sixMois(D), tot = l.reduce((x, y) => x + y[1], 0); D.six = { L: l, tot }; conf(tot, tt('scout.VUES.six_mois', { nom: D.k.nom })); sixL.push([`${D.k.nom} : ${l.map(x => x[0]).join(' ; ')}`, tot]); }
     if (!G.sigFait) { G.sigFait = 1; G.sigL = []; for (const x of G.sig) { const p = ALLP[x.uid], vp = verite(p), [T, Rr] = G.eff[p.poste], top = vp >= T + 3, bon = vp >= Rr;
       const pts = top ? (x.revu ? 6 : 3) : bon ? (x.revu ? 2 : 1) : -2;
-      G.sigL.push([tt('scout.VUES.atteint', { nom: p.nom, poste: p.poste, etT: etT(vp), x: p.pep ? tt('scout.VUES.pepite_avais_flairee') : top ? tt('scout.jugement.vraie_trouvaille') : bon ? tt('scout.jugement.bon_joueur_pour_poste') : tt('scout.jugement.niveau'), x2: x.revu ? '' : ` ${tt('scout.VUES.jamais_revu')}` }), pts]); if (p.pep) G.rep = clamp(G.rep + 3, 0, 100);
+      G.sigL.push([tt('scout.VUES.atteint', { nom: p.nom, poste: FS_COM.pc(p.poste), etT: etT(vp), x: p.pep ? tt('scout.VUES.pepite_avais_flairee') : top ? tt('scout.jugement.vraie_trouvaille') : bon ? tt('scout.jugement.bon_joueur_pour_poste') : tt('scout.jugement.niveau'), x2: x.revu ? '' : ` ${tt('scout.VUES.jamais_revu')}` }), pts]); if (p.pep) G.rep = clamp(G.rep + 3, 0, 100);
       conf(pts, tt('scout.VUES.signalement', { nom: p.nom })); if (top) G.rep = clamp(G.rep + (x.revu ? 3 : 1), 0, 100); } }
     G.c6 = G.conf;
     // 09/12 : plus de page par joueur : les verdicts sont calculés ici, le bilan tient sur un écran (détail au clic)
@@ -2933,7 +2933,7 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
     // 18/12 (maquette validée) : une ligne par joueur, d'un coup d'œil : visage, nom, cote ↑/↓, pastille bien vu / mal vu ; le détail au toucher
     const TOUS = [];
     const ligne = x => { const k = TOUS.push(x) - 1, ju = x.ju || (x.pts > 0 ? 'ok' : x.pts < 0 ? 'ko' : 'nt'), up = x.cote >= x.J.val;
-      return `<button class="rl" type="button" data-rl="${k}"><span class="ava s">${ini(x.J)}${FS_IMG(x.J)}</span><span class="nm">${esc(x.J.nom)}${x.J.pep ? ' <span class="tag gold">★</span>' : ''}<small>${tt('scout.revue.sous', { poste: x.J.poste, age: x.J.age + x.ans, x: esc(x.role || x.club || '') })}</small></span><span class="ct ${up ? 'up' : 'dn'}">${up ? '↑' : '↓'} ${mv(x.cote)}</span><span class="ju ${ju}" aria-label="${tt('scout.revue.' + ju)}">${ju === 'ok' ? '✓' : ju === 'ko' ? '✗' : '–'}</span></button>`; };
+      return `<button class="rl" type="button" data-rl="${k}"><span class="ava s">${ini(x.J)}${FS_IMG(x.J)}</span><span class="nm">${esc(x.J.nom)}${x.J.pep ? ' <span class="tag gold">★</span>' : ''}<small>${tt('scout.revue.sous', { poste: FS_COM.pc(x.J.poste), age: x.J.age + x.ans, x: esc(x.role || x.club || '') })}</small></span><span class="ct ${up ? 'up' : 'dn'}">${up ? '↑' : '↓'} ${mv(x.cote)}</span><span class="ju ${ju}" aria-label="${tt('scout.revue.' + ju)}">${ju === 'ok' ? '✓' : ju === 'ko' ? '✗' : '–'}</span></button>`; };
     const detail = x => { $('ov').innerHTML = `<div class="ov" id="rlov"><div class="modal"><h2>${esc(x.J.nom)}</h2><p>${esc(x.txt || '')}</p><p class="mini">${esc(x.ta || '')}</p><p class="mini">${tt('scout.revue.cote', { mv: mv(x.J.val), mv2: mv(x.cote) })}</p>${x.pts && !Rv.final ? `<p>${dl(x.pts)}</p>` : ''}<div class="row"><button class="btn" id="rlok">${tt('commun.VUES.continuer')}</button></div></div></div>`;
       $('rlok').onclick = () => { $('ov').innerHTML = ''; }; $('rlov').onclick = ev => { if (ev.target.id === 'rlov') $('ov').innerHTML = ''; }; };
     const bloc = (t, L) => L.length ? SH(t, `<span class="tag gray">${L.length}</span>`) + `<div class="rls">${L.map(ligne).join('')}</div>` : '';
