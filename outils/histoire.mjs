@@ -1,6 +1,8 @@
 // Fabrique js/histoire.js (window.FS_HISTOIRE) à partir des fiches histoire/<pays>.json (réponses Gemini, format de
 // /mnt/project-files/club-mercato-histoire-clubs/). Ajouter un pays : déposer histoire/<code pays>.json (en, es, de…) puis relancer
 //   node outils/histoire.mjs
+// Les résumés dans les autres langues : histoire/traductions/<langue>.json (« club » : « résumé ») → textes/histoire-<langue>.js, chargé seulement
+// dans cette langue. Un club sans traduction, ou un nombre à quatre chiffres (année) absent du français, fait échouer la fabrication.
 // Un club absent des fiches garde un profil neutre : rien n'est inventé.
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -55,3 +57,18 @@ writeFileSync(join(RAC, 'js', 'histoire.js'), `/* Fabriqué par node outils/hist
    L'histoire réelle des clubs (titres, coupes, Europe, statut, rival, surnom, résumé) ; un club absent = profil neutre. */
 window.FS_HISTOIRE = ${JSON.stringify(H)};\n`);
 console.log(Object.keys(H).length + ' clubs');
+
+const annees = x => new Set((x.match(/(?:18|19|20)\d\d(?!\d)/g) || []));
+for (const f of readdirSync(join(RAC, 'histoire', 'traductions')).filter(f => /^[a-z]{2}\.json$/.test(f)).sort()) {
+  const lg = f.slice(0, 2), T = JSON.parse(readFileSync(join(RAC, 'histoire', 'traductions', f), 'utf8')), O = {}, pb = [];
+  for (const [nom, h] of Object.entries(H)) {
+    if (!h.r) continue;
+    if (!T[nom]) { pb.push(`${nom} : pas traduit`); continue; }
+    const a = annees(h.r); for (const x of annees(T[nom])) if (!a.has(x)) pb.push(`${nom} : ${x} n'est pas dans le français`);
+    O[nom] = T[nom];
+  }
+  for (const nom of Object.keys(T)) if (!H[nom]) pb.push(`${nom} : club inconnu`);
+  if (pb.length) { console.error(`histoire/traductions/${f} :\n  ` + pb.join('\n  ')); process.exit(1); }
+  writeFileSync(join(RAC, 'textes', `histoire-${lg}.js`), `/* Fabriqué par node outils/histoire.mjs depuis histoire/traductions/${f} : ne pas modifier à la main. */\nwindow.FS_HISTOIRE_T = ${JSON.stringify(O)};\n`);
+  console.log(`${lg} : ${Object.keys(O).length} résumés`);
+}

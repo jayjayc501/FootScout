@@ -569,12 +569,14 @@
   const pied = f => tt(f === 'gauche' ? 'commun.pied.gauche' : 'commun.pied.droit');
   // le surnom d'un club ; sa traduction entre parenthèses est en français : gardée seulement en français (en japonais : pas de surnom)
   const surnom = h => tt.langue === 'fr' ? h.sur : h.sur.replace(/ \([^)]*\)/g, '');
+  // la phrase d'histoire d'un club dans la langue du jeu (textes/histoire-<langue>.js) ; sans traduction, rien plutôt que du français
+  const resumeClub = nom => { const h = histoire(nom); return !h ? null : tt.langue === 'fr' ? h.r : (window.FS_HISTOIRE_T || {})[nom] || null; };
   // le bloc « le club » : surnom, statut, palmarès, une phrase, le rival, le rayonnement (et sa variation depuis r0)
   const blocClub = (nom, W, r0) => {
     const h = histoire(nom), ray = rayonDe(W, nom), d = ray != null && r0 != null ? ray - r0 : 0;
     const pal = h ? [[h.t, 'hist.ch'], [h.c, 'hist.cp'], [h.e, 'hist.eu']].filter(x => x[0] > 0).map(([n, k]) => `<span class="tag gray">🏆 ${tt(k, { n })}</span>`).join('') : '';
     return `<div class="panel hclub"><div class="row between" style="gap:8px"><b>${esc(h && h.sur && tt.langue !== 'ja' ? surnom(h) : nom)}</b>${h && h.s ? `<span class="tag gold">${tt('hist.s.' + h.s)}</span>` : ''}</div>
-      ${pal ? `<div class="hpal">${pal}</div>` : ''}${h && (h['r_' + tt.langue] || (tt.langue === 'fr' && h.r)) ? `<p class="mini" style="margin:6px 0 0">${esc(h['r_' + tt.langue] || h.r)}</p>` : ''}
+      ${pal ? `<div class="hpal">${pal}</div>` : ''}${resumeClub(nom) ? `<p class="mini" style="margin:6px 0 0">${esc(resumeClub(nom))}</p>` : ''}
       ${h && h.riv ? `<p class="mini" style="margin:4px 0 0">${tt('hist.rival', { r: esc(FS_PROPRES.derby(h.rivN || h.riv)) })}</p>` : ''}
       ${ray != null ? `<div class="hray"><span>${tt('hist.rayonnement')}</span><span class="hbar"><i style="width:${ray}%"></i></span><b>${ray}</b>${d ? `<small class="${d > 0 ? 'pos' : 'neg'}">${d > 0 ? '+' : ''}${d}</small>` : ''}</div>` : ''}</div>`;
   };

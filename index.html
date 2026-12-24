@@ -25,7 +25,7 @@
 (function () { var L = ['en', 'ja'], v, u, i; try { v = localStorage.getItem('cm-langue'); u = localStorage.getItem('cm-langues'); } catch (e) {} v = v || (navigator.language || 'fr').slice(0, 2);
   u = u ? u.split(',') : L; // avant le 22/12, une partie ne disait pas sa langue : on charge tout
   for (i = 0; i < L.length; i++) if (L[i] === v || u.indexOf(L[i]) >= 0) document.write('<script src="textes/' + L[i] + '.js"><\/script>');
-  if (L.indexOf(v) >= 0) document.write('<script src="textes/noms-' + v + '.js"><\/script>'); })();</script>
+  if (L.indexOf(v) >= 0) document.write('<script src="textes/noms-' + v + '.js"><\/script><script src="textes/histoire-' + v + '.js"><\/script>'); })();</script>
 <script src="js/textes.js"></script>
 <script>document.getElementById('nav').setAttribute('aria-label', tt('accueil.menu'));</script>
 <script src="js/noms.js"></script>
