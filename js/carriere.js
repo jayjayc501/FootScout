@@ -189,9 +189,6 @@ function carrPerso(retour) {
 function offres(C, garde, retour) {
   const ici0 = garde ? garde.lg : (C.poste && ((MONDE_O && FS_CLUBS.profilMonde ? FS_CLUBS.profilMonde(C.poste.nom, MONDE_O) : FS_CLUBS.profil(C.poste.nom)) || {}).lg) || null;
   const O = genOffres(C, garde, ici0);
-  $('ov').innerHTML = ''; $('phone').classList.add('nonav'); $('nav').hidden = true;
-  $('top').innerHTML = `${retour ? `<button class="back" id="bk">${tt('commun.haut.retour')}</button>` : ''}<div class="tmain"><b>${tt('carr.carte')}</b></div>${FS_COM.btnCompte()}`;
-  if (retour) $('bk').onclick = retour;
   const RL = { scout: tt('accueil.choixRole_innerHTML.recruteur'), ds: tt('accueil.choixRole_innerHTML.directeur_sportif') };
   // 12/12 : chaque offre est une scène (appel, dîner, lettre…), avec une image selon le niveau du club, une phrase et 3 chiffres
   const nivDe = lg => (MO().LIGUES[lg] || {}).niv || 55;
@@ -204,16 +201,37 @@ function offres(C, garde, retour) {
   const ecart = o => { if (o.reste) return ''; if (ici && MO().LIGUES[ici] && MO().LIGUES[o.lg].pays !== MO().LIGUES[ici].pays) return `<span class="ofd et">${tt('carr.of.etranger')}</span>`; const d = ici ? nivDe(o.lg) - nivDe(ici) : 0; return d > 3 ? `<span class="ofd up">${tt(d > 12 ? 'carr.of.deux_plus_haut' : 'carr.of.plus_haut')}</span>` : d < -3 ? `<span class="ofd">${tt('carr.of.plus_bas')}</span>` : ''; };
   const phrase = o => hasard(tt(`carr.q.${o.reste ? 'reste' : o.role}`).split('|'));
   const kv = (o, I) => [I[4], I[1], I[0]].map(([k, v]) => `<span><small>${k}</small><b>${v}</b></span>`).join('');
-  $('main').innerHTML = `<div class="ofhero" style="background-image:linear-gradient(90deg,rgba(6,20,20,.96) 32%,rgba(6,20,20,.25)),url(decors/scene-president.webp)"><span class="grow"><b><span data-brut>${h(C.nom)}</span> ${FS_COM.drapeau(C.nat)}</b><span class="mini">${C.hist.length ? tt('carr.saisons', { n: C.hist.length }) : tt('carr.debut')}</span><span class="ofrep"><i style="width:${Math.round(C.rep)}%"></i></span><span class="mini">${tt('carr.rep', { n: Math.round(C.rep) })}</span></span></div>
+  const liste = `<div class="ofhero" style="background-image:linear-gradient(90deg,rgba(6,20,20,.96) 32%,rgba(6,20,20,.25)),url(decors/scene-president.webp)"><span class="grow"><b><span data-brut>${h(C.nom)}</span> ${FS_COM.drapeau(C.nat)}</b><span class="mini">${C.hist.length ? tt('carr.saisons', { n: C.hist.length }) : tt('carr.debut')}</span><span class="ofrep"><i style="width:${Math.round(C.rep)}%"></i></span><span class="mini">${tt('carr.rep', { n: Math.round(C.rep) })}</span></span></div>
     <h1 class="hd">${hasard(tt(C.hist.length ? 'carr.titres' : 'carr.titres_debut').split('|'))}</h1>
     ${O.map((o, i) => { const p = (MONDE_O && FS_CLUBS.profilMonde ? FS_CLUBS.profilMonde(o.nom, MONDE_O) : FS_CLUBS.profil(o.nom)) || {}, I = infoOffre(o, p), k = (FS_CLUBS.couleurs && FS_CLUBS.couleurs(o.nom)) || ['#4A5A5C', '#25302F'], lgx = MO().LIGUES[o.lg];
       return `<button class="offre2 ${o.reste ? 'reste' : ''}" data-of="${i}" style="--k:${k[0]}">${o.reste ? `<span class="ofrib">${tt('carr.ton_club')}</span>` : ''}<span class="ofimg" style="background-image:url(decors/${img(o)}.webp)"><span class="ofhow">${tt('carr.sc.' + scenes[i])}</span><span class="ofec">${FS_CLUBS.ecusson(o.nom, 54)}</span></span>
         <span class="ofbody"><span class="ofnom">${h(o.nom)}</span><span class="ofmet ${o.role}">${o.role === 'ds' ? RL.ds : RL.scout}</span><span class="mini">${h(lgx.nom)} ${FS_COM.drapeau(lgx.pays)} ${ecart(o)}</span></span>
         <span class="ofq">«&nbsp;${h(phrase(o))}&nbsp;»</span><span class="ofkv">${kv(o, I)}</span></button>`; }).join('')}
     ${C.hist.length ? `<div class="sh"><h2 class="h2">${tt('carr.parcours')}</h2></div><div class="panel lines">${C.hist.slice().reverse().map(x => `<div class="e"><span class="x">${h(x.club)}<small>${RL[x.role]}${x.div ? ' · ' + h(x.div) : ''}</small>${x.bilan ? `<small class="cbil">${h(x.bilan)}</small>` : ''}</span></div>`).join('')}</div>` : ''}`;
-  $('foot').innerHTML = '';
-  document.querySelectorAll('[data-of]').forEach(b => b.onclick = () => {
-    const o = O[+b.dataset.of];
+  // 24/12 (Jérome) : toucher une offre ouvre la page du club (tout ce qu'il faut savoir) ; retour aux offres autant de fois qu'on veut ; rien n'est définitif avant « Signer »
+  let haut = 0; const VUS = [];
+  const montrer = () => {
+    $('ov').innerHTML = ''; $('phone').classList.add('nonav'); $('nav').hidden = true;
+    $('top').innerHTML = `${retour ? `<button class="back" id="bk">${tt('commun.haut.retour')}</button>` : ''}<div class="tmain"><b>${tt('carr.carte')}</b></div>${FS_COM.btnCompte()}`;
+    if (retour) $('bk').onclick = retour;
+    $('main').innerHTML = liste; $('foot').innerHTML = ''; $('main').scrollTop = haut;
+    document.querySelectorAll('[data-of]').forEach(b => b.onclick = () => { haut = $('main').scrollTop; voir(+b.dataset.of); });
+  };
+  const voir = i => {
+    const o = O[i], F = o.role === 'ds' ? window.FS_DS_CLUB : window.FS_SCOUT_CLUB, reste = o.reste && o.continuer, p = (MONDE_O && FS_CLUBS.profilMonde ? FS_CLUBS.profilMonde(o.nom, MONDE_O) : FS_CLUBS.profil(o.nom)) || {}, I = infoOffre(o, p);
+    const v = VUS[i] = VUS[i] || (reste ? F.ici() : F.apercu(o.nom, MONDE_O ? JSON.parse(JSON.stringify(MONDE_O)) : null));
+    let der = ''; for (const [lg, T] of Object.entries((BILAN_O && BILAN_O.classements) || {})) { const k = T.findIndex(x => x[0] === o.nom); if (k >= 0) der = tt('carr.of.derniere', { r: tt.ord(k + 1), div: h(MO().LIGUES[lg].nom) }); }
+    document.body.classList.toggle('ds', o.role === 'ds');
+    $('top').innerHTML = `<button class="back" id="bk">${tt('commun.haut.retour')}</button><div class="tmain"><b>${tt('carr.carte')}</b></div>${FS_COM.btnCompte()}`;
+    $('bk').onclick = montrer;
+    // l'argent des transferts d'un DS est dit une seule fois, avec le vrai montant de sa partie
+    $('main').innerHTML = FS_COM.pageOffre({ nom: o.nom, lg: o.lg, W: MONDE_O || (v.partie && (v.partie.monde || (v.partie.G && v.partie.G.monde))), metier: RL[o.role], mot: v.mot, attend: v.attend, L: v.L,
+      chiffres: [...(v.attend ? [] : [I[4]]), [tt('carr.of.der_titre'), der], ...(v.attend ? [] : [I[1]]), I[2], ...v.chiffres] });
+    $('main').scrollTop = 0;
+    $('foot').innerHTML = `<button class="btn" id="ofsi">${tt('carr.signer')}</button>`;
+    $('ofsi').onclick = () => signer(o, v);
+  };
+  const signer = (o, v) => {
     if (o.reste && o.continuer) { o.continuer(); return; }
     // une carrière = UNE partie = UN identifiant (C.pid) : nouveau club → même emplacement ; nouveau métier → l'emplacement de l'autre métier est effacé
     const S = window.FS_SAVE, ancien = C.slot;
@@ -226,15 +244,16 @@ function offres(C, garde, retour) {
     // juste après avoir accepté l'offre faisait perdre la partie
     if (ancien && ancien !== C.slot) { C.aEffacer = ancien; ecrireC(C); }
     // 19/12 : le nouveau club vit dans le MÊME monde (montées, descentes, saisons écoulées) : sinon tout repartait en saison 1
-    (o.role === 'ds' ? window.FS_DS_CLUB : window.FS_SCOUT_CLUB)(o.nom, { carriere: true, monde: MONDE_O ? JSON.parse(JSON.stringify(MONDE_O)) : null });
-  });
+    (o.role === 'ds' ? window.FS_DS_CLUB : window.FS_SCOUT_CLUB)(o.nom, { carriere: true, partie: v.partie });
+  };
+  montrer();
 }
 // fin de saison d'une partie « carrière » : on note la saison, la réputation bouge, puis les offres (dont rester)
 // 15/12 : le monde de la partie qui s'achève : les offres montrent la vraie division et un objectif cohérent avec la force du club
-let MONDE_O = null;
+let MONDE_O = null, BILAN_O = null;
 function finSaison(x) {
   const C = carr(); if (!C) return;
-  MONDE_O = x.monde || null;
+  MONDE_O = x.monde || null; BILAN_O = x.bilanMonde || null;
   // 20/12 : UNE seule réputation, celle de la carrière : la saison ajoute ce qu'elle a gagné (x.gain), plus le titre, la coupe ou la montée du club
   // (une seule fois par saison, même si l'écran des offres est rouvert)
   const cle = `${x.club}:${x.monde ? x.monde.annee : C.hist.length}`;

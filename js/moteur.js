@@ -49,12 +49,35 @@
     return 'bloc';
   }
   // l'entraîneur fait tourner : un remplaçant proche du titulaire commence parfois (plus souvent si le titulaire est fatigué)
-  const repos = (ecart, fat) => clamp((ecart <= 1 ? 0.3 : ecart <= 3 ? 0.17 : ecart <= 6 ? 0.06 : 0.015) + Math.max(0, (fat || 0) - 50) / 120, 0, 0.7);
+  const repos = (ecart, fat) => clamp((ecart <= 1 ? 0.3 : ecart <= 3 ? 0.17 : ecart <= 6 ? 0.06 : 0.015) + Math.max(0, (fat || 0) - 24) / 45, 0, 0.75);
+  /* 24/12 (Jérome) : la fatigue d'un match à l'autre, la MÊME règle pour tous les clubs (monde, recruteur, DS), de 0 à 100.
+     90 minutes en ajoutent 18 (très peu pour un gardien) ; en une semaine, il en reste 60 %. Un titulaire qui joue une fois par semaine
+     démarre vers 20 : rien à signaler. Avec une coupe en milieu de semaine il dépasse 30, puis 40 : il perd un peu de niveau et souffle plus souvent. */
+  const fatMatch = (fat, min, p) => Math.min(100, (fat || 0) + min * (p === 'G' ? 0.04 : 0.2));
+  const fatRepos = (fat, jours) => (fat || 0) * Math.pow(0.6, Math.max(0, jours) / 7);
+  const penFat = x => Math.max(0, (x.fat || 0) - 30) / 6;
+  /* la rotation, elle aussi commune : à chaque poste, le meilleur remplaçant disponible (à son poste, ou à un de ses postes secondaires :
+     un latéral droit relaie le latéral gauche) commence parfois à la place du titulaire. t.abs : absent, remplacé à coup sûr.
+     J : le onze [{ k, p, niv, fat, p2 }], libres : les remplaçants ; rend [place, remplaçant] ; o.garde(t) : intouchable */
+  function tourner(J, libres, r, o = {}) {
+    const L = libres.slice(), out = [];
+    for (let i = 0; i < J.length; i++) {
+      const t = J[i]; if (!t.abs && ((t.p === 'G' && !o.rotG) || (o.garde && o.garde(t)))) continue;
+      let b = -1, bs = -1e9;
+      for (let j = 0; j < L.length; j++) { const y = L[j], s = y.p === t.p ? y.niv - penFat(y) : aP2(y, t.p) ? y.niv - PEN2 - penFat(y) : -1e9; if (s > bs) { bs = s; b = j; } }
+      if (b < 0 || !(t.abs || r() < repos(t.niv - bs, t.fat))) continue;
+      out.push([i, L[b]]); L.splice(b, 1);
+      if (!t.abs) L.push({ ...t, p: t.p0 || t.p });
+    }
+    return out;
+  }
 
+  // un joueur mis à un poste : le sien, ou un poste secondaire (un peu moins fort)
+  const placer = (x, p) => x.p === p ? x : { ...x, p, p0: x.p, niv: x.niv - PEN2 };
   // composer un onze dans une liste de joueurs { k, p, niv } : le meilleur à chaque poste (un voisin dépanne), puis le banc
   function composer(L, form, o = {}) {
     const pris = new Set(), J = [], parP = {}, V = new Map(), val = x => V.get(x);
-    for (const x of L) { V.set(x, x.niv - (x.fat > 40 ? (x.fat - 40) / 6 : 0)); (parP[x.p] = parP[x.p] || []).push(x); }
+    for (const x of L) { V.set(x, x.niv - penFat(x)); (parP[x.p] = parP[x.p] || []).push(x); }
     for (const p in parP) parP[p].sort((a, b) => val(b) - val(a));
     const premier = p => { const t = parP[p]; if (t) for (const x of t) if (!pris.has(x.k)) return x; return null; };
     for (const p of form || FORM) {
@@ -64,22 +87,21 @@
       if (!best) for (const x of L) { if (pris.has(x.k)) continue; const s = val(x) - (p === 'G' || x.p === 'G' ? 60 : 25); if (s > bs) { bs = s; best = x; } }
       if (!best) continue;
       pris.add(best.k);
-      J.push(best.p === p ? best : aP2(best, p) ? { ...best, p, p0: best.p, niv: best.niv - PEN2 } : { ...best, p, p0: best.p, horsPoste: 1, niv: best.niv - ((VOISIN[p] || []).includes(best.p) ? 4 : 12) });
+      J.push(best.p === p || aP2(best, p) ? placer(best, p) : { ...best, p, p0: best.p, horsPoste: 1, niv: best.niv - ((VOISIN[p] || []).includes(best.p) ? 4 : 12) });
     }
     // la rotation : à chaque poste, le remplaçant le plus proche commence parfois à la place du titulaire
-    if (o.r) for (let i = 0; i < J.length; i++) {
-      const t = J[i]; if (t.p === 'G' && !o.rotG) continue;
-      const rem = premier(t.p);
-      if (rem && o.r() < repos(t.niv - rem.niv, t.fat)) { pris.delete(t.k); pris.add(rem.k); J[i] = rem; }
+    if (o.r) {
+      for (const [i, y] of tourner(J, L.filter(x => !pris.has(x.k)), o.r, o)) J[i] = placer(y, J[i].p);
+      pris.clear(); for (const x of J) pris.add(x.k);
     }
     const B = L.filter(x => !pris.has(x.k)).sort((a, b) => val(b) - val(a)).slice(0, o.banc || 9);
     return { J, B };
   }
 
-  // une équipe du monde, depuis l'effectif du club (c.E : [id, âge, niveau, potentiel, poste, nationalité])
+  // une équipe du monde, depuis l'effectif du club (c.E : [id, âge, niveau, potentiel, poste, nationalité]) ; o.fat : la fatigue de chacun, dans l'ordre
   function equipeMonde(c, o = {}) {
     if (!c || !c.E) return { nom: c && c.nom, style: o.style, L: null, f: c ? c.f : 60 };
-    const L = c.E.map(j => ({ k: j[0], p: j[4], p2: j[6] || postes2(j[0], j[4]), niv: j[2] + (o.cale || 0), age: j[1], nat: j[5] }));
+    const L = c.E.map((j, i) => ({ k: j[0], p: j[4], p2: j[6] || postes2(j[0], j[4]), niv: j[2] + (o.cale || 0), age: j[1], nat: j[5], fat: o.fat ? o.fat[i] : 0 }));
     const { J, B } = composer(L, formDe(L.map(x => x.p)), { r: o.r });
     return { nom: c.nom, style: o.style, J, B, ch: 5 };
   }
@@ -88,7 +110,7 @@
 
   // la fatigue en fin de match : à partir de l'heure de jeu, un peu moins de jambes (plus vite si peu d'endurance)
   const usure = (x, m) => { const t = m - (x.in || 0); return t > 55 ? (t - 55) / 35 * (1.3 + (60 - (x.end || 60)) / 30) : 0; };
-  const nivJ = (x, m) => x.niv - usure(x, m) - Math.max(0, (x.fat || 0) - 60) / 20;
+  const nivJ = (x, m) => x.niv - usure(x, m) - Math.max(0, (x.fat || 0) - 28) / 12;
   function lignes(T, on, m) {
     if (!on) return { G: T.f, D: T.f, M: T.f, A: T.f };
     const s = { G: [0, 0], D: [0, 0], M: [0, 0], A: [0, 0] };
@@ -201,7 +223,7 @@
     return out;
   }
 
-  const M = { sysDe, formDe, postes2, versP, P2, FORM, LGN, VOISIN, STYLES, BAT, styleFx, styleDe, repos, composer, equipeMonde, equipeForce, jouer, note, lam, moyEquipe, joueursDuMois, hashF };
+  const M = { sysDe, formDe, postes2, versP, P2, FORM, LGN, VOISIN, STYLES, BAT, styleFx, styleDe, repos, fatMatch, fatRepos, tourner, placer, composer, equipeMonde, equipeForce, jouer, note, lam, moyEquipe, joueursDuMois, hashF };
   racine.FS_MATCH = M;
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);

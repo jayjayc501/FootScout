@@ -540,7 +540,7 @@ Matej:マテイ Mateo:マテオ Mateus:マテウス Mateusz:マテウシュ Math
 Matt:マット Matteo:マッテオ Matthias:マティアス Mattia:マッティア Mattias:マティアス Mattsson:マットソン Mauro:マウロ Mavropanos:マヴロパノス Max:マックス Maxence:マクサンス Maxim:マクシム Maxime:マクシム Maximilian:マクシミリアン
 Maximiliano:マキシミリアーノ Mayer:マイヤー Mayr:マイアー Mazraoui:マズラウィ Mazur:マズル Mbappe:エムバペ Mbaye:ムバイェ Mbekeli:ムベケリ Mbemba:ムベンバ Mbengue:ムベンゲ Mbeumo:エンベウモ Mbia:エンビア McGinn:マッギン McGregor:マグレガー
 McKenna:マッケンナ McKennie:マッケニー McLean:マクリーン McTominay:マクトミネイ Medeiros:メデイロス Medina:メディナ Meer:メール Mees:メース Mehdi:メフディ Meier:マイアー Meijer:マイヤー Mejbri:メイブリ Menard:メナール Mendes:メンデス Mendez:メンデス
-Mendonca:メンドンサ Mendy:メンディ Mensah:メンサー Mercier:メルシエ Meriah:メリアー Merih:メリフ Mernissi:メルニシ Mert:メルト Mertens:メルテンス Mesquita:メスキータ Meunier:ムニエ Meyer:マイヤー Michael:ミヒャエル Michal:ミハウ Michalis:ミハリス
+Mendonca:メンドンサ Mendy:メンディ Mensah:メンサー Mercier:メルシエ Emily:エミリー Anouk:アヌーク Lena:レナ Tanabe:タナベ Meriah:メリアー Merih:メリフ Mernissi:メルニシ Mert:メルト Mertens:メルテンス Mesquita:メスキータ Meunier:ムニエ Meyer:マイヤー Michael:ミヒャエル Michal:ミハウ Michalis:ミハリス
 Michalski:ミハルスキ Michel:ミシェル Michele:ミケーレ Michiel:ミヒル Michiels:ミヒルス Micky:ミッキー Mihailo:ミハイロ Mikel:ミケル Mikkel:ミッケル Milan:ミラン Milenkovic:ミレンコヴィッチ Miles:マイルズ Mills:ミルズ Milos:ミロシュ
 Milosevic:ミロシェヴィッチ Mina:ミナ Mislav:ミスラヴ Mitchell:ミッチェル Mitrovic:ミトロヴィッチ Moder:モデル Modibo:モディボ Modou:モドゥ Moen:モーエン Moffi:モフィ Mohamed:モハメド Mohammed:モハメド Mojica:モヒカ Molina:モリーナ Moller:メラー
 Momo:モモ Montassar:モンタサル Monteiro:モンテイロ Moore:ムーア Moraes:モラエス Morales:モラレス Moreau:モロー Moreira:モレイラ Morel:モレル Moreno:モレノ Moretti:モレッティ Morgan:モルガン Morin:モラン Moritz:モーリッツ Morris:モリス
