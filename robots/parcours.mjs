@@ -753,7 +753,9 @@ async function academie() {
     window.FS_DS_CLUB('FC Augsbourg'); let G = D.G; G.coach = D.genCoachs()[0]; G.phase = 'jeu';
     const J = G.centre[0]; D.monterPro(J); if (G.centre.includes(J) || !G.squad.includes(J) || !(J.sal > 0)) faux.push('signature pro ratée');
     // 4. une partie d'avant (jeunes dans l'effectif, pas de centre) : reprise sans perte, jeunes au centre, au nouveau niveau
-    const vieux = G.centre.slice(), n = vieux.length; vieux.forEach(x => { x.niv = G.T0 - 7; x.niv0 = x.niv; x.pot = G.T0 + 2; delete x.pro; }); G.squad = G.squad.concat(vieux); delete G.centre; delete G.acadN;
+    // (un jeune de 20 ans, ou le seul à son poste, reste exprès dans l'effectif : ici ils ont 18 ans et un poste bien pourvu)
+    const parPoste = p => G.squad.filter(x => x.poste === p).length, plein = [...new Set(G.squad.map(x => x.poste))].sort((a, b) => parPoste(b) - parPoste(a))[0];
+    const vieux = G.centre.slice(), n = vieux.length; vieux.forEach(x => { x.age = 18; x.poste = plein; x.niv = G.T0 - 7; x.niv0 = x.niv; x.pot = G.T0 + 2; delete x.pro; }); G.squad = G.squad.concat(vieux); delete G.centre; delete G.acadN;
     D.reprendre({ s: D.packG() }); G = D.G;
     if (G.centre.length !== n || G.squad.some(x => x.acad && !x.pro) || G.centre.some(x => x.niv > G.T0 - 12)) faux.push(`ancienne partie mal reprise (${G.centre.length} jeunes sur ${n})`);
     // 5. un DS qui ne recrute pas : l'effectif garde assez de joueurs, sans jeune du centre dedans

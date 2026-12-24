@@ -614,7 +614,7 @@
     x.coupe = (b.coupes || []).filter(C => C.v === nous).length; x.monte = (b.montees || []).some(m => m.nom === nous) ? 1 : 0; x.descente = (b.descentes || []).some(m => m.nom === nous) ? 1 : 0;
     return x; };
   const repExploits = e => (e.titre === 2 ? 10 : e.titre ? 5 : 0) + e.coupe * 4 + (e.monte ? 8 : 0);
-  const insec = t => esc(t).replace(/ /g, '\u00a0'); // « Ligue 2 » ne se coupe jamais en deux
+  const insec = t => esc(t).split(' · ').map(x => x.replace(/ /g, '\u00a0')).join(' · '); // « Ligue 2 » ne se coupe jamais en deux ; un nom long passe à la ligne après le point
   const feteHtml = (L, nom) => { const triste = L.every(e => e.t === 'descente');
     return `<div class="fete${triste ? ' triste' : ''}">${triste ? '' : `<span class="feteic">${picto('trophee', 64)}</span>`}<h1>${tt(triste ? 'club.fete.dur' : 'club.fete.bravo')}</h1>
       ${L.map(e => `<div class="endcard${e.t === 'descente' ? ' bad' : ''}"><h2>${tt('club.fete.' + e.t, { x: insec(e.x), club: esc(nom) })}</h2>${e.y ? `<p>${tt('club.fete.et_montee', { y: insec(e.y) })}</p>` : ''}</div>`).join('')}
