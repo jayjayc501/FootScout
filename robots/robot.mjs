@@ -17,6 +17,7 @@ const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ?
 const LANGUE = arg('langue', 'fr'); // --langue en : le jeu en anglais (cm-langue) ; français par défaut (le navigateur du robot est en anglais)
 const MINUTES = +arg('minutes', 5), PARTIES = +arg('parties', 1e9), PARA = +arg('paralleles', 4), GRAINE = +arg('graine', Date.now() % 100000);
 const REJOUER = arg('rejouer', null);
+const SEUL_ROLE = arg('role', null), SEULE_STRAT = arg('strat', null); // --role scout --strat hasard : une seule sorte de parties (chasse aux plantages rares)
 const CAPTURES = arg('captures', null); // dossier : une capture de chaque écran rencontré (taille téléphone 390 × 844)
 const capturesVues = new Set();
 const PAGE = pathToFileURL(arg('page', join(ICI, '..', 'index.html'))).href + '#rapide';
@@ -146,6 +147,7 @@ async function jouer(ctx, role, strat, graine) {
   const erreurs = [];
   page.on('pageerror', e => erreurs.push(String(e.message || e).slice(0, 300)));
   page.on('console', m => { if (m.type() === 'error' && !/fonts|ERR_|Failed to load/.test(m.text())) erreurs.push('console : ' + m.text().slice(0, 300)); });
+  page.on('crash', () => console.error(`PLANTAGE ${role}:${strat}:${graine} après ${res.actions} actions, ${new Date().toISOString()}`));
   await page.addInitScript(initScript, graine);
   if (LANGUE) await page.addInitScript(l => localStorage.setItem('cm-langue', l), LANGUE);
   const t0 = new Date(2026, 6, 1).getTime() + graine * 1000;
@@ -243,7 +245,7 @@ async function main() {
   const resultats = [];
   let n = 0;
   const suivante = () => { if (REJOUER) { if (n++) return null; const [role, strat, g] = REJOUER.split(':'); return { role, strat, graine: +g }; }
-    if (n >= PARTIES || fini()) return null; const i = n++; return { role: ROLES[i % 2], strat: STRATS[Math.floor(i / 2) % STRATS.length], graine: GRAINE + i }; };
+    if (n >= PARTIES || fini()) return null; const i = n++; return { role: SEUL_ROLE || ROLES[i % 2], strat: SEULE_STRAT || STRATS[Math.floor(i / 2) % STRATS.length], graine: GRAINE + i }; };
   async function ouvrier() {
     const ctx = await browser.newContext({ viewport: CAPTURES ? { width: 412, height: 892 } : { width: 400, height: 860 }, deviceScaleFactor: CAPTURES && process.env.DSF ? +process.env.DSF : 1 });
     await ctx.route(/^https?:/, rt => rt.abort()); // jamais de réseau : ni polices, ni sauvegarde en ligne
