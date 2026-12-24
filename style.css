@@ -1377,3 +1377,12 @@ html[lang=ja] .clhd .grow b{font-size:18px}html[lang=ja] .clhd .grow{flex:1 0 au
 .tpp.on i{border-color:#FFE9A8;background:linear-gradient(180deg,#FFE7A3,#F6C35E 60%,#D79E31);color:#2b1d05;box-shadow:0 0 0 4px rgba(245,197,74,.2),0 0 18px rgba(245,197,74,.5)}.tpp.on b{color:#FFE08A}
 .ctln small.or{color:#FFD27A}.ctln small.ok{color:#a8ffcb}.endcard .darr{color:#a8ffcb;font-weight:700}
 .ctl+.ajs2,.ctl+.ajs{margin-top:16px}
+/* 24/12 : toucher un joueur ouvre sa fiche ; « Depuis son arrivée » (recruteur et directeur sportif) */
+[data-oj]{cursor:pointer}.njo{padding:4px 0}.ov.ovj{z-index:60}
+.tsj{padding:0;overflow:hidden}.tsj table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.tsj th{font-size:12px;font-weight:600;color:#a9c0ba;padding:8px 3px;text-align:center;line-height:1.2;border:0}.tsj td{padding:10px 3px;text-align:center;font-size:16px;border:0;border-top:1px solid rgba(132,237,175,.14)}.tsj th:first-child,.tsj td:first-child{text-align:left;padding-left:12px;font-size:14px}.tsj tr.eq td{color:#b9cdc8}.tsj tr.tot td{font-weight:800;color:#ffe3a0;background:rgba(245,197,74,.08)}
+.avap{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;margin-top:12px}.avap>span{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#b9cdc8}.avap>i{font-style:normal;font-size:24px;color:#f5c54a}
+.rais{margin:0 0 10px}.rais span{font-size:15.5px;line-height:1.35}
+.ltf{display:flex;gap:6px;overflow-x:auto;margin:0 -2px 8px;padding:2px;scrollbar-width:none}.ltf::-webkit-scrollbar{display:none}.ltf .chip{flex:none;min-height:38px;padding:4px 12px;font-size:14px}.ltf .chip.on{background:#1d6a4f;border-color:#8fe3b8;color:#fff}
+.lts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px}.lts button{min-height:38px;border:0;border-radius:10px;background:rgba(255,255,255,.06);color:#b9cdc8;font:700 14px/1 var(--cm-ttl)}.lts button.on{color:#ffe3a0;background:rgba(245,197,74,.12)}.lts i{font-style:normal;display:inline-block;width:14px}
+.ltl>[hidden]{display:none}
+.cjn .efv{margin-left:auto;padding-right:14px;font:700 14px/1 var(--cm-ttl);color:#ffe3a0;white-space:nowrap}
