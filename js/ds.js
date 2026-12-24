@@ -104,10 +104,10 @@ const LIGNE = p => p === 'G' ? null : ['DD', 'DC', 'DG'].includes(p) ? 'def' : [
 const ROLES = FS_COM.ROLES; // commun scout + DS
 const { SYSTEMES, FORM } = FS_COM; // communs aux deux rôles
 const PRINCIPES = {
-  pressing: { nom: tt('ds.PRINCIPES_nom.pressing_haut'), desc: tt('ds.PRINCIPES_desc.recuperer_vite_haut_attaquer'), pref: [tt('commun.ROLES_Dfenseurrapide.defenseur_rapide'), tt('commun.ROLES_Latraloffensif.lateral_offensif'), tt('commun.ROLES_Boxtobox.box_to_box'), tt('commun.ROLES_Rcuprateur.recuperateur'), tt('commun.ROLES_Ailierdecouloir.ailier_couloir'), tt('commun.ROLES_Milieudecouloir.milieu_couloir'), tt('commun.ROLES_Milieutravailleur.milieu_travailleur'), tt('commun.ROLES_Attaquantdeprofond.attaquant_profondeur'), tt('commun.ROLES_Neufetdemi.neuf_demi')] },
-  possession: { nom: tt('ds.PRINCIPES_nom.jeu_possession'), desc: tt('ds.PRINCIPES_desc.construire_court_depuis_arriere'), pref: [tt('commun.ROLES_Relanceur.relanceur'), tt('commun.ROLES_Latraloffensif.lateral_offensif'), tt('commun.ROLES_Meneurrecul.meneur_recule'), tt('commun.ROLES_Boxtobox.box_to_box'), tt('commun.ROLES_Meneurdejeu.meneur_jeu'), tt('commun.ROLES_Ailierdribbleur.ailier_dribbleur'), tt('commun.ROLES_Meneurexcentre.meneur_excentre'), tt('commun.ROLES_Neufquidcroche.neuf_decroche')] },
-  bloc: { nom: tt('ds.PRINCIPES_nom.bloc_median_transitions'), desc: tt('ds.PRINCIPES_desc.defendre_place_frapper_vite'), pref: [tt('commun.ROLES_Stoppeur.stoppeur'), tt('commun.ROLES_Dfenseurrapide.defenseur_rapide'), tt('commun.ROLES_Latraldfensif.lateral_defensif'), tt('commun.ROLES_Rcuprateur.recuperateur'), tt('commun.ROLES_Boxtobox.box_to_box'), tt('commun.ROLES_Ailierbuteur.ailier_buteur'), tt('commun.ROLES_Milieutravailleur.milieu_travailleur'), tt('commun.ROLES_Attaquantdeprofond.attaquant_profondeur'), tt('commun.ROLES_Neufetdemi.neuf_demi')] },
-  direct: { nom: tt('ds.PRINCIPES_nom.jeu_direct'), desc: tt('ds.PRINCIPES_desc.ballons_longs_vers_avant'), pref: [tt('commun.ROLES_Stoppeur.stoppeur'), tt('commun.ROLES_Latraldfensif.lateral_defensif'), tt('commun.ROLES_Piston.piston'), tt('commun.ROLES_Rcuprateur.recuperateur'), tt('commun.ROLES_Ailierdecouloir.ailier_couloir'), tt('commun.ROLES_Milieudecouloir.milieu_couloir'), tt('commun.ROLES_Pivot.pivot'), tt('commun.ROLES_Neufdesurface.neuf_surface')] }
+  pressing: { nom: FS_COM.styleNom('pressing'), desc: tt('ds.PRINCIPES_desc.recuperer_vite_haut_attaquer'), pref: [tt('commun.ROLES_Dfenseurrapide.defenseur_rapide'), tt('commun.ROLES_Latraloffensif.lateral_offensif'), tt('commun.ROLES_Boxtobox.box_to_box'), tt('commun.ROLES_Rcuprateur.recuperateur'), tt('commun.ROLES_Ailierdecouloir.ailier_couloir'), tt('commun.ROLES_Milieudecouloir.milieu_couloir'), tt('commun.ROLES_Milieutravailleur.milieu_travailleur'), tt('commun.ROLES_Attaquantdeprofond.attaquant_profondeur'), tt('commun.ROLES_Neufetdemi.neuf_demi')] },
+  possession: { nom: FS_COM.styleNom('possession'), desc: tt('ds.PRINCIPES_desc.construire_court_depuis_arriere'), pref: [tt('commun.ROLES_Relanceur.relanceur'), tt('commun.ROLES_Latraloffensif.lateral_offensif'), tt('commun.ROLES_Meneurrecul.meneur_recule'), tt('commun.ROLES_Boxtobox.box_to_box'), tt('commun.ROLES_Meneurdejeu.meneur_jeu'), tt('commun.ROLES_Ailierdribbleur.ailier_dribbleur'), tt('commun.ROLES_Meneurexcentre.meneur_excentre'), tt('commun.ROLES_Neufquidcroche.neuf_decroche')] },
+  bloc: { nom: FS_COM.styleNom('bloc'), desc: tt('ds.PRINCIPES_desc.defendre_place_frapper_vite'), pref: [tt('commun.ROLES_Stoppeur.stoppeur'), tt('commun.ROLES_Dfenseurrapide.defenseur_rapide'), tt('commun.ROLES_Latraldfensif.lateral_defensif'), tt('commun.ROLES_Rcuprateur.recuperateur'), tt('commun.ROLES_Boxtobox.box_to_box'), tt('commun.ROLES_Ailierbuteur.ailier_buteur'), tt('commun.ROLES_Milieutravailleur.milieu_travailleur'), tt('commun.ROLES_Attaquantdeprofond.attaquant_profondeur'), tt('commun.ROLES_Neufetdemi.neuf_demi')] },
+  direct: { nom: FS_COM.styleNom('direct'), desc: tt('ds.PRINCIPES_desc.ballons_longs_vers_avant'), pref: [tt('commun.ROLES_Stoppeur.stoppeur'), tt('commun.ROLES_Latraldfensif.lateral_defensif'), tt('commun.ROLES_Piston.piston'), tt('commun.ROLES_Rcuprateur.recuperateur'), tt('commun.ROLES_Ailierdecouloir.ailier_couloir'), tt('commun.ROLES_Milieudecouloir.milieu_couloir'), tt('commun.ROLES_Pivot.pivot'), tt('commun.ROLES_Neufdesurface.neuf_surface')] }
 };
 const MODELES = {
   formation: { nom: tt('ds.MODELES_nom.club_formateur'), desc: tt('ds.MODELES_desc.jeunes_centre_jouent_font') },
@@ -449,8 +449,6 @@ const precVue = s => {
 };
 
 /* ---------- entraîneurs ---------- */
-const COACH_PRE = ['Laurent', 'Bruno', 'Philippe', 'Sérgio', 'Erik', 'Thomas', 'Marco', 'Julien', 'Rui', 'Pascal', 'Alexis', 'Will'];
-const COACH_NOM = ['Garcia', 'Fournier', 'Haller', 'Silva', 'Ten Kate', 'Mendes', 'Rossi', 'Lambert', 'Duarte', 'Baumann', 'Moulin', 'Carver'];
 function genCoach(pr) {
   const q = 1 + Math.floor(rnd() * 5), rigide = rnd() < 0.5, pref = pick(['jeunes', 'confirmes', 'aucune']);
   const rep = clamp(q + (rnd() < 0.5 ? 1 : -1) * (rnd() < 0.5 ? 1 : 0), 1, 5);
@@ -463,7 +461,7 @@ function genCoach(pr) {
     direct: tt('ds.mots_direct.veux_gagner_duels_deuxiemes')
   };
   const indice = q >= 4 ? tt('ds.genCoach_indice.anciens_joueurs_parlent_seances') : q <= 2 ? tt('ds.genCoach_indice.ancien_adjoint_glisse_seances') : tt('ds.genCoach_indice.seances_ont_bonne_reputation');
-  const C = { nom: `${pick(COACH_PRE)} ${pick(COACH_NOM)}`, age: 38 + Math.floor(rnd() * 22), pr, sys, sys0: sys, plan, q, rigide, pref, rep, mot: mots[pr], indice,
+  const C = { nom: FS_COM.nomCoach(rnd), age: 38 + Math.floor(rnd() * 22), pr, sys, sys0: sys, plan, q, rigide, pref, rep, mot: mots[pr], indice,
     sal: G.D.rev * (0.015 + rep * 0.004), caractere: rigide ? tt('ds.genCoach_caractere.exigeant_change_principes') : tt('ds.genCoach_caractere.souple_adapte_effectif') };
   // 19/12 (lot C) : il garde son style, mais choisit le système qui va à NOTRE effectif
   if (G && G.squad && G.squad.length) { C.sys = systemePour(C); C.plan = planDe(C, C.sys); }
@@ -1558,7 +1556,7 @@ function rangsOnze() {
 function ongletEquipe() {
   const ou = new Map((G.onze.length ? G.onze : composer()).map(o => [o.J.id, o]));
   const L = G.squad.filter(J => !J.pret).sort((a, b) => ORDRE.indexOf(a.poste) - ORDRE.indexOf(b.poste) || ou.has(b.id) - ou.has(a.id) || vu(b) - vu(a));
-  return FS_COM.equipeHtml({ titre: `<button class="lk" type="button" data-coach="1">${esc(FS_COM.nomTerrain(G.coach.nom.split(' ').slice(1).join(' ')))}</button> · ${G.coach.sys} · ${PRINCIPES[G.coach.pr].nom}`, rangs: rangsOnze(), nb: L.length,
+  return FS_COM.equipeHtml({ titre: FS_COM.titreCoach(G.coach, 1), rangs: rangsOnze(), nb: L.length,
     liste: `${FS_COM.listeTri('equipe', L.map(J => ({ h: ligneP(J), p: J.poste, e: vu(J), v: valeur(J), a: J.age })))}
     ${G.pretes.length ? `<h2 class="cmsh">${tt('ds.ongletEffectif_equil.pretes')}</h2>${G.pretes.map(J => `<div class="panel"><b>${lienJ(J)}</b> <span class="mini">${tt('ds.ongletEffectif_equil.ans_prete', { age: J.age, poste: FS_COM.pc(J.poste), pretClub: esc(J.pretClub) })}</span></div>`).join('')}` : ''}
     <h2 class="cmsh">${tt('ds.ongletSaison.mercato_arrivees_departs')}</h2>${mercatoHtml()}` });

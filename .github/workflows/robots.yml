@@ -13,6 +13,9 @@ on:
       minutes:
         description: "Durée de jeu des robots, en minutes (jusqu'à 300)"
         default: "30"
+      options:
+        description: "Options du robot, ex. --role scout --strat hasard (parties longues, plantages rares)"
+        default: ""
 
 permissions:
   contents: read
@@ -60,7 +63,12 @@ jobs:
 
       - name: Faire jouer les robots
         working-directory: robots
-        run: node robot.mjs --minutes "${{ inputs.minutes || '5' }}" --paralleles 4 --graine "${{ github.run_number }}"
+        env:
+          MINUTES: ${{ inputs.minutes || '5' }}
+          OPTIONS: ${{ inputs.options }}
+          DEBUG: pw:browser
+        # navigateur.log : ce que dit Chromium lui-même, utile quand une page plante (« Target crashed »)
+        run: node robot.mjs --minutes "$MINUTES" --paralleles 4 --graine "${{ github.run_number }}" $OPTIONS 2> navigateur.log
 
       - name: Rapport dans le résumé du run
         if: always()
@@ -76,6 +84,7 @@ jobs:
             robots/rapport-entretiens.md
             robots/rapport-parcours.md
             robots/resultats.json
+            robots/navigateur.log
           retention-days: 14
 
   # Robot des LANGUES : joue en anglais et en japonais (parties neuves, parties commencées en français, stage, accueil)

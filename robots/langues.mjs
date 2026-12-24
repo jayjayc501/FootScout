@@ -36,8 +36,11 @@ const etranger = {
 };
 const SURNOMS = [...readFileSync(join(RACINE, 'js', 'histoire.js'), 'utf8').matchAll(/"sur":"([^"]+)"/g)].map(m => m[1].replace(/ \([^)]*\)/g, '')).concat([...readFileSync(join(RACINE, 'js', 'histoire.js'), 'utf8').matchAll(/"riv":"[^"(]*\(([^)"]+)\)/g)].map(m => m[1])); // et les noms des derbys
 const TELS_QUELS = SURNOMS.concat(PHRASES).sort((x, y) => y.length - x.length);
+// 24/12 : la phrase d'histoire d'un club, déjà traduite et vérifiée par outils/histoire.mjs, garde ses noms propres (« Haute-Loire »)
+const HIST = {}, histoires = lg => HIST[lg] || (HIST[lg] = (() => { const window = {}; new Function('window', readFileSync(join(RACINE, 'textes', `histoire-${lg}.js`), 'utf8'))(window); return new Set(Object.values(window.FS_HISTOIRE_T)); })());
 const vocab = {};
 const suspects = (lg, t) => {
+  if (histoires(lg).has(t.trim())) return [];
   const c = CODE.exec(t); if (c) return [c[1]];
   // les surnoms et les noms de clubs restent tels quels ; le plus long d'abord (« Unionistas de Salamanca » avant « Salamanca »)
   for (const s of etranger[lg] ? SURNOMS : TELS_QUELS) if (t.includes(s)) t = t.split(s).join(' ');
