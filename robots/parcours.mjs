@@ -129,6 +129,39 @@ async function saisonScout() {
   await ctx.close();
 }
 
+/* ---------- 24/12 : l'entraîneur du club change, et parfois le système : l'équipe reste entière, les recrues gardent leur place au club ---------- */
+async function coachScout() {
+  const P = 'recruteur · nouvel entraîneur';
+  const { ctx, page, erreurs } = await nouvellePage(47);
+  await debutScout(page);
+  const r = await page.evaluate(() => {
+    const X = window.FS_SCOUT_DBG, G = X.G, faux = [], vus = new Set();
+    // trois recrues, dont un latéral et un ailier (les postes qui disparaissent d'un système à l'autre)
+    for (const [i, p] of ['AD', 'DG', 'MC'].entries()) { const D = G.dossiers[0], J = { ...Object.values(X.ALLP).find(y => !y.libre), uid: 90001 + i, nom: 'Recrue ' + p + 'x', prenom: 'Recrue', poste: p, posteC: null, postes2: [], niveau: G.eff[p][0] + 4 }; X.ALLP[J.uid] = J; G.anciens.push({ ...D, id: 9000 + i, statut: 'rendu', signe: 'nous', k: J, saison: G.saison, planB: null, dem: { ...D.dem, poste: p, id: 9000 + i } }); X.arriveeRecrue(J, null); }
+    const f0 = X.forceScout();
+    for (let n = 0; n < 40; n++) {
+      const avant = G.sys, nom = G.coach.nom; X.changerCoach(n % 2 ? 'rate' : 'parti'); vus.add(G.sys);
+      if (G.coach.nom === nom) faux.push('le même entraîneur revient');
+      if (G.coach.sys !== G.sys) faux.push('système de l\'entraîneur différent de celui du club');
+      const L = X.joueursClub(), tit = L.filter(y => y.tit), noms = tit.map(y => y.J.prenom + ' ' + y.J.nom);
+      if (tit.length !== 11 || new Set(noms).size !== 11) faux.push(`${avant} → ${G.sys} : onze de ${new Set(noms).size} joueurs`);
+      const p = FS_COM.SYSTEMES[G.sys];
+      for (const y of L.filter(z => z.x)) if (!p.includes(y.p)) faux.push(`${avant} → ${G.sys} : une recrue sans place (${y.p})`);
+      if (L.filter(y => y.x).length !== 3) faux.push(`${avant} → ${G.sys} : ${L.filter(y => y.x).length} recrue(s) sur 3 dans l'effectif`);
+      if (Math.abs(X.forceScout() - f0) > 4) faux.push(`${avant} → ${G.sys} : force ${f0} → ${X.forceScout()}`);
+      for (const d of G.demandes) if (!X.DS[d.id] && !p.includes(d.poste)) faux.push(`demande à un poste absent du ${G.sys} (${d.poste})`);
+      const E = window.FS_MONDE.hooks[G.club.nom](G.monde); if (!E || E.J.length !== 11 || E.J.some(y => !Number.isFinite(y.niv))) faux.push(`${G.sys} : équipe de match incomplète`);
+      X.ecran('club'); const el = document.querySelectorAll('#main .eqp').length; if (el && el !== 11) faux.push(`terrain de ${el} joueurs en ${G.sys}`);
+    }
+    return { faux: [...new Set(faux)], vus: [...vus] };
+  });
+  r.faux.forEach(x => pb(P, x));
+  if (r.vus.length < 4) pb(P, `trop peu de systèmes vus (${r.vus.join(', ')})`);
+  if (!r.faux.length) ok(P, `40 changements, systèmes ${r.vus.join(', ')} : toujours onze joueurs, recrues à leur place`);
+  for (const e of erreurs) pb(P, 'erreur : ' + e);
+  await ctx.close();
+}
+
 /* ---------- 18/12 : le barrage vécu avant le bilan (recruteur) ---------- */
 async function barrageScout() {
   const P = 'recruteur · barrage';
@@ -821,7 +854,7 @@ async function toucherJoueur() {
   }
 }
 
-for (const f of [toucherJoueur, rapportDecision, monClub, graineNegative, saisonScout, barrageScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, boutiqueGratuite, suivisRumeurs, bureauDS, financesDS, academie, visagesSexe, formationStage, modeReserve, nomEtCompte]) {
+for (const f of [toucherJoueur, rapportDecision, monClub, graineNegative, saisonScout, coachScout, barrageScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, boutiqueGratuite, suivisRumeurs, bureauDS, financesDS, academie, visagesSexe, formationStage, modeReserve, nomEtCompte]) {
   if (SEULEMENT && !SEULEMENT.includes(f.name)) continue;
   try { await f(); } catch (e) { pb(f.name, 'le parcours a planté : ' + String(e.message || e).split('\n')[0]); }
 }
