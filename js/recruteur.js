@@ -250,8 +250,10 @@ function matchDe(J, d) {
 }
 
 /* ---------- les demandes du club : beaucoup au mercato, peu mais longues en saison ---------- */
-// [semaine d'arrivée, semaines pour répondre] : cinq demandes l'été, trois l'hiver, toutes à rendre avant la fin du mercato
-const DEM = [[1, 2], [1, 2], [2, 2], [4, 3], [6, 3], [27, 2], [27, 2], [28, 2]];
+/* 24/12 (Jérome) : plus toutes d'un coup avant le mercato : une ou deux juste avant, puis une par une PENDANT, chacune avec sa raison (vente,
+   blessure, coach, recrue qui déçoit). Deux avant et quatre pendant l'été, une avant et deux pendant l'hiver, toutes à rendre avant la fermeture.
+   [été 1 / hiver 0, moment d'arrivée dans la fenêtre (0 = avant, à préparer), jours pour répondre] */
+const DEM = [[1, 0, 14], [1, 0, 18], [1, 0.12, 16], [1, 0.32, 18], [1, 0.55, 16], [1, 0.84, 9], [0, 0, 12], [0, 0.08, 14], [0, 0.5, 13]];
 const TYPES = {
   normal: [p => tt('scout.un_poste', { x: NOMPOSTE[p] }), [18, 31], 0],
   jeune: [p => tt('scout.TYPES_jeune.jeune_pour_avenir_20', { x: NOMPOSTE[p] }), [17, 20], 0],
@@ -304,10 +306,10 @@ const phaseSaison = d => d < HIV() ? 1 : 2;
 const prochainMercatoJ = d => d < FENETRES[0].de ? FENETRES[0].de : d < HIV() ? HIV() : FIN;
 // le premier jour du mois suivant (jamais au-delà de l'ouverture du mercato ou de la fin de saison)
 // 19/12 : on s'arrête toujours le jour où arrivent les demandes de l'hiver (quatre semaines avant l'ouverture), puis à l'ouverture
-function debutMoisSuivant(d) { const m = dateDe(d).getMonth(), fut = G.demandes.filter(dm => !DS[dm.id] && (dm.s - 1) * 7 > d).map(dm => (dm.s - 1) * 7), j0 = Math.min(...fut, !fut.some(x => x <= HIV()) && HIV() - AVANCE > d ? HIV() - AVANCE : 1e9); let x = d + 1; while (x < prochainMercatoJ(d) && x < j0 && dateDe(x).getMonth() === m) x++; return x; }
+function debutMoisSuivant(d) { const m = dateDe(d).getMonth(), fut = G.demandes.filter(dm => !DS[dm.id] && jDem(dm) > d).map(dm => jDem(dm)), j0 = Math.min(...fut, !fut.some(x => x <= HIV()) && HIV() - AVANCE > d ? HIV() - AVANCE : 1e9); let x = d + 1; while (x < prochainMercatoJ(d) && x < j0 && dateDe(x).getMonth() === m) x++; return x; }
 function sauterMois() {
   const cible = debutMoisSuivant(G.d);
-  while (G.d < cible && G.d < FIN) { finJour('repos', 'repos'); if (G.dossiers.some(newsDue) || reponseDue() || G.demandes.some(dem => !DS[dem.id] && (dem.s - 1) * 7 <= G.d) || avanceDue()) break; }
+  while (G.d < cible && G.d < FIN) { finJour('repos', 'repos'); if (G.dossiers.some(newsDue) || reponseDue() || G.demandes.some(dem => !DS[dem.id] && jDem(dem) <= G.d) || avanceDue()) break; }
   suite();
 }
 // 19/12 : hors mercato, « Match suivant » : droit au prochain jour où joue un de mes joueurs gardés (sinon le jour suivant)
@@ -315,7 +317,7 @@ function prochainMatchJ(d) { const us = ouverts().flatMap(D => D.actifs); for (l
 function sauterMatch() {
   const cible = prochainMatchJ(G.d);
   if (cible == null) { finJour('repos', 'repos'); suite(); return; }
-  while (G.d < cible && G.d < FIN) { finJour('repos', 'repos'); if (G.dossiers.some(newsDue) || reponseDue() || G.demandes.some(dem => !DS[dem.id] && (dem.s - 1) * 7 <= G.d) || avanceDue()) break; }
+  while (G.d < cible && G.d < FIN) { finJour('repos', 'repos'); if (G.dossiers.some(newsDue) || reponseDue() || G.demandes.some(dem => !DS[dem.id] && jDem(dem) <= G.d) || avanceDue()) break; }
   suite();
 }
 // le championnat de mon club (pour le calendrier de ses matchs)
@@ -349,27 +351,29 @@ const estPerso = u => G.dossiers.some(x => x.dem.perso && x.actifs.includes(u) &
 const persoDe = u => G.dossiers.find(x => x.dem.perso && x.actifs.includes(u) && x.statut === 'ouvert');
 const mesSuivis = () => [...new Set([...G.dossiers.filter(x => x.dem.perso && x.statut === 'ouvert').flatMap(x => x.actifs), ...(G.deCote || [])])].filter(u => ALLP[u]);
 function retirerPerso(u) { const D = persoDe(u); if (D) { D.actifs = D.actifs.filter(x => x !== u); if (!D.actifs.length) D.statut = 'abandon'; } if (G.deCote) G.deCote = G.deCote.filter(x => x !== u); }
-// 18/12 : les demandes arrivent 3-4 semaines AVANT l'ouverture du mercato, pour le préparer (supervisions, entretiens, rapports tout de suite ;
-// signatures seulement à l'ouverture). L'hiver : début décembre. L'été : fin avril, pendant la saison d'avant (sn = la saison qui vient ;
-// part 'ete' = seulement les demandes d'été, 'reste' = l'hiver et le joker).
-const AVANCE = 28;
+// 18/12, resserré le 24/12 : les premières demandes arrivent un peu AVANT l'ouverture du mercato, pour le préparer (supervisions, entretiens, rapports
+// tout de suite ; signatures seulement à l'ouverture). L'hiver : deux semaines avant. L'été : mi-mai, pendant la saison d'avant (sn = la saison qui
+// vient ; part 'ete' = seulement les deux premières demandes d'été, 'reste' = toutes les autres et le joker).
+const AVANCE = 14;
+const jDem = dem => R((dem.s - 1) * 7); // le jour d'arrivée d'une demande
 function genDemandes(o = {}) {
   const sn = o.sn || G.saison, part = o.part;
   const types = shuffle(['jeune', 'jeune', 'jeune', 'jeune', 'titulaire', 'titulaire', 'titulaire', 'remplacant', 'remplacant', 'remplacant', 'normal', 'normal', 'normal', 'normal', 'normal']);
   let prev = null;
-  return DEM.map(([s, dl], i) => {
+  const RAIS = shuffle(['vente', 'vente', 'blesse', 'blesse', 'coach', 'coach']);
+  return DEM.map(([ete, f, dl], i) => {
     const faibles = postesClub().sort((a, b) => (G.eff[a][0] + rnd() * 8) - (G.eff[b][0] + rnd() * 8)).filter(p => p !== prev);
     const poste = prev = faibles[Math.floor(rnd() * 4)];
     // 14/12 : calées sur les fenêtres du championnat du club (l'été du Brésil ouvre le 20 juillet, l'hiver dure jusqu'à fin mars…)
-    const F = FENETRES[s >= 27 ? 1 : 0], s0 = s >= 27 ? Math.ceil(F.de / 7) + 1 + (s - 27) : Math.max(s, Math.ceil(F.de / 7) + 1 + s - 1), ech = Math.max(Math.min(F.a, (s0 - 1 + dl) * 7), (s0 - 1) * 7 + 7);
-    // l'hiver : la demande arrive quatre semaines avant (jamais pendant le mercato d'été) ; l'été : créée en avance par demandesEte()
-    const s2 = s >= 27 ? Math.max(s0 - AVANCE / 7, Math.ceil(FENETRES[0].a / 7) + 1) : s0;
-    return { id: (sn - 1) * 100 + i + 1, s: s2, ech, poste, type: types[i], impose: rnd() < 0.3, ete: s < 27 ? 1 : 0 };
-  }).filter(d => !part || (part === 'ete') === !!d.ete).concat(part !== 'ete' && G.calV && rnd() < 0.6 ? [(() => {
+    const F = FENETRES[ete ? 0 : 1], L = F.a - F.de, tot = !f, raison = tot ? null : RAIS[i % RAIS.length];
+    // l'hiver, la première demande arrive deux semaines avant l'ouverture ; l'été, celles d'avant sont créées par demandesEte()
+    const j = tot ? (ete ? Math.max(0, F.de - AVANCE) : Math.max(F.de - AVANCE, FENETRES[0].a + 7)) : F.de + Math.min(L - 8, R(f * L + (rnd() - 0.5) * 4)), ech = Math.min(F.a, tot ? F.de + dl : j + dl);
+    return { id: (sn - 1) * 100 + i + 1, s: j / 7 + 1, ech, poste, type: raison === 'vente' || raison === 'blesse' ? 'titulaire' : types[i], raison, impose: rnd() < 0.3, ete, tot: tot ? 1 : 0 };
+  }).filter(d => !part || (part === 'ete') === !!(d.ete && d.tot)).concat(part !== 'ete' && G.calV && rnd() < 0.6 ? [(() => {
     // le joker médical : une fois par saison (souvent), en pleine saison, quinze jours pour trouver un joueur libre
     const p1 = [FENETRES[0].a + 21, FENETRES[1].de - 14], p2 = [FENETRES[1].a + 7, FIN - 35], P = rnd() < 0.6 && p1[1] > p1[0] ? p1 : p2;
     const d = P[0] + Math.floor(rnd() * Math.max(1, P[1] - P[0])), s = sem(d), poste = pick(postesClub());
-    return { id: (sn - 1) * 100 + 9, s, ech: (s - 1) * 7 + 14, poste, type: 'joker', joker: true, impose: false };
+    return { id: (sn - 1) * 100 + 20, s, ech: (s - 1) * 7 + 14, poste, type: 'joker', joker: true, impose: false };
   })()] : []);
 }
 // 14/12 : l'enveloppe d'une recherche, à la place du « Budget max » fixe. Le club la fixe à l'ouverture de la recherche,
@@ -381,10 +385,10 @@ function hiverAssure() {
   const base = (G.saison - 1) * 100, libre = id => { while (DS[id] || G.demandes.some(x => x.id === id)) id += 10; return id; };
   for (const d of G.demandes) if (DS[d.id] && DS[d.id].dem !== d && DS[d.id].dem.id === d.id && DS[d.id].saison !== G.saison) d.id = libre(d.id);
   if (G.demandes.some(d => !d.ete && !d.joker && d.id > base && d.id < base + 50)) return;
-  for (const d of genDemandes({ part: 'reste' }).filter(x => !x.joker)) { d.id = libre(d.id); d.s = Math.min(d.s, sem(G.d)); G.demandes.push(d); }
+  for (const d of genDemandes({ part: 'reste' }).filter(x => !x.joker && !x.ete)) { d.id = libre(d.id); if (d.tot) d.s = Math.min(d.s, sem(G.d)); d.ech = Math.min(FENETRES[1].a, Math.max(d.ech, G.d + 8)); G.demandes.push(d); }
 }
-// les demandes de l'été qui vient, reçues trois semaines avant la fin de la saison (il reste des matchs à voir)
-const avanceDue = () => G.d >= FIN - 21 && G.demAv !== G.saison;
+// les premières demandes de l'été qui vient, reçues une semaine avant la fin de la saison (mi-mai)
+const avanceDue = () => G.d >= FIN - 8 && G.demAv !== G.saison;
 function demandesEte() {
   G.demAv = G.saison;
   G.demEte = genDemandes({ sn: G.saison + 1, part: 'ete' });
@@ -411,7 +415,26 @@ function envDe(dem) {
   return dem.env;
 }
 const envJ = J => J && J.ds != null && DS[J.ds] ? envDe(DS[J.ds].dem) : S && S.dem ? envDe(S.dem) : G.club.maxT;
+// la raison d'une demande reçue pendant le mercato : elle est VRAIE dans l'équipe (le titulaire vendu quitte le onze, le blessé ne joue plus)
+const slotDe = p => placesXI().find(k => (k === 'GB' ? 'G' : k.replace('2', '')) === p);
+function appliquerRaison(dem) {
+  slotsXI();
+  const miens = mesRecrues(), prec = (G.statsRec || {})[G.saison - 1] || {};
+  if (dem.raison === 'coach') { // une recrue de la saison dernière qui n'a presque pas joué : le coach en veut une autre
+    const x = miens.find(y => { const v = prec[y.J.uid]; return v && v[7] && v[1] / (v[7] * 90) < 0.2 && postesClub().includes(posteRec(y.J)) && !(G.rateeVu || []).includes(y.J.uid); });
+    if (x) { (G.rateeVu = G.rateeVu || []).push(x.J.uid); dem.raison = 'ratee'; dem.nom = x.J.nom; dem.u = x.J.uid; dem.poste = posteRec(x.J); }
+    return;
+  }
+  const k = slotDe(dem.poste), nom = k && G.xi[k];
+  if (!nom || miens.some(x => x.J.nom === nom) || absentXI(nom)) { dem.raison = 'coach'; return; }
+  dem.nom = nom;
+  if (dem.raison === 'blesse') { (G.absXI = G.absXI || {})[nom] = (G.saison - 1) * 364 + G.d + 90; return; }
+  delete G.xi[k]; if (G.fatE) delete G.fatE.f['x' + k]; const [T, Rr] = G.eff[dem.poste]; G.eff[dem.poste] = [Math.min(T, Math.max(Rr + 2, T - 6)), Rr];
+}
+const absentXI = nom => ((G.absXI || {})[nom] || 0) > (G.saison - 1) * 364 + G.d;
+const raisonHtml = D => D.dem.raison ? `<div class="cmc cmrow rais">${FS_COM.picto({ vente: 'transfert', blesse: 'pause', coach: 'sifflet', ratee: 'sifflet' }[D.dem.raison], 24)}<span>${esc(tt('scout.raison.' + D.dem.raison, { nom: D.dem.nom || '' }))}</span></div>` : '';
 function creerDossier(dem) {
+  if (dem.raison && !dem.raisonOk) { dem.raisonOk = 1; appliquerRaison(dem); }
   const [T, Rr] = G.eff[dem.poste], ty = TYPES[dem.type], env = envDe(dem);
   const centre = { jeune: T - 2, titulaire: T + 1, remplacant: Rr + 2, normal: T - 2, joker: T - 3 }[dem.type];
   // les noms proposés par le club doivent être prenables : un nom imposé tient dans le budget, la liste data à peine au-dessus au plus
@@ -421,7 +444,7 @@ function creerDossier(dem) {
     do { c = genJoueur({ lg, poste: dem.poste, voisin: !dem.impose, age, cible: cib }); cib -= 2; } while (c.val > env * (dem.impose ? 1 : 1.1) && ++k < 25);
     return c;
   });
-  const D = { id: dem.id, saison: G.saison, dem, titre: ty[0](dem.poste), cands, k: null, actifs: [], star: null, ecartes: [], arch: {}, arr: (dem.s - 1) * 7, ech: dem.ech, statut: 'nouveau', prosp: {}, liste: [], vu: {}, vuVid: {}, mq: {}, parti: {}, proposees: [], rival: pick(G.club.rivaux) };
+  const D = { id: dem.id, saison: G.saison, dem, titre: ty[0](dem.poste), cands, k: null, actifs: [], star: null, ecartes: [], arch: {}, arr: jDem(dem), ech: dem.ech, statut: 'nouveau', prosp: {}, liste: [], vu: {}, vuVid: {}, mq: {}, parti: {}, proposees: [], rival: pick(G.club.rivaux) };
   cands.forEach(c => { c.ds = D.id; D.prosp[c.uid] = c; });
   // joker médical : seulement des joueurs libres (sans club, une prime à la signature au lieu d'un transfert)
   if (dem.joker) for (const c of cands) { c.club = tt('cal.libre'); c.libre = true; c.val = Math.max(0.03, c.val * 0.1); }
@@ -874,7 +897,7 @@ function evenementsDu(d) {
     for (const u of D.liste) if (!D.actifs.includes(u) && matchDe(ALLP[u], d) && !/^vu en vrai/.test(D.vu[u] || '')) ev.push({ t: 'p', nom: ALLP[u].prenom, D, J: ALLP[u] });
     if (D.ech === d) ev.push({ t: 'r', nom: D.k ? D.k.prenom : '', D });
   }
-  for (const dem of G.demandes) if (dem.s === sem(d) && d % 7 === 0 && !DS[dem.id]) ev.push({ t: 'n' });
+  for (const dem of G.demandes) if (jDem(dem) === d && !dem.raison && !DS[dem.id]) ev.push({ t: 'n' });
   return ev;
 }
 function semaineHtml() {
@@ -1845,7 +1868,7 @@ function suite() {
   courses(); tuyauxScout();
   if (avanceDue()) demandesEte();
   hiverAssure();
-  for (const dem of G.demandes) if (!DS[dem.id] && (dem.s - 1) * 7 <= G.d) creerDossier(dem);
+  for (const dem of G.demandes) if (!DS[dem.id] && jDem(dem) <= G.d) creerDossier(dem);
   if (G.dossiers.some(D => D.statut === 'nouveau' || (D.statut === 'ouvert' && !D.vuArr))) return ecran('arrivees');
   const six = G.dossiers.find(D => D.statut === 'rendu' && !D.attendu && !D.six && G.d >= D.rapD + 182);
   if (six) return ecran('six', six);
@@ -1861,7 +1884,7 @@ function sauter(cible, lab) {
     finJour(lab, lab);
     if (!fenetre(G.d) && (avant || !(G.accVu || {})[phaseSaison(G.d)])) break;
     if (fenetre(G.d) && !avant) break;
-    if (G.demandes.some(dem => !DS[dem.id] && (dem.s - 1) * 7 <= G.d) || avanceDue()) break;
+    if (G.demandes.some(dem => !DS[dem.id] && jDem(dem) <= G.d) || avanceDue()) break;
     if (G.dossiers.some(D => D.statut === 'rendu' && !D.attendu && !D.six && G.d >= D.rapD + 182)) break;
     if (reponseDue()) break;
     if (G.dossiers.some(newsDue)) break;
@@ -2097,7 +2120,7 @@ const VUES = {
   arrivees() {
     const L = G.dossiers.filter(D => D.statut === 'nouveau' || (D.statut === 'ouvert' && !D.vuArr)), D = L[0];
     const [T, Rr] = G.eff[D.dem.poste], k = tt('scout.VUES_k.demande_directeur_sportif', { x: L.length > 1 ? ` ${tt('scout.VUES_k.1_sur', { L: L.length })}` : '' });
-    const tete = `${besoin(D)}${reperes(T, Rr, D)}`;
+    const tete = `${besoin(D)}${raisonHtml(D)}${reperes(T, Rr, D)}`;
     if (D.dem.impose) {
       const J = D.cands[0];
       $('main').innerHTML = `${tete}${SH(tt('scout.VUES_innerHTML.nom_demande_par_ds'))}${FS_COM.carteJoueur(J, { cl: 'on' })}`;
@@ -2142,7 +2165,7 @@ const VUES = {
     if ((G.deCote || []).length) G.deCote.slice().forEach(u => suivrePerso(u, true));
     // un jour qui commence passe d'abord par les nouvelles demandes et les verdicts
     if (G.d >= FIN || (!fenetre(G.d) && !(G.accVu || {})[phaseSaison(G.d)]) || G.dossiers.some(D => D.statut === 'nouveau' || (D.statut === 'ouvert' && !D.vuArr) || (D.statut === 'rendu' && !D.attendu && !D.six && G.d >= D.rapD + 182) || newsDue(D)) || reponseDue()) return suite();
-    const d = G.d, ouv = ouverts(), budget = G.club.budget - G.euros, hm = !fenetre(d), F = fenetre(d) || { nom: '', a: prochainMercatoJ(d) }, prochaineDem = G.demandes.find(dem => !DS[dem.id] && (dem.s - 1) * 7 < F.a);
+    const d = G.d, ouv = ouverts(), budget = G.club.budget - G.euros, hm = !fenetre(d), F = fenetre(d) || { nom: '', a: prochainMercatoJ(d) }, prochaineDem = G.demandes.find(dem => !DS[dem.id] && jDem(dem) < F.a);
     const flash = (G.flash || []).splice(0);
     const matchs = [];
     for (const D of ouv) for (const u of D.actifs) { const m = matchDe(ALLP[u], d); if (m) matchs.push({ D, u, m }); }
@@ -2183,7 +2206,7 @@ const VUES = {
     on('[data-jm]', x => joueursDuJour(+x.jm));
     on('[data-repos]', () => { finJour('repos', 'repos'); suite(); });
     on('[data-msuiv]', () => sauterMatch());
-    on('[data-wait]', () => hm ? sauterMois() : sauter(prochaineDem ? (prochaineDem.s - 1) * 7 : F.a, 'repos'));
+    on('[data-wait]', () => hm ? sauterMois() : sauter(prochaineDem ? jDem(prochaineDem) : F.a, 'repos'));
     on('[data-rep]', () => aller('reperer'));
     on('[data-rapv]', x => voirRappel(x.rapv));
     on('[data-adv]', x => adversaireDu(+x.adv));
@@ -3576,23 +3599,33 @@ FS_COM.carteJoueur.scout.forme = J => G && J && J.uid != null && J.niveau != nul
    (un remplaçant par poste, G.bancN) et tes recrues, à leur vraie place. L'entraîneur fait tourner et fait ses 5 changements.
    Chaque joueur qui a joué est noté : la moyenne de l'équipe est la vraie moyenne, comme pour le DS. */
 const bancP = () => [...new Set(FS_COM.SYSTEMES[sysClub()].concat('MOC'))];
-function equipeScout(W) {
+// après un match de ton club : la fatigue de chacun (par sa clé de match)
+equipeScout.apres = (W, L, jour) => {
+  if (!G || W !== G.monde || !L || jour == null) return;
+  const F = G.fatE && G.fatE.s === G.saison ? G.fatE : { s: G.saison, j: 0, f: {} }, n = Math.max(2.5, jour - F.j), f = {};
+  for (const k in F.f) { const v = R(FS_MATCH.fatRepos(F.f[k], n)); if (v > 2) f[k] = v; }
+  for (const x of L) f[x.k] = R(FS_MATCH.fatMatch(FS_MATCH.fatRepos(F.f[x.k], n), x.min, x.p));
+  G.fatE = { s: G.saison, j: Math.max(jour, F.j), f };
+};
+function equipeScout(W, o = {}) {
   if (!G || !G.monde || W !== G.monde || !G.eff || !G.eff.DC) return null;
   const slots = slotsXI(), miens = mesRecrues(), parNom = new Map(miens.map(x => [x.J.nom, x])), n = (G.monde.resN || 0) + 1;
   const N = NATS[G.club.pays] || NATS.fr, BN = G.bancN = G.bancN || {};
   const rec = (x, p) => ({ k: 'u' + x.J.uid, p, p2: (x.J.poste2 && x.J.p2Cache ? [x.J.poste2] : []).concat(FS_COM.carteJoueur.scout.postes2(x.J)), niv: nivRecrue(x) + CAL_F, fin: x.J.v && x.J.v.fin, pas: x.J.v && x.J.v.pas, end: x.J.v && x.J.v.end, irr: x.J.traits.includes(tt('scout.TRAITS_Irrgulier.irregulier')), forme: FS_COM.forme('s' + x.J.uid, semF()) });
   const absent = x => x.J.traits.includes(tt('commun.TRAITS_Fragile.fragile')) && FS_COM.hashF('m', x.J.uid, n) < 0.1;
-  const J = slots.map(sl => { const p = sl.k === 'GB' ? 'G' : sl.k.replace('2', ''), x = parNom.get(G.xi[sl.k]); return x && !absent(x) ? rec(x, x.J.poste === 'GB' ? 'G' : p) : { k: 'x' + sl.k, p, niv: sl.niv + CAL_F }; });
+  const J = slots.map(sl => { const p = sl.k === 'GB' ? 'G' : sl.k.replace('2', ''), x = parNom.get(G.xi[sl.k]); return x && !absent(x) ? rec(x, x.J.poste === 'GB' ? 'G' : p) : { k: 'x' + sl.k, p, p2: FS_MATCH.postes2(G.xi[sl.k], p), niv: sl.niv + CAL_F, abs: x || absentXI(G.xi[sl.k]) ? 1 : 0 }; });
   const dans = new Set(J.map(x => x.k)), B = [];
-  for (const p of bancP()) { while (!BN[p] || Object.values(G.xi || {}).includes(BN[p])) BN[p] = `${pick(N.pre)} ${pick(N.nom)}`; B.push({ k: 'b' + p, p, niv: (p === 'G' ? (G.club.T0 || G.eff.DC[0]) - 5 : G.eff[p][1]) + CAL_F }); }
+  for (const p of bancP()) { while (!BN[p] || Object.values(G.xi || {}).includes(BN[p])) BN[p] = `${pick(N.pre)} ${pick(N.nom)}`; B.push({ k: 'b' + p, p, p2: FS_MATCH.postes2(BN[p], p), niv: (p === 'G' ? (G.club.T0 || G.eff.DC[0]) - 5 : G.eff[p][1]) + CAL_F }); }
   for (const x of miens) {
     if (dans.has('u' + x.J.uid) || absent(x) || x.J.uid == null) continue;
     const p = x.J.poste === 'GB' ? 'G' : posteRec(x.J), r = rec(x, p), i = B.findIndex(y => y.k === 'b' + p);
     // ta recrue EST le remplaçant de son poste quand elle vaut à peu près le remplaçant
     if (i >= 0 && r.niv >= B[i].niv - 0.5) B[i] = r; else B.push(r);
   }
-  // la rotation : à chaque poste, le remplaçant proche commence parfois (la même règle pour tous, DS compris)
-  for (let i = 0; i < J.length; i++) { const t = J[i]; if (t.p === 'G') continue; const j = B.findIndex(y => y.p === t.p); if (j >= 0 && rnd() < FS_MATCH.repos(t.niv - B[j].niv)) { const y = B[j]; B[j] = t; J[i] = y; } }
+  // la fatigue et la rotation : la même règle pour tous, DS compris (js/moteur.js)
+  const F = o.jour != null && G.fatE && G.fatE.s === G.saison ? G.fatE : null;
+  for (const x of J.concat(B)) x.fat = F ? FS_MATCH.fatRepos(F.f[x.k], Math.max(2.5, o.jour - F.j)) : 0;
+  for (const [i, y] of FS_MATCH.tourner(J, B, rnd)) { const t = J[i]; B.splice(B.findIndex(z => z.k === y.k), 1); if (!t.abs) B.push({ ...t, p: t.p0 || t.p }); J[i] = FS_MATCH.placer(y, t.p); }
   B.sort((a, b) => (b.k[0] === 'u') - (a.k[0] === 'u') || b.niv - a.niv);
   return { nom: G.club.nom, J, B: B.slice(0, 9), ch: 5 };
 }

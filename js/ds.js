@@ -509,7 +509,7 @@ function onzePour(C, plan) {
       if (pris.has(J.id)) continue;
       // 20/12 : ses postes secondaires à lui (FS_COM.p2J) : il y joue presque aussi bien ; un poste voisin dépanne moins bien
       const pen = J.poste === p ? 0 : FS_COM.p2J(J).includes(p) ? -1.5 : (POSTE2[J.poste] || []).includes(p) ? -8 : -30;
-      let s = J.niv + pen + 0.35 * fitRole(J, p, sl.role) - Math.max(0, (J.fat || 0) - 45) / 5;
+      let s = J.niv + pen + 0.35 * fitRole(J, p, sl.role) - Math.max(0, (J.fat || 0) - 30) / 6;
       if (C.pref === 'jeunes' && J.age <= 22) s += 2.5;
       if (C.pref !== 'jeunes' && C.pref !== 'aucune' && J.age >= 28) s += 2.5;
       if (G.force && G.force.id === J.id) s += 50;
@@ -535,10 +535,10 @@ function composer(rot) {
   const sys = systemePour(C); if (sys !== C.sys || !C.plan || C.plan.length !== 11) { C.sys = sys; C.plan = planDe(C, sys); }
   const { onze } = onzePour(C, C.plan);
   // la rotation : à un poste, un remplaçant proche (ou un titulaire fatigué) ; jamais le joueur que le DS a demandé de faire jouer
-  if (rot) for (const o of onze) {
-    if (o.p === 'G' || (G.force && G.force.id === o.J.id)) continue;
-    const rem = dispo().filter(J => J.poste === o.p && !onze.some(x => x.J === J)).sort((a, b) => b.niv - a.niv)[0];
-    if (rem && rnd() < FS_MATCH.repos(o.J.niv - rem.niv, o.J.fat)) { o.J = rem; o.pen = 0; }
+  if (rot) {
+    const x = (J, p) => ({ k: J.id, J, p, p0: J.poste, p2: FS_COM.p2J(J), niv: J.niv, fat: J.fat || 0 });
+    for (const [i, y] of FS_MATCH.tourner(onze.map(o => ({ ...x(o.J, o.p), niv: o.J.niv - o.pen })), dispo().filter(J => !onze.some(o => o.J === J)).map(J => x(J, J.poste)), rnd, { garde: t => G.force && G.force.id === t.k }))
+      { onze[i].J = y.J; onze[i].pen = y.J.poste === onze[i].p ? 0 : 1.5; }
   }
   G.onze = onze;
   G.banc = dispo().filter(J => !onze.some(o => o.J === J)).sort((a, b) => b.niv - a.niv).slice(0, 9).map(J => J.id);
@@ -555,16 +555,15 @@ function jouerCoupesDS(jour) {
   W.nous = G.club.nom;
   const rev = ratio().rev;
   MONDE.jouerCoupes(W, jour == null ? jourDS(G.step) : jour, { joue: (m, C, T) => {
-    const dom = m.a === G.club.nom, adv = dom ? m.b : m.a; composer(true);
-    const nous = equipeDS(), eux = MONDE.equipe(W, adv, { cale: G.cale || 0 }), neutre = C.type === 'cont' && T.n === 2;
+    const dom = m.a === G.club.nom, adv = dom ? m.b : m.a; recuperer(T.j); composer(true);
+    const nous = equipeDS(), eux = MONDE.equipe(W, adv, { cale: G.cale || 0, jour: T.j }), neutre = C.type === 'cont' && T.n === 2;
     const R = FS_MATCH.jouer(dom ? nous : eux, dom ? eux : nous, { r: rnd, dom: neutre ? 0 : 1.2, notes: true }), e = dom ? 0 : 1;
     let bp = dom ? R.ga : R.gb, bc = dom ? R.gb : R.ga, tab = false;
-    apresMatch(R.J[e], true);
+    apresMatch(R.J[e], true); MONDE.apresMatch(W, adv, R.J[1 - e], T.j);
     if (bp === bc && !T.ph) { tab = true; if (rnd() < 0.5 + (nous.bonus + avg(nous.J.map(x => x.niv)) - MONDE.forceDe(W, adv) - (G.cale || 0)) / 40) bp++; else bc++; }
     const gagne = bp > bc, fin = T.n === 2;
     const gain = (gagne ? 1 : bp === bc ? 0.4 : 0) * rev * (C.type === 'cont' ? 0.03 * C.k : 0.008) * (1 + C.i * 0.3) + (C.type === 'cont' && C.i === 0 ? rev * 0.02 * C.k : 0);
     if (gain) { G.budget += gain; G.rev = (G.rev || 0) + gain; }
-    G.fatigue = Math.max(-0.03, (G.fatigue || 0) - 0.002); // un match de plus dans la semaine
     if (gagne && fin) { bougerPres(C.type === 'cont' ? 15 : 8); G.supp = clamp(G.supp + 10, 0, 100); }
     else if (!gagne && !T.ph && C.type === 'nat' && LIGUES[MONDE.club(W, adv) ? MONDE.club(W, adv).lg : G.D.lg] && MONDE.ORDRE.indexOf(MONDE.club(W, adv) ? MONDE.club(W, adv).lg : G.D.lg) > MONDE.ORDRE.indexOf(G.D.lg)) { P('supp', -4); } // éliminés par plus petit
     log(tt('ds.coupe.log', { coupe: C.nom, tour: FS_COM.tourCourt(T.nom), adv, bp, bc, x: tab ? tt('ds.coupe.tab') : '', y: T.ph ? '' : gagne ? (fin ? tt('ds.coupe.gagnee') : tt('ds.coupe.qualifie')) : tt('ds.coupe.elimine') }), gagne ? 'pos' : bp === bc ? '' : T.ph ? 'neg' : 'neg');
@@ -585,7 +584,7 @@ function facteurs() {
   const A = clamp(1 + 0.007 * avg(fits), 0.9, 1.07);
   const M = 1 + (G.vest - 55) / 900 + (G.pousse || 0);
   const blesses = G.squad.filter(J => J.inj && (G.onzeAvant || []).includes(J.id)).length;
-  const K = 1 + (G.staff.prep ? 0.015 : 0) + (G.chantierFait ? 0.012 : 0) - 0.006 * blesses + (G.fatigue || 0);
+  const K = 1 + (G.staff.prep ? 0.015 : 0) + (G.chantierFait ? 0.012 : 0) - 0.006 * blesses;
   const Q = 1 + (C.q - 3) * 0.011;
   return { niv, A, C: G.coh, M, K, Q, F: niv * A * G.coh * M * K * Q, fits, blesses };
 }
@@ -598,23 +597,33 @@ function equipeDS() {
   const fx = facteurs(), x = (J, p, pen) => ({ k: 'd' + J.id, p, p2: FS_COM.p2J(J), niv: nivMatch(J, pen), fin: J.v.fin, pas: J.v.pas, end: J.v.end, irr: irrJ(J), forme: FS_COM.forme('d' + J.id, tForme()), fat: J.fat || 0 });
   return { nom: G.club.nom, style: G.coach.pr, J: G.onze.map(o => x(o.J, o.p, o.pen)), B: (G.banc || []).map(id => G.squad.find(J => J.id === id)).filter(J => J && !J.inj).map(J => x(J, J.poste, 0)), ch: 5, bonus: fx.F - fx.niv };
 }
-const equipeAdv = T => G.monde && MONDE.club(G.monde, T.nom) ? MONDE.equipe(G.monde, T.nom, { cale: G.cale || 0 }) : { nom: T.nom, f: T.f, style: FS_MATCH.styleDe(T.nom, 1) };
+// 24/12 : la fatigue d'un match à l'autre, même règle que tous les clubs (js/moteur.js) : on récupère selon les jours passés
+function recuperer(jour) {
+  const n = jour - (G.fatJ || 0);
+  for (const J of G.squad) J.fat = n < -30 ? 0 : FS_MATCH.fatRepos(J.fat, Math.max(2.5, n)); // un écart négatif : nouvelle saison, tout le monde est reposé
+  G.fatJ = jour;
+}
+const equipeAdv = (T, jour) => G.monde && MONDE.club(G.monde, T.nom) ? MONDE.equipe(G.monde, T.nom, { cale: G.cale || 0, jour }) : { nom: T.nom, f: T.f, style: FS_MATCH.styleDe(T.nom, 1) };
 // après un match : minutes, buts, passes, fatigue de chaque joueur qui a joué ; la note de chacun (titulaires ET entrés en jeu)
 function apresMatch(L, coupe) {
   return (L || []).map(x => {
     const id = +String(x.k).slice(1), J = G.squad.find(j => j.id === id); if (!J) return null;
-    J.min = (J.min || 0) + 1; J.mn = (J.mn || 0) + x.min; J.fat = Math.min(100, (J.fat || 0) + x.min * 0.16);
+    J.min = (J.min || 0) + 1; J.mn = (J.mn || 0) + x.min; J.fat = FS_MATCH.fatMatch(J.fat, x.min, J.poste);
     if (!coupe) { J.buts = (J.buts || 0) + x.b; J.pd = (J.pd || 0) + x.pd; }
     return [id, x.n == null ? null : x.n, x.b, x.pd, x.in, x.out == null ? 90 : x.out];
   }).filter(Boolean);
 }
 function jouerJournee() {
   const r = G.cal[G.journee]; if (!r) return;
+  const jour = MONDE ? MONDE.jourJ(G.journee, G.nbJ || J_REF) : G.journee * 9;
+  jouerCoupesDS(Math.min(jour, jourDS(G.step))); // la coupe du milieu de semaine se joue avant : ses jambes comptent
+  recuperer(jour);
   composer(true);
   const nous = equipeDS();
   for (const [a, b] of r) {
     const A = G.teams[a], B = G.teams[b];
-    const R = FS_MATCH.jouer(A.us ? nous : equipeAdv(A), B.us ? nous : equipeAdv(B), { r: rnd, notes: A.us || B.us }), ga = R.ga, gb = R.gb;
+    const R = FS_MATCH.jouer(A.us ? nous : equipeAdv(A, jour), B.us ? nous : equipeAdv(B, jour), { r: rnd, notes: A.us || B.us }), ga = R.ga, gb = R.gb;
+    if (G.monde && MONDE) [A, B].forEach((T, i) => { if (!T.us) MONDE.apresMatch(G.monde, T.nom, R.J[i], jour); });
     A.j++; B.j++; A.bp += ga; A.bc += gb; B.bp += gb; B.bc += ga;
     if (ga > gb) A.pts += 3; else if (ga < gb) B.pts += 3; else { A.pts++; B.pts++; }
     if (G.monde && MONDE.noterStats) MONDE.noterStats(G.monde, G.D.lg, R);
@@ -623,7 +632,6 @@ function jouerJournee() {
   G.journee++;
   const kJ = J_REF / (G.nbJ || J_REF); // plus de matchs dans la saison : chacun pèse un peu moins sur les jauges
   G.coh = Math.min(1.03, G.coh + 0.006 * kJ);
-  for (const J of G.squad) J.fat = Math.max(0, (J.fat || 0) - 12); // une semaine : on récupère
   const last = G.resultats[G.resultats.length - 1], pts = last.bp > last.bc ? 3 : last.bp === last.bc ? 1 : 0;
   G.vest = clamp(G.vest + (pts - 1.3) * 1.0 * kJ, 0, 100);
   G.supp = clamp(G.supp + (pts - 1.3) * 1.2 * kJ, 0, 100);
@@ -847,7 +855,7 @@ function tickMois(mois) {
   for (const J of G.squad) {
     if (J.pret) continue;
     if (J.inj) { J.inj--; if (!J.inj) log(tt('ds.log.est_retabli', { a: nomc(J) })); continue; }
-    const p = 0.045 * (J.trait === tt('commun.TRAITS_Fragile.fragile') ? 2 : 1) * (G.staff.prep ? 0.6 : 1) * (G.chantierFait ? 0.85 : 1) * (G.fatigue < 0 ? 1.4 : 1);
+    const p = 0.045 * (J.trait === tt('commun.TRAITS_Fragile.fragile') ? 2 : 1) * (G.staff.prep ? 0.6 : 1) * (G.chantierFait ? 0.85 : 1) * ((J.fat || 0) > 35 ? 1.4 : 1);
     if (rnd() < p) { J.inj = Math.max(1, 1 + Math.floor(rnd() * 3) - (G.staff.med ? 1 : 0)); log(tt('ds.log.blesse_pour', { a: nomc(J), b: J.inj }), 'neg'); }
   }
   // progression
@@ -875,7 +883,6 @@ function tickMois(mois) {
   // verdicts : le staff voit les recrues tous les jours
   for (const J of G.signes.concat(G.aJuger || [])) { if (!J.verdict && semDepuis(J) >= 4) verdictRecrue(J); }
   if (G.chantier && !G.chantierFait && mois >= 5) { G.chantierFait = true; log(tt('ds.log.centre_livre'), 'pos'); G.supp = clamp(G.supp + 4, 0, 100); }
-  G.fatigue = 0;
 }
 // le staff voit une recrue tous les jours : au bout d'un mois, son vrai niveau juge les scouts qui l'ont recommandée
 function verdictRecrue(J) {

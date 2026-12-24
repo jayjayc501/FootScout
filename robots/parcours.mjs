@@ -105,8 +105,8 @@ async function saisonScout() {
   await page.waitForTimeout(100);
   if (await avancerJusqua(page, P, () => { const G = window.FS_SCOUT_DBG.G; return G.d >= window.FS_SCOUT_DBG.hiv() && G.dossiers.some(D => D.dem.ete === 0 && !D.dem.joker && !D.dem.perso && D.statut !== 'nouveau') && !!document.querySelector('.ajd'); }, 300, '(missions du mercato d\'hiver)'))
     ok(P, 'mercato d\'hiver : nouvelles missions');
-  // 18/12 : les demandes de l'été suivant arrivent trois semaines avant la fin de saison (préparer le mercato)
-  await page.evaluate(() => { const D = window.FS_SCOUT_DBG; D.sauter(46 * 7 - 21, 'repos'); });
+  // 24/12 : les premières demandes de l'été suivant arrivent une semaine avant la fin de saison (préparer le mercato)
+  await page.evaluate(() => { const D = window.FS_SCOUT_DBG; D.sauter(46 * 7 - 8, 'repos'); });
   if (await avancerJusqua(page, P, () => window.FS_SCOUT_DBG.G.dossiers.some(D => D.prochaine), 200, '(demandes d\'été reçues en avance)'))
     ok(P, 'demandes de l\'été suivant reçues avant la fin de saison');
   // fin de saison puis saison 2 (le robot n'a rien rendu : sans confiance, le club le renverrait (20/12) ; on lui en donne pour aller en saison 2)
