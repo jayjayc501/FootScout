@@ -1085,7 +1085,7 @@ button.rum{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .cj.std.eff .cjm{flex-wrap:nowrap}.cj.std.eff .cjd .cjst{font-size:12.5px}
 .cjrec{flex:none;display:inline-flex;align-items:center;gap:3px;font:700 11.5px/18px var(--cm-ttl);color:#2c2000;background:linear-gradient(180deg,#FFE08A,#E0A93A);border-radius:6px;padding:0 6px;align-self:center;white-space:nowrap}
 .cj.std.eff.rec{box-shadow:inset 3px 0 0 #f5c54a,0 8px 22px rgba(0,0,0,.3)!important}
-@media(max-width:380px){.cj.std.eff .cjp{width:58px}.cj.std.eff .cjb{margin-left:63px}.cj.std.eff .cjn{font-size:16.5px}.cj.std.eff .cjpo{font-size:15px;line-height:24px;padding:0 8px}}
+@media(max-width:380px){.cj.std.eff .cjp{width:58px}.cj.std.eff .cjb{margin-left:63px}.cj.std.eff .cjn{font-size:15.5px}.cj.std.eff .cjpo{font-size:15px;line-height:24px;padding:0 8px}}
 .cinp{width:100%;box-sizing:border-box;margin-top:4px;padding:10px 12px;border-radius:12px;border:1px solid rgba(163,247,201,.35);background:rgba(6,28,28,.8);color:var(--ink);font:600 17px var(--cm-ttl,inherit)}
 .ofhero{display:flex;gap:12px;align-items:center;margin:-18px -16px 6px;padding:22px 16px 18px;background:center/cover no-repeat;min-height:128px}.ofhero b{display:block;font:700 22px var(--cm-ttl,inherit)}.ofhero .mini{display:block}.ofrep{display:block;width:140px;height:7px;border-radius:4px;background:#183631;overflow:hidden;margin:6px 0 3px}.ofrep i{display:block;height:100%;background:linear-gradient(90deg,#3ee08a,#f5c54a)}
 .offre2{display:block;width:100%;text-align:left;color:inherit;font:inherit;padding:0;margin:0 0 14px;position:relative;border-radius:18px;overflow:hidden;cursor:pointer;background:#0c2321;border:1.5px solid color-mix(in srgb,var(--k) 75%,#6fe0a3);box-shadow:0 6px 18px rgba(0,0,0,.35)}
@@ -1214,7 +1214,7 @@ button.rum{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
 /* 23/12 : tous les postes au même endroit : le principal en grand, les autres en petit à côté */
 .cjps{display:inline-flex;align-items:center;gap:4px;flex:none}.cjpo.cjpa{font:700 11px/16px var(--cm-ttl)!important;padding:0 5px!important;border-radius:5px;opacity:.92}
 .cj.std.eff .cjps{grid-area:p}.cj.std.eff .cjps .cjpo{grid-area:auto}
-@media(max-width:380px){.modal .cj.std:not(.eff) .cjm{min-height:26px}.modal .cj.std:not(.eff) .cjm:has(.cjpa) .cjpr{white-space:normal;font-size:12.5px;line-height:13px}}
+@media(max-width:380px){.modal .cj.std:not(.eff) .cjm{min-height:26px}.cj.std:not(.eff) .cjm:has(.cjpa) .cjpr{white-space:normal;font-size:12.5px;line-height:13px}}
 /* carte compacte : deux autres postes s'empilent à côté du principal ; dans une fenêtre étroite, les étoiles ont leur ligne */
 .cj.std.eff .cjps:has(.cjpa~.cjpa){display:inline-grid;grid-template-rows:auto auto;grid-auto-flow:column;gap:2px 4px}
 .cj.std.eff .cjps:has(.cjpa~.cjpa) .cjpo:not(.cjpa){grid-row:1/3}.cj.std.eff .cjps:has(.cjpa~.cjpa) .cjpa{line-height:13px!important;text-align:center}
@@ -1383,12 +1383,12 @@ html[lang=ja] .clhd .grow b{font-size:18px}html[lang=ja] .clhd .grow{flex:1 0 au
 .avap{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;margin-top:12px}.avap>span{display:flex;flex-direction:column;gap:5px;font-size:13px;color:#b9cdc8}.avap>i{font-style:normal;font-size:24px;color:#f5c54a}
 .rais{margin:0 0 10px}.rais span{font-size:15.5px;line-height:1.35}
 .ltf{display:flex;gap:6px;overflow-x:auto;margin:0 -2px 8px;padding:2px;scrollbar-width:none}.ltf::-webkit-scrollbar{display:none}.ltf .chip{flex:none;min-height:38px;padding:4px 12px;font-size:14px}.ltf .chip.on{background:#1d6a4f;border-color:#8fe3b8;color:#fff}
-.lts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px}.lts button{min-height:38px;border:0;border-radius:10px;background:rgba(255,255,255,.06);color:#b9cdc8;font:700 14px/1 var(--cm-ttl)}.lts button.on{color:#ffe3a0;background:rgba(245,197,74,.12)}.lts i{font-style:normal;display:inline-block;width:14px}
+.lts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px}.lts button{min-height:38px;border:0;border-radius:10px;background:rgba(255,255,255,.06);color:#b9cdc8;font:700 14px/1 var(--cm-ttl)}.lts button.on{color:#ffe3a0;background:rgba(245,197,74,.12)}.lts i{font-style:normal;margin-left:4px}.lts i:empty{display:none}
 .ltl>[hidden]{display:none}
 .cjn .efv{margin-left:auto;padding-right:14px;font:700 14px/1 var(--cm-ttl);color:#ffe3a0;white-space:nowrap}
 /* 24/12 : lignes serrées (joueurs d'un agent, effectif d'un club avant de signer) et page d'un club avant de signer */
-.ltl.lj{padding:0;overflow:hidden}.lj>div+div{border-top:1px solid rgba(132,237,175,.14)}.ljl{display:grid;grid-template-columns:46px 36px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:48px;padding:5px 12px 5px 6px}.ljl>.cjpo{justify-self:center}
-.ljl .ljp{width:36px;height:36px;min-width:0;border-radius:50%;font-size:13px}.ljn{min-width:0}.ljn b,.ljn small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}.ljn b{font-size:15.5px}.ljn small{font-size:13px;color:#b9cdc8}.ljr{display:flex;flex-direction:column;align-items:flex-end;gap:3px}.ljr b{font:700 14px/1 var(--cm-ttl);color:#ffe3a0}
+.ltl.lj{padding:0;overflow:hidden}.lj>div+div{border-top:1px solid rgba(132,237,175,.14)}.ljl{display:grid;grid-template-columns:46px 36px minmax(0,1fr);gap:8px;align-items:center;min-height:48px;padding:5px 12px 5px 6px}.ljl>.cjpo{justify-self:center}
+.ljl .ljp{width:36px;height:36px;min-width:0;border-radius:50%;font-size:13px}.ljn{min-width:0}.ljn b,.ljn small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}.ljn b{font-size:15.5px}.ljn small{font-size:13px;color:#b9cdc8;white-space:normal}.ljn>span{display:flex;align-items:center;justify-content:space-between;gap:8px}.ljn>span>:first-child{flex:1;min-width:0}.ljn b.ljv{flex:none;font:700 14px/1 var(--cm-ttl);color:#ffe3a0}
 .ofp{display:flex;gap:14px;align-items:center;margin:0 0 14px}.ofp b{display:block;font:800 26px/1.1 var(--cm-ttl)}.ofp small{display:block;font-size:14px;color:#b9cdc8;margin-top:3px}.ofp .ofpm{color:#ffe3a0;font-weight:700}
 .ofpk small::first-letter{text-transform:uppercase}.ofpk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}.ofpk .cmc{margin:0;padding:10px 12px}.ofpk small{display:block;font-size:13px;color:#b9cdc8}.ofpk b{display:block;font-size:17px;line-height:1.25;margin-top:2px}
 .decor.ent{height:150px;margin-bottom:-6px}

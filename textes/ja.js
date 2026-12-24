@@ -86,7 +86,7 @@ window.FS_TEXTES.ja = {
  "agt.role": "代理人・{pays}",
  "agt.role_monde": "代理人・世界中",
  "agt.reputation": "評判",
- "agt.affaires": "取引",
+ "agt.affaires": "{n|取引|取引}",
  "agt.car.00": "選手を第一に考えるが、全ては話さない",
  "agt.car.01": "選手を第一に考え、はっきり話す",
  "agt.car.10": "交渉は手ごわく、話を盛りがち",

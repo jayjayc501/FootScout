@@ -254,7 +254,7 @@
   /* une liste de joueurs qu'on filtre par poste et qu'on trie (étoiles, valeur, âge) : l'équipe (recruteur et DS), les joueurs d'un agent.
      L = [{ h: la carte ou la ligne, p: poste, e: niveau, v: valeur, a: âge }] ; le choix est gardé par liste (id) ; retoucher un tri l'inverse */
   // une ligne serrée (page d'un agent, effectif d'un club avant de signer) : poste, portrait, nom, une info, étoiles et valeur ; sans clé, elle ne s'ouvre pas
-  const ligneFine = (J, o = {}) => `<div class="ljl"${o.cle != null ? attrJ(o.cle) : ''}>${posteB(o.p || J.poste)}<span class="ava ljp">${iniJ(J)}${window.FS_IMG(J)}</span><span class="ljn"><b>${nomCourt(J)}</b><small>${tt('commun.carte.age', { age: o.a || J.age })}${o.info ? ' · ' + esc(o.info) : ''}</small></span><span class="ljr">${o.e != null ? etoiles(o.e, null, { taille: 'p' }) : ''}<b>${mv(o.v)}</b></span></div>`;
+  const ligneFine = (J, o = {}) => `<div class="ljl"${o.cle != null ? attrJ(o.cle) : ''}>${posteB(o.p || J.poste)}<span class="ava ljp">${iniJ(J)}${window.FS_IMG(J)}</span><span class="ljn"><span><b>${nomCourt(J)}</b>${o.e != null ? etoiles(o.e, null, { taille: 'p' }) : ''}</span><span><small>${tt('commun.carte.age', { age: o.a || J.age })}${o.info ? ' · ' + esc(o.info) : ''}</small><b class="ljv">${mv(o.v)}</b></span></span></div>`;
   /* 24/12 (Jérome) : la page d'un club AVANT de signer (recruteur et DS) : tout voir, revenir aux offres, comparer.
      o = { nom, W, metier, lg, chiffres: [[quoi, combien]], mot: ce que dit le président, attend: [...], L: [{ J, p, e, v, a }] } */
   const pageOffre = o => { const LG = (window.FS_MONDE.LIGUES || {})[o.lg] || {};

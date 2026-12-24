@@ -324,7 +324,7 @@ async function boutiqueGratuite() {
   }
   // accepter la première offre utilise UN départ et la réputation, pas toute la réserve
   { const { ctx, page } = await nouvellePage(43);
-    const r = await page.evaluate(() => { localStorage.setItem('cm-reserve-essai', JSON.stringify({ d1: 2, rep: 40 })); const C = window.FS_CARR.departCarriere({ nom: 'R', nat: 'fr', ph: 'staff-1', pays: 'fr', hist: [] }, 10), dep = C.rep; window.FS_CARR.offres(C, null, null); document.querySelector('#main [data-of]').click(); return { ...window.FS_CARR.btq(), dep }; });
+    const r = await page.evaluate(() => { localStorage.setItem('cm-reserve-essai', JSON.stringify({ d1: 2, rep: 40 })); const C = window.FS_CARR.departCarriere({ nom: 'R', nat: 'fr', ph: 'staff-1', pays: 'fr', hist: [] }, 10), dep = C.rep; window.FS_CARR.offres(C, null, null); document.querySelector('#main [data-of]').click(); document.querySelector('#ofsi').click(); return { ...window.FS_CARR.btq(), dep }; });
     if (r.d1 !== 1 || r.dep !== 100 || r.rep !== 35) pb(P, `réserve après la première offre : ${JSON.stringify(r)}`); else ok(P, 'première offre acceptée : un départ utilisé ; réputation 100 au plus, le reste en réserve');
     await ctx.close(); }
 }

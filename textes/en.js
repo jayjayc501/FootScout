@@ -643,7 +643,7 @@ window.FS_TEXTES.en = {
  "rec.saison": "This season",
  "rec.matchs": "Games",
  "rec.buts": "Goals",
- "rec.passes": "Assists",
+ "rec.passes": "Assists<br>",
  "rec.saison_n": "Season {sn}",
  "rec.ses_matchs": "His matches",
  "rec.j": "MD{j}",
