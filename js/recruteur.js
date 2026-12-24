@@ -123,16 +123,19 @@ const ALLP = {}, DS = {};
 function feeder() { let r = rnd(); for (const [lg, p] of G.club.feed) { if ((r -= p) <= 0) return lg; } return G.club.feed[0][0]; }
 const valeurNette = (niv, age) => 0.091 * Math.exp((niv + (age < 22 ? 5 : 0) - 50) / 6) * (age < 22 ? 1.3 : age >= 30 ? 0.5 : age >= 27 ? 0.8 : 1);
 const valeur = J => Math.max(0.05, valeurNette(J.niveau, J.age) * (1 + gauss() * 0.15));
+// o.qui : un joueur qui existe déjà dans le monde (proposé par son agent) : nom, club, âge, poste et niveau sont les siens
 function genJoueur(o) {
+  const Q = o.qui; if (Q) o = { ...o, lg: Q.lg, poste: o.poste, age: Q.age, voisin: 0 };
   // 18/12 : quota d'étrangers plein → plus aucun joueur hors quota proposé (sinon tout le travail est perdu à la signature)
-  const L = LIGUES[o.lg], natsOk = quotaPlein() ? L.nats.filter(k => !estEtr({ nk: k })) : L.nats, nk = pick(natsOk.length ? natsOk : L.nats), N = NATS[nk], age = o.age,
+  const L = LIGUES[o.lg], natsOk = quotaPlein() ? L.nats.filter(k => !estEtr({ nk: k })) : L.nats, nk = Q ? Q.nk : pick(natsOk.length ? natsOk : L.nats), N = NATS[nk], age = o.age,
     // 23/12 : quand on cherche un poste (o.voisin), une fois sur cinq c'est un joueur d'un autre poste qui sait aussi jouer là
-    poste = o.voisin && rnd() < 0.2 ? pick(FS_MATCH.versP(o.poste)) || o.poste : o.poste;
-  const [prenom, nomF] = FS_NOM_LIBRE(N, pick, G.nomsVus = G.nomsVus || {});
+    poste = Q ? Q.poste : o.voisin && rnd() < 0.2 ? pick(FS_MATCH.versP(o.poste)) || o.poste : o.poste;
+  const [prenom, nomF] = Q ? [Q.prenom, Q.nomF] : FS_NOM_LIBRE(N, pick, G.nomsVus = G.nomsVus || {});
   let niv, gap = 0;
   if (age < 22) { gap = age < 19 ? 10 + rnd() * 12 : 4 + rnd() * 8; niv = o.cible - gap; }
   else if (age < 26) { gap = rnd() * 6; niv = o.cible - 0.7 * gap; }
   else niv = o.cible + declin(age);
+  if (Q) { niv = Q.niv; gap = Math.max(0, Q.pot - Q.niv); }
   niv = clamp(niv, 38, 92);
   const v = {};
   for (const [k] of ATT) { const x = w(poste, k); v[k] = niv + (x === 3 ? 6 : x === 2 ? 2 : -9) + gauss() * 6; }
@@ -149,15 +152,15 @@ function genJoueur(o) {
   const r = rnd(), moral = r < 0.3 ? 'doute' : r < 0.38 ? 'deprime' : r < 0.5 ? 'confiance' : 'ok';
   const gaucher = rnd() < 0.3;
   const J = { nk, uid: ++UID, prenom, nom: `${prenom} ${nomF}`, age, poste, poste2: null, nat: N, lg: o.lg,
-    club: pick(L.clubs.filter(c => c !== G.club.nom)), v, h, pot, niveau: nv, traits, moral, pf: 1 + Math.floor(rnd() * 5), fort: gaucher ? 'gauche' : 'droit', faible: gaucher ? 'droit' : 'gauche',
+    club: Q ? Q.club : pick(L.clubs.filter(c => c !== G.club.nom)), v, h, pot, niveau: nv, traits, moral, pf: 1 + Math.floor(rnd() * 5), fort: gaucher ? 'gauche' : 'droit', faible: gaucher ? 'droit' : 'gauche',
     num: 2 + Math.floor(rnd() * 27), ville: pick(N.villes), exig: Math.floor(rnd() * EXIGS.length) };
   // 23/12 : ses autres postes (0 à 3), publics comme en vrai, écrits à côté du principal
-  J.postes2 = FS_MATCH.postes2('d' + J.uid, poste);
+  J.postes2 = Q ? Q.postes2.slice() : FS_MATCH.postes2('d' + J.uid, poste); if (Q) { J.mid = Q.mid; if (Q.ph) J.ph = Q.ph; }
   if (o.poste !== poste && !J.postes2.includes(o.poste)) J.postes2 = [o.poste, ...J.postes2].slice(0, 3);
   J.poste2 = J.postes2[0] || null;
   // la pépite : rare (un sur 28 parmi les 21 ans et moins, environ un joueur sur quarante en tout), un vrai potentiel
   // très au-dessus du titulaire du club, caché derrière un masque qui fait baisser ce que tout le monde voit (et donc sa cote)
-  if (age <= 21 && G.eff[poste] && rnd() < 1 / 28) {
+  if (!Q && age <= 21 && G.eff[poste] && rnd() < 1 / 28) {
     const mq = pick(Object.keys(MASQUES));
     J.pep = { masque: mq };
     if (mq === 'moral') J.moral = 'deprime';
@@ -479,7 +482,7 @@ function etatNeuf(D, J) {
   if (J.nk !== LIGUES[J.lg].pays) e.scene.parents = 2; // famille restée au pays : en visio
   e.prefs = Object.fromEntries(Object.keys(PERS).map(id => [id, pick(['foot', 'perso', 'direct'])]));
   e.evt = Object.fromEntries(Object.keys(PERS).map(id => [id, pick(id === 'agent' ? EVTS_AG : EVTS)]));
-  e.noms = { agent: pick(['Rui Teixeira', 'Paulo Sá', 'Nelson Duarte', 'Marc Olivier', 'Karim Bensaïd', 'Tom Fletcher', ...AGENTES_NOMS]), soeur: pick(['Ama', 'Inès', 'Sofia', 'Lina', 'Maya']), frere: pick(['Tom', 'Malik', 'Joao', 'Elias', 'Sami']),
+  e.noms = { agent: J.agent || (J.agent = FS_AGENTS.pour('u' + J.uid, LIGUES[J.lg].pays, J.niveau + CAL_F)), soeur: pick(['Ama', 'Inès', 'Sofia', 'Lina', 'Maya']), frere: pick(['Tom', 'Malik', 'Joao', 'Elias', 'Sami']),
     coach: pick(['Bruno', 'Carlos', 'Didier', 'Pascal', 'Hélder', 'Marco']), ville: J.ville, prenom: J.prenom, pays: J.nat.pays, sel: J.nat.sel, desel: tt.langue !== 'fr' ? J.nat.sel : /^les /i.test(J.nat.sel) ? 'des ' + J.nat.sel.slice(4) : /^le /i.test(J.nat.sel) ? 'du ' + J.nat.sel.slice(3) : 'de ' + J.nat.sel, langue: LIGUES[J.lg].langue, club: J.club, div: LIGUES[J.lg].nom,
     age: J.age, rival: D.rival, nous: G.club.court, notreVille: G.club.ville };
   return e;
@@ -493,7 +496,7 @@ function focus(D, u) {
 }
 function genPiste(D, o = {}) {
   const [T] = G.eff[D.dem.poste];
-  const p = genJoueur({ lg: o.lg || feeder(), poste: o.poste || D.dem.poste, voisin: !o.poste, age: o.age || 17 + Math.floor(rnd() * 8), cible: o.cible || T - 3 + gauss() * 9 });
+  const p = genJoueur({ lg: o.lg || feeder(), poste: o.poste || D.dem.poste, voisin: !o.poste, age: o.age || 17 + Math.floor(rnd() * 8), cible: o.cible || T - 3 + gauss() * 9, qui: o.qui });
   p.ds = D.id; D.prosp[p.uid] = p;
   return p;
 }
@@ -733,7 +736,7 @@ const PERS = {
     q: [['I', 'scout.PERS_q.vous_attendez_transfert_vous', 'agint'], ['D', 'scout.PERS_q.autres_clubs_sont_vraiment', 'autres'], ['I', 'scout.PERS_q.vous_avez_prix_tete', 'prix'], ['D', 'scout.PERS_q.combien_vous_prenez_vous', 'commission'], ['A', 'scout.PERS_q.quelque_chose_devrais_savoir', 'agcache'], ['I', 'scout.PERS_q.rend_meilleur_autres', 'pitch'], ['A', 'scout.PERS_q.veut_vraiment_quoi', 'agexig'], ['I', 'scout.PERS_q.reve_quoi_garcon', 'amb']] }
 };
 // chaque agent a sa nature, la même toute la partie : gourmand ou non, franc ou non
-const agentDe = nom => { G.agents = G.agents || {}; return G.agents[nom] = G.agents[nom] || { cupide: rnd() < 0.5, franc: rnd() < 0.4 }; };
+const agentDe = nom => FS_AGENTS.agent(nom); // son caractère, le même partout (js/agents.js)
 const NEGT = [tt('commun.TRAITS_Fragile.fragile'), tt('commun.TRAITS_Violent.violent'), tt('scout.genJoueur.febrile'), tt('scout.TRAITS_Maladroit.maladroit'), tt('scout.TRAITS_Irrgulier.irregulier'), tt('commun.TRAITS_Perso.perso')];
 // parler à l'agent ne compte pas comme parler au joueur ou à son entourage
 const aParle = e => e.entretiens.some(p => p !== 'agent');
@@ -748,7 +751,6 @@ const ROLES_I = {
   formateur: { base: 'coach', cat: 'foot', face: 'staff' }, capitaine: { base: 'coach', cat: 'foot', face: 'copains' }, kine: { base: 'coach', cat: 'foot', face: 'staff' }
 };
 // 13/12 : une agente a un prénom féminin et un visage féminin (et un agent, l'inverse)
-const AGENTES_NOMS = ['Sofia Mendes', 'Claire Dumas', 'Ana Ribeiro'];
 const PRENOMS_F = { as: ['Yuko', 'Keiko', 'Naomi', 'Haruka', 'Emi', 'Akiko', 'Mayumi', 'Sakura'], kr: ['Ji-yeon', 'Min-ji', 'Soo-jin', 'Eun-ji', 'Hye-jin', 'Seo-yeon'], med: ['Lucía', 'Carmen', 'Giulia', 'Francesca', 'Inês', 'Rosa', 'Elif', 'Ayşe', 'Valeria', 'Sofía'], eu: ['Sophie', 'Nathalie', 'Isabelle', 'Sandrine', 'Céline', 'Laura', 'Julie', 'Camille', 'Elena', 'Marta'], mag: ['Fatima', 'Nadia', 'Samira', 'Leïla', 'Karima', 'Yasmina', 'Amina', 'Salma'], afr: ['Aminata', 'Fatou', 'Awa', 'Mariama', 'Aïssatou', 'Grace', 'Esther', 'Ramatou'], br: ['Ana', 'Juliana', 'Fernanda', 'Camila', 'Larissa', 'Mariana', 'Patrícia', 'Renata'] };
 const PRENOMS_H = { as: ['Hiroshi', 'Takeshi', 'Kenji', 'Masato', 'Yoshio', 'Akira'], kr: ['Jae-ho', 'Sung-min', 'Dong-hyun', 'Young-soo', 'Kwang-ho'], med: ['Antonio', 'Giuseppe', 'Rui', 'Javier', 'Mehmet', 'Diego', 'Nikos'], eu: ['Philippe', 'Thierry', 'Laurent', 'Pascal', 'Marco', 'Jorge', 'Stefan', 'Luca'], mag: ['Rachid', 'Mustapha', 'Karim', 'Mehdi', 'Youssef', 'Hamid'], afr: ['Mamadou', 'Ousmane', 'Ibrahim', 'Joseph', 'Emmanuel', 'Moussa'], br: ['Carlos', 'Paulo', 'Marcos', 'Roberto', 'Sérgio', 'Fábio'] };
 const CARAC = { joueur: ['bavard', 'chaleureux', 'presse', 'fier', 'blagueur', 'reserve'], coach: ['presse', 'cash', 'fier', 'chaleureux', 'blagueur'], pere: ['protecteur', 'mefiant', 'fier', 'cash'], mere: ['protecteur', 'chaleureux', 'bavard'], soeur: ['bavard', 'chaleureux', 'cash', 'reserve'], frere: ['bavard', 'chaleureux', 'cash', 'fier', 'blagueur'], epouse: ['protecteur', 'mefiant', 'chaleureux'], ami: ['bavard', 'blagueur', 'cash', 'mefiant'], coequipier: ['bavard', 'chaleureux', 'cash', 'blagueur'], formateur: ['fier', 'bavard', 'chaleureux'], capitaine: ['cash', 'fier', 'bavard'], kine: ['mefiant', 'bavard', 'presse', 'reserve'] };
@@ -808,10 +810,10 @@ function interDe(e, J) {
   const L = ids.map(id => {
     const R0 = ROLES_I[id], x = { id, base: R0.base };
     if (id === 'joueur') { x.nom = J.nom; x.ph = null; x.perso = prof === 'timide' || prof === 'blesse' ? 'mefiant' : prof === 'star' ? 'fier' : prof === 'exile' ? 'chaleureux' : prof === 'leader' ? 'cash' : pick(CARAC.joueur); return x; }
-    const ag = AGE_I[id], fem = id === 'agent' ? AGENTES_NOMS.includes(e.noms.agent) : id === 'kine' ? null : R0.f ? 1 : 0;
+    const ag = AGE_I[id], fem = id === 'agent' ? FS_AGENTS.agent(e.noms.agent).f : id === 'kine' ? null : R0.f ? 1 : 0;
     const [ph, vf] = FS_VISAGE_I(R0.face, { look: R0.face === 'agents' || R0.face === 'staff' ? null : look, age: ag ? (ag[2] ? 0 : J.age) + ag[0] : null, tol: ag && ag[1], f: fem == null ? null : fem ? 1 : 0, cle: seed + id, pris });
     x.ph = ph;
-    if (id === 'agent') { x.nom = e.noms.agent; x.f = vf;
+    if (id === 'agent') { x.nom = e.noms.agent; x.f = FS_AGENTS.agent(x.nom).f; x.ph = FS_AGENTS.visage(x.nom);
       x.perso = AG.franc ? 'cash' : AG.cupide ? pick(['presse', 'fier']) : pick(['bavard', 'mefiant']); const gk = (G.gardes || []).find(c => c.type === 'agent' && c.nom === x.nom); if (gk) Object.assign(x, { ph: gk.ph, f: gk.f, perso: gk.perso }); return x; }
     x.f = !!R0.f || vf; x.perso = pick(CARAC[id]);
     { const ej = Object.keys(ENJEUX).filter(k => ENJEUX[k].roles.includes(id)); if (ej.length && rnd() < 0.65) x.enjeu = pick(ej); }
@@ -822,13 +824,18 @@ function interDe(e, J) {
   e.inter = L; e.interU = J.uid;
   return L;
 }
+// 24/12 : le décor de l'entretien suit la personne (cuisine ou salon chez les proches, bureau ou cantine du club pour l'entraîneur…) ; jamais deux fois le même de suite
+const LIEUX = { joueur: ['cantine', 'appart', 'cafe', 'tribune'], coach: ['bureau', 'cantine', 'tribune'], formateur: ['bureau', 'tribune'], capitaine: ['cantine', 'tribune'], coequipier: ['cantine', 'cafe', 'tribune'], kine: ['soins'], agent: ['cafe', 'tribune'], ami: ['cafe', 'tribune'] };
+function lieuDe(I, J) { const L = LIEUX[I.id] || ['cuisine', 'salon'], n = Math.floor(FS_COM.hashF('lieu', J.uid, I.id) * L.length), l = L[n] === G.lieuE && L.length > 1 ? L[(n + 1) % L.length] : L[n]; G.lieuE = l; return l; }
 const roleI = I => tt('ent.role.' + (I.id === 'agent' && I.f ? 'agente' : I.id));
 const photoI = (I, J) => I.id === 'joueur' ? FS_IMG(J) : `<img class="ph" src="portraits/${I.ph}" alt="" loading="lazy" onerror="this.remove()">`;
 const avaI = (I, J, cls = '') => `<span class="ava ${cls}">${esc((I.nom || '?')[0])}${photoI(I, J)}</span>`;
 // qui, dans mon réseau, connaît ce joueur : un proche gardé après un entretien, ou son agent si je l'ai gardé
 function connaissent(D, u) {
   const e = lire(D, u), ag = e && e.noms && e.noms.agent;
-  return (G.gardes || []).filter(c => c.uid === u || (c.type === 'agent' && ag && c.nom === ag));
+  const L = (G.gardes || []).filter(c => c.uid === u || (c.type === 'agent' && ag && c.nom === ag));
+  if (ag && FS_AGENTS.etat(G, ag).res && !L.some(c => c.nom === ag)) L.push(FS_AGENTS.contact(G, ag));
+  return L;
 }
 const signalReseau = () => !!(G && G.dossiers) && (Object.keys(G.tuy || {}).length > 0 || ouverts().some(D => D.actifs.some(u => connaissent(D, u).some(c => !dejaAppele(c, u)))));
 // les notes lisibles du réseau : Relation (ton lien) et Fiabilité (la qualité de ses tuyaux), sur 10
@@ -1392,7 +1399,9 @@ function signature(D) {
   o.cas = 'nego';
   return o;
 }
-const credDe = ag => G.cred[ag] != null ? G.cred[ag] : 2.5;
+const credDe = ag => FS_AGENTS.rel(G, ag); // la relation avec cet agent
+// une signature conclue avec un agent : à la deuxième, il entre dans le Réseau
+function affaireAgent(nom, J) { FS_AGENTS.parti(G, J.mid); if (FS_AGENTS.affaire(G, nom)) G.flash.push([tt('agt.reseau', { nom }), tt('agt.reseau_txt')]); }
 function finirSignature(D, prix) {
   const K = D.k, o = D.sig, mise = o.mise;
   o.prix = prix;
@@ -1406,7 +1415,7 @@ function finirSignature(D, prix) {
   o.hf = hasard(); o.hb = hasard(); o.sf = sc(o.fa) + o.hf + o.at; o.sb = sc(o.be) + o.hb;
   D.signe = o.sf > o.sb ? 'nous' : 'rival'; o.cas = 'offre';
   if (D.signe === 'nous') {
-    D.prix = prix; arriveeRecrue(K, D); if (window.FS_SON) FS_SON.jouer('signature');
+    D.prix = prix; affaireAgent(D.noms.agent, K); arriveeRecrue(K, D); if (window.FS_SON) FS_SON.jouer('signature');
     if (estEtr(K) && quotaS()) G.quota.n++;
     if (prix > 5) { G.rep = clamp(G.rep + 8, 0, 100); o.rep = 8; }
     if (prix <= K.val * 0.92) { o.affaire = 1; conf(2, tt('scout.finirSignature.bonne_negociation', { nom: K.nom })); }
@@ -1444,8 +1453,8 @@ function jouerArg(D, a) {
   else if (a.vrai) {
     dp = -[0, 0.05, 0.09, 0.13][a.f] * eff;
     rep = a.f === 3 ? pick(tt.l('scout.jouerArg.vous_etes_bien_renseigne')) : a.f === 2 ? pick(tt.l('scout.jouerArg.admettons')) : pick(tt.l('scout.jouerArg.ca_change_grand_chose'));
-    if (a.f === 3) G.cred[n.agent] = clamp(cr + 0.25, 0, 5);
-  } else { dp = 0.06; rep = a.faux; G.cred[n.agent] = clamp(cr - 1, 0, 5); if (a.revele && D.course) D.course.su = 1; }
+    if (a.f === 3) FS_AGENTS.rel(G, n.agent, 0.25);
+  } else { dp = 0.06; rep = a.faux; FS_AGENTS.rel(G, n.agent, -1); if (a.revele && D.course) D.course.su = 1; }
   n.prix = Math.max(D.k.val * 0.72, n.prix + n.p0 * dp);
   n.ech.push({ id: a.id, txt: a.txt, rep, prix: n.prix, ok: a.vrai && a.f > 0, faux: !a.vrai });
   if (n.ech.length >= 3) n.fin = 1;
@@ -1891,6 +1900,7 @@ const cleJ = J => !J ? null : J.uid != null ? 'u' + J.uid : typeof J.id === 'str
 function ouvrirJoueur(k) {
   if (!G || VUES[ECR] === VUES.match) return;
   if (k[0] === 'x' || k[0] === 'b') { const nom = nomCle(k), x = mesRecrues().find(y => y.J.nom === nom); k = x ? 'u' + x.J.uid : 'f' + nom; }
+  if (k[0] === 'a') return aller('contactG', k.slice(1));
   if (k[0] === 'f') return joueurDuClub(k) && !(ECR === 'recrue' && ARG === k) && aller('recrue', k);
   const u = +k.slice(1); if (!ALLP[u]) return;
   if (recrueDe(u)) return !(ECR === 'recrue' && ARG === u) && aller('recrue', u);
@@ -2171,7 +2181,8 @@ const VUES = {
     for (let x = d + 1; x < Math.min(d + 8, FIN) && avenir2.length < 4; x++) { const ev = evenementsDu(x).filter(e => e.t !== 'p'); if (ev.length) avenir2.push(`<div class="cmli" style="cursor:default"><span class="ic">${FS_COM.picto('calendrier', 26)}</span><span style="min-width:128px">${jourLong(x).replace(/^\w/, c => c.toUpperCase())}</span><span class="sep" style="width:1px;align-self:stretch;margin:10px 4px;background:rgba(255,255,255,.2)"></span><span class="grow" style="display:flex;align-items:center;gap:8px">${ev.map(e => e.t === 'm' ? tt('scout.VUES.joue_2', { picto: FS_COM.picto('terrain', 22), x: esc(ALLP[e.u] ? ALLP[e.u].prenom : e.nom) }) : e.t === 'r' ? `<span class="amb">${tt('scout.VUES.rapport_2', { toLowerCase: esc(posteNom(e.D).toLowerCase()) })}</span>` : tt('scout.VUES.nouvelles_demandes_2')).join(' · ')}</span></div>`); }
     // 19/12 : mes propres joueurs : une petite pastille à droite de la ligne du poste (« Repéré », ou le contact qui a donné le nom), pas de ligne en plus
     const srcTag = D => { const par = [...new Set(D.actifs.map(u => ALLP[u] && ALLP[u].par ? ALLP[u].par.replace(/ \(.*$/, '') : ''))];
-      return `<span class="tag gold srct">${par.length === 1 && par[0] ? esc(par[0]) : FS_COM.picto('loupe', 13) + ' ' + tt('scout.perso.repere')}</span>`; };
+      const c = par.length === 1 && par[0] && contactNom(par[0]); // 24/12 : toucher le contact ouvre SA page, pas la recherche
+      return `<span class="tag gold srct"${c ? FS_COM.attrJ('a' + c.id) : ''}>${par.length === 1 && par[0] ? esc(par[0]) : FS_COM.picto('loupe', 13) + ' ' + tt('scout.perso.repere')}</span>`; };
     // 19/12 : hors mercato, une demande du club (blessé à remplacer) reste sous « Supervisions en cours » ; « Gardés pour le mercato » = seulement mes joueurs
     // « Supervisions en cours » : une ligne par poste (poste, type de demande, jours restants, joueurs suivis) ; un repère si l'un d'eux joue aujourd'hui
     const ligneSup = D => {
@@ -2577,6 +2588,7 @@ const VUES = {
     DITS = new Set();
     // 23/12 : ce que j'ai déjà demandé à cette personne (toutes les sortes de questions) : on lui propose d'abord ce que je ne lui ai jamais demandé
     const vuQ = G.vuQ || (G.vuQ = []), pers = x => `${K.uid}:${I.id}|${x}`, rang = x => vuQ.lastIndexOf(pers(x)), suj = q => SUJET_DE[q[2]] || q[2];
+    const lieu = 'ent-' + lieuDe(I, K);
     tt.voix = I.id; // la voix de cet interlocuteur : ses questions, ses réponses
     const accs = shuffle(['foot', 'perso', 'direct']).map(k => { const x = pickV(`ent.acc.${cat}.${k}`); return [remplir(x), k, tt.l(`ent.acc.${cat}.${k}`).indexOf(x)]; });
     // les questions : [type, texte, sujet, détail, niveau, rôle.n, identité] : ton dossier, la situation du joueur, ce que ce rôle sait, puis des questions générales
@@ -2609,7 +2621,7 @@ const VUES = {
       const tr = S.trust[pid];
       const bulle = m => m.t === 'c' ? m.L.map(([d, u]) => cartePiste(DS[d], u)).join('') : m.t === 'me' ? `<div class="msg me"><p>${esc(m.x)}</p></div>` : `<div class="msg them">${avaI(I, K, 'msgp')}<p>${esc(m.x)}</p></div>`;
       const fin = etat === 'fin', garde = (G.gardes || []).some(c => c.iid === I.id && c.uid === K.uid);
-      $('main').innerHTML = `${tel ? '' : FS_COM.decor('scene-entretien')}<div class="enth ${tel ? 'tel' : ''}">${avaI(I, K, 'entp h' + humeur)}<span class="entn">${tel ? `<small class="telc">${FS_COM.picto('message', 16)} ${tt('res.appel_cours')}</small>` : ''}<b>${esc(I.nom)}</b><small>${esc(roleI(I))}${I.id === 'joueur' ? '' : ` · ${esc(K.nom)}`}</small><small class="entc">${esc(tt('ent.perso.' + I.perso))}</small><span class="entg" role="meter" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${tr}" aria-label="${tt('scout.VUES_innerHTML.confiance')}"><i style="width:${tr * 20}%"></i></span></span></div>
+      $('main').innerHTML = `${tel ? '' : FS_COM.decor(lieu, { cl: 'ent' })}<div class="enth ${tel ? 'tel' : ''}">${avaI(I, K, 'entp h' + humeur)}<span class="entn">${tel ? `<small class="telc">${FS_COM.picto('message', 16)} ${tt('res.appel_cours')}</small>` : ''}<b>${esc(I.nom)}</b><small>${esc(roleI(I))}${I.id === 'joueur' ? '' : ` · ${esc(K.nom)}`}</small><small class="entc">${esc(tt('ent.perso.' + I.perso))}</small><span class="entg" role="meter" aria-valuemin="0" aria-valuemax="5" aria-valuenow="${tr}" aria-label="${tt('scout.VUES_innerHTML.confiance')}"><i style="width:${tr * 20}%"></i></span></span></div>
       <div class="fil">${fil.map(bulle).join('')}</div>
       ${fin ? `<div class="cmc appr"><h2 class="obst">${tt('ent.appris')}</h2>${appris.length ? appris.map((x, i) => `<div class="apl"><span class="api ${['g', 'o', 'g'][i % 3]}">${FS_COM.picto(['loupe', 'fusee', 'transfert'][i % 3], 20)}</span><span>${esc(x)}</span></div>`).join('') : `<p class="mini" style="margin:0">${tt('ent.rien')}</p>`}
         <div class="apl"><span class="api o">${FS_COM.picto('message', 20)}</span><span>${tt('ent.caractere', { x: tt('ent.perso.' + I.perso) })}</span></div>
@@ -2621,8 +2633,8 @@ const VUES = {
       if (fin) {
         // 19/12 : garder le contact seulement avec ceux qui auront un rôle ensuite (agent, entraîneur, formateur), jamais un proche,
         // et seulement si l'échange s'est très bien passé, ou bien passé après un premier entretien avec lui
-        const deja = ((G.entrI || {})[I.nom] || 0) > 1, peut = (I.base === 'agent' || I.id === 'coach' || I.id === 'formateur') && (tr >= 4 || (tr >= 3.5 && deja));
-        foot([...(peut ? [[garde ? tt('ent.garde') : tt('ent.garder'), () => { garderContact(I, K, tr); draw(); }, 'sec', garde]] : []), [tel ? tt('res.fin_appel') : tt('scout.VUES_draw.terminer_entretien'), () => { S.iCur = null; finJour(tt('scout.VUES_draw.entretien', { toLowerCase: roleI(I).toLowerCase() }), 'entr.'); suite(); }]]);
+        const deja = ((G.entrI || {})[I.nom] || 0) > 1, peut = (I.id === 'coach' || I.id === 'formateur') && (tr >= 4 || (tr >= 3.5 && deja));
+        foot([...(peut && !garde ? [[tt('ent.garder'), () => { garderContact(I, K, tr); draw(); }, 'sec']] : []), [tel ? tt('res.fin_appel') : tt('scout.VUES_draw.terminer_entretien'), () => { S.iCur = null; finJour(tt('scout.VUES_draw.entretien', { toLowerCase: roleI(I).toLowerCase() }), 'entr.'); suite(); }]]);
       } else foot([]), $('foot').innerHTML = `<div class="chqs">${choix()}</div>`, on('#foot [data-ac]', x => accroche(+x.ac)), on('#foot [data-to]', x => repondreTour(+x.to)), on('#foot [data-q]', x => poser(x.q));
     };
     // 23/12 : plus de phrase qui décrit sa tête : son visage et la jauge suffisent, et ses mots disent pourquoi
@@ -2655,7 +2667,7 @@ const VUES = {
       const pr = i === 1 && PROMESSES[tour.k];
       if (pr) { note.prom = pr; (G.promesses = G.promesses || []).push({ u: K.uid, t: pr, nom: I.nom, s: G.saison }); }
       // l'agent propose un autre de ses joueurs : le voilà, avec sa carte, à suivre ou non
-      if (tour.k === 'agent.2' && i < 2) { const J = genPiste(D); D.arch[J.uid] = etatNeuf(D, J); D.arch[J.uid].noms.agent = I.nom; J.vuTxt = tt('scout.VUES_vuTxt.propose_par', { nom: I.nom }); J.par = `${I.nom} (${roleI(I)})`; J.val *= 1.2; fil.push({ t: 'c', L: [[D.id, J.uid]] }); }
+      if (tour.k === 'agent.2' && i < 2) { const J = genPiste(D, { qui: FS_AGENTS.propose(G, I.nom, { p: D.dem.poste, vise: G.eff[D.dem.poste][0] - 2, cal: -CAL_F, nats: NATS, ok: j => !quotaPlein() || !estEtr({ nk: j[5] }) }) }); J.agent = I.nom; D.arch[J.uid] = etatNeuf(D, J); J.vuTxt = tt('scout.VUES_vuTxt.propose_par', { nom: I.nom }); J.par = `${I.nom} (${roleI(I)})`; J.val *= FS_AGENTS.marge(G, I.nom); fil.push({ t: 'c', L: [[D.id, J.uid]] }); }
       tour = null; etat = 'q'; draw();
     };
     const poser = id => { tt.voix = I.id; try { poser0(id); } finally { tt.voix = null; } };
@@ -2700,7 +2712,7 @@ const VUES = {
       relance = r.niv != null && q[0] !== 'R' ? ['R', P.moi ? tt('scout.VUES_poser.peux_dire_peu_plus') : tt('scout.VUES_poser.vous_pouvez_dire_peu'), q[2], r.niv] : null;
       if (S.trust[pid] <= 1.5) { fil.push({ t: 'them', x: dire('ent.fin.froid') }); etat = 'fin'; }
       else if (poses >= maxQ) { if (I.perso === 'presse') fil.push({ t: 'them', x: dire('ent.fin.presse') }); etat = 'fin'; }
-      if (etat === 'fin' && pid === 'agent') { const ag = S.noms.agent, cr = credDe(ag); G.cred[ag] = clamp(cr + (S.trust[pid] >= 3.5 ? 0.25 : S.trust[pid] <= 1.5 ? -0.25 : 0), 0, 5); }
+      if (etat === 'fin' && pid === 'agent') { FS_AGENTS.rel(G, S.noms.agent, S.trust[pid] >= 3.5 ? 0.25 : S.trust[pid] <= 1.5 ? -0.25 : 0); }
       // 13/12 : confidences variées, jamais deux fois la même dans une partie ; elles arrivent dans la discussion,
       // ou parfois après l'entretien, en message vocal (le lendemain, sur Aujourd'hui)
       const vocal = etat === 'fin' && S.trust[pid] >= 2.75 && S.trust[pid] < 3.5 && rnd() < 0.35;
@@ -3132,15 +3144,15 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
   },
   // la fiche d'un contact : qui il est, ses deux notes, les joueurs qu'il connaît (bouton Appeler), les noms de la saison
   contactG(id) {
-    const c = carnet().gens.find(y => y.id === id); if (!c) return aller('reseau');
+    const c = contactDe(id); if (!c) return aller('reseau');
     const appel = G.appelSem === sem(G.d), kn = connusDe(c).filter(J => !dejaAppele(c, J.uid));
     const props = (c.props || []).filter(u => ALLP[u] && (G.propS || {})[u] === G.saison).map(u => ALLP[u]);
     const tu = (G.tuy || {})[c.id];
-    $('main').innerHTML = FS_COM.pageContact(c, { tuyau: tu, occupe: appel, suivis: kn, cle: J => J.uid, props, carte: J => `data-lj="${J.uid}"` });
+    $('main').innerHTML = FS_COM.pageContact(c, { tuyau: tu, occupe: appel, suivis: kn, cle: J => J.uid, props, carte: J => `data-lj="${J.uid}"`, agent: c.type === 'agent' ? FS_AGENTS.pageHtml(G, c.nom, { nats: NATS, cal: -CAL_F, val: (n, a) => Math.max(0.05, valeurNette(n, a)), suivis: clientsDe(c.nom) }) : '' });
     on('[data-tel]', d => appeler(c, +d.tel));
     if (tu) $('tuyok').onclick = () => aller('tuyau', { id });
     on('[data-lj]', d => { const x = carnet().joueurs.find(y => y.J.uid === +d.lj) || suivisListe().find(y => y.J.uid === +d.lj); if (x) aller(lire(x.D, x.J.uid) ? 'fiche' : 'archive', { D: x.D, u: x.J.uid }); });
-    $('ctdem').onclick = () => aller('demJoueurs', { id });
+    if ($('ctdem')) $('ctdem').onclick = () => aller('demJoueurs', { id });
     foot([]);
   },
   // « Lui demander des joueurs » : je choisis le ou les postes, il propose un nom par poste
@@ -3159,9 +3171,11 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
       G.appelSem = sem(G.d); G.propS = G.propS || {};
       o.res = (o.postes || []).map(p => {
         const D = ouverts().find(x => x.dem.poste === p), [T] = G.eff[p], cible = T - 3 + (c.fiab - 0.65) * 16 + gauss() * (c.type === 'agent' ? 10 : 7);
-        const J = D ? genPiste(D, { cible }) : genJoueur({ lg: feeder(), poste: p, voisin: 1, age: 17 + Math.floor(rnd() * 10), cible });
+        const q = c.type === 'agent' ? FS_AGENTS.propose(G, c.nom, { p, vise: cible, cal: -CAL_F, nats: NATS, ok: j => !quotaPlein() || !estEtr({ nk: j[5] }) }) : null; // un agent propose un de SES joueurs
+        const J = D ? genPiste(D, { cible, qui: q }) : genJoueur({ lg: feeder(), poste: p, voisin: 1, age: 17 + Math.floor(rnd() * 10), cible, qui: q });
+        if (c.type === 'agent') J.agent = c.nom;
         J.vuTxt = tt('scout.VUES_vuTxt.propose_par', { nom: c.nom }); J.par = `${c.nom} (${c.role})`;
-        if (c.type === 'agent') J.val *= 1.2; // l'agent annonce son joueur plus cher
+        if (c.type === 'agent') J.val *= FS_AGENTS.marge(G, c.nom); // l'agent annonce son joueur plus cher
         (G.props[c.id] = G.props[c.id] || []).push(J.uid); G.propS[J.uid] = G.saison;
         if (!D) suivrePerso(J.uid, true);
         return [D ? D.id : null, J.uid];
@@ -3313,6 +3327,11 @@ function indicesHtml(J) {
   if (!L.length) return '';
   return `<h2 class="cmsh">${tt('scout.fiche.indices')}</h2><div class="cmc cmlist">${L.map(y => `<div class="cmli ind"><span class="grow"><span>${esc(y.txt)}</span><small class="mini"> · ${esc(y.src)}</small></span>${FS_COM.statut(y.conf ? tt('scout.VUES_ligneR.confidence') : tt('scout.VUES_ligneR.verifier'), y.conf ? 'ok' : 'or')}</div>`).join('')}</div>`;
 }
+// un contact du Réseau, ou un agent que je connais sans l'avoir encore dans mon Réseau
+const contactNom = nom => carnet().gens.find(y => y.nom === nom) || (FS_AGENTS.TOUS.some(a => a.nom === nom) ? FS_AGENTS.contact(G, nom) : null);
+const contactDe = id => carnet().gens.find(y => y.id === id) || (String(id).startsWith('ag:') ? carnet().gens.find(y => y.type === 'agent' && y.nom === id.slice(3)) || FS_AGENTS.contact(G, id.slice(3)) : null);
+// les joueurs d'un agent que j'ai déjà rencontrés : ce que j'en sais (mes étoiles), pas la vérité
+const clientsDe = nom => { const vu = new Set(), L = []; for (const D of G.dossiers.concat(G.anciens || [])) for (const u of (D && D.actifs) || []) { const J = ALLP[u], e = J && lire(D, u); if (!e || vu.has(u) || recrueDe(u) || e.noms.agent !== nom) continue; vu.add(u); const f = FS_COM.carteJoueur.scout.est(J); L.push({ J, cle: 'u' + u, p: J.poste === 'GB' ? 'G' : J.poste, e: f ? (f[0] + f[1]) / 2 : J.mid != null ? J.niveau : null, v: J.val, a: J.age }); } return L; };
 function carnet() {
   G.props = G.props || {};
   const vu = new Map();
@@ -3324,7 +3343,8 @@ function carnet() {
   // Mes contacts : les proches du métier, puis seulement les gens gardés après un bon entretien (une vraie relation)
   const { infos } = reseauDonnees();
   const gens = [...proches().map(c => ({ ...c, props: G.props[c.id] || [] })),
-    ...(G.gardes || []).filter(c => ALLP[c.uid]).map(c => ({ ...c, role: c.type === 'agent' ? tt('res.agent_de') : tt('res.role_de', { role: tt('ent.nom.' + c.roleI), prenom: ALLP[c.uid].prenom }), props: G.props[c.id] || [] }))];
+    ...FS_AGENTS.dansReseau(G).filter(a => !(G.gardes || []).some(c => c.nom === a.nom)).map(a => ({ ...a, props: G.props[a.id] || [] })),
+    ...(G.gardes || []).filter(c => ALLP[c.uid]).map(c => ({ ...c, ...(c.type === 'agent' ? { rel: FS_AGENTS.rel(G, c.nom) } : {}), role: c.type === 'agent' ? FS_AGENTS.role(c.nom) : tt('res.role_de', { role: tt('ent.nom.' + c.roleI), prenom: ALLP[c.uid].prenom }), props: G.props[c.id] || [] }))];
   return { joueurs: [...vu.values()].sort((a, b) => b.n - a.n), gens, infos };
 }
 
@@ -3758,7 +3778,7 @@ function resumeAccelere(ph, fin) {
   return A;
 }
 function remplirD(D, t) { const s = S; S = D; const r = remplir(t); S = s; return r; }
-function commencer(club, monde) {
+function commencer(club, monde, apercu) {
   seed = ((Date.now() ^ (Math.random() * 1e9)) >>> 0) % 2147483646 + 1;
   // une nouvelle partie (ex. carrière : nouveau club) repart de zéro : sinon les dossiers de l'ancienne partie (mêmes numéros) bloquent les nouvelles demandes
   for (const c of Object.keys(ALLP)) delete ALLP[c];
@@ -3777,7 +3797,7 @@ function commencer(club, monde) {
   for (const p of shuffle(postesClub()).slice(0, 2)) G.eff[p][0] = Math.max(G.eff[p][1] + 2, G.eff[p][0] - 6); // titulaire en fin de contrat : poste à pourvoir
   G.demandes = genDemandes();
   S = null;
-  suite();
+  if (!apercu) suite();
 }
 
 const pc = v => (v - 40) / 59 * 100;
@@ -3972,5 +3992,23 @@ window.FS_SCOUT_REPRENDRE = pk => { document.body.classList.remove('ds'); return
 window.FS_SCOUT = () => { document.body.classList.remove('ds'); ecran('accueil'); };
 // 20/12 : en carrière, UNE seule réputation : celle de la carrière (G.repB = sa valeur au début de la saison ici)
 function repCarriere() { const C = G.carriere && window.FS_CARR && FS_CARR.carr(); if (C && C.rep != null) G.rep = G.repB = Math.round(C.rep); }
-window.FS_SCOUT_CLUB = (nom, o = {}) => { document.body.classList.remove('ds'); commencer(clubScout((o.monde && FS_CLUBS.profilMonde(nom, o.monde)) || FS_CLUBS.profil(nom)), o.monde); G.carriere = !!o.carriere; repCarriere(); sauverScout(); }; // 20/12 : sauvé tout de suite (l'ancien emplacement vient d'être effacé)
+window.FS_SCOUT_CLUB = (nom, o = {}) => { document.body.classList.remove('ds');
+  if (o.partie) { poserPartie(o.partie); suite(); } else commencer(clubScout((o.monde && FS_CLUBS.profilMonde(nom, o.monde)) || FS_CLUBS.profil(nom)), o.monde);
+  G.carriere = !!o.carriere; repCarriere(); sauverScout(); }; // 20/12 : sauvé tout de suite (l'ancien emplacement vient d'être effacé)
+// 24/12 : le club vu avant de signer. La partie est créée tout de suite mais mise de côté : si on signe, c'est exactement celle-là (o.partie).
+const rangerPartie = () => ({ G, S, M, PILE: PILE.slice(), P: { ...ALLP }, D: { ...DS }, C: CARRIERE.slice() });
+function poserPartie(x) {
+  for (const k of Object.keys(ALLP)) delete ALLP[k]; for (const k of Object.keys(DS)) delete DS[k];
+  Object.assign(ALLP, x.P); Object.assign(DS, x.D); CARRIERE.splice(0, CARRIERE.length, ...x.C); PILE = x.PILE.slice(); G = x.G; S = x.S; M = x.M;
+  if (!G) return;
+  fixerFenetres(); for (const k in CAL) delete CAL[k];
+  if (G.monde) for (const k in LIGUES) if (FM().LIGUES[k]) LIGUES[k].clubs = FM().clubsDe(G.monde, k).filter(c => !c.B).map(c => c.nom);
+}
+const effOffre = () => joueursClub().map(y => ({ J: y.J, p: y.p, e: y.niv, v: valClub(y), a: ageClub(y) })).sort((a, b) => b.e - a.e);
+window.FS_SCOUT_CLUB.apercu = (nom, monde) => {
+  const avant = rangerPartie();
+  try { commencer(clubScout((monde && FS_CLUBS.profilMonde(nom, monde)) || FS_CLUBS.profil(nom)), monde, true); equipeScout(G.monde); const L = effOffre(); return { partie: rangerPartie(), L, chiffres: [[tt('carr.of.systeme'), sysClub()]] }; }
+  finally { poserPartie(avant); }
+};
+window.FS_SCOUT_CLUB.ici = () => ({ L: effOffre(), chiffres: [[tt('carr.of.systeme'), sysClub()]] });
 }
