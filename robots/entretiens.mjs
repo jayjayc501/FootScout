@@ -62,6 +62,7 @@ const REGLES = {
   promesse: 'Promesse sans suite (il ne se passe rien, rien n\'est gardé en mémoire)',
   sujet: 'Réplique hors sujet (elle répond à une autre question)',
   contraire: 'La même personne se contredit dans le même entretien',
+  fiche: 'Réponse qui contredit la fiche secrète du joueur (envie, moral, caractère, corps, vraie offre)',
   annonce: 'Elle annonce qu\'elle va tout dire, puis ne dit rien',
   carnet: 'Le bilan ne correspond pas à ce qui a été dit',
   repete: 'Phrase répétée dans le même entretien',
@@ -136,6 +137,7 @@ async function jouer([club, n]) {
     // un joueur au caractère tiré au sort, comme si on commençait à le suivre
     for (const k of ['ser', 'dis', 'hum', 'amb', 'ada', 'ent']) J.h[k] = 22 + Math.floor(R() * 74);
     J.moral = au(morales); J.traits = traits.slice().sort(() => R() - 0.5).slice(0, 1 + Math.floor(R() * 2));
+    X.ficheSecrete(J); // l'envie va avec le caractère et le moral, comme dans une vraie partie
     if (R() < 0.3) D.course = { u, d: X.G.d + 9, club: D.rival, su: 0, fini: 0 }; else if (D.course) D.course.fini = 1;
     D.k = null; D.arch = D.arch || {}; delete D.arch[u]; if (!D.actifs.includes(u)) D.actifs.push(u);
     X.VUES.contacts({ D, u });
@@ -148,7 +150,7 @@ async function jouer([club, n]) {
       // une personne sur quatre est revue une deuxième fois ; un entretien sur dix se passe au téléphone
       for (let fois = 0, nf = R() < 0.25 ? 2 : 1; fois < nf; fois++) {
         const tel = R() < 0.1; lues.clear(); X.VUES.entretien({ iid, tel });
-        const I = S.inter.find(x => x.id === iid), E = { iid, base: I.base, perso: I.perso, enjeu: I.enjeu || null, profil: J.profil, tel, fois, sens: S.sens[I.base].slice(), pas: [] };
+        const I = S.inter.find(x => x.id === iid), E = { iid, base: I.base, perso: I.perso, enjeu: I.enjeu || null, profil: J.profil, tel, fois, sens: S.sens[I.base].slice(), pas: [], fiche: { h: { ...J.h }, moral: J.moral, exig: J.exig, fragile: J.traits.includes(window.FS_TEXTES[tt.langue]['commun.TRAITS_Fragile.fragile']), ctx: !!J.ctx, local: X.parleLangue(J), masque: J.pep ? J.pep.masque : null, vend: X.clubVend(), offre: !!(D.course && !D.course.fini && D.course.u === u), age: J.age } };
         let a = voir(); E.debut = a.fil; E.lues0 = [...lues];
         for (let k = 0; k < 14 && a.choix.length; k++) {
           const c = au(a.choix), e0 = c[0] === 'to' ? etat() : null; lues.clear();
@@ -157,7 +159,7 @@ async function jouer([club, n]) {
           E.pas.push({ t: c[0], ix: c[1], x: c[2], choix: a.choix.map(y => y[2]), j0: a.j, j1: b.j, h: b.h, neuf: b.fil.slice(a.fil.length), lues: [...lues], trace: e0 != null ? etat() !== e0 : null, cartes: b.cartes > a.cartes });
           a = b;
         }
-        E.fin = a.fin; E.bilan = a.bilan; sortie.push(E);
+        E.fin = a.fin; E.bilan = a.bilan; E.garder = [...document.querySelectorAll('#foot button')].some(b => b.textContent === tt('ent.garder')); sortie.push(E);
       }
     }
   }
@@ -201,6 +203,28 @@ function langueDe(lg, t, ou, ex) {
   if (lg !== 'fr') for (const x of r.trous) { const y = plat(x); if (y.split(' ').length >= 3 && !IDX[lg](y).ids.length) { const f = IDX.fr(y); if (f.ids.length && !f.trous.length) noter('langue', `${lg} : morceau resté en français, ${f.ids[0]}`, lg, ex); } }
 }
 
+// la fiche secrète : chacun parle à sa façon, mais ce qu'il dit doit venir d'elle. Rend la raison si la phrase la contredit.
+const ENVIES = ['temps_jeu', 'club_proche_siens', 'vrai_projet_jeu', 'bon_salaire'], palier = v => v < 45 ? 0 : v < 70 ? 1 : 2;
+const DE_ENVIE = { j_banc: 0, p_banc: 0, c_banc: 0, a_banc: 0, j_siens: 1, p_loin: 1, c_siens: 1, a_siens: 1, partant_ajoute_voix_basse: 1, j_projet: 2, p_projet: 2, c_projet: 2, vais_etre_franc_votre: 2, entre_nous_appele_mais: 2, j_argent: 3, p_argent: 3, c_argent: 3, a_argent: 3 };
+const DE_OFFRE = /\.(j_rival_salaire|entre_nous_appele_mais|sur_porte_mere_avoue|p_rival_peur|a_rival_flou|oui_fait_offre_ferme|autre_oui|cle_oui)$/, DE_VENTE = /\.(entre_nous_doit_vendre|c_president|te_raccompagnant_glisse_entre|a_dette)$/;
+function contreFiche(lg, m, F) {
+  const k = nue(m.k), n = NIVEAU[m.kr] || NIVEAU[m.k], bas = F.moral === 'deprime' || F.moral === 'doute', fin = k.replace(/^.*\./, '');
+  if (n && F.h[n[0]] != null && Math.abs(n[1] - palier(F.h[n[0]])) > 1) return `caractère « ${n[0]} » : dit ${n[1]}, la fiche dit ${palier(F.h[n[0]])}`;
+  if (n && n[0] === 'moral' && (n[1] === 2) === bas) return `moral : dit ${n[1]}, la fiche dit « ${F.moral} »`;
+  if (n && n[0] === 'fragile' && n[1] === 0 && !F.fragile) return 'dit fragile un joueur solide';
+  const mo = /^scout\.t_(\w+)\./.exec(k); if (mo && mo[1] !== F.moral) return `moral : dit « ${mo[1]} », la fiche dit « ${F.moral} »`;
+  if (/^scout\.T_moral\./.test(k) && !bas || /(non_comme_avant|rien_special_vous_voyez)$/.test(k) && bas) return 'moral : rien à signaler ou éteint, à l\'envers de la fiche';
+  if (/^scout\.T_contexte\./.test(k) && !F.ctx) return 'son équipe perd tout : pas dans la fiche';
+  const ex = [m.k, m.kr, ...(IDX[lg](m.x).trous || []).flatMap(t => IDX[lg](t).ids)].map(x => /^scout\.EXIGS\.(\w+)/.exec(x || '') || /^ent\.agexig#(\d)/.exec(x || '')).filter(Boolean).map(x => /\d/.test(x[1]) ? +x[1] : ENVIES.indexOf(x[1]));
+  if (ex.length && !ex.includes(F.exig)) return `envie : dit « ${ENVIES[ex[0]]} », la fiche dit « ${ENVIES[F.exig]} »`;
+  if (/^scout\.SECRETS_txt\./.test(k)) { if (DE_ENVIE[fin] != null && DE_ENVIE[fin] !== F.exig) return `confidence ${fin} : l'envie est « ${ENVIES[F.exig]} »`; if (fin === 'j_rival_salaire' && F.exig === 3) return 'dit que l\'argent ne compte pas'; if (/^(entre_nous_ete_opere|j_corps)$/.test(fin) && !F.fragile) return 'confidence sur le corps d\'un joueur solide'; if (fin === 'c_tete' && F.moral !== 'doute') return 'la tête ailleurs, pas dans la fiche'; }
+  if (F.local && (/\{langue\}/.test(brut(m.id, 'fr') || '') || /REP2_.\.(adapte_tout_suite_traduit|pays_me_manque|reste_dans_coin).*#0$/.test(m.kr || ''))) return 'il parle déjà la langue du pays';
+  if (DE_VENTE.test(k) && !F.vend) return 'le club n\'a pas besoin de vendre';
+  if (DE_OFFRE.test(k) && !/medical/.test(k) && !F.offre) return 'parle d\'une offre qui n\'existe pas';
+  if (k === 'ent.tour.joueur.4' && F.exig !== 1 || k === 'ent.tour.joueur.5' && F.exig !== 3) return 'demande ce qui ne compte pas pour lui';
+  return null;
+}
+
 function relire(lg, E, graine, avant) {
   const role = NOMS_ROLE[E.iid], ex = (a, b) => ({ lg, graine, qui: `${role} (${E.perso}${E.enjeu ? ', enjeu : ' + E.enjeu : ''}${E.tel ? ', au téléphone' : ''})`, txt: ecrit(E, a, b) });
   stats.entretiens[lg] = (stats.entretiens[lg] || 0) + 1; stats.roles[E.iid] = (stats.roles[E.iid] || 0) + 1;
@@ -213,6 +237,7 @@ function relire(lg, E, graine, avant) {
     const moi = cle(lg, p.x, toutes, { ac: /^ent\.acc\./, to: /^ent\.tour_rep\./, q: /^(ent\.p?q\.|scout\.)/ }[p.t]);
     if (p.neuf.some(m => m[0] === 'd')) noter('bulle', 'phrase dorée (description) dans le fil', lg, ici);
     for (const [q, x] of p.neuf) langueDe(lg, x, q === 'moi' ? 'mes questions' : q === 'lui' ? 'ses réponses' : 'les descriptions', ici);
+    for (const m of lui) { const x = contreFiche(lg, m, E.fiche); stats.fiche = (stats.fiche || 0) + (NIVEAU[m.kr] || NIVEAU[m.k] || /EXIGS|SECRETS_txt|\.t_/.test(m.k) ? 1 : 0); if (x) noter('fiche', x.replace(/ : dit \d.*/, ' : à deux crans de la fiche'), lg, ici, `${E.iid} ${m.k}`); }
     // la question que la personne pose (elle vient après sa réponse) ne compte pas comme une réponse
     const demande = lui.find(m => /^ent\.tour\.\w+\.\d$/.test(m.k)), reps = lui.filter(m => m !== demande && !/^(ent\.fin\.|scout\.SECRETS_txt\.)/.test(m.k));
     if (!reps.length || reps.some(m => !m.x.replace(/[\s….]/g, ''))) noter('vide', `${p.t === 'q' ? 'question' : p.t === 'ac' ? 'accroche' : 'réponse à sa question'} sans vraie réponse (${E.base}, ${moi.kr || '?'})`, lg, ici);
@@ -246,7 +271,7 @@ function relire(lg, E, graine, avant) {
       evasif = evasif || refus;
       for (const [q, re, dit] of HORS_SUJET) if (moi.k === q && reps.some(m => re.test(m.k))) noter('sujet', dit, lg, ici);
       for (const m of reps) { const v = NIVEAU[m.kr] || NIVEAU[m.k]; if (!v) continue;
-        if (sujet && v[0] !== sujet && !(sujet === 'boite' || sujet === 'infirmerie' || sujet === 'agent')) noter('sujet', `question sur « ${sujet} » → réponse sur « ${v[0]} »`, lg, ici);
+        if (sujet && v[0] !== sujet && !(sujet === 'boite' || sujet === 'infirmerie' || sujet === 'agent' || (sujet === 'cache' && v[0] === 'moral' /* « il a changé ? » → « il va mal » */))) noter('sujet', `question sur « ${sujet} » → réponse sur « ${v[0]} »`, lg, ici);
         const d = niveaux[v[0]]; if (d && Math.abs(d.n - v[1]) === 2) noter('contraire', rel ? '« dis-m\'en plus » → le contraire de ce qu\'elle vient de dire' : 'deux questions sur le même sujet, deux réponses opposées', lg, ex(d.i, i), v[0]); niveaux[v[0]] = { n: v[1], i }; }
       if (dj <= -0.5 && !refus && !froid) noter('muette', E.sens.includes(sujet) ? 'sujet sensible (tiré au hasard, rien ne le dit)' : `question ${TYPES[type]}`, lg, ici, E.perso);
       if (dj >= 0.25 && refus) noter('refus', 'elle esquive ou se tait, la jauge monte quand même', lg, ici, `question ${TYPES[type]}`);
@@ -264,6 +289,7 @@ function relire(lg, E, graine, avant) {
   // en français, la personne me dit « tu » puis « vous » (« chez vous », « votre club » = le club : permis)
   if (lg === 'fr') { const L = E.pas.flatMap((p, i) => p.neuf.filter(m => m[0] === 'lui').map(m => [i, m[1].replace(/chez vous|votre club/gi, '')])), a = L.find(m => /(^|[^\p{L}])(tu |te |toi[ ,.?]|t')/iu.test(m[1])), b = L.find(m => /(^|[^\p{L}])(vous|votre|vos)(?=[^\p{L}]|$)/iu.test(m[1]));
     if (a && b) noter('adresse', 'la personne me dit « tu », puis « vous » (ou l\'inverse)', lg, ex(Math.min(a[0], b[0]), Math.max(a[0], b[0])), role); }
+  if (E.iid === 'coach' || E.iid === 'formateur') { stats.gardeN = (stats.gardeN || 0) + 1; if (E.garder) stats.garde = (stats.garde || 0) + 1; }
   if (!E.fin) noter('vide', `entretien jamais terminé (${E.base})`, lg, ex(Math.max(0, E.pas.length - 2), E.pas.length - 1));
   // la même personne, revue : lui repose-t-on les mêmes questions ?
   if (avant) for (const k of posees) if (avant.posees.includes(k)) noter('redemande', PERS[E.base].q.some(q => k.startsWith(q[1])) ? 'question générale' : /questionsDossier/.test(k) ? 'question tirée du carnet' : /PROFILS|ent\.pq\.(attend|envie|agent_clubs|coup)$/.test(k) ? 'question sur sa situation' : 'question propre à ce rôle', lg, { lg, graine, qui: role, txt: [`Posée deux fois de suite : ${brut(k, lg) || k}`] }, NOMS_ROLE[E.iid]);
@@ -335,6 +361,8 @@ if (opt('couples')) for (const [lg, c] of Object.entries(couples)) writeFileSync
 if (opt('maj-connus')) writeFileSync(CONNUS, `# Problèmes d'entretien déjà connus : ils ne font pas échouer le robot (robots/entretiens.mjs). Quand un lot les corrige : --maj-connus\n${L.map(idDe).sort().join('\n')}\n`);
 
 console.log(lignes.slice(2, 4).join('\n'));
+console.log(`${stats.fiche} réponses comparées à la fiche secrète ; « Ajouter au Réseau » proposé dans ${Math.round(100 * (stats.garde || 0) / Math.max(1, stats.gardeN))} % des entretiens avec un entraîneur ou un formateur`);
+if (stats.garde / stats.gardeN > 0.3) { console.log('✗ « Ajouter au Réseau » trop fréquent (plus de 30 %)'); process.exitCode = 1; }
 for (const [r, titre] of Object.entries(REGLES)) { const M = L.filter(v => v.regle === r); console.log(`${M.length ? '✗' : '✓'} ${titre}${M.length ? ` : ${M.length} (${M.reduce((a, v) => a + v.n, 0)} fois)` : ''}`); }
 if (neufs.length && !opt('maj-connus')) { console.log(`\n${neufs.length} problème(s) NOUVEAU(X) :`); neufs.slice(0, 40).forEach(v => console.log(`  ${idDe(v)} (${v.n} fois ; ${[...v.langues].join(', ')})`)); process.exitCode = 1; }
 else console.log(`\nAucun problème nouveau (${L.length} connus). Détail : robots/rapport-entretiens.md`);

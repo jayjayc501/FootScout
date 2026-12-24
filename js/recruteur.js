@@ -153,7 +153,8 @@ function genJoueur(o) {
   const gaucher = rnd() < 0.3;
   const J = { nk, uid: ++UID, prenom, nom: `${prenom} ${nomF}`, age, poste, poste2: null, nat: N, lg: o.lg,
     club: Q ? Q.club : pick(L.clubs.filter(c => c !== G.club.nom)), v, h, pot, niveau: nv, traits, moral, pf: 1 + Math.floor(rnd() * 5), fort: gaucher ? 'gauche' : 'droit', faible: gaucher ? 'droit' : 'gauche',
-    num: 2 + Math.floor(rnd() * 27), ville: pick(N.villes), exig: Math.floor(rnd() * EXIGS.length) };
+    num: 2 + Math.floor(rnd() * 27), ville: pick(N.villes), exig: 0 };
+  ficheSecrete(J);
   // 23/12 : ses autres postes (0 à 3), publics comme en vrai, écrits à côté du principal
   J.postes2 = Q ? Q.postes2.slice() : FS_MATCH.postes2('d' + J.uid, poste); if (Q) { J.mid = Q.mid; if (Q.ph) J.ph = Q.ph; }
   if (o.poste !== poste && !J.postes2.includes(o.poste)) J.postes2 = [o.poste, ...J.postes2].slice(0, 3);
@@ -703,25 +704,44 @@ const EVTS = [[tt('scout.EVTS.telephone_vibre_sur_ecran'), -0.25], [tt('scout.EV
   [tt('scout.EVTS.dehors_pleut_cordes_tout'), -0.15], [tt('scout.EVTS.supporter_vient_demander_selfie'), 0.15],
   [tt('scout.EVTS.journal_traine_ouvert_sur'), -0.1], ['', 0], ['', 0], ['', 0]];
 // ce qu'on confie à un scout en qui on a confiance (confiance 3,5 ou plus à la fin)
+// 24/12 : une confidence n'est possible que si elle dit vrai : elle découle de la fiche secrète du joueur (envie, moral, corps), de son club ou d'une vraie offre
+const ENVIE = { banc: 0, siens: 1, projet: 2, argent: 3 };
+const offreDe = () => S.course && !S.course.fini && S.course.u === S.k.uid;
+// un club qui doit vendre : le même fait pour tous ceux qui en parlent, toute la saison
+const clubVend = () => FS_COM.hashF('vend', S.k.club, G.saison) < 0.4;
+const confie = (cle, info, si, plus) => () => si() ? { txt: tt('scout.SECRETS_txt.' + cle), info: tt('scout.SECRETS_info.' + info, { x: EXIGS[S.k.exig][0] }), atout: 1, ...plus } : null;
+const envie = (cle, e) => confie(cle, 'sait_envie', () => S.k.exig === ENVIE[e], { fx: () => { S.exig = true; } });
+const estFragile = () => S.k.traits.includes(tt('commun.TRAITS_Fragile.fragile'));
+const vuFragile = { atout: 0, fx: () => noterTrait(tt('commun.TRAITS_Fragile.fragile'), 1) };
 const SECRETS = {
-  joueur: [() => ({ txt: tt('scout.SECRETS_txt.partant_ajoute_voix_basse'), info: tt('scout.SECRETS_info.atout_pour_moment_signer'), atout: 1 }),
-    () => ({ txt: tt('scout.SECRETS_txt.entre_nous_appele_mais'), info: tt('scout.SECRETS_info.atout_hesite_sur_offre'), atout: 1 }),
-    () => ({ txt: tt('scout.SECRETS_txt.j_banc'), info: tt('scout.SECRETS_info.atout_pour_moment_signer'), atout: 1 }),
-    () => ({ txt: tt('scout.SECRETS_txt.j_rival_salaire'), info: tt('scout.SECRETS_info.atout_hesite_sur_offre'), atout: 1 })],
-  parents: [() => ({ txt: tt('scout.SECRETS_txt.sur_porte_mere_avoue'), info: tt('scout.SECRETS_info.connais_offre_club_pourra'), atout: 1 }),
-    () => ({ txt: tt('scout.SECRETS_txt.veut_reste_serieux_si'), info: tt('scout.SECRETS_info.atout_famille_veut_club'), atout: 1 }),
-    () => ({ txt: tt('scout.SECRETS_txt.p_loin'), info: tt('scout.SECRETS_info.atout_famille_veut_club'), atout: 1 }),
-    () => ({ txt: tt('scout.SECRETS_txt.p_rival_peur'), info: tt('scout.SECRETS_info.connais_offre_club_pourra'), atout: 1 })],
-  coach: [() => S.k.traits.includes(tt('commun.TRAITS_Fragile.fragile'))
-    ? { txt: tt('scout.SECRETS_txt.entre_nous_ete_opere'), info: tt('scout.SECRETS_info.trait_confirme_fragile'), fx: () => noterTrait(tt('commun.TRAITS_Fragile.fragile'), 1) }
-    : { txt: tt('scout.SECRETS_txt.entre_nous_doit_vendre'), info: tt('scout.SECRETS_info.atout_besoin_argent'), atout: 1, vend: 1 },
-    () => ({ txt: tt('scout.SECRETS_txt.c_president'), info: tt('scout.SECRETS_info.atout_besoin_argent'), atout: 1 }),
-    () => ({ txt: tt('scout.SECRETS_txt.c_tete'), info: tt('scout.SECRETS_info.atout_pour_moment_signer'), atout: 1 })],
-  agent: [() => ({ txt: tt('scout.SECRETS_txt.te_raccompagnant_glisse_entre'), info: tt('scout.SECRETS_info.atout_besoin_argent'), atout: 1, vend: 1 }),
-    () => ({ txt: tt('scout.SECRETS_txt.vais_etre_franc_votre'), info: tt('scout.SECRETS_info.atout_agent_penche_pour'), atout: 1 }),
-    () => ({ txt: tt('scout.SECRETS_txt.a_rival_flou'), info: tt('scout.SECRETS_info.atout_hesite_sur_offre'), atout: 1 }),
-    () => ({ txt: tt('scout.SECRETS_txt.a_dette'), info: tt('scout.SECRETS_info.atout_besoin_argent'), atout: 1 })]
+  joueur: [envie('j_banc', 'banc'), envie('j_siens', 'siens'), envie('j_projet', 'projet'), envie('j_argent', 'argent'),
+    confie('partant_ajoute_voix_basse', 'atout_pour_moment_signer', () => S.k.exig === ENVIE.siens && S.k.age >= 19 && !(S.inter || []).some(x => x.id === 'epouse')),
+    confie('entre_nous_appele_mais', 'atout_hesite_sur_offre', () => offreDe() && S.k.exig === ENVIE.projet),
+    confie('j_rival_salaire', 'atout_hesite_sur_offre', () => offreDe() && S.k.exig !== ENVIE.argent),
+    confie('j_corps', 'trait_confirme_fragile', estFragile, vuFragile)],
+  parents: [envie('p_banc', 'banc'), envie('p_loin', 'siens'), envie('p_projet', 'projet'), envie('p_argent', 'argent'),
+    confie('sur_porte_mere_avoue', 'connais_offre_club_pourra', offreDe),
+    confie('p_rival_peur', 'connais_offre_club_pourra', offreDe),
+    confie('veut_reste_serieux_si', 'atout_famille_veut_club', () => S.k.age <= 22 && S.k.h.ser < 70)],
+  coach: [envie('c_banc', 'banc'), envie('c_siens', 'siens'), envie('c_projet', 'projet'), envie('c_argent', 'argent'),
+    confie('entre_nous_ete_opere', 'trait_confirme_fragile', estFragile, vuFragile),
+    confie('entre_nous_doit_vendre', 'atout_besoin_argent', clubVend, { vend: 1 }),
+    confie('c_president', 'atout_besoin_argent', clubVend),
+    confie('c_tete', 'atout_pour_moment_signer', () => S.k.moral === 'doute')],
+  agent: [envie('a_banc', 'banc'), envie('a_siens', 'siens'), envie('a_argent', 'argent'),
+    confie('vais_etre_franc_votre', 'atout_agent_penche_pour', () => S.k.exig === ENVIE.projet),
+    confie('te_raccompagnant_glisse_entre', 'atout_besoin_argent', clubVend, { vend: 1 }),
+    confie('a_rival_flou', 'atout_hesite_sur_offre', offreDe),
+    confie('a_dette', 'atout_besoin_argent', clubVend)]
 };
+/* 24/12 : la FICHE SECRÈTE d'un joueur = son envie (exig), son moral, son caractère (h), son corps (Fragile). Tout ce que disent le joueur, son agent,
+   ses proches et son entraîneur en découle. Ici, les morceaux de la fiche vont ensemble : un déraciné n'est pas heureux, un ambitieux ne reste pas près de chez lui… */
+function ficheSecrete(J) {
+  const h = J.h, L = [2.5, h.ada < 45 ? 5 : h.ada < 70 && h.amb < 70 ? 1.5 : 0, h.amb < 45 ? 0.5 : h.amb < 70 ? 2 : 3.5, h.ent < 45 ? 4 : h.ent < 70 ? 2 : 0];
+  let x = rnd() * L.reduce((a, b) => a + b); J.exig = 0; while (x >= L[J.exig] && J.exig < 3) x -= L[J.exig++];
+  if (h.ada < 45 && (J.moral === 'ok' || J.moral === 'confiance')) { if (rnd() < 0.5) J.moral = 'doute'; else { h.ada = 46 + Math.floor(rnd() * 12); if (J.exig === 1 && h.amb >= 70) J.exig = 0; } }
+  return J;
+}
 const titrePers = (pid, K) => pid === 'agent' ? tt('scout.titrePers.agent', { agent: S.noms.agent }) : pid === 'joueur' ? tt('scout.titrePers.lui_meme', { prenom: K.prenom }) : pid === 'parents' ? (K.age < 24 ? tt('scout.titrePers.parents') : tt('scout.titrePers.famille')) : K.age < 20 ? tt('scout.titrePers.entraineur_jeunes') : tt('scout.titrePers.entraineur');
 const PK = { joueur: 'k', parents: 'p', coach: 'c', agent: 'c' };
 const PERS = {
@@ -770,7 +790,11 @@ const PERSO_I = {
 const pickV = k => { const L = tt.l(k), U = G.vuPh || (G.vuPh = []), f = L.filter(x => !U.includes(x)), x = pick(f.length ? f : L); U.push(x); if (U.length > 80) U.shift(); return x; };
 // 23/12 : dans un même entretien, jamais deux fois la même phrase (DITS = ce qui y a déjà été dit)
 let DITS = new Set();
-const dire = k => { const L = tt.l(k), U = G.vuPh || (G.vuPh = []), n = L.filter(x => !DITS.has(x)), f = n.filter(x => !U.includes(x)); if (!n.length) return null; const x = pick(f.length ? f : n); U.push(x); if (U.length > 80) U.shift(); DITS.add(x); return x; };
+// 24/12 : un joueur qui parle déjà la langue du pays où il joue ne l'apprend pas, et le pays ne lui manque pas
+const FRANCOS = ['sn', 'ci', 'ma', 'cm', 'ml', 'dz', 'tn', 'gn', 'bf', 'bj', 'cd', 'cg', 'ga', 'tg', 'ht', 'lu', 'mg'];
+const parleLangue = K => { const L = LIGUES[K.lg]; return K.nk === L.pays || Object.values(LIGUES).some(x => x.pays === K.nk && x.langue === L.langue) || (FRANCOS.includes(K.nk) && L.langue === LIGUES.L1.langue); };
+const lignesDe = k => { const L = tt.l(k); if (!S || !S.k || !S.k.lg || !/^scout\.REP2_.\.(adapte_tout|fait_quelques|reste_dans|ici_suis|pays_me)/.test(k) || !parleLangue(S.k)) return L; const M = L.filter((x, i) => !x.includes('{langue}') && !(i === 0 && /traduit|pays_me|reste_dans/.test(k))); return M.length ? M : L; };
+const dire = k => { const L = lignesDe(k), U = G.vuPh || (G.vuPh = []), n = L.filter(x => !DITS.has(x)), f = n.filter(x => !U.includes(x)); if (!n.length) return null; const x = pick(f.length ? f : n); U.push(x); if (U.length > 80) U.shift(); DITS.add(x); return x; };
 // le sujet dont parle vraiment une question de situation : on ne pose pas deux questions sur la même chose
 const SUJET_DE = { pere: 'exig', vraiexig: 'exig', boite: 'fragile', infirmerie: 'fragile', malpays: 'ada', caprice: 'hum', voix: 'amb' };
 const FAIBLESSES = ['tneg', 'fragile', 'dis', 'ser', 'boite', 'infirmerie', 'caprice'], ARGENT = ['ent', 'exig', 'prix', 'commission', 'pere'];
@@ -788,7 +812,7 @@ const ENJEUX = {
   loyal: { roles: ['capitaine', 'formateur', 'coach'], piege: { t: ['amb', 'autres', 'exig'], d: -0.6, bloque: 1 }, cle: { t: ['ser', 'dis', 'tpos', 'hum'], d: 0.3, exact: 1 } },
   medical: { roles: ['kine'], piege: { t: ['fragile'], ty: ['D'], d: -0.5, bloque: 1 }, cle: { t: ['fragile'], ty: ['I', 'A'], d: 0.2, medical: 1 } },
   // 22/12 : un autre club est déjà passé (la clé dit si son offre est vraie) ; une promesse d'un ancien recruteur n'a pas été tenue
-  rival: { roles: ['pere', 'frere', 'epouse', 'ami'], piege: { t: ['hum', 'dis'], d: -0.35 }, cle: { t: ['exig', 'amb', 'ent'], d: 0.4, rival: 1 } },
+  rival: { roles: ['pere', 'frere', 'epouse', 'ami'], piege: { t: ['hum', 'dis'], d: -0.35 }, cle: { t: ['exig', 'amb'], d: 0.4, rival: 1 } },
   decu: { roles: ['mere', 'soeur', 'formateur', 'ami'], piege: { t: ['exig', 'ent', 'amb'], d: -0.5 }, cle: { t: ['moral', 'ada', 'dis'], d: 0.45, exact: 1 } },
   fan: { roles: ['mere', 'pere', 'soeur'], biais: 10, piege: { t: ['tpos', 'amb', 'hum'], ty: ['I', 'A'], d: 0.1 }, cle: { t: ['dis', 'ser', 'ent'], ty: ['D'], d: 0.15, exact: 1 } }
 };
@@ -1832,7 +1856,7 @@ const aller = (n, arg) => { PILE.push([ECR, ARG, $('main').scrollTop]); ecran(n,
 const retour = () => { const p = PILE.pop(); if (p) ecran(p[0], p[1], true, p[2]); else ecran('aujourdhui'); };
 const refaire = () => ecran(ECR, ARG, true);
 // outils de capture d'écran (seulement avec #capture dans l'adresse) : servent aux planches et aux tests
-if (/capture/.test(location.hash)) window.FS_SCOUT_DBG = { get G() { return G; }, hiv: () => HIV(), fenetres: () => FENETRES, get S() { return S; }, DS, ALLP, get VUES() { return VUES; }, aller, ecran, sauter: (...a) => sauter(...a), suite: () => suite(), suivrePerso: (u, s) => suivrePerso(u, s), mesSuivis: () => mesSuivis(), rumeursScout: () => rumeursScout(), arriveeRecrue: J => arriveeRecrue(J), rapportAuto: D => rapportAuto(D), transmettre: D => transmettre(D), mesRecrues: () => mesRecrues(), forceScout: () => forceScout(), objectifSaison: () => objectifSaison(), nouvelleSaison: () => nouvelleSaison(), get ECR() { return ECR; } };
+if (/capture/.test(location.hash)) window.FS_SCOUT_DBG = { ficheSecrete, parleLangue, clubVend: () => clubVend(), get G() { return G; }, hiv: () => HIV(), fenetres: () => FENETRES, get S() { return S; }, DS, ALLP, get VUES() { return VUES; }, aller, ecran, sauter: (...a) => sauter(...a), suite: () => suite(), suivrePerso: (u, s) => suivrePerso(u, s), mesSuivis: () => mesSuivis(), rumeursScout: () => rumeursScout(), arriveeRecrue: J => arriveeRecrue(J), rapportAuto: D => rapportAuto(D), transmettre: D => transmettre(D), mesRecrues: () => mesRecrues(), forceScout: () => forceScout(), objectifSaison: () => objectifSaison(), nouvelleSaison: () => nouvelleSaison(), get ECR() { return ECR; } };
 // le jour suivant : nouvelles demandes, verdicts à six mois, fin de saison
 function suite() {
   if (G.monde) objectifSaison();
@@ -2587,7 +2611,7 @@ const VUES = {
     const note = { qui: `${I.nom} (${roleI(I).toLowerCase()})`, pid, iid: I.id, d: G.d, infos: [], secret: null }; S.carnet.push(note);
     DITS = new Set();
     // 23/12 : ce que j'ai déjà demandé à cette personne (toutes les sortes de questions) : on lui propose d'abord ce que je ne lui ai jamais demandé
-    const vuQ = G.vuQ || (G.vuQ = []), pers = x => `${K.uid}:${I.id}|${x}`, rang = x => vuQ.lastIndexOf(pers(x)), suj = q => SUJET_DE[q[2]] || q[2];
+    const vuQ = G.vuQ || (G.vuQ = []), pers = x => `${K.uid}:${I.id}|${x}`, rang = x => vuQ.lastIndexOf(pers(x)), suj = q => SUJET_DE[q[2]] || (q[2] === 'cache' && (K.moral === 'deprime' || K.moral === 'doute') ? 'moral' : q[2]);
     const lieu = 'ent-' + lieuDe(I, K);
     tt.voix = I.id; // la voix de cet interlocuteur : ses questions, ses réponses
     const accs = shuffle(['foot', 'perso', 'direct']).map(k => { const x = pickV(`ent.acc.${cat}.${k}`); return [remplir(x), k, tt.l(`ent.acc.${cat}.${k}`).indexOf(x)]; });
@@ -2651,11 +2675,11 @@ const VUES = {
       etat = 'q'; draw();
     };
     const ouvrirTour = () => {
-      const U = G.vuTour || (G.vuTour = []), c = `ent.tour.${cat}.`, L = [0, 1, 2, 3].filter(i => tt.l(c + i).length), libres = L.filter(i => !U.includes(cat + i)), i = pick(libres.length ? libres : L);
+      const U = G.vuTour || (G.vuTour = []), c = `ent.tour.${cat}.`, env = TOUR_ENVIE[cat] || {}, L = [0, 1, 2, 3, 4, 5].filter(i => tt.l(c + i).length && (i < 4 || env[i] === K.exig)), libres = L.filter(i => !U.includes(cat + i)), sien = libres.filter(i => env[i] === K.exig), i = pick(sien.length && rnd() < 0.7 ? sien : libres.length ? libres : L); // elle demande d'abord ce qui compte pour lui
       if (!libres.length) G.vuTour = U.filter(x => !x.startsWith(cat));
       G.vuTour.push(cat + i);
       tour = { rep: tt.l(`ent.tour_rep.${cat}.${i}`), ans: tt.l(`ent.tour_ans.${cat}.${i}`), k: `${cat}.${i}`, ordre: shuffle([0, 1, 2]) };
-      fil.push({ t: 'them', x: tt(c + i) }); etat = 'tour';
+      fil.push({ t: 'them', x: remplir(tt(c + i)) }); etat = 'tour';
     };
     // franc : presque toujours bien pris ; une belle promesse plaît aux gens ouverts mais braque les méfiants (et ceux à qui on a déjà menti) ; esquiver déçoit
     const repondreTour = i => {
@@ -2717,8 +2741,8 @@ const VUES = {
       // ou parfois après l'entretien, en message vocal (le lendemain, sur Aujourd'hui)
       const vocal = etat === 'fin' && S.trust[pid] >= 2.75 && S.trust[pid] < 3.5 && rnd() < 0.35;
       if (etat === 'fin' && (S.trust[pid] >= 3.5 || vocal) && SECRETS[pid]) {
-        const U = G.vuSec || (G.vuSec = []), libres = SECRETS[pid].map((f, i) => i).filter(i => !U.includes(pid + i));
-        if (libres.length) { const i = pick(libres); U.push(pid + i); const s = SECRETS[pid][i]();
+        const U = G.vuSec24 || (G.vuSec24 = []), libres = SECRETS[pid].map((f, i) => [i, f()]).filter(([i, x]) => x && !U.includes(pid + i));
+        if (libres.length) { const [i, s] = pick(libres); U.push(pid + i);
           secret = { ...s, txt: remplir(s.txt), info: remplir(s.info) }; S.secrets[pid] = secret; if (secret.fx) secret.fx(); note.secret = tt('ent.cite', { x: secret.txt }) + ' ' + secret.info;
           if (vocal) { (G.flash = G.flash || []).push([tt('ent.vocal', { nom: I.nom }), note.secret, 'vocal', S.k.uid]); secret = null; }
           else fil.push({ t: 'them', x: secret.txt }); }
@@ -3797,6 +3821,7 @@ function commencer(club, monde, apercu) {
   for (const p of shuffle(postesClub()).slice(0, 2)) G.eff[p][0] = Math.max(G.eff[p][1] + 2, G.eff[p][0] - 6); // titulaire en fin de contrat : poste à pourvoir
   G.demandes = genDemandes();
   S = null;
+  if (G.monde) equipeScout(G.monde); // le banc aussi, dès le premier jour
   if (!apercu) suite();
 }
 
@@ -3809,8 +3834,11 @@ function classement(justes, n) {
 }
 
 // ce que tu promets à la personne quand elle te pose une question (réponse 2) : gardé, et relu plus tard
-const PROMESSES = { 'joueur.0': 'titu', 'foot.0': 'titu', 'famille.1': 'tous', 'famille.3': 'tribune', 'agent.0': 'argent' };
+// les questions de la personne qui touchent à son envie (temps de jeu, siens, projet, salaire)
+const TOUR_ENVIE = { joueur: { 0: 0, 1: 0, 4: 1, 5: 3 }, famille: { 1: 0, 3: 1 }, foot: { 0: 0, 2: 2 } };
+const PROMESSES = { 'joueur.0': 'titu', 'joueur.5': 'argent', 'foot.0': 'titu', 'famille.1': 'tous', 'famille.3': 'tribune', 'agent.0': 'argent' };
 // la réponse écrite pour cette question-là (ent.r.<rôle>.<n>), selon la vérité du joueur : niv 0 / 1 / 2
+const motMoral = moi => ({ deprime: () => moi ? tt('scout.t_deprime.honnetement_dors_plus_ma') : tt('scout.t_deprime.tres_mal_grand_mere'), doute: () => moi ? tt('scout.t_doute.mois_ci_dur_doute') : tt('scout.t_doute.doute_moment_joue_comme'), ok: () => moi ? tt('scout.t_ok.me_sens_bien_vraiment') : tt('scout.t_ok.va_bien_heureux_ici'), confiance: () => moi ? tt('scout.t_confiance.ai_jamais_ete_aussi') : tt('scout.t_confiance.sur_nuage_moment') })[S.k.moral]();
 const repRole = (cle, niv) => { const L = tt.l('ent.r.' + cle); return L.length === 3 ? remplir(L[niv]) : null; };
 // o.net : elle répond sans esquiver ; o.vrai : elle dit la vérité ; o.biais : son enjeu fausse ce qu'elle dit. rien = elle n'a pas répondu
 function reponse(pid, q, o = {}) {
@@ -3880,7 +3908,8 @@ function reponse(pid, q, o = {}) {
   }
   if (topic === 'pere') {
     S.exig = true; S.hobs.ent.push({ v: K.h.ent + gauss() * 6, sd: 8 });
-    return { a: K.h.ent < 50 ? tt('scout.reponse_a.prime_signature_pour_famille') : K.h.ent < 70 ? tt('scout.reponse_a.ait_soit_tenus_courant', { x: EXIGS[K.exig][0] }) : tt('scout.reponse_a.joue_finisse_etudes_reste'), info: tt('scout.reponse_info.exigence_connue_2', { x: EXIGS[K.exig][0], x2: K.h.ent < 50 ? tt('scout.reponse_info.pere_pense_abord_argent') : tt('scout.reponse_info.famille_protege') }) };
+    // la prime intéresse la famille ; lui, il veut ce que dit sa fiche
+    return { a: K.h.ent < 50 ? (K.exig === ENVIE.argent ? tt('scout.reponse_a.prime_signature_pour_famille') : tt('scout.reponse_a.pere_prime_et', { x: EXIGS[K.exig][0] })) : K.h.ent >= 70 && K.exig === ENVIE.banc && K.age <= 20 ? tt('scout.reponse_a.joue_finisse_etudes_reste') : tt('scout.reponse_a.ait_soit_tenus_courant', { x: EXIGS[K.exig][0] }), info: tt('scout.reponse_info.exigence_connue_2', { x: EXIGS[K.exig][0], x2: K.h.ent < 50 ? tt('scout.reponse_info.pere_pense_abord_argent') : tt('scout.reponse_info.famille_protege') }) };
   }
   if (topic === 'agent') {
     if (C && !C.fini) { C.su = 1; S.rivInfo = 'vrai'; return { a: tt('ent.rep.autre_oui', { club: C.club }), info: tt('scout.reponse_info.course_veut_aussi_air', { club: C.club, prenom: K.prenom }) }; }
@@ -3918,8 +3947,9 @@ function reponse(pid, q, o = {}) {
   }
   if (topic === 'cache') {
     if (tr < 2.5) return { a: tt('scout.reponse_a.rien_special'), rien: 1 };
-    const m = K.pep ? K.pep.masque : rnd() < 0.06 ? pick(Object.keys(MASQUES)) : null;
-    if (!m) return { a: pid === 'coach' ? pick(tt.l('scout.reponse_a.rien_special_vous_voyez')) : tt('scout.reponse_a.non_comme_avant'), info: '' };
+    const bas = K.moral === 'deprime' || K.moral === 'doute', m = K.pep ? K.pep.masque : K.ctx ? 'contexte' : null;
+    if (!m && bas) { S.moralSu = true; return { a: motMoral(false), info: tt('scout.reponse_info.moral', { x: MORAL[K.moral][0], x2: '' }) }; } // il ne va pas bien : on ne répond pas « rien de spécial »
+    if (!m || (m === 'moral' && !bas)) return { a: pid === 'coach' ? pick(tt.l('scout.reponse_a.rien_special_vous_voyez')) : tt('scout.reponse_a.non_comme_avant'), info: '' };
     const T = pid === 'coach' ? { poste: tt('scout.T_poste.chez_nous_depanne_lui'), contexte: tt('scout.T_contexte.personne_vient_jamais_nous'), moral: tt('scout.T_moral.etait_meilleur_mes_jeunes'), corps: tt('scout.T_corps.encore_tout_petit_attendez') }
       : { poste: tt('scout.T_poste.petit_jouait_devant_ici'), contexte: tt('scout.T_contexte.equipe_perd_tout_temps'), moral: tt('scout.T_moral.depuis_depart_grand_pere'), corps: tt('scout.T_corps.pris_huit_centimetres_cette') };
     return { a: T[m], info: tt('scout.reponse_info.piste_recouper_peut_etre') };
@@ -3927,22 +3957,21 @@ function reponse(pid, q, o = {}) {
   if (HN[topic]) {
     if (ty === 'R') { S.hobs[topic].push({ v: K.h[topic] + (o.biais || 0) + gauss() * sd, sd }); return { a: tt.l(`ent.plus.${P.moi ? 'k' : 'a'}.${topic}`)[q[3]], info: tt('scout.reponse_info.indice_note', { x: HN[topic] }) }; }
     if (!o.net && !franc && rnd() < 0.15) return { a: dire(ESQUIVE[PK[pid]]) || dire('scout.r_a.prefere_parler_ca'), rien: 1 };
-    let v = K.h[topic] + (AG && !ouvert ? 8 : 0);
-    if (pid === 'joueur' && !franc && v < 50) v += 10;
-    if (pid === 'coach' && !o.vrai && rnd() < 0.3) v += gauss() * 12;
-    const ind = o.vrai ? K.h[topic] + gauss() * 3 : v + (o.biais || 0) + gauss() * sd, niv = htier(ind);
+    // chacun colore la vérité à sa façon (l'agent vend, le joueur s'arrange, un proche a son enjeu), mais personne ne dit le contraire de ce qu'il est
+    const penche = (AG && !ouvert ? 8 : 0) + (pid === 'joueur' && !franc && K.h[topic] < 50 ? 10 : 0) + (o.biais || 0);
+    const ind = o.vrai ? K.h[topic] + clamp(gauss() * 3, -4, 4) : K.h[topic] + penche + clamp(gauss() * (pid === 'coach' && rnd() < 0.3 ? 14 : sd), -8, 8), niv = htier(ind);
     S.hobs[topic].push({ v: ind, sd: o.vrai ? 4 : sd });
-    return { a: q[5] && repRole(q[5], niv) || remplir(dire(REP2[topic][niv][PK[pid]]) || pick(tt.l(REP2[topic][niv][PK[pid]]))), niv, info: o.vrai ? tt('ent.enjeu.info_vrai') : tt('scout.reponse_info.indice_note', { x: HN[topic] }) };
+    return { a: q[5] && repRole(q[5], niv) || remplir(dire(REP2[topic][niv][PK[pid]]) || pick(lignesDe(REP2[topic][niv][PK[pid]]))), niv, info: o.vrai ? tt('ent.enjeu.info_vrai') : tt('scout.reponse_info.indice_note', { x: HN[topic] }) };
   }
   if (topic === 'moral') {
     const m = K.moral;
     const ouvre = o.net || ty === 'A' || franc;
     if (!ouvre) return { a: P.moi ? tt('scout.reponse_a.ca_va_ca_va') : tt('scout.reponse_a.va_bien_merci'), rien: 1 };
     S.moralSu = true;
-    const t = { deprime: [P.moi ? tt('scout.t_deprime.honnetement_dors_plus_ma') : tt('scout.t_deprime.tres_mal_grand_mere')], doute: [P.moi ? tt('scout.t_doute.mois_ci_dur_doute') : tt('scout.t_doute.doute_moment_joue_comme')], ok: [P.moi ? tt('scout.t_ok.me_sens_bien_vraiment') : tt('scout.t_ok.va_bien_heureux_ici')], confiance: [P.moi ? tt('scout.t_confiance.ai_jamais_ete_aussi') : tt('scout.t_confiance.sur_nuage_moment')] }[m][0];
+    const t = motMoral(P.moi);
     const ad = K.h.ada + gauss() * sd;
     S.hobs.ada.push({ v: ad, sd: sd * 1.3 });
-    return { a: q[5] && repRole(q[5], m === 'deprime' || m === 'doute' ? 0 : 2) || t, info: tt('scout.reponse_info.moral', { x: MORAL[m][0], x2: moralFx() ? ` ${tt('scout.reponse_info.tablette_corrige_fourchettes', { x: -moralFx() > 0 ? '+' : '', x2: -moralFx() })}` : '' }) };
+    return { a: q[5] && repRole(q[5], m === 'deprime' ? 0 : m === 'doute' ? 1 : 2) || t, info: tt('scout.reponse_info.moral', { x: MORAL[m][0], x2: moralFx() ? ` ${tt('scout.reponse_info.tablette_corrige_fourchettes', { x: -moralFx() > 0 ? '+' : '', x2: -moralFx() })}` : '' }) };
   }
   if (topic === 'exig') {
     S.exig = true;
@@ -4007,7 +4036,7 @@ function poserPartie(x) {
 const effOffre = () => joueursClub().map(y => ({ J: y.J, p: y.p, e: y.niv, v: valClub(y), a: ageClub(y) })).sort((a, b) => b.e - a.e);
 window.FS_SCOUT_CLUB.apercu = (nom, monde) => {
   const avant = rangerPartie();
-  try { commencer(clubScout((monde && FS_CLUBS.profilMonde(nom, monde)) || FS_CLUBS.profil(nom)), monde, true); equipeScout(G.monde); const L = effOffre(); return { partie: rangerPartie(), L, chiffres: [[tt('carr.of.systeme'), sysClub()]] }; }
+  try { commencer(clubScout((monde && FS_CLUBS.profilMonde(nom, monde)) || FS_CLUBS.profil(nom)), monde, true); const L = effOffre(); return { partie: rangerPartie(), L, chiffres: [[tt('carr.of.systeme'), sysClub()]] }; }
   finally { poserPartie(avant); }
 };
 window.FS_SCOUT_CLUB.ici = () => ({ L: effOffre(), chiffres: [[tt('carr.of.systeme'), sysClub()]] });

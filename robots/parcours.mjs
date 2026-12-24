@@ -41,6 +41,16 @@ async function nouvellePage(graine = 7) {
   await page.goto(PAGE); await page.waitForTimeout(300);
   return { ctx, page, erreurs };
 }
+// 24/12 : toucher une offre ouvre la page du club (rien n'est signé) ; la flèche ramène aux mêmes offres ; « Signer » engage
+async function signerOffre(page) {
+  const noms = () => page.evaluate(() => [...document.querySelectorAll('[data-of] .ofnom')].map(x => x.textContent).join('|'));
+  const avant = await noms(); await page.click('[data-of]'); await page.waitForTimeout(150);
+  const vu = await page.evaluate(() => ({ signer: !!document.querySelector('#ofsi'), texte: document.querySelector('#main').innerText.length }));
+  if (!vu.signer || vu.texte < 80) { pb('offres', 'la page du club ne s\'ouvre pas avant la signature'); return; }
+  await page.click('#bk'); await page.waitForTimeout(100);
+  if (await noms() !== avant) pb('offres', 'retour : les offres ont changé');
+  await page.click('[data-of]'); await page.waitForTimeout(150); await page.click('#ofsi');
+}
 // l'état de l'écran : titre, s'il est vide, s'il reste une action
 const ecranEtat = () => {
   const main = document.querySelector('#main'), titre = (main.querySelector('h1') || {}).textContent || '';
@@ -176,7 +186,7 @@ async function carriereUneSauvegarde() {
     await page.evaluate(() => window.FS_CHOIX()); await page.waitForTimeout(150);
     if (await page.$('#np')) { await page.click('#np'); await page.waitForTimeout(80); }
     await page.click('[data-carr]'); await page.waitForTimeout(80); await page.click('#cgo'); await page.waitForTimeout(100);
-    await page.click('[data-of]'); await page.waitForTimeout(150);
+    await signerOffre(page); await page.waitForTimeout(150);
     return page.evaluate(() => JSON.parse(localStorage.getItem('cm-carriere')).pid);
   };
   // 1. une carrière lancée comme un joueur : 3 saisons, changement de club ET de métier → toujours UNE sauvegarde, au même identifiant
@@ -189,7 +199,7 @@ async function carriereUneSauvegarde() {
     if (!k[0].endsWith('-' + pid) || C.pid !== pid) { pb(P, `saison ${saison} : l'identifiant a changé (${k[0]}, carrière ${C.pid}, départ ${pid})`); break; }
     await page.evaluate(() => { const C = JSON.parse(localStorage.getItem('cm-carriere')); window.FS_CARR.finSaison({ role: C.poste.role, club: C.poste.nom, div: '', lg: null, rep: 50, bilan: 'robot', continuer: null }); });
     await page.waitForTimeout(100);
-    const choisi = await page.evaluate(s => { const b = [...document.querySelectorAll('[data-of]')]; const x = b[s % b.length]; if (!x) return false; x.click(); return true; }, saison);
+    const choisi = await page.evaluate(s => { const b = [...document.querySelectorAll('[data-of]')]; const x = b[s % b.length]; if (!x) return false; x.click(); const f = document.querySelector('#ofsi'); if (!f) return false; f.click(); return true; }, saison);
     if (!choisi) { pb(P, 'pas d\'offre en fin de saison'); break; }
     await page.waitForTimeout(150);
   }
@@ -528,7 +538,7 @@ async function formationStage() {
       if (!r.d) pb(P, `${pick} : pas de diplôme enregistré`);
       else if (r.n < 3 || r.n > 5 || r.pays !== r.n) pb(P, `${pick} : ${r.n} offres dans ${r.pays} pays (attendu 3 à 5, toutes de pays différents)`);
       else {
-        await page.click('[data-of="0"]'); await page.waitForTimeout(400);
+        await signerOffre(page); await page.waitForTimeout(400);
         const ok2 = await page.evaluate(() => !document.querySelector('[data-of]') && !document.querySelector('.form') && !!document.querySelector('#main').textContent.trim());
         if (!ok2) pb(P, `${pick} : l'offre acceptée ne lance pas la partie`);
         else ok(P, `${pick === 'faria' ? 'bonne réponse' : 'le jeune'} : ${vus.size} étapes, mention ${r.d.mention}, 3 offres dans 3 pays, la partie démarre`);
@@ -563,7 +573,7 @@ async function modeReserve() {
       await page.reload(); await page.waitForSelector('#np'); await nouvelle();
       await page.click('#fgo'); await page.waitForTimeout(100);
       if (await page.evaluate(() => document.querySelectorAll('[data-of]').length) < 3) pb(P, 'les propositions du diplôme sont perdues');
-      else { await page.click('[data-of="0"]'); await page.waitForTimeout(400); }
+      else { await signerOffre(page); await page.waitForTimeout(400); }
       if (await page.evaluate(() => localStorage.getItem('cm-formation'))) pb(P, 'le stage reste ouvert après l\'offre acceptée');
       // Mon compte : pas d'accès au choix ; partie suivante : le stage se passe, puis la carrière
       await page.click('#cptb'); await page.waitForTimeout(150);
@@ -573,7 +583,7 @@ async function modeReserve() {
       else {
         await page.click('#fpass'); await page.waitForTimeout(100);
         if (!(await page.$('#cgo'))) pb(P, '« Passer le stage » ne mène pas à la carrière');
-        else { await page.click('#cgo'); await page.waitForTimeout(100); await page.click('[data-of]'); await page.waitForTimeout(300); if (await choixVu()) pb(P, 'la carrière ne démarre pas'); else ok(P, 'un joueur : stage, offres, puis stage passé à la partie suivante'); }
+        else { await page.click('#cgo'); await page.waitForTimeout(100); await signerOffre(page); await page.waitForTimeout(300); if (await choixVu()) pb(P, 'la carrière ne démarre pas'); else ok(P, 'un joueur : stage, offres, puis stage passé à la partie suivante'); }
       }
     }
     for (const e of erreurs) pb(P, 'erreur : ' + e);
@@ -763,7 +773,53 @@ async function academie() {
   await ctx.close();
 }
 
-for (const f of [rapportDecision, monClub, graineNegative, saisonScout, barrageScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, boutiqueGratuite, suivisRumeurs, bureauDS, financesDS, academie, visagesSexe, formationStage, modeReserve, nomEtCompte]) {
+/* ---------- 24/12 : toucher un joueur ou un contact ouvre SA page, partout, dans les deux métiers ; listes filtrées et triées ; vrais agents ---------- */
+async function toucherJoueur() {
+  for (const role of ['scout', 'ds']) {
+    const P = `toucher un joueur · ${role === 'ds' ? 'directeur sportif' : 'recruteur'}`;
+    const { ctx, page, erreurs } = await nouvellePage(71);
+    if (role === 'ds') await debutDS(page); else await debutScout(page);
+    if (!(await avancerJusqua(page, P, role === 'ds' ? () => !!document.querySelector('#nx') : () => !!document.querySelector('.ajd') && window.FS_SCOUT_DBG.G.dossiers.some(D => D.actifs.length), 150, '(première journée)'))) { await ctx.close(); continue; }
+    const r = await page.evaluate(async role => {
+      const sl = () => new Promise(r => setTimeout(r, 15)), X = role === 'ds' ? window.FS_DS_DBG : window.FS_SCOUT_DBG, G = X.G, faux = [], SEL = ['oj', 'j', 'sj'].map(k => `#main [data-${k}], #ov [data-${k}]`).join(', '), cleE = e => e.dataset.oj || e.dataset.j || e.dataset.sj, A = window.FS_AGENTS, ag = A.TOUS[0].nom;
+      const vis = e => e.offsetParent !== null, txt = () => [document.querySelector('.ovj'), document.querySelector('#ov'), document.querySelector('#top'), document.querySelector('#main')].map(e => e ? e.innerText : '').join(' ');
+      // deux affaires avec le même agent : il entre au Réseau (pas après une seule)
+      if (A.affaire(G, ag)) faux.push('un agent entre au Réseau dès la première affaire'); if (!A.affaire(G, ag)) faux.push('un agent n\'entre pas au Réseau après deux affaires');
+      const nb = A.joueurs(G, ag).length; if (nb < 10) faux.push(`un agent n'a que ${nb} joueurs`);
+      const E = role === 'ds' ? { club: () => X.setTab('club'), mercato: () => X.setTab('mercato'), reseau: () => X.setTab('reseau'), 'aujourd\'hui': () => X.setTab('jour'), agent: () => { const c = G.reseau.find(c => c.type === 'agent'); X.ficheContact(c.id); } }
+        : { 'aujourd\'hui': () => X.ecran('aujourdhui'), club: () => X.ecran('club'), rapports: () => X.ecran('demandes'), reseau: () => X.ecran('reseau'), agent: () => X.aller('contactG', 'ag:' + ag) };
+      const fermer = () => { document.querySelectorAll('.ovj').forEach(e => e.remove()); document.querySelector('#ov').innerHTML = ''; }, vu = {};
+      for (const [nom, va] of Object.entries(E)) {
+        const tabs = nom === 'club' ? [...(va(), document.querySelectorAll('.clw [data-clt]'))].map(b => b.dataset.clt) : [''];
+        for (const t of tabs) {
+          const ouvre = () => { fermer(); va(); if (t) { document.querySelector(`.clw [data-clt="${t}"]`).click(); const l = t === 'e' && document.querySelector('[data-eqv="l"]'); if (l) l.click(); } };
+          ouvre(); await sl(); const cles = [...new Set([...document.querySelectorAll(SEL)].filter(vis).map(e => cleE(e)))];
+          for (const k of [cles[0], cles[Math.floor(cles.length / 2)], cles[cles.length - 1]].filter((x, i, a) => x && a.indexOf(x) === i)) {
+            ouvre(); await sl(); const e = [...document.querySelectorAll(SEL)].filter(vis).find(e => cleE(e) === k); if (!e) continue;
+            const b = e.querySelector('.cjn, .ljn b, b') || e, fam = (b.innerText || '').replace(/[^\p{L}\s'’.-]/gu, ' ').trim().split(/\s+/).filter(m => /^\p{Lu}\p{L}{2,}/u.test(m)).pop() || '', avant = txt();
+            e.click(); await sl(); const apres = txt(); vu[nom] = (vu[nom] || 0) + 1;
+            if (apres === avant) faux.push(`${nom}${t ? ' (' + t + ')' : ''} : toucher « ${b.innerText.slice(0, 30)} » (${k}) n'ouvre rien`);
+            else if (fam && !apres.toLowerCase().includes(fam.toLowerCase())) faux.push(`${nom} : toucher « ${fam} » ouvre la page de quelqu'un d'autre`);
+          }
+        }
+      }
+      if (!vu.agent) faux.push('page d\'un agent : aucun joueur à toucher'); if (!vu.club) faux.push('onglet Club : aucun joueur à toucher');
+      // filtrer et trier la liste de l'agent
+      fermer(); E.agent(); await sl(); const w = [...document.querySelectorAll('[data-lt]')].filter(vis).pop();
+      if (!w) faux.push('page d\'un agent : ni filtre ni tri');
+      else { const L = () => [...w.querySelectorAll('.ltl > *')].filter(vis);
+        for (const [k, sens] of [['v', -1], ['e', -1], ['a', 1]]) { w.querySelector(`[data-lts="${k}"]`).click(); const V = L().map(e => +e.dataset[k]); if (V.some((x, i) => i && (x - V[i - 1]) * sens < 0)) faux.push(`tri « ${k} » faux`); }
+        const f = w.querySelectorAll('[data-ltp]')[1]; f.click(); if (!L().length || L().some(e => e.dataset.p !== f.dataset.ltp)) faux.push('filtre par poste faux'); }
+      return { faux: [...new Set(faux)], vu, nb };
+    }, role);
+    r.faux.forEach(x => pb(P, x));
+    if (!r.faux.length) ok(P, `${Object.entries(r.vu).map(([k, n]) => `${k} ${n}`).join(', ')} : chaque fois la bonne page ; agent avec ${r.nb} joueurs, filtre et tris justes`);
+    for (const e of erreurs) pb(P, 'erreur : ' + e);
+    await ctx.close();
+  }
+}
+
+for (const f of [toucherJoueur, rapportDecision, monClub, graineNegative, saisonScout, barrageScout, horsMercatoScout, calendrierPays, carriere, carriereUneSauvegarde, sauvegarde, boutique, boutiqueGratuite, suivisRumeurs, bureauDS, financesDS, academie, visagesSexe, formationStage, modeReserve, nomEtCompte]) {
   if (SEULEMENT && !SEULEMENT.includes(f.name)) continue;
   try { await f(); } catch (e) { pb(f.name, 'le parcours a planté : ' + String(e.message || e).split('\n')[0]); }
 }

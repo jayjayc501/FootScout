@@ -148,7 +148,7 @@ for (const k of Object.keys(FR).filter(k => /^(ent\.(r|acc_ans|acc_ans_froid|acc
 console.log(`${na} phrases d'accroche avec leur réponse, descriptions et vouvoiement vérifiés.`);
 // 22/12 : les questions que la personne te pose : trois choix (franc, promettre, esquiver) et SA réponse à chacun
 let nt = 0;
-for (const c of ['joueur', 'famille', 'foot', 'agent']) for (let i = 0; i < 4; i++) { nt++; if (!FR[`ent.tour_oui.${c}.${i}`]) fautes.push(`question de la personne ${c}.${i} : pas de réponse quand elle croit la promesse (ent.tour_oui.${c}.${i})`); for (const k of ['tour_rep', 'tour_ans']) { const L = FR[`ent.${k}.${c}.${i}`]; if (!FR[`ent.tour.${c}.${i}`] || !Array.isArray(L) || L.length !== 3 || new Set(L).size !== 3) fautes.push(`question de la personne ${c}.${i} : il faut trois ${k === 'tour_rep' ? 'choix' : 'réponses'} (ent.${k}.${c}.${i})`); } }
+for (const c of ['joueur', 'famille', 'foot', 'agent']) for (let i = 0; i < (c === 'joueur' ? 6 : 4); i++) { nt++; if (!FR[`ent.tour_oui.${c}.${i}`]) fautes.push(`question de la personne ${c}.${i} : pas de réponse quand elle croit la promesse (ent.tour_oui.${c}.${i})`); for (const k of ['tour_rep', 'tour_ans']) { const L = FR[`ent.${k}.${c}.${i}`]; if (!FR[`ent.tour.${c}.${i}`] || !Array.isArray(L) || L.length !== 3 || new Set(L).size !== 3) fautes.push(`question de la personne ${c}.${i} : il faut trois ${k === 'tour_rep' ? 'choix' : 'réponses'} (ent.${k}.${c}.${i})`); } }
 console.log(`${nt} questions posées par la personne vérifiées.`);
 console.log(`${nq} questions de proches, ${nr} réponses, ${ne} couples enjeu × rôle vérifiés.`);
 if (fautes.length) { console.log(`${fautes.length} faute(s) :\n` + fautes.join('\n')); process.exitCode = 1; }
