@@ -6,3 +6,4 @@
 - Tous les textes vont dans `textes/fr.js` (clés), jamais en dur dans le code.
 - Un nouveau fichier à la racine doit être ajouté à `cloudflare/scripts/preparer.mjs` et à la copie de `.github/workflows/apk.yml`.
 - Robots : `robots/` (voir docs/robots-et-apk.md) ; ils doivent rester verts (robot, parcours, voix, entretiens, monde, visuel à 360/412 px).
+- Calculs (prix, budget, points, dates, offres) : `node --test tests/*.test.mjs` (2 s) ; ajouter un test pour toute règle de calcul nouvelle ou corrigée.
