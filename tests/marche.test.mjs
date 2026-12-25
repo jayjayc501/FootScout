@@ -12,12 +12,12 @@ test('offres pour nos joueurs : un club dont le mercato est ouvert, à son nivea
 });
 test('l\'hiver, les autres clubs achètent aussi, une seule fois par saison, et personne ne touche à notre effectif', () => {
   const { w } = charger(), M = w.FS_MONDE, W = M.creer(12), nous = 'SM Caen', ids = () => M.club(W, nous).E.map(j => j[0]).join();
-  const avant = ids(), nb = W.clubs.map(c => (c.E || []).length).join();
-  M.jouer(W, 0.5, null, nous); assert.equal((W.transfertsH || []).length, 0, 'rien avant janvier');
-  M.jouer(W, 0.8, null, nous); const n = W.transfertsH.length; assert.ok(n > 5, `${n} transferts`);
-  assert.equal(ids(), avant); assert.equal(W.clubs.map(c => (c.E || []).length).join(), nb, 'les effectifs gardent leur taille');
+  const avant = ids(), fr = () => W.clubs.filter(c => !M.SUD.includes(M.LIGUES[c.lg.replace('res-', '')].pays)).map(c => (c.E || []).length).join(), nb = fr(), eu = () => (W.transfertsH || []).filter(t => !M.SUD.includes(M.LIGUES[M.club(W, t.vers).lg.replace('res-', '')].pays)).length;
+  M.jouer(W, 0.5, null, nous); assert.equal(eu(), 0, 'rien en Europe avant janvier');
+  M.jouer(W, 0.8, null, nous); const n = eu(); assert.ok(n > 5, `${n} transferts`);
+  assert.equal(ids(), avant); assert.equal(fr(), nb, 'les effectifs gardent leur taille');
   for (const t of W.transfertsH) { assert.ok(t.de !== nous && t.vers !== nous); }
-  M.jouer(W, 1, null, nous); assert.equal(W.transfertsH.length, n);
+  M.jouer(W, 1, null, nous); assert.equal(eu(), n);
 });
 test('le déclin : rien avant 29 ans, puis de plus en plus fort, le même calcul partout', () => {
   const { w, rec } = charger(), d = w.FS_MONDE.declinAn;

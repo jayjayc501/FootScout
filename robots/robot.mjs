@@ -21,6 +21,7 @@ const SEUL_ROLE = arg('role', null), SEULE_STRAT = arg('strat', null); // --role
 const CAPTURES = arg('captures', null); // dossier : une capture de chaque écran rencontré (taille téléphone 390 × 844)
 const capturesVues = new Set();
 const PAGE = pathToFileURL(arg('page', join(ICI, '..', 'index.html'))).href + '#rapide';
+const PAYS = arg('pays', '');
 const MAX_ACTIONS = +arg('actions', 20000); // au-delà, la partie est déclarée coincée
 const SANS_PROGRES = 500; // actions sans que la partie avance
 
@@ -163,6 +164,7 @@ async function jouer(ctx, role, strat, graine) {
   await page.evaluate(rl => document.querySelector(`[data-role="${rl}"]`).click(), role);
   await page.evaluate(() => document.getElementById('nomgo').click());
   await page.clock.runFor(800);
+  if (PAYS) { await page.evaluate(p => document.querySelector(`[data-pays=${p}]`).click(), PAYS); await page.clock.runFor(300); } // --pays br : un club de ce pays (saison de janvier à novembre)
   let dernierProgres = 0, derniereAvance = null, basMuet = 0;
   const vus = new Set(), patience = strat === 'hasard' ? 3 * SANS_PROGRES : SANS_PROGRES; // le pur hasard se perd longtemps dans les fiches
   try {

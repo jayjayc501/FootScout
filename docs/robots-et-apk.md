@@ -29,7 +29,8 @@ son rapport s'affiche en tête du résumé. Détails : [monde.md](monde.md).
 ## Les tests des calculs (`tests/`)
 
 `node --test tests/*.test.mjs` : environ 2 secondes, sans navigateur ni installation. Chaque test appelle une vraie fonction du jeu et vérifie
-son résultat : `prix`, `budget`, `points`, `dates` (mercatos par pays), `offres` (carrière). Bloquant à chaque PR (job « calculs »).
+son résultat : `prix`, `budget`, `points`, `dates` (mercatos par pays), `marche` (offres, transferts d'hiver),
+`saisons` (les deux calendriers : juillet-mai, et janvier-novembre au Brésil et en Argentine), `offres` (carrière). Bloquant à chaque PR (job « calculs »).
 
 - **Accès au code** : `tests/charger.mjs` charge les fichiers de `index.html` dans Node ; `ds('nom')` et `rec('nom')` donnent les fonctions
   privées de `js/ds.js` et `js/recruteur.js`, `partieDS()` et `partieRec()` commencent une vraie partie. Le hasard est toujours le même.

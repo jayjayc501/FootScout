@@ -133,7 +133,8 @@ function genOffres(C, garde, ici, alea) {
   // réputation (toujours au moins une offre d'un autre pays dès 4 offres, sinon une fois sur deux) ; tant qu'on est peu connu, un club de
   // troisième division cherche souvent un directeur sportif
   const x3 = C.rep / 100, N = 3 + (rnd() < 0.5 + x3 * 0.5 ? 1 : 0) + (rnd() < 0.25 + x3 * 0.5 ? 1 : 0);
-  const autres = MO().PAYS.map(p => p[0]).filter(x => x !== pays && MO().ORDRE.some(k => MO().LIGUES[k].pays === x));
+  // 25/12 (Jérome) : en fin de saison, seuls les clubs du même calendrier appellent (Europe et Japon ; Brésil et Argentine) ; les autres : offreSurprise
+  const meme = x => !C.poste || MO().grPays(x) === MO().grPays(pays), autres = MO().PAYS.map(p => p[0]).filter(x => x !== pays && meme(x) && MO().ORDRE.some(k => MO().LIGUES[k].pays === x));
   const nEtr = N >= 4 ? (N === 5 && rnd() < 0.2 + x3 * 0.6 ? 2 : 1) : rnd() < 0.5 ? 1 : 0;
   const dsD3 = (!div || div === 3) && C.rep < 45 && rnd() < 0.65 - x3 * 0.6;
   ajoute([pays], cible, C.rep >= 25 && rnd() < 0.5 ? 'ds' : 'scout');
@@ -186,9 +187,10 @@ function carrPerso(retour) {
   draw();
 }
 // l'écran des offres : au départ, et à la fin de chaque saison
-function offres(C, garde, retour, adieu) {
+// surp : une seule offre, en pleine saison ({ o, non, quitter }) : on ouvre directement la page du club, « Refuser » ou « Signer »
+function offres(C, garde, retour, adieu, surp) {
   const ici0 = garde ? garde.lg : (C.poste && ((MONDE_O && FS_CLUBS.profilMonde ? FS_CLUBS.profilMonde(C.poste.nom, MONDE_O) : FS_CLUBS.profil(C.poste.nom)) || {}).lg) || null;
-  const O = genOffres(C, garde, ici0);
+  const O = surp ? [surp.o] : genOffres(C, garde, ici0);
   const RL = { scout: tt('accueil.choixRole_innerHTML.recruteur'), ds: tt('accueil.choixRole_innerHTML.directeur_sportif') };
   // 12/12 : chaque offre est une scène (appel, dîner, lettre…), avec une image selon le niveau du club, une phrase et 3 chiffres
   const nivDe = lg => (MO().LIGUES[lg] || {}).niv || 55;
@@ -222,24 +224,26 @@ function offres(C, garde, retour, adieu) {
     const v = VUS[i] = VUS[i] || (reste ? F.ici() : F.apercu(o.nom, MONDE_O ? JSON.parse(JSON.stringify(MONDE_O)) : null));
     let der = ''; for (const [lg, T] of Object.entries((BILAN_O && BILAN_O.classements) || {})) { const k = T.findIndex(x => x[0] === o.nom); if (k >= 0) der = tt('carr.of.derniere', { r: tt.ord(k + 1), div: h(MO().LIGUES[lg].nom) }); }
     document.body.classList.toggle('ds', o.role === 'ds');
-    $('top').innerHTML = `<button class="back" id="bk">${tt('commun.haut.retour')}</button><div class="tmain"><b>${tt('carr.carte')}</b></div>${FS_COM.btnCompte()}`;
-    $('bk').onclick = montrer;
+    $('top').innerHTML = `${surp ? '' : `<button class="back" id="bk">${tt('commun.haut.retour')}</button>`}<div class="tmain"><b>${tt(surp ? 'carr.surp.titre' : 'carr.carte')}</b></div>${FS_COM.btnCompte()}`;
+    if (surp) { $('ov').innerHTML = ''; $('phone').classList.add('nonav'); $('nav').hidden = true; } else $('bk').onclick = montrer;
     // l'argent des transferts d'un DS est dit une seule fois, avec le vrai montant de sa partie
-    $('main').innerHTML = FS_COM.pageOffre({ nom: o.nom, lg: o.lg, W: MONDE_O || (v.partie && (v.partie.monde || (v.partie.G && v.partie.G.monde))), metier: RL[o.role], mot: v.mot, attend: v.attend, L: v.L,
+    $('main').innerHTML = FS_COM.pageOffre({ nom: o.nom, lg: o.lg, W: MONDE_O || (v.partie && (v.partie.monde || (v.partie.G && v.partie.G.monde))), metier: RL[o.role], mot: surp ? surp.mot : v.mot, attend: v.attend, L: v.L,
       chiffres: [...(v.attend ? [] : [I[4]]), [tt('carr.of.der_titre'), der], ...(v.attend ? [] : [I[1]]), I[2], ...v.chiffres] });
     $('main').scrollTop = 0;
-    $('foot').innerHTML = `<button class="btn" id="ofsi">${tt('carr.signer')}</button>`;
+    $('foot').innerHTML = surp ? `<div class="row duo"><button class="btn sec" id="ofno">${tt('carr.surp.refuser')}</button><button class="btn" id="ofsi">${tt('carr.signer')}</button></div>` : `<button class="btn" id="ofsi">${tt('carr.signer')}</button>`;
+    if (surp) $('ofno').onclick = surp.non;
     $('ofsi').onclick = () => signer(o, v);
   };
   const signer = (o, v) => {
     if (o.reste && o.continuer) { o.continuer(); return; }
+    if (surp && surp.quitter) { surp.quitter(); surp.quitter = null; }
     // 25/12 (Jérome) : on ne quitte pas un club sans lui dire au revoir (une page, puis on part)
     const A = adieu && C.poste && C.poste.nom !== o.nom ? adieu() : null; adieu = null;
     if (A) {
-      const S = saisonsAu(C, A.nom), an = 2026 + C.hist.length - S.length;
+      const S = saisonsAu(C, A.nom), der = S[S.length - 1] || {}, an = S[0] && S[0].an || 2026 + C.hist.length - S.length;
       document.body.classList.toggle('ds', C.poste.role === 'ds');
       $('top').innerHTML = `<div class="tmain"><b>${tt('carr.carte')}</b></div>${FS_COM.btnCompte()}`;
-      $('main').innerHTML = FS_COM.adieuHtml({ ...A, saisons: Math.max(1, S.length), de: an, a: an + Math.max(1, S.length), div: [(S[0] || {}).div, (S[S.length - 1] || {}).div], trophees: S.reduce((t, x) => t + (x.tro || 0), 0) });
+      $('main').innerHTML = FS_COM.adieuHtml({ ...A, saisons: Math.max(1, S.length), de: an, a: der.a || an + Math.max(1, S.length), div: [(S[0] || {}).div, (S[S.length - 1] || {}).div], trophees: S.reduce((t, x) => t + (x.tro || 0), 0) });
       $('main').scrollTop = 0; $('foot').innerHTML = `<button class="btn" id="adgo">${tt('adieu.partir')}</button>`;
       $('adgo').onclick = () => signer(o, v);
       return;
@@ -257,7 +261,7 @@ function offres(C, garde, retour, adieu) {
     // 19/12 : le nouveau club vit dans le MÊME monde (montées, descentes, saisons écoulées) : sinon tout repartait en saison 1
     (o.role === 'ds' ? window.FS_DS_CLUB : window.FS_SCOUT_CLUB)(o.nom, { carriere: true, partie: v.partie });
   };
-  montrer();
+  if (surp) voir(0); else montrer();
 }
 // les saisons passées d'affilée dans ce club, jusqu'à aujourd'hui
 const saisonsAu = (C, nom) => { let i = C.hist.length; while (i > 0 && C.hist[i - 1].club === nom) i--; return C.hist.slice(i); };
@@ -275,13 +279,36 @@ function finSaison(x) {
     const gain = x.gain != null ? x.gain : x.rep - C.rep;
     C.rep = Math.max(0, Math.min(100, C.rep + gain + (FS_COM.repExploits ? FS_COM.repExploits(e) : 0)));
     C.monte = e.monte || e.titre ? 1 : 0; C.fin = cle;
-    C.hist.push({ role: x.role, club: x.club, div: x.div, bilan: x.bilan, ...(e.titre || e.coupe ? { tro: (e.titre ? 1 : 0) + e.coupe } : {}) });
+    const an = x.bilanMonde && x.bilanMonde.annee; // l'année où la saison commence, celle où elle finit (la même au Brésil et en Argentine)
+    C.hist.push({ role: x.role, club: x.club, div: x.div, bilan: x.bilan, ...(an ? { an, a: x.bilanMonde.g === 'S' ? an : an + 1 } : {}), ...(e.titre || e.coupe ? { tro: (e.titre ? 1 : 0) + e.coupe } : {}) });
   }
   ecrireC(C);
   // un DS renvoyé (ou un club sorti du monde suivi) ne peut pas rester
   if (window.FS_SON) FS_SON.jouer('offre');
   offres(C, x.lg && (x.continuer || x.role === 'scout') ? { role: x.role, nom: x.club, lg: x.lg, continuer: x.continuer } : null, null, x.adieu);
 }
+// 25/12 (Jérome) : l'offre surprise, en pleine saison. Quand les saisons d'en face se terminent (mi-mai et juin en Europe, décembre au Brésil et en
+// Argentine), un club de là-bas appelle parfois : signer = partir tout de suite, sans finir son contrat ; refuser = la saison continue.
+// x = { role, G, jour (depuis le début de la saison), alea, div, bilan, adieu, retour } ; rend true si l'écran s'est ouvert
+const CHANCE_SURP = 0.15;
+function offreSurprise(x) {
+  const C = carr(), W = x.G.monde; if (!C || !C.poste || !W || !W.g || W.uni || x.G.surp === (x.G.saison || 1)) return false;
+  const F = W.g === 'S' ? [134, 178] : [153, 180]; if (x.jour < F[0] || x.jour >= F[1]) return false;
+  x.G.surp = x.G.saison || 1; if (!x.force && x.alea() >= CHANCE_SURP) return false;
+  // le monde de là-bas, au début de sa prochaine saison
+  const M = MO(), vers = M.PAYS.map(p => p[0]).filter(p => M.grPays(p) !== W.g), W2 = JSON.parse(JSON.stringify(W)); delete W2.cache;
+  M.installer(W2, M.clubsDe(W2, M.ORDRE.find(k => vers.includes(M.LIGUES[k].pays)))[0].nom);
+  const M0 = MONDE_O, B0 = BILAN_O; MONDE_O = W2; BILAN_O = W2.hist.filter(b => b.g === W2.g).pop() || null;
+  const ici = nivClub(x.G.club.nom), L = clubsVers(vers, Math.max(repNiv(C.rep), ici || 0), new Set(), 0), c = L[Math.floor(x.alea() * L.length)];
+  if (!c) { MONDE_O = M0; BILAN_O = B0; return false; }
+  const lgIci = (M.club(W, x.G.club.nom) || {}).lg, role = x.alea() < (C.rep >= 50 ? 0.7 : C.rep >= 25 ? 0.4 : 0.15) || (LIGUES_OK(lgIci) && nivLg(c.lg) < nivLg(lgIci) - 1) ? 'ds' : 'scout';
+  const mots = tt('carr.surp.mots').split('|');
+  offres(C, null, null, x.adieu, { o: { role, nom: c.nom, lg: c.lg }, mot: mots[Math.floor(x.alea() * mots.length)],
+    non: () => { MONDE_O = M0; BILAN_O = B0; document.body.classList.toggle('ds', x.role === 'ds'); x.retour(); },
+    quitter: () => { C.hist.push({ role: x.role, club: x.G.club.nom, div: x.div, bilan: x.bilan, an: W.annee, a: W.annee }); C.monte = 0; ecrireC(C); } });
+  return true;
+}
+const LIGUES_OK = lg => !!MO().LIGUES[lg];
 // la boutique : une page entière depuis l'accueil (retour, bouton Fermer), ou le contenu de l'onglet Boutique en partie (o.onglet)
 let PRIX = null, FAIT = { id: '', n: 0, t: 0 }, BTQ_MSG = '';
 function chargerPrix() {
@@ -412,7 +439,7 @@ function liste(titre, L, actuel, k, fn) {
   $('ov').querySelectorAll(`[data-${k}]`).forEach(b => b.onclick = () => { clore(); if (b.dataset[k] !== actuel) fn(b.dataset[k]); });
 }
 document.addEventListener('click', e => { if (e.target.closest('#cptb')) { e.preventDefault(); e.stopPropagation(); compte(); } }, true);
-window.FS_CARR = { carr, finSaison, offres, boutique, ongletBoutique, compte, btq, prendreReserve, departCarriere, genOffres };
+window.FS_CARR = { carr, offreSurprise, finSaison, offres, boutique, ongletBoutique, compte, btq, prendreReserve, departCarriere, genOffres };
 // « Mon compte / Mes sauvegardes » : toutes les carrières en cours (plusieurs par métier), à reprendre d'un toucher ; un seul bouton « Nouvelle partie »
 let CHOIX_T = 0;
 // 10/12 : chaque partie a un identifiant unique (pid) qui relie ses sauvegardes, quoi qu'il arrive.
