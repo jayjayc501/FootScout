@@ -56,15 +56,15 @@
   const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
   const DATE = new RegExp(`(?<![\\d])(\\d{1,2}|1er) (${MOIS.join('|')})(?![a-zé])`, 'g');
   const forme = s => {
-    s = s.replace(DATE, (m, d, k) => { const j = parseInt(d, 10), n = tt.mois(MOIS.indexOf(k)); return ja ? `${n}${j}日` : `${j} ${n}`; }).replace(/(\d)[ \u00a0\u202f]%/g, '$1%');
+    s = s.replace(DATE, (m, d, k) => { const j = parseInt(d, 10), n = tt.mois(MOIS.indexOf(k)); return tt.jourMois(j, n); }).replace(/(\d)[ \u00a0\u202f]?%/g, L === 'es' || L === 'de' ? '$1\u00a0%' : '$1%');
     if (L !== 'fr') s = s.replace(/([\p{L}\d)»”])[ \u00a0\u202f]:(?=[ \u00a0])/gu, '$1:');
-    s = s.replace(/(?<![\d,])(\d+),(\d\d) ?€/g, '€$1.$2');
+    if (L === 'en' || ja) s = s.replace(/(?<![\d,])(\d+),(\d\d) ?€/g, '€$1.$2'); // un prix de la boutique ; ailleurs « 1,99 € » reste comme en français
     if (ja) {
       s = s.replace(/(?<![A-Za-z])(btob|df|sb|fw|mf|cb|gk|fk|pk)(?![A-Za-z])/g, m => m === 'btob' ? 'BtoB' : m.toUpperCase());
       s = s.replace(/«[ \u00a0\u202f]?/g, '「').replace(/[ \u00a0\u202f]?»/g, '」');
       if (/[万億]€/.test(s) && /[\u3040-\u309f]/.test(s)) s = s.replace(/([万億])€/g, '$1ユーロ');
       s = s.replace(/(\d)([万億])/g, '$1\u2060$2').replace(/([万億])(€|ユーロ|\d)/g, '$1\u2060$2');
-    } else if (L === 'en') s = s.replace(/«[ \u00a0\u202f]?/g, '“').replace(/[ \u00a0\u202f]?»/g, '”');
+    } else { const g = { en: '“”', pt: '“”', de: '„“' }[L] || '«»'; s = s.replace(/«[ \u00a0\u202f]?/g, g[0]).replace(/[ \u00a0\u202f]?»/g, g[1]); }
     return s;
   };
   const texte = s => s && /[\p{Script=Latin}\d«»]/u.test(s) ? noms(forme(s)) : s;

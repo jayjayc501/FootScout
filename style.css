@@ -1399,3 +1399,11 @@ html[lang=ja] .clhd .grow b{font-size:18px}html[lang=ja] .clhd .grow{flex:1 0 au
 @media(max-width:380px){.cj.std.eff .cjn .efv{padding-right:0;font-size:13px}.cj.std.eff .cjn{gap:4px}.cj.std.eff .cjn>.tag,.cj.std.eff .cjn>.trec{padding:2px 5px;font-size:11px}.cj.std.eff .cjn .cja{font-size:12px}}
 @media(max-width:380px){.cjc2{font-size:13px;gap:4px}}
 .modal .mx~.ctg .ctgn>b{padding-right:34px}
+/* 25/12 : espagnol, portugais, italien, allemand : mots et montants plus longs (« Rechtsverteidiger », « 630 Tsd. € ») */
+html:is([lang=es],[lang=pt],[lang=it],[lang=de]) .tpp b{font-size:11px;line-height:13px;white-space:normal}
+html:is([lang=es],[lang=pt],[lang=it],[lang=de]) .cj.std.eff .cjn{font-size:16px;gap:4px}html:is([lang=es],[lang=pt],[lang=it],[lang=de]) .cj.std.eff .cjn :is(.efv,.cja){font-size:12px}
+html:is([lang=es],[lang=pt],[lang=it],[lang=de]) .sh>.tag{flex:none}
+@media(max-width:430px){html:is([lang=es],[lang=pt],[lang=it],[lang=de]) .cj.std .cje .stmm{flex-wrap:nowrap;gap:2px}html:is([lang=es],[lang=pt],[lang=it],[lang=de]) .cj.std .cje .stmm .s{width:11px!important;height:11px!important}html:is([lang=es],[lang=pt],[lang=it],[lang=de]) .cje .prix{font-size:13px;padding:1px 6px}}
+@media(max-width:380px){html:is([lang=es],[lang=pt],[lang=it],[lang=de]) .cj.std.eff .cjn{font-size:15px}}
+@media(max-width:380px){html:is([lang=es],[lang=pt],[lang=it],[lang=de]) .tr1.v3 .amb2{font-size:22px}}
+html:is([lang=es],[lang=pt],[lang=it],[lang=de]) .modal .grid2 .metric b{font-size:17px;overflow-wrap:anywhere;hyphens:auto}

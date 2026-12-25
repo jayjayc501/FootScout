@@ -49,6 +49,8 @@ jobs:
         run: node outils/langue.mjs en
       - name: Textes japonais (clés en trop, variables)
         run: node outils/langue.mjs ja
+      - name: Textes espagnols, portugais, italiens et allemands (clés en trop, variables)
+        run: for l in es pt it de; do node outils/langue.mjs $l || exit 1; done
 
       - name: Entretiens, chaque interlocuteur parle avec ses propres répliques
         working-directory: robots
@@ -87,11 +89,15 @@ jobs:
             robots/navigateur.log
           retention-days: 14
 
-  # Robot des LANGUES : joue en anglais et en japonais (parties neuves, parties commencées en français, stage, accueil)
+  # Robot des LANGUES : joue dans chaque langue traduite (parties neuves, parties commencées en français, stage, accueil)
   # et échoue si un texte affiché n'est pas dans la langue. Le rapport est dans le résumé du run.
   langues:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        paire: ['en,ja', 'es,pt', 'it,de']
     steps:
       - uses: actions/checkout@v4
 
@@ -105,9 +111,9 @@ jobs:
           npm install --no-audit --no-fund
           npx playwright install --with-deps chromium
 
-      - name: Aucun texte non traduit, en anglais et en japonais
+      - name: Aucun texte non traduit (${{ matrix.paire }})
         working-directory: robots
-        run: node langues.mjs --parties 2 --actions 350
+        run: node langues.mjs --langues ${{ matrix.paire }} --parties 2 --actions 350
 
       - name: Rapport dans le résumé du run
         if: always()
