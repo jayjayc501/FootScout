@@ -3113,7 +3113,7 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
   // 20/12 : les classements : sa division par défaut, et toutes les autres (pays, puis division)
   classements(o) {
     const W = G.monde; if (!W) return retour();
-    const st = VUES.classements.st = VUES.classements.st || {}; if (!st.lg || !FM().LIGUES[st.lg]) st.lg = G.lgC;
+    const st = VUES.classements.st = VUES.classements.st || {}; if (!st.lg || !FM().LIGUES[st.lg]) st.lg = FM().LIGUES[G.lgC] ? G.lgC : String(G.lgC || 'L1').replace(/^res-/, ''); // descendu sous la dernière division : on montre la dernière
     const L0 = FM().LIGUES[st.lg], pays = st.py || L0.pays, divs = FM().ORDRE.filter(k => FM().LIGUES[k].pays === pays && !k.startsWith('res-') && W.saisons[k]);
     const T = W.saisons[st.lg] ? FM().classement(W, st.lg) : [];
     $('main').innerHTML = `${H1(tt('club.cls.kick'), tt('club.cls.titre'))}
