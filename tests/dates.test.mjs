@@ -31,18 +31,27 @@ test('recruteur : la date de fermeture affichée est bien le dernier jour ouvert
     for (const f of rec('FENETRES')) { const d = rec('dateDe')(f.a - 1); assert.ok(f.fin.startsWith(d.getDate() === 1 ? '1er ' : d.getDate() + ' '), `${p} : ${f.fin} / ${d.toDateString()}`); assert.ok(rec('fenetre')(f.a - 1)); assert.ok(!rec('fenetre')(f.a)); }
   }
 });
-test('directeur sportif : un mercato d\'été puis un mercato d\'hiver dans chaque pays, et une saison qui finit au bilan', () => {
+test('recruteur : dix saisons de suite, la saison commence un lundi et les dates restent justes', () => {
+  const { w } = charger(), MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  for (const p of ['fr', 'br', 'jp']) { const { rec, G } = partieRec(clubDe(w, p));
+    for (let s = 1; s <= 12; s++) { G.saison = s; rec('fixerFenetres')();
+      assert.equal(rec('dateDe')(0).getDay(), 1, `saison ${s}`); assert.equal(rec('dateDe')(rec('longS')()).getTime(), (G.saison = s + 1, rec('dateDe')(0).getTime())); G.saison = s;
+      for (const f of rec('FENETRES')) { const d = rec('dateDe')(f.a - 1); assert.equal(f.fin, `${d.getDate() === 1 ? '1er' : d.getDate()} ${MOIS[d.getMonth()]}`, `${p}, saison ${s}`); } } }
+});
+test('directeur sportif : chaque semaine de mercato tombe dans la vraie fenêtre du pays, chaque mois se termine une fois', () => {
   const { w } = charger();
   for (const p of pays(w)) {
-    const { ds } = partieDS(clubDe(w, p)), S = ds('STEPS');
-    assert.equal(S[0].t, 'sem', p); assert.ok(S.some(x => x.t === 'sem' && x.hiver), p); assert.equal(S[S.length - 1].t, 'bilan', p);
+    const { ds } = partieDS(clubDe(w, p)), S = ds('STEPS'), [e, h] = w.FS_MONDE.fenetres(p);
+    assert.equal(S[S.length - 1].t, 'bilan', p);
+    for (const f of [e, h]) { const L = S.map((x, i) => [x, ds('jourDS')(i)]).filter(([x]) => x.t === 'sem' && !!x.hiver === (f === h)); assert.ok(L.length >= 3, p); assert.ok(L[0][1] > f.de && L[0][1] <= f.de + 7, p); assert.equal(L[L.length - 1][1], f.a, p); }
+    const j = S.map((x, i) => ds('jourDS')(i)); assert.ok(j.every((x, i) => !i || x > j[i - 1]), `${p} : ${j}`);
+    assert.equal(S.filter(x => x.fin && x.t !== 'bilan').map(x => x.mois).join(), '0,1,2,3,4,5,6,7,8,9', p); assert.ok(ds('J_REF') >= 18 && ds('J_REF') <= 27, `${p} : ${ds('J_REF')}`);
   }
 });
-test('recruteur : à la 10e saison, la fermeture affichée tombe toujours le bon jour', { todo: 'une saison fait 364 jours : la date recule d\'environ un jour par saison' }, () => {
-  const { rec, G } = partieRec(); G.saison = 10; const f = rec('FENETRES')[0], d = rec('dateDe')(f.a - 1);
-  assert.ok(f.fin.startsWith(d.getDate() + ' ') && Math.abs(d.getMonth() - 7) <= 0, `${f.fin} / ${d.toDateString()}`);
+test('directeur sportif : une saison commencée avec les anciennes dates garde ses étapes', () => {
+  const { ds, G } = partieDS(); G.calV = 1; ds('calDS')(); assert.equal(ds('STEPS').filter(x => x.t === 'sem').length, 9 + 5);
+  delete G.calV; ds('calDS')(); assert.equal(ds('STEPS').filter(x => x.t === 'sem').length, 8 + 4);
 });
-test('directeur sportif : au Brésil, pas d\'achat avant l\'ouverture du 20 juillet', { todo: 'le mercato du DS commence toujours début juillet' }, () => {
-  const { w } = charger(), { ds } = partieDS(clubDe(w, 'br'));
-  assert.ok(ds('STEPS')[0].t !== 'sem' || ds('jourDS')(0) - 7 >= w.FS_MONDE.CAL.br.ete[0]);
+test('directeur sportif : au Brésil, pas d\'achat avant l\'ouverture du 20 juillet', () => {
+  const { w } = charger(), { ds } = partieDS(clubDe(w, 'br')); assert.equal(ds('STEPS')[0].t, 'mois');
 });

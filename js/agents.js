@@ -63,7 +63,7 @@ const dansReseau = G => Object.keys(G.agts || {}).filter(n => G.agts[n].res).map
 function pageHtml(G, nom, o) {
   const a = agent(nom), e = etat(G, nom), vus = new Set(o.suivis.map(x => x.J.mid).filter(x => x != null)), M = MO();
   const L = o.suivis.map(x => ({ ...x, info: x.J.club && FS_CLUBS.court ? FS_CLUBS.court(x.J.club) : x.J.club })).concat(joueurs(G, nom).filter(([j]) => !vus.has(j[0])).map(([j, c]) => { const [prenom, ...n] = FC.nomMonde(j[0], j[5], o.nats).split(' ');
-    return { J: { id: 'm' + j[0], prenom, nom: n.join(' '), nk: j[5], nat: o.nats[j[5]] ? j[5] : 'fr', age: j[1], poste: j[4], v: 1 }, cle: j[0], p: j[4], e: j[2] + o.cal, v: o.val(j[2] + o.cal, j[1]), a: j[1], info: FS_CLUBS.court ? FS_CLUBS.court(c.nom) : c.nom }; })).sort((x, y) => y.v - x.v);
+    return { J: { id: 'm' + j[0], prenom, nom: n.join(' '), nk: j[5], nat: o.nats[j[5]] ? j[5] : 'fr', age: j[1], poste: j[4], v: 1 }, cle: j[0], p: j[4], e: j[2] + o.cal, v: o.val(j[2] + o.cal, j[1], j[3] + o.cal), a: j[1], info: FS_CLUBS.court ? FS_CLUBS.court(c.nom) : c.nom }; })).sort((x, y) => y.v - x.v);
   return `<div class="cmc st3"><span><b>${a.rep}/10</b>${tt('agt.reputation')}</span><span><b>${FC.noteRel({ rel: e.rel })}/10</b>${tt('res.relation')}</span><span><b>${e.sig}</b>${tt('agt.affaires', { n: e.sig })}</span></div>
     <p class="agc">${tt(`agt.car.${a.cupide ? 1 : 0}${a.franc ? 1 : 0}`)}</p>
     <h2 class="cmsh">${tt('agt.joueurs', { n: L.length })}</h2>${FC.listeTri('agent', L.map(x => ({ h: FC.ligneFine(x.J, x), p: x.p, e: x.e, v: x.v, a: x.a })), 'cmc lj')}`;

@@ -186,7 +186,7 @@ function carrPerso(retour) {
   draw();
 }
 // l'écran des offres : au départ, et à la fin de chaque saison
-function offres(C, garde, retour) {
+function offres(C, garde, retour, adieu) {
   const ici0 = garde ? garde.lg : (C.poste && ((MONDE_O && FS_CLUBS.profilMonde ? FS_CLUBS.profilMonde(C.poste.nom, MONDE_O) : FS_CLUBS.profil(C.poste.nom)) || {}).lg) || null;
   const O = genOffres(C, garde, ici0);
   const RL = { scout: tt('accueil.choixRole_innerHTML.recruteur'), ds: tt('accueil.choixRole_innerHTML.directeur_sportif') };
@@ -233,6 +233,17 @@ function offres(C, garde, retour) {
   };
   const signer = (o, v) => {
     if (o.reste && o.continuer) { o.continuer(); return; }
+    // 25/12 (Jérome) : on ne quitte pas un club sans lui dire au revoir (une page, puis on part)
+    const A = adieu && C.poste && C.poste.nom !== o.nom ? adieu() : null; adieu = null;
+    if (A) {
+      const S = saisonsAu(C, A.nom), an = 2026 + C.hist.length - S.length;
+      document.body.classList.toggle('ds', C.poste.role === 'ds');
+      $('top').innerHTML = `<div class="tmain"><b>${tt('carr.carte')}</b></div>${FS_COM.btnCompte()}`;
+      $('main').innerHTML = FS_COM.adieuHtml({ ...A, saisons: Math.max(1, S.length), de: an, a: an + Math.max(1, S.length), div: [(S[0] || {}).div, (S[S.length - 1] || {}).div], trophees: S.reduce((t, x) => t + (x.tro || 0), 0) });
+      $('main').scrollTop = 0; $('foot').innerHTML = `<button class="btn" id="adgo">${tt('adieu.partir')}</button>`;
+      $('adgo').onclick = () => signer(o, v);
+      return;
+    }
     // une carrière = UNE partie = UN identifiant (C.pid) : nouveau club → même emplacement ; nouveau métier → l'emplacement de l'autre métier est effacé
     const S = window.FS_SAVE, ancien = C.slot;
     if (!C.pid) C.pid = (ancien && S.pidDe(ancien)) || S.idPartie();
@@ -248,6 +259,8 @@ function offres(C, garde, retour) {
   };
   montrer();
 }
+// les saisons passées d'affilée dans ce club, jusqu'à aujourd'hui
+const saisonsAu = (C, nom) => { let i = C.hist.length; while (i > 0 && C.hist[i - 1].club === nom) i--; return C.hist.slice(i); };
 // fin de saison d'une partie « carrière » : on note la saison, la réputation bouge, puis les offres (dont rester)
 // 15/12 : le monde de la partie qui s'achève : les offres montrent la vraie division et un objectif cohérent avec la force du club
 let MONDE_O = null, BILAN_O = null;
@@ -262,12 +275,12 @@ function finSaison(x) {
     const gain = x.gain != null ? x.gain : x.rep - C.rep;
     C.rep = Math.max(0, Math.min(100, C.rep + gain + (FS_COM.repExploits ? FS_COM.repExploits(e) : 0)));
     C.monte = e.monte || e.titre ? 1 : 0; C.fin = cle;
-    C.hist.push({ role: x.role, club: x.club, div: x.div, bilan: x.bilan });
+    C.hist.push({ role: x.role, club: x.club, div: x.div, bilan: x.bilan, ...(e.titre || e.coupe ? { tro: (e.titre ? 1 : 0) + e.coupe } : {}) });
   }
   ecrireC(C);
   // un DS renvoyé (ou un club sorti du monde suivi) ne peut pas rester
   if (window.FS_SON) FS_SON.jouer('offre');
-  offres(C, x.lg && (x.continuer || x.role === 'scout') ? { role: x.role, nom: x.club, lg: x.lg, continuer: x.continuer } : null, null);
+  offres(C, x.lg && (x.continuer || x.role === 'scout') ? { role: x.role, nom: x.club, lg: x.lg, continuer: x.continuer } : null, null, x.adieu);
 }
 // la boutique : une page entière depuis l'accueil (retour, bouton Fermer), ou le contenu de l'onglet Boutique en partie (o.onglet)
 let PRIX = null, FAIT = { id: '', n: 0, t: 0 }, BTQ_MSG = '';
