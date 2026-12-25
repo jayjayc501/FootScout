@@ -21,6 +21,20 @@ permissions:
   contents: read
 
 jobs:
+  # Tests des CALCULS (prix, budget, points, dates de mercato, offres) : quelques secondes, sans navigateur. Voir docs/robots-et-apk.md.
+  calculs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Les calculs importants donnent le bon résultat
+        run: node --test --test-reporter=spec tests/*.test.mjs
+
   robots:
     runs-on: ubuntu-latest
     timeout-minutes: 330

@@ -26,6 +26,16 @@ Sans navigateur, en quelques secondes : il fait vivre le monde (`monde.js`) pend
 que les montées, descentes, budgets, niveaux et âges restent crédibles. Il tourne avant les autres robots à chaque PR ;
 son rapport s'affiche en tête du résumé. Détails : [monde.md](monde.md).
 
+## Les tests des calculs (`tests/`)
+
+`node --test tests/*.test.mjs` : environ 2 secondes, sans navigateur ni installation. Chaque test appelle une vraie fonction du jeu et vérifie
+son résultat : `prix`, `budget`, `points`, `dates` (mercatos par pays), `offres` (carrière). Bloquant à chaque PR (job « calculs »).
+
+- **Accès au code** : `tests/charger.mjs` charge les fichiers de `index.html` dans Node ; `ds('nom')` et `rec('nom')` donnent les fonctions
+  privées de `js/ds.js` et `js/recruteur.js`, `partieDS()` et `partieRec()` commencent une vraie partie. Le hasard est toujours le même.
+- **Défaut connu, pas encore corrigé** : `{ todo: 'raison' }` ; le test tourne et s'affiche sans bloquer. Une fois le défaut corrigé, retirer le `todo`.
+- **Quand en ajouter** : pour toute nouvelle règle qui calcule un prix, un budget, des points, une date ou une offre, et pour tout calcul faux corrigé.
+
 ## Le robot des entretiens (`robots/entretiens.mjs`)
 
 Il joue des milliers d'entretiens complets dans la vraie page (joueur, agent, entraîneur, proches, en face et au téléphone,
