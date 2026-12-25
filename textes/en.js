@@ -2831,6 +2831,8 @@ window.FS_TEXTES.en = {
  "scout.SECRETS_txt.a_argent": "I'll be frank: the wages will decide it. Everything else is just politeness.",
  "scout.SECRETS_info.sait_envie": "What will make him sign: {x}.",
  "scout.reponse_a.pere_prime_et": "He wants {x}. And a signing fee would help the family.",
+ "scout.reponse_a.pere_prime_et@pere": "He wants {x}. Me, I'm also thinking of a signing fee, for the family.",
+ "scout.reponse_a.pere_prime_et@mere": "He wants {x}. And a signing fee would help the family.",
  "scout.reponse_a.pere_prime_et@fratrie": "He wants {x}. Our parents are talking about a signing fee.",
  "scout.reponse_a.pere_prime_et@ami": "He wants {x}. His parents are talking about a signing fee.",
  "scout.reponse_a.pere_prime_et@epouse": "He wants {x}. And a signing fee would help us with the house.",

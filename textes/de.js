@@ -2201,6 +2201,8 @@ window.FS_TEXTES.de = {
  "scout.SECRETS_txt.a_argent": "Ganz ehrlich: Das Gehalt wird entscheiden. Alles andere ist Höflichkeit.",
  "scout.SECRETS_info.sait_envie": "Was ihn unterschreiben lässt: {x}.",
  "scout.reponse_a.pere_prime_et": "Er selbst will vor allem eins: {x}. Und ein Handgeld würde der Familie helfen.",
+ "scout.reponse_a.pere_prime_et@pere": "Er selbst will vor allem eins: {x}. Ich denke auch an ein Handgeld, für die Familie.",
+ "scout.reponse_a.pere_prime_et@mere": "Er selbst will vor allem eins: {x}. Und ein Handgeld würde der Familie helfen.",
  "scout.reponse_a.pere_prime_et@fratrie": "Er selbst will vor allem eins: {x}. Unsere Eltern reden dagegen von einem Handgeld.",
  "scout.reponse_a.pere_prime_et@ami": "Er selbst will vor allem eins: {x}. Seine Eltern reden dagegen von einem Handgeld.",
  "scout.reponse_a.pere_prime_et@epouse": "Er selbst will vor allem eins: {x}. Und ein Handgeld würde uns beim Haus helfen.",

@@ -2201,6 +2201,8 @@ window.FS_TEXTES.es = {
  "scout.SECRETS_txt.a_argent": "Seré franco: decidirá el sueldo. Todo lo demás es cortesía.",
  "scout.SECRETS_info.sait_envie": "Lo que lo hará firmar: {x}.",
  "scout.reponse_a.pere_prime_et": "Él quiere {x}. Y una prima por firmar ayudaría a la familia.",
+ "scout.reponse_a.pere_prime_et@pere": "Él quiere {x}. Yo pienso también en una prima por firmar, para la familia.",
+ "scout.reponse_a.pere_prime_et@mere": "Él quiere {x}. Y una prima por firmar ayudaría a la familia.",
  "scout.reponse_a.pere_prime_et@fratrie": "Él quiere {x}. Mis padres, en cambio, hablan de una prima por firmar.",
  "scout.reponse_a.pere_prime_et@ami": "Él quiere {x}. Sus padres, en cambio, hablan de una prima por firmar.",
  "scout.reponse_a.pere_prime_et@epouse": "Él quiere {x}. Y una prima por firmar nos ayudaría con la casa.",

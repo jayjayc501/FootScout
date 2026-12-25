@@ -3524,6 +3524,8 @@ window.FS_TEXTES.fr = {
  "scout.SECRETS_txt.a_argent": "Je vais être franc : c'est le salaire qui décidera. Tout le reste, c'est de la politesse.",
  "scout.SECRETS_info.sait_envie": "Ce qui le fera signer : {x}.",
  "scout.reponse_a.pere_prime_et": "Lui, il veut {x}. Et une prime à la signature, ça aiderait la famille.",
+ "scout.reponse_a.pere_prime_et@pere": "Lui, il veut {x}. Moi, je pense aussi à une prime à la signature, pour la famille.",
+ "scout.reponse_a.pere_prime_et@mere": "Lui, il veut {x}. Et une prime à la signature, ça aiderait la famille.",
  "scout.reponse_a.pere_prime_et@fratrie": "Lui, il veut {x}. Les parents, eux, parlent d'une prime à la signature.",
  "scout.reponse_a.pere_prime_et@ami": "Lui, il veut {x}. Ses parents, eux, parlent d'une prime à la signature.",
  "scout.reponse_a.pere_prime_et@epouse": "Lui, il veut {x}. Et une prime à la signature nous aiderait pour la maison.",

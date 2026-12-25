@@ -2831,6 +2831,8 @@ window.FS_TEXTES.ja = {
  "scout.SECRETS_txt.a_argent": "率直に言います。決め手は給料です。ほかの話は社交辞令ですよ。",
  "scout.SECRETS_info.sait_envie": "契約の決め手：{x}。",
  "scout.reponse_a.pere_prime_et": "本人の望みは{x}です。契約金があれば、家族も助かります。",
+ "scout.reponse_a.pere_prime_et@pere": "本人の望みは{x}です。私としては、家族のために契約金も考えています。",
+ "scout.reponse_a.pere_prime_et@mere": "本人の望みは{x}です。契約金があれば、家族も助かります。",
  "scout.reponse_a.pere_prime_et@fratrie": "本人の望みは{x}。親のほうは契約金の話をしてる。",
  "scout.reponse_a.pere_prime_et@ami": "本人の望みは{x}。あいつの親は契約金の話をしてる。",
  "scout.reponse_a.pere_prime_et@epouse": "本人の望みは{x}です。契約金があれば、家のことでも助かります。",

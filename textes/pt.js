@@ -2201,6 +2201,8 @@ window.FS_TEXTES.pt = {
  "scout.SECRETS_txt.a_argent": "Vou ser franco: é o salário que vai decidir. Todo o resto é gentileza.",
  "scout.SECRETS_info.sait_envie": "O que vai fazer ele assinar: {x}.",
  "scout.reponse_a.pere_prime_et": "Ele quer {x}. E um bônus na assinatura ajudaria a família.",
+ "scout.reponse_a.pere_prime_et@pere": "Ele quer {x}. Eu penso também em um bônus na assinatura, para a família.",
+ "scout.reponse_a.pere_prime_et@mere": "Ele quer {x}. E um bônus na assinatura ajudaria a família.",
  "scout.reponse_a.pere_prime_et@fratrie": "Ele quer {x}. Já nossos pais falam de um bônus na assinatura.",
  "scout.reponse_a.pere_prime_et@ami": "Ele quer {x}. Já os pais dele falam de um bônus na assinatura.",
  "scout.reponse_a.pere_prime_et@epouse": "Ele quer {x}. E um bônus na assinatura nos ajudaria com a casa.",
