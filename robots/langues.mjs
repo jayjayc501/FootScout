@@ -26,7 +26,9 @@ const FR = mots(textes('fr'));
 const PERMIS_JA = /^(Club|Mercato|Google|Play|Pro|Language|English|Français|vs|VS|PK|MVP|AI|EU|SNS|TV|OK|GK|RB|CB|LB|CM|AM|RM|LM|RW|LW|ST|DF|MF|FW|SB|BtoB|FC|CF|SC|AC|II|SD|No|ID|VAR|km|cm|kg|min|USA|Top)$/;
 // les noms propres : ceux de la liste japonaise (elle les a tous) ; un nom connu ne compte pas comme un mot français
 const NOMS = (() => { const window = {}; new Function('window', readFileSync(join(RACINE, 'textes', 'noms-ja.js'), 'utf8'))(window); return window.FS_NOMS; })();
-const PHRASES = NOMS.phrases.split('\n').filter(Boolean).map(l => l.slice(0, l.indexOf('='))).concat(readFileSync(join(RACINE, 'monde.js'), 'utf8').match(/(?<=\[')[^']+(?=', \d)/g) || [], ['Roche-sur-Yon VF', 'Les Herbiers VF', 'Bourg-en-Bresse', 'Puy Foot', 'San Sebastián de los Reyes']).filter(p => / |-/.test(p)).sort((x, y) => y.length - x.length);
+// les clubs hors championnat (« Stade Briochin »), dans les listes reservoir de monde.js
+const RESERVOIR = [...readFileSync(join(RACINE, 'monde.js'), 'utf8').matchAll(/reservoir: \[([^\]]*)\]/g)].flatMap(m => [...m[1].matchAll(/'([^']+)'/g)].map(x => x[1]));
+const PHRASES = NOMS.phrases.split('\n').filter(Boolean).map(l => l.slice(0, l.indexOf('='))).concat(readFileSync(join(RACINE, 'monde.js'), 'utf8').match(/(?<=\[')[^']+(?=', \d)/g) || [], ['Roche-sur-Yon VF', 'Les Herbiers VF', 'Bourg-en-Bresse', 'Puy Foot', 'San Sebastián de los Reyes'], RESERVOIR).filter(p => / |-/.test(p)).sort((x, y) => y.length - x.length);
 const NOM = new Set([NOMS.mots, ...(NOMS.jp || []), ...(NOMS.kr || [])].join(' ').split(/\s+/).map(m => m.split(':')[0]));
 const sansAccent = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const SIGLE = new RegExp(/const SIGLE = \/(.*)\/;/.exec(readFileSync(join(RACINE, 'js', 'noms.js'), 'utf8'))[1]);
@@ -38,6 +40,8 @@ const SURNOMS = [...readFileSync(join(RACINE, 'js', 'histoire.js'), 'utf8').matc
 const TELS_QUELS = SURNOMS.concat(PHRASES).sort((x, y) => y.length - x.length);
 // 24/12 : la phrase d'histoire d'un club, déjà traduite et vérifiée par outils/histoire.mjs, garde ses noms propres (« Haute-Loire »)
 const HIST = {}, histoires = lg => HIST[lg] || (HIST[lg] = (() => { const window = {}; new Function('window', readFileSync(join(RACINE, 'textes', `histoire-${lg}.js`), 'utf8'))(window); return new Set(Object.values(window.FS_HISTOIRE_T)); })());
+// les noms des derbys déjà traduits dans textes/noms-<langue>.js (« Côte-d’Azur-Derby »)
+const DERBYS = {}, derbys = lg => DERBYS[lg] || (DERBYS[lg] = (() => { const window = {}; new Function('window', readFileSync(join(RACINE, 'textes', `noms-${lg}.js`), 'utf8'))(window); return String(window.FS_NOMS.derbys || '').split('\n').map(l => l.slice(l.indexOf('=') + 1)).filter(Boolean); })());
 const vocab = {};
 // les codes de poste de la langue (« MC » est aussi espagnol et portugais)
 const POSTES = {}, codes = lg => POSTES[lg] || (POSTES[lg] = new Set(Object.entries(textes(lg)).filter(([k]) => /^poste\.c\./.test(k)).map(x => x[1])));
@@ -45,11 +49,13 @@ const suspects = (lg, t) => {
   if (histoires(lg).has(t.trim())) return [];
   const c = CODE.exec(t); if (c && !codes(lg).has(c[1])) return [c[1]];
   // les surnoms et les noms de clubs restent tels quels ; le plus long d'abord (« Unionistas de Salamanca » avant « Salamanca »)
-  for (const s of etranger[lg] ? SURNOMS : TELS_QUELS) if (t.includes(s)) t = t.split(s).join(' ');
+  for (const s of etranger[lg] ? SURNOMS : derbys(lg).concat(TELS_QUELS)) if (t.includes(s)) t = t.split(s).join(' ');
   if (etranger[lg]) return etranger[lg](t);
   const V = vocab[lg] || (vocab[lg] = mots(textes(lg)));
   t = t.replace(/\d+(?:st|nd|rd|th)\b/g, ' '); // « 3rd » n'est pas le « RD » de RD Congo
-  t = t.replace(/\p{Lu}[\p{L}'’]*(?:[- ](?:(?:de|la|del|los|las|en|sur|Le|Ait)(?!\p{L})|\p{Lu}[\p{L}'’]*))*/gu, m => (m.split(/[- ]/).every(w => /^(de|la|del|los|las|en|sur|Le|Ait)$/.test(w) || NOM.has(w) || NOM.has(sansAccent(w))) ? ' ' : m));
+  t = t.replace(/\p{Lu}[\p{L}'’]*(?:[- ](?:(?:de|la|del|los|las|en|sur|Le|Ait)(?!\p{L})|\p{Lu}[\p{L}'’]*))*/gu, m => { const W = m.split(/[- ]/), nom = w => /^(de|la|del|los|las|en|sur|Le|Ait)$/.test(w) || NOM.has(w) || NOM.has(sansAccent(w));
+    if (W.length > 1 && !nom(W[0]) && V.has(W[0].toLowerCase())) W.shift(); // « Prendere Lenny Barre » : le verbe, puis un nom
+    return W.every(nom) ? ' ' : m; });
   return (t.match(MOT) || []).filter(m => FR.has(m.toLowerCase()) && !V.has(m.toLowerCase()) && !/^(Zone)$/.test(m) && !SIGLE.test(m));
 };
 

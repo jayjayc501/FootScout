@@ -54,7 +54,7 @@
     : de === 'ja' ? s.replace(/(?:(\d+)億)?(?:(\d+)万)?€/g, (m, o, r) => { if (!o && !r) return m; const v = (+o || 0) * 10000 + (+r || 0); return v >= 100 ? tt.argent(tt.virg(v / 100), 'M') : tt.argent(v * 10, 'k'); }) : s;
   const nombre = (s, de) => { let m;
     if (/^-?\d+[,.]\d+$/.test(s)) return tt.virg(s.replace(',', '.'));
-    if ((m = /^(\d+)(er|re|e|st|nd|rd|th|\.?[ºª]|\.)$/.exec(s))) return tt.ord(+m[1], /re|ª/.test(m[2]));
+    if ((m = /^(\d+)(er|re|e|st|nd|rd|th|\.?[ºª]|\.)$/.exec(s)) && (m[2] !== '.' || de === 'de')) return tt.ord(+m[1], /re|ª/.test(m[2]));
     return argent(s, de); };
   const LETTRE = /[\p{L}]/u, CODE = /^([a-z0-9_:#/.-]+|[A-Z0-9]{1,4}\d?)$/;
   const rendre = (M, vals, de) => M.but.replace(VAR, (tout, k2, k1, un, plus) => {
@@ -81,10 +81,11 @@
     return rendre(mieux, vals, l);
   }
   // un texte qui n'est pas entier dans le fichier : ses morceaux (balises, lignes, « a · b », phrases, parenthèses)
-  const COUPES = [/(<[^>]+>)/, /(\n)/, /( · )/, /((?<=[.!?…。！？»])\s*(?=\S))/, /( : |: )/, /([()«»「」“”]\s?)/, /(, )/];
+  // (« 3. Liga » n'est pas une fin de phrase)
+  const COUPES = [/(<[^>]+>)/, /(\n)/, /( · )/, /((?<=[.!?…。！？»])(?<!(?:^|[^\d.,])\d{1,2}\.)\s*(?=\S))/, /( : |: )/, /([()«»「」“”]\s?)/, /(, )/];
   function une(s, l, prof = 0) {
     const m = /^(\s*)([^]*?)(\s*)$/.exec(s), c = m[2]; if (!c || (!LETTRE.test(c) && !/[€,.]/.test(c))) return s;
-    if (/^\d+(er|re|e|st|nd|rd|th|\.?[ºª]|\.)$/.test(c) || !LETTRE.test(c)) return m[1] + nombre(c, l) + m[3];
+    if (/^\d+(er|re|e|st|nd|rd|th|\.?[ºª])$/.test(c) || !LETTRE.test(c)) return m[1] + nombre(c, l) + m[3];
     const cit = /^(«[^»]*»|“[^”]*”|„[^“]*“|「[^」]*」)(\s*)(\S[^]*)$/.exec(c); // une citation, puis une phrase : chacune la sienne
     if (cit && !table(l).exact.has(c)) return m[1] + une(cit[1], l, prof + 1) + cit[2] + une(cit[3], l, prof + 1) + m[3];
     const t = CODE.test(c) && prof === 0 ? null : trouve(c, l, prof); if (t != null) return m[1] + t + m[3];

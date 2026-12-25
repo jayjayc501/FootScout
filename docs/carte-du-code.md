@@ -49,7 +49,7 @@ Les noms propres dans la langue choisie (window.FS_PROPRES) : clubs, joueurs, ch
 Sections :
 - 1 · les noms propres dans la langue choisie (clubs, villes, joueurs, contacts, championnats, coupes)
 
-## js/retraduire.js (134 lignes)
+## js/retraduire.js (135 lignes)
 
 Une partie reprise dans une autre langue (window.FS_RETRAD) : les textes déjà écrits dans la sauvegarde sont retrouvés dans textes/ et réécrits.
 

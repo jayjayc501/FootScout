@@ -19,7 +19,7 @@
   const lignes = s => String(s || '').split('\n').filter(Boolean).map(l => { const i = l.indexOf('='); return [l.slice(0, i), l.slice(i + 1)]; });
   const mots = s => new Map(String(s || '').split(/\s+/).filter(Boolean).map(l => { const i = l.indexOf(':'); return [l.slice(0, i), l.slice(i + 1)]; }));
   // les phrases, rangées par leur premier mot, la plus longue d'abord
-  const PH = new Map(), DEBUT = /^[\p{L}\d]+/u;
+  const PH = new Map(), DEBUT = /^[\p{Script=Latin}\d]+/u; // « Ligaに » : le mot s'arrête avant le japonais
   for (const [a, b] of lignes(N.phrases)) { const k = a.match(DEBUT)[0]; if (!PH.has(k)) PH.set(k, []); PH.get(k).push([a, b]); }
   PH.forEach(v => v.sort((x, y) => y[0].length - x[0].length));
   const DER = new Map(lignes(N.derbys)), MOTS = mots(N.mots), JP = (N.jp || []).map(mots), KR = (N.kr || []).map(mots);
