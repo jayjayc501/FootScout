@@ -1414,3 +1414,4 @@ html:is([lang=es],[lang=pt],[lang=it],[lang=de]) .modal .grid2 .metric b{font-si
 .adk{grid-template-columns:repeat(3,1fr)}.adk .cmc{text-align:center}
 .adp{padding:8px 14px;margin-top:8px}.adp>span{flex-direction:row;align-items:baseline}.adp b{font-size:18px}.adh~.cmsh{margin-top:12px}
 .cjpr.finc{color:#ffd37a;border-color:rgba(245,197,74,.5)}
+@media(max-width:430px){.cj.std.eff .cjn:has(.cjrec){gap:4px}.cj.std.eff .cjn .cjrec{padding:2px 5px;font-size:11px}.cj.std.eff .cjn:has(.cjrec) .efv{padding-right:4px}}
