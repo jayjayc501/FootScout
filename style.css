@@ -1407,3 +1407,10 @@ html:is([lang=es],[lang=pt],[lang=it],[lang=de]) .sh>.tag{flex:none}
 @media(max-width:380px){html:is([lang=es],[lang=pt],[lang=it],[lang=de]) .cj.std.eff .cjn{font-size:15px}}
 @media(max-width:380px){html:is([lang=es],[lang=pt],[lang=it],[lang=de]) .tr1.v3 .amb2{font-size:22px}}
 html:is([lang=es],[lang=pt],[lang=it],[lang=de]) .modal .grid2 .metric b{font-size:17px;overflow-wrap:anywhere;hyphens:auto}
+/* 25/12 : la page d'au revoir */
+.adh{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-height:172px;margin:-4px 0 10px;padding:14px 12px 12px;border-radius:18px;background-size:cover;background-position:center;text-align:center}
+.adh h1{margin:4px 0 0;font:800 30px/1.1 var(--cm-ttl);color:var(--gold,#f5c54a)}.adh small{font-size:14px;color:#dfe9e6}
+.adh.vire{filter:saturate(.35)}.adh.vire h1{color:#e8a593}
+.adk{grid-template-columns:repeat(3,1fr)}.adk .cmc{text-align:center}
+.adp{padding:8px 14px;margin-top:8px}.adp>span{flex-direction:row;align-items:baseline}.adp b{font-size:18px}.adh~.cmsh{margin-top:12px}
+.cjpr.finc{color:#ffd37a;border-color:rgba(245,197,74,.5)}

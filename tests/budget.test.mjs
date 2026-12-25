@@ -58,3 +58,19 @@ test('recruteur : ce qui reste au club baisse quand le club achète, sans tomber
   G.dossiers.push({ signe: 'nous', saison: G.saison, prix: 500 });
   assert.ok(proche(rec('resteClub')(), G.club.maxT * 0.15));
 });
+test('promesse de vendre : tenue, le président est content ; oubliée, il s\'en souvient ; faite trop tard, elle attend le mercato suivant', () => {
+  const essai = (vend, step = 0) => { const { ds, G } = partieDS(); G.step = 3; ds('promettreVente')().f(); G.promVente.step = step; if (vend) G.vendus.push({}); const p = G.pres; ds('jugerVente')(8); return [G.pres - p, G.promVente]; };
+  assert.ok(essai(true)[0] > 0); assert.ok(essai(false)[0] < 0); assert.equal(essai(false)[1], null);
+  const [d, reste] = essai(false, 8); assert.equal(d, 0); assert.ok(reste);
+});
+test('fin de contrat : dès janvier, il peut signer pour l\'été ; seule la prime est due, et pas sur le budget de cette saison', () => {
+  const { ds, G } = partieDS(), J = joueur(ds); J.cote = 2; J.demande = 0.9; J.finC = true;
+  assert.equal(ds('apresJanvier')(), false); G.step = ds('HIVER0'); assert.equal(ds('apresJanvier')(), true);
+  assert.ok(proche(ds('primeLibre')(J), 0.2));
+  const libre = ds('dispoT')(), rp = { J, etat: 'accord', avis: [], offre: { montant: 0.2, pre: true, ans: 3, sal: 1 } };
+  assert.ok(proche(ds('proba')({ J }, { montant: 0.2, pre: true, ans: 4, sal: 1 }), ds('proba')({ J }, { montant: 0.9, ans: 4, sal: 1 })));
+  G.rapports.push(rp); assert.ok(proche(ds('dispoT')(), libre));
+  // l'été suivant : il arrive, libre, un an de plus
+  G.accordsEte = [rp]; G.step = 0; const age = J.age, b = G.budget; ds('signerAccordsEte')();
+  assert.ok(G.squad.includes(J)); assert.equal(J.age, age + 1); assert.ok(proche(G.budget, b - 0.2)); assert.equal(G.mvts[G.mvts.length - 1].club, 'libre'); assert.ok(!J.libre && !J.finC);
+});

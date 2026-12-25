@@ -1,93 +1,15 @@
 {
-/* ---------- hasard ---------- */
-let seed = Date.now() % 2147483647;
-// 17/12 : une graine négative ou nulle (Date.now() ^ … peut donner un nombre négatif) rendait rnd() négatif : pick() renvoyait undefined (plantage « fiab »)
-const rnd = () => { if (!(seed > 0)) seed = Math.abs(Math.round(seed || 0)) % 2147483646 + 1; return (seed = seed * 16807 % 2147483647) / 2147483647; };
-const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
-const pick = a => a[Math.floor(rnd() * a.length)];
-const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-const R = Math.round;
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const FAST = /rapide/.test(location.hash) ? 8 : 1;
-// vitesse des matchs et des séquences : normale, accélérée (multiplient le temps de base)
-const VN = 2.2, VA = 3;
-/* ---------- règles (fiche V1) ---------- */
-const ATT = [
-  ['vit', tt('commun.ATT.vitesse'), 'phy'], ['end', tt('commun.ATT.endurance'), 'phy'], ['pui', tt('commun.ATT.puissance'), 'phy'],
-  ['dri', tt('commun.ATT.dribble'), 'tec'], ['pas', tt('commun.ATT.passe'), 'tec'], ['vis', tt('commun.ATT.vision'), 'tec'],
-  ['fin', tt('commun.ATT.finition'), 'att'], ['tet', tt('commun.ATT.jeu_tete'), 'att'], ['app', tt('commun.ATT.appels'), 'att'],
-  ['mar', tt('commun.ATT.marquage'), 'def'], ['tac', tt('commun.ATT.tacle'), 'def'], ['sf', tt('commun.ATT.sang_froid'), 'def']
-];
-const AN = Object.fromEntries(ATT.map(a => [a[0], a[1]]));
-const FAM = [['phy', tt('commun.FAM.physique')], ['tec', tt('commun.FAM.technique')], ['att', tt('commun.FAM.attaque')], ['def', tt('commun.FAM.defense')]];
-
-/* ---------- postes ---------- */
-const { POSTES, NOMPOSTE, POIDS, ATTQ, COTE, POSTE2 } = FS_COM; // les postes : communs aux deux rôles (js/commun.js)
-const w = (p, k) => POIDS[p][k] || 0.5;
-const chanceVu = (p, k) => { const x = w(p, k); if (x === 3) return 0.9; if (x === 2) return 0.5; if (ATTQ.includes(p)) return k === 'tet' && p !== 'BU' ? 0.15 : ['mar', 'tac'].includes(k) ? 0.3 : 0.5; return ['fin', 'app'].includes(k) ? 0.15 : 0.45; };
-const niveau = (vals, p) => { let s = 0, t = 0; for (const [k] of ATT) { s += vals[k] * w(p, k); t += w(p, k); } return s / t; };
+// tout ce qui est commun aux deux rôles vient de js/commun.js ; le hasard, les championnats et les clubs : une copie par rôle
+const HAS = FS_COM.hasard(), { rnd, gauss, pick, shuffle } = HAS;
+const { R, esc, FAST, VN, VA, clamp, ATT, AN, FAM, w, chanceVu, niveau, NATS, BLASON, $, virg, eur, ini, on, POSTES, NOMPOSTE, POIDS, ATTQ, COTE, POSTE2, mv } = FS_COM; // commun aux deux rôles (js/commun.js)
 const EXP = 2, BRUIT = Math.max(4, 12 - 1.5 * EXP); // scout d'expérience 2 : bruit 9
-
-/* ---------- le monde : nationalités, championnats, clubs (joueurs inventés, clubs réels) ---------- */
-const NATS = {
-  fr: { pays: tt('commun.NATS_pays.france'), sel: tt('commun.NATS_sel.bleus'), villes: ['Lyon', 'Bordeaux', 'Créteil', 'Marseille', 'Nantes', 'Toulouse', 'Roubaix'], pre: ['Lucas', 'Enzo', 'Mathis', 'Théo', 'Yanis', 'Noah', 'Ilan', 'Hugo', 'Rayan', 'Nathan', 'Kylian', 'Bastien', 'Romain', 'Quentin', 'Florian', 'Maxence', 'Loïc', 'Gaëtan', 'Adrien', 'Clément', 'Sofiane', 'Mehdi', 'Bilal', 'Wesley', 'Kévin', 'Jordan', 'Anthony', 'Corentin', 'Évan', 'Malo', 'Tanguy', 'Aurélien', 'Killian', 'Samy', 'Ibrahim'], nom: ['Martin', 'Lefèvre', 'Garnier', 'Moreau', 'Fontaine', 'Diarra', 'Benali', 'Rousseau', 'Mercier', 'Lambert', 'Chevalier', 'Perrin', 'Gauthier', 'Lemoine', 'Barbier', 'Roux', 'Faure', 'Marchand', 'Boyer', 'Leroux', 'Le Goff', 'Kerbrat', 'Pujol', 'Delmas', 'Ancelin', 'Vasseur', 'Hamidou', 'Traoré', 'Bensaïd', 'Ait-Ali', 'Tessier', 'Gallet', 'Morvan', 'Duchêne'] },
-  pt: { pays: tt('commun.NATS_pays.portugal'), sel: tt('commun.NATS_sel.selecao'), villes: ['Braga', 'Guimarães', 'Setúbal', 'Viseu', 'Aveiro'], pre: ['Tiago', 'Rúben', 'Diogo', 'Gonçalo', 'Nuno', 'Rafael', 'Duarte', 'Afonso', 'Rodrigo', 'Tomás', 'Martim', 'Bernardo', 'Vasco', 'Simão', 'Lourenço', 'Henrique', 'Leandro', 'Hélder', 'Rui', 'Mauro', 'Iuri', 'Salvador', 'Gil'], nom: ['Ferreira', 'Matos', 'Pires', 'Barros', 'Moreira', 'Teixeira', 'Lopes', 'Carvalho', 'Rocha', 'Sequeira', 'Antunes', 'Cardoso', 'Brandão', 'Figueiredo', 'Vieira', 'Seabra', 'Tavares', 'Azevedo', 'Fontes', 'Mesquita', 'Valente', 'Correia', 'Pinheiro', 'Esteves', 'Gouveia', 'Loureiro'] },
-  sn: { pays: tt('commun.NATS_pays.senegal'), sel: tt('commun.NATS_sel.lions_teranga'), villes: ['Dakar', 'Thiès', 'Ziguinchor', 'Saint-Louis'], pre: ['Amadou', 'Ibrahima', 'Cheikh', 'Mamadou', 'Ousmane', 'Lamine', 'Babacar', 'Modou', 'Alioune', 'Saliou', 'Serigne', 'Malick', 'Assane', 'Djibril', 'Bamba', 'Souleymane'], nom: ['Diallo', 'Sow', 'Ndiaye', 'Sarr', 'Faye', 'Cissé', 'Diop', 'Mbaye', 'Seck', 'Thiam', 'Diouf', 'Fall', 'Ba', 'Niang', 'Ndao', 'Sy', 'Mbengue', 'Badji', 'Sagna', 'Diatta', 'Tine', 'Wade'] },
-  gh: { pays: tt('commun.NATS_pays.ghana'), sel: tt('commun.NATS_sel.black_stars'), villes: ['Kumasi', 'Accra', 'Tamale', 'Cape Coast'], pre: ['Kofi', 'Kwame', 'Samuel', 'Yaw', 'Emmanuel', 'Kojo', 'Kwabena', 'Kwaku', 'Kwesi', 'Ebenezer', 'Prince', 'Isaac', 'Daniel', 'Felix', 'Nana', 'Fiifi', 'Godfred', 'Ransford', 'Michael', 'Abdul-Rahman'], nom: ['Mensah', 'Owusu', 'Asante', 'Appiah', 'Osei', 'Agyei', 'Badu', 'Darko', 'Ofori', 'Amponsah', 'Antwi', 'Gyamfi', 'Frimpong', 'Opoku', 'Quaye', 'Tetteh', 'Nkansah', 'Adjei', 'Bonsu', 'Acheampong', 'Sarpong'] },
-  br: { pays: tt('commun.NATS_pays.bresil'), sel: tt('commun.NATS_sel.selecao'), villes: ['Recife', 'Fortaleza', 'Belo Horizonte', 'Curitiba'], pre: ['Gabriel', 'Vitor', 'Matheus', 'Caio', 'Igor', 'Pedro', 'Thiago', 'Lucas', 'Guilherme', 'Wellington', 'Everton', 'Rodrigo', 'Felipe', 'João Victor', 'Luiz Henrique', 'Yuri', 'Breno', 'Kauã', 'Wesley', 'Diego', 'Renan', 'Murilo', 'Douglas', 'Danilo'], nom: ['Souza', 'Oliveira', 'Santos', 'Lima', 'Almeida', 'Carvalho', 'Nascimento', 'Araújo', 'Cavalcanti', 'Monteiro', 'Batista', 'Fagundes', 'Mendonça', 'Rezende', 'Siqueira', 'Prado', 'Medeiros', 'Paiva', 'Brito', 'Gomes', 'Moraes'] },
-  ci: { pays: tt('commun.NATS_pays.cote_ivoire'), sel: tt('commun.NATS_sel.elephants'), villes: ['Abidjan', 'Bouaké', 'Yamoussoukro'], pre: ['Yann', 'Serge', 'Christ', 'Wilfried', 'Jean-Eudes', 'Arsène', 'Hervé', 'Franck', 'Junior', 'Seydou', 'Lassina', 'Max-Alain', 'Didier', 'Romaric', 'Ange', 'Hamed', 'Sékou', 'Cédric', 'Jérémie'], nom: ['Kouassi', 'Koné', 'Bamba', 'Touré', 'Yao', 'Kouamé', 'Zahui', 'Coulibaly', 'Ouattara', 'Gnahoré', 'Aké', 'Konan', 'Tiéné', 'Diomandé', 'Gohi', 'Yapi', 'Sangaré'] },
-  ma: { pays: tt('commun.NATS_pays.maroc'), sel: tt('commun.NATS_sel.lions_atlas'), villes: ['Casablanca', 'Rabat', 'Tanger', 'Fès'], pre: ['Ayoub', 'Hamza', 'Ilyas', 'Zakaria', 'Anas', 'Yassine', 'Achraf', 'Soufiane', 'Bilal', 'Adam', 'Othmane', 'Amine', 'Nabil', 'Reda', 'Mehdi', 'Ismaël', 'Walid', 'Younes', 'Karim', 'Tarik'], nom: ['El Amrani', 'Benjelloun', 'Haddad', 'Tahiri', 'Alaoui', 'El Idrissi', 'Benali', 'Bennani', 'Chraibi', 'Lahlou', 'Bouzidi', 'Tazi', 'Mernissi', 'Berrada', 'Ezzaki', 'Ouazzani'] },
-  it: { pays: tt('commun.NATS_pays.italie'), sel: tt('commun.NATS_sel.squadra_azzurra'), villes: ['Naples', 'Turin', 'Bergame', 'Bari', 'Vérone'], pre: ['Lorenzo', 'Matteo', 'Alessandro', 'Federico', 'Davide', 'Riccardo', 'Nicolò', 'Gianluca', 'Simone', 'Andrea', 'Tommaso', 'Pietro', 'Francesco', 'Samuele', 'Christian', 'Mattia', 'Giacomo', 'Daniele', 'Filippo', 'Manuel'], nom: ['Rossi', 'Esposito', 'Bianchi', 'Romano', 'Colombo', 'Ricci', 'Marino', 'Greco', 'Bruno', 'Gallo', 'Conti', 'De Luca', 'Mancini', 'Costa', 'Giordano', 'Rizzo', 'Lombardi', 'Moretti', 'Barbieri', 'Fontana', 'Santoro', 'Caruso'] },
-  ar: { pays: tt('commun.NATS_pays.argentine'), sel: tt('commun.NATS_sel.albiceleste'), villes: ['Rosario', 'Córdoba', 'Buenos Aires', 'Mendoza'], pre: ['Thiago', 'Facundo', 'Lautaro', 'Valentín', 'Agustín', 'Joaquín', 'Franco', 'Nicolás', 'Gonzalo', 'Matías', 'Emiliano', 'Santiago', 'Ezequiel', 'Tomás', 'Bautista', 'Julián'], nom: ['González', 'Fernández', 'Pereyra', 'Acosta', 'Sosa', 'Benítez', 'Medina', 'Romero', 'Ledesma', 'Paredes', 'Domínguez', 'Gutiérrez', 'Barrios', 'Giménez', 'Correa', 'Aguirre'] },
-  es: { pays: tt('commun.NATS_pays.espagne'), sel: tt('commun.NATS_sel.roja'), villes: ['Séville', 'Bilbao', 'Valence', 'Saragosse'], pre: ['Pablo', 'Álvaro', 'Iker', 'Sergio', 'Unai', 'Marc', 'Adrián', 'Javier', 'Rubén', 'Hugo', 'Mario', 'Óscar', 'Pau', 'Jon', 'Aitor', 'Íñigo', 'Dani', 'Borja', 'Nico', 'Gerard', 'Fermín'], nom: ['García', 'Ruiz', 'Navarro', 'Etxeberria', 'Romero', 'Vidal', 'Morales', 'Ortega', 'Delgado', 'Castro', 'Herrera', 'Iglesias', 'Medina', 'Garrido', 'Arrieta', 'Zubiría', 'Puig', 'Ferrer', 'Soler', 'Cabrera', 'Molina', 'Lozano', 'Gallego', 'Aranda'] },
-  nl: { pays: tt('commun.NATS_pays.pays_bas'), sel: tt('commun.NATS_sel.oranje'), villes: ['Rotterdam', 'Utrecht', 'Eindhoven', 'Groningue'], pre: ['Daan', 'Jesse', 'Milan', 'Sem', 'Luuk', 'Thijs', 'Bram', 'Ruben', 'Stijn', 'Joris', 'Niels', 'Wout', 'Tijn', 'Jurriën', 'Kenneth', 'Quinten', 'Mees', 'Lars', 'Sven', 'Xavi'], nom: ['de Vries', 'Bakker', 'Jansen', 'Visser', 'Smit', 'Mulder', 'Bos', 'Vos', 'Hendriks', 'van Leeuwen', 'Dekker', 'Brouwer', 'de Graaf', 'Kuipers', 'Verbeek', 'van der Berg', 'Willems', 'Hoekstra', 'Postma'] },
-  en: { pays: tt('commun.NATS_pays.angleterre'), sel: tt('commun.NATS_sel.three_lions'), villes: ['Manchester', 'Leeds', 'Bristol', 'Sheffield'], pre: ['Jack', 'Harry', 'Callum', 'Oliver', 'Kian', 'Reece', 'Mason', 'Tyler', 'Jamie', 'Connor', 'Lewis', 'Ethan', 'Josh', 'Kieran', 'Alfie', 'Owen', 'Rhys', 'Danny', 'Liam', 'Archie', 'Morgan', 'Theo'], nom: ['Hughes', 'Clarke', 'Turner', 'Ward', 'Bennett', 'Hall', 'Fletcher', 'Pritchard', 'Holloway', 'Doyle', 'Barnes', 'Ashworth', 'Cartwright', 'Whitaker', 'Gibbs', 'Lowe', 'Marsh', 'Pearce', 'Dixon', 'Fowler', 'Okonkwo', 'Mills', 'Harding'] },
-  de: { pays: tt('commun.NATS_pays.allemagne'), sel: tt('commun.NATS_sel.mannschaft'), villes: ['Cologne', 'Hambourg', 'Brême', 'Leipzig'], pre: ['Jonas', 'Leon', 'Finn', 'Lukas', 'Niklas', 'Tim', 'Julian', 'Maximilian', 'Felix', 'Moritz', 'Jannik', 'Florian', 'Kevin', 'Marvin', 'Dennis', 'Tobias', 'Elias', 'Luca', 'Malte', 'Henrik'], nom: ['Schmidt', 'Becker', 'Wagner', 'Krüger', 'Neumann', 'Schulz', 'Richter', 'Wolf', 'Braun', 'Zimmermann', 'Hartmann', 'Lange', 'Engel', 'Seidel', 'Kühn', 'Fuchs', 'Lorenz', 'Pohl', 'Winkler'] },
-  jp: { pays: tt('commun.NATS_pays.japon'), sel: tt('commun.NATS_sel.samourais'), villes: ['Tokyo', 'Osaka', 'Saitama', 'Kobe', 'Sapporo', 'Fukuoka'], pre: ['Haruto', 'Ren', 'Sota', 'Yuto', 'Kaito', 'Riku', 'Takumi', 'Daiki', 'Kenta', 'Ryota', 'Shota', 'Yuki', 'Kazuki', 'Hiroki', 'Daichi', 'Koki'], nom: ['Sato', 'Suzuki', 'Takahashi', 'Tanaka', 'Watanabe', 'Ito', 'Yamamoto', 'Nakamura', 'Kobayashi', 'Kato', 'Yoshida', 'Yamada', 'Sasaki', 'Matsumoto', 'Inoue', 'Kimura'] },
-  be: { pays: tt('commun.NATS_pays.belgique'), sel: tt('commun.NATS_sel.diables_rouges'), villes: ['Liège', 'Anvers', 'Charleroi', 'Gand'], pre: ['Maxime', 'Jarne', 'Senne', 'Noa', 'Arthur', 'Thibaut', 'Dries', 'Lander', 'Arne', 'Matthias', 'Jules', 'Cédric', 'Wout', 'Siebe', 'Mathéo', 'Nathan', 'Loïs', 'Brecht', 'Ilias', 'Romeo'], nom: ['Peeters', 'Janssens', 'Dubois', 'Claes', 'Lemaire', 'Maes', 'Jacobs', 'Willems', 'Goossens', 'Wouters', 'De Smet', 'Vermeulen', 'Lambrecht', 'Desmet', 'Verstraete', 'Lenaerts', 'Coppens', 'Hermans', 'Dupont', 'Van Damme', 'Lejeune'] }
-};
-Object.assign(NATS, window.FS_NATS_PLUS || {}); if (window.FS_FR_PLUS && !NATS.fr.plus) { NATS.fr.plus = 1; NATS.fr.pre = NATS.fr.pre.concat(FS_FR_PLUS.pre); NATS.fr.nom = NATS.fr.nom.concat(FS_FR_PLUS.nom); }
-if (window.FS_NOMS_ENRICHIR) FS_NOMS_ENRICHIR(NATS);
-const LIGUES = {
-  N: { nom: 'Ligue 3', pays: 'fr', langue: tt('commun.LIGUES_langue.francais'), niv: 58, nats: ['fr', 'fr', 'fr', 'sn', 'ci', 'ma'], clubs: ['FC Rouen 1899', 'SM Caen', 'Amiens SC', 'US Orléans', 'FC Versailles', 'SC Bastia', 'Valenciennes FC', 'US Concarneau', 'Le Puy Foot', 'FC Fleury 91'] },
-  L2: { nom: 'Ligue 2', pays: 'fr', langue: tt('commun.LIGUES_langue.francais'), niv: 64, nats: ['fr', 'fr', 'fr', 'sn', 'ci', 'ma', 'gh'], clubs: ['Grenoble Foot 38', 'FC Annecy', 'AS Saint-Étienne', 'Clermont Foot', 'Stade Lavallois', 'Rodez AF', 'EA Guingamp', 'Pau FC', 'Red Star FC', 'FC Sochaux-Montbéliard'] },
-  L1: { nom: 'Ligue 1', pays: 'fr', langue: tt('commun.LIGUES_langue.francais'), niv: 75, nats: ['fr', 'fr', 'sn', 'ci', 'ma', 'br', 'be'], clubs: ['LOSC Lille', 'Stade Rennais', 'RC Lens', 'OGC Nice', 'Olympique Lyonnais', 'RC Strasbourg', 'Toulouse FC', 'AS Monaco', 'Stade Brestois'] },
-  LP2: { nom: 'Liga 2', pays: 'pt', langue: tt('commun.LIGUES_langue.portugais'), niv: 62, nats: ['pt', 'pt', 'br', 'gh', 'sn'], clubs: ['Leixões SC', 'CD Feirense', 'Académico de Viseu', 'SCU Torreense', 'FC Penafiel', 'UD Oliveirense', 'FC Paços de Ferreira'] },
-  LP: { nom: 'Liga Portugal', pays: 'pt', langue: tt('commun.LIGUES_langue.portugais'), niv: 71, nats: ['pt', 'pt', 'br', 'br', 'sn', 'gh', 'es'], clubs: ['FC Famalicão', 'SC Braga', 'Vitória SC', 'Gil Vicente', 'Moreirense FC', 'Rio Ave FC', 'Casa Pia AC', 'Estoril Praia', 'FC Arouca'] },
-  BE: { nom: 'Pro League', pays: 'be', langue: tt('commun.LIGUES_langue.francais'), niv: 70, nats: ['be', 'be', 'nl', 'fr', 'ci', 'gh', 'ma'], clubs: ['Club Brugge', 'KRC Genk', 'Royal Antwerp', 'KAA Gent', 'Standard de Liège', 'Union Saint-Gilloise', 'Sporting Charleroi'] },
-  NL: { nom: 'Eredivisie', pays: 'nl', langue: tt('commun.LIGUES_langue.neerlandais'), niv: 73, nats: ['nl', 'nl', 'be', 'ma', 'br', 'gh'], clubs: ['PSV', 'Feyenoord', 'AZ Alkmaar', 'FC Twente', 'FC Utrecht', 'Ajax', 'sc Heerenveen'] },
-  PL: { nom: 'Premier League', pays: 'en', langue: tt('commun.LIGUES_langue.anglais'), niv: 82, nats: ['en', 'en', 'fr', 'es', 'br', 'pt', 'gh', 'nl'], clubs: ['Liverpool FC', 'Brighton', 'Brentford', 'Aston Villa', 'Newcastle United', 'Crystal Palace', 'Fulham', 'Bournemouth'] },
-  LL: { nom: 'Liga', pays: 'es', langue: tt('commun.LIGUES_langue.espagnol'), niv: 80, nats: ['es', 'es', 'br', 'fr', 'ma', 'pt'], clubs: ['Real Sociedad', 'Villarreal', 'Real Betis', 'Athletic Club', 'Sevilla FC', 'Valencia CF'] },
-  BL: { nom: 'Bundesliga', pays: 'de', langue: tt('commun.LIGUES_langue.allemand'), niv: 79, nats: ['de', 'de', 'fr', 'nl', 'ci', 'be'], clubs: ['Bayer Leverkusen', 'RB Leipzig', 'Eintracht Francfort', 'VfB Stuttgart', 'SC Fribourg', 'Borussia Dortmund'] }
-};
-// les vrais clubs de la saison 2026-27 (monde.js) ; le directeur sportif les remet à jour quand le monde bouge
-// toutes les divisions du monde (3 par pays), avec leurs vrais clubs
-const LANGUE = { fr: tt('commun.LIGUES_langue.francais'), en: tt('commun.LIGUES_langue.anglais'), es: tt('commun.LIGUES_langue.espagnol'), de: tt('commun.LIGUES_langue.allemand'), it: tt('commun.LIGUES_langue.italien'), pt: tt('commun.LIGUES_langue.portugais'), nl: tt('commun.LIGUES_langue.neerlandais'), be: tt('commun.LIGUES_langue.francais'), br: tt('commun.LIGUES_langue.portugais'), ar: tt('commun.LIGUES_langue.espagnol'), jp: tt('commun.LIGUES_langue.japonais') };
-if (window.FS_MONDE) for (const k of window.FS_MONDE.ORDRE) { const M = window.FS_MONDE.LIGUES[k]; if (!LIGUES[k]) LIGUES[k] = { nom: M.nom, pays: M.pays, langue: k === 'BE3V' ? tt('commun.LIGUES_langue.neerlandais') : LANGUE[M.pays], niv: M.niv, nats: M.nats, clubs: [] }; LIGUES[k].clubs = M.clubs.filter(c => c[2] !== 'B').map(c => c[0]); LIGUES[k].nats = M.nats; }
-const CLUBS = [
-  { id: 'rouen', nom: 'FC Rouen 1899', court: 'Rouen', ville: 'Rouen', pays: 'fr', div: 'Ligue 3', T0: 58, budget: 3000, maxT: 0.7, prestige: 0.3, rivaux: ['SM Caen', 'Amiens SC', 'FC Versailles'], prestR: 0.4, feed: [['N', 0.65], ['L2', 0.35]],
-    desc: tt('commun.CLUBS_desc.troisieme_division_francaise_zone') },
-  { id: 'grenoble', nom: 'Grenoble Foot 38', court: 'Grenoble', ville: 'Grenoble', pays: 'fr', div: 'Ligue 2', T0: 64, budget: 6000, maxT: 2.5, prestige: 0.42, rivaux: ['FC Annecy', 'AS Saint-Étienne', 'Clermont Foot'], prestR: 0.5, feed: [['N', 0.3], ['L2', 0.5], ['BE', 0.2]],
-    desc: tt('commun.CLUBS_desc.deuxieme_division_francaise_vise') },
-  { id: 'famalicao', nom: 'FC Famalicão', court: 'Famalicão', ville: 'Famalicão', pays: 'pt', div: tt('commun.CLUBS_div.liga_portugal_milieu_tableau'), T0: 70, budget: 8000, maxT: 5, prestige: 0.5, rivaux: ['Vitória SC', 'SC Braga', 'Gil Vicente', 'Moreirense FC'], prestR: 0.68, feed: [['LP2', 0.4], ['LP', 0.4], ['BE', 0.2]],
-    desc: tt('commun.CLUBS_desc.premiere_division_portugaise_club') },
-  { id: 'lille', nom: 'LOSC Lille', court: 'Lille', ville: 'Lille', pays: 'fr', div: tt('commun.CLUBS_div.ligue_1_haut_tableau'), T0: 77, budget: 20000, maxT: 35, prestige: 0.72, rivaux: ['RC Lens', 'Olympique Lyonnais', 'AS Monaco'], prestR: 0.74, feed: [['L1', 0.3], ['BE', 0.3], ['NL', 0.2], ['LP', 0.2]],
-    desc: tt('commun.CLUBS_desc.haut_tableau_ligue_1') },
-  { id: 'liverpool', nom: 'Liverpool FC', court: 'Liverpool', ville: 'Liverpool', pays: 'en', div: 'Premier League', T0: 86, budget: 60000, maxT: 140, prestige: 0.97, rivaux: ['Manchester United', 'Manchester City', 'Arsenal', 'Everton'], prestR: 0.93, feed: [['PL', 0.3], ['LL', 0.2], ['BL', 0.2], ['NL', 0.15], ['LP', 0.15]],
-    desc: tt('commun.CLUBS_desc.geant_europeen_gros_budget') }
-];
+const LIGUES = FS_COM.liguesDepart(), CLUBS = FS_COM.clubsDepart(); // les vrais clubs de la saison ; remis à jour quand le monde bouge
 /* ================= Foot Scout : directeur sportif (prototype) =================
    Une saison complète : prise de fonction, projet, mercato d'été semaine par semaine,
    saison mois par mois, mercato d'hiver, bilan. Le DS ne voit jamais les vrais niveaux. */
-const eur = x => x.toLocaleString(tt.loc);
-const virg = x => tt.virg(x);
 const zoneTxt = c => c.feed.map(f => LIGUES[f[0]].nom).filter((x, i, a) => a.indexOf(x) === i).join(', ');
-const BLASON = { rouen: ['FCR', '#c8102e', '#5a0a16'], grenoble: ['GF38', '#1d75ae', '#0d304b'], famalicao: ['FCF', '#2a5bb8', '#0b1f45'], lille: ['LOSC', '#d0102a', '#1a2350'], liverpool: ['LFC', '#c8102e', '#4a0610'] };
-const mv = x => x < 1 ? tt.argent(Math.max(10, R(x * 100) * 10), 'k') : x < 10 ? tt.argent(virg(x.toFixed(1)), 'M') : tt.argent(R(x), 'M');
 const pct = x => `${x >= 0 ? '+' : '−'}${Math.abs(R(x * 100))} %`;
 const avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0;
-const ini = J => esc(J.prenom[0] + J.nom.split(' ').pop()[0]);
 const avaJ = (J, t = 's') => `<span class="ava ${t}">${ini(J)}${FS_IMG(J)}</span>`;
 const nomc = J => `${J.prenom} ${J.nom}`;
 POIDS.G = { sf: 3, pui: 2, tet: 2, vit: 2 };
@@ -167,27 +89,41 @@ const MOIS = [6, 7, 8, 9, 10, 11, 0, 1, 2, 3, 4].map(tt.mois);
 /* ---------- le calendrier : 8 semaines d'été, 4 mois, 4 semaines d'hiver, 3 mois, bilan ---------- */
 // 14/12 : le nombre de semaines de mercato suit le championnat du club (vraies dates 2026-27, monde.js) :
 // 9 semaines l'été en France (jusqu'au 31 août), 10 en Belgique (8 septembre), 12 l'hiver au Brésil (jusqu'au 27 mars)…
-// Une partie d'avant (sans G.calV) garde l'ancien calendrier (8 semaines l'été, 4 l'hiver), pour que ses étapes restent les mêmes.
-const STEPS = [];
+// Une saison commencée avant le 25/12 garde ses étapes d'alors (G.calV = 1, ou absent pour les plus anciennes) : G.step y est un numéro d'étape.
+const STEPS = [], WK = [];
 let J_REF = 0, HIVER0 = 0;
-function construireSteps(pays) {
-  const C = pays && window.FS_MONDE ? FS_MONDE.CAL[pays] : null;
+function etapesV1(pays) {
+  const C = pays && window.FS_MONDE ? FS_MONDE.CAL1[pays] : null;
   const nE = C ? clamp(Math.round((C.ete[1] - C.ete[0]) / 7), 6, 10) : 8, nH = C ? clamp(Math.round((C.hiver[1] - C.hiver[0]) / 7), 4, 12) : 4;
-  STEPS.length = 0;
   for (let i = 1; i <= nE; i++) STEPS.push({ t: 'sem', lab: tt('ds.lab.mercato_ete_semaine', { i }), court: tt('ds.court.ete', { i }), mois: i <= 4 ? 0 : i <= 8 ? 1 : 2, j: i >= 6 ? 1 : 0, fin: i === 4 || i === 8 || i === nE });
   [[tt.mois(8), 2, 3], [tt.mois(9), 3, 3], [tt.mois(10), 4, 3], [tt.mois(11), 5, 2]].forEach(([m, k, j]) => STEPS.push({ t: 'mois', lab: tt('ds.lab.saison', { m }), court: m, mois: k, j, fin: true }));
   for (let i = 1; i <= nH; i++) STEPS.push({ t: 'sem', lab: tt('ds.lab.mercato_hiver_semaine', { i }), court: tt('ds.court.hiver', { i }), mois: 6 + Math.floor((i - 1) / 4.4), j: i % 2 === 0 ? 1 : 0, fin: i === 4 || i === 8 || i === nH, hiver: true });
   const mH = 6 + Math.floor((nH - 1) / 4.4);
   [[tt.mois(1), 7, 2], [tt.mois(2), 8, 2], [tt.mois(3), 9, 2]].filter(x => x[1] > mH).forEach(([m, k, j]) => STEPS.push({ t: 'mois', lab: tt('ds.lab.saison', { m }), court: m, mois: k, j, fin: true }));
+}
+// 25/12 : les vraies dates. Une semaine de mercato par étape entre l'ouverture et la fermeture du pays, un mois par étape le reste du temps.
+// j : les « journées de référence » du championnat, qui commence début août ; f : le jour (depuis le 1er juillet) où l'étape finit
+function etapesV2(pays) {
+  const [E, H] = FS_MONDE.fenetres(pays), MJ = FS_MONDE.MOIS_J, moisDe = j => { let m = 0; while (m < 9 && MJ[m + 1] <= j) m++; return m; }, JM = [0, 3, 3, 3, 3, 2, 2, 2, 2, 2];
+  const semaines = (F, hiver) => { const n = Math.max(3, Math.round((F.a - F.de) / 7)); for (let i = 1; i <= n; i++) { const d = F.de + (i - 1) * 7, f = i === n ? F.a : d + 7;
+    STEPS.push({ t: 'sem', lab: tt(hiver ? 'ds.lab.mercato_hiver_semaine' : 'ds.lab.mercato_ete_semaine', { i }), court: tt(hiver ? 'ds.court.hiver' : 'ds.court.ete', { i }), mois: moisDe(Math.floor((d + f - 1) / 2)), j: hiver ? (i % 2 ? 0 : 1) : d >= 35 ? 1 : 0, f, ...(hiver ? { hiver: true } : {}) }); } };
+  const mois = (de, a) => { for (let k = moisDe(de); k < 10 && MJ[k] < a; k++) { const d = Math.max(de, MJ[k]), f = Math.min(a, MJ[k + 1]), part = (f - d) / (MJ[k + 1] - MJ[k]); if (f - d < 9) continue;
+    const m = tt.mois((k + 6) % 12); STEPS.push({ t: 'mois', lab: f <= E.de ? tt('ds.lab.avant_mercato', { m }) : tt('ds.lab.saison', { m }), court: m, mois: k, j: JM[k] ? Math.max(1, Math.round(JM[k] * part)) : 0, f }); } };
+  mois(0, E.de); semaines(E); mois(E.a, H.de); semaines(H, true); mois(H.a, MJ[10]);
+  STEPS.forEach((x, i) => { x.fin = !STEPS[i + 1] || STEPS[i + 1].mois !== x.mois; });
+}
+function construireSteps(pays, v) {
+  STEPS.length = 0; if (pays && v === 2 && window.FS_MONDE) etapesV2(pays); else etapesV1(pays);
   STEPS.push({ t: 'bilan', lab: tt('ds.lab.mai_bilan'), court: tt.mois(4), mois: 10, j: 0 });
   J_REF = STEPS.reduce((s, x) => s + (x.j || 0), 0); HIVER0 = STEPS.findIndex(x => x.hiver);
+  WK.length = 0; STEPS.forEach((x, i) => WK.push(i ? WK[i - 1] + (STEPS[i - 1].t === 'mois' ? 4 : 1) : 0));
 }
 construireSteps(null);
-const calDS = () => construireSteps(G && G.calV ? LIGUES[G.D.lg].pays : null);
+const calDS = () => construireSteps(G && G.calV ? LIGUES[G.D.lg].pays : null, G && G.calV);
 // la date de fermeture du mercato en cours (ex. « 31 août »)
-const fermeDS = () => { const st = STEPS[G.step]; if (!st || st.t !== 'sem' || !G.calV || !window.FS_MONDE) return ''; const f = FS_MONDE.fenetres(LIGUES[G.D.lg].pays)[st.hiver ? 1 : 0]; return f.fin; };
+const fermeDS = () => { const st = STEPS[G.step]; if (!st || st.t !== 'sem' || !G.calV || !window.FS_MONDE) return ''; const f = FS_MONDE.fenetres(LIGUES[G.D.lg].pays, G.calV)[st.hiver ? 1 : 0]; return f.fin; };
 // le jour du monde (depuis le 1er juillet) à la fin d'une étape : pour les coupes
-function jourDS(i) { const st = STEPS[i]; if (!st) return 999; if (st.t === 'bilan') return 330; if (st.t === 'sem') { const k = STEPS.slice(0, i + 1).filter(x => x.t === 'sem' && !!x.hiver === !!st.hiver).length; return (st.hiver ? 184 : 0) + k * 7; } return [0, 31, 62, 92, 123, 153, 184, 215, 243, 274, 304][st.mois] + 30; }
+function jourDS(i) { const st = STEPS[i]; if (!st) return 999; if (st.t === 'bilan') return 330; if (st.f) return st.f; if (st.t === 'sem') { const k = STEPS.slice(0, i + 1).filter(x => x.t === 'sem' && !!x.hiver === !!st.hiver).length; return (st.hiver ? 184 : 0) + k * 7; } return [0, 31, 62, 92, 123, 153, 184, 215, 243, 274, 304][st.mois] + 30; }
 
 /* ---------- joueurs ---------- */
 let UID = 0, G = null;
@@ -273,7 +209,7 @@ function blocVu(a, J, seul) {
   return `${L.length ? `<div class="lines feed dsvu">${L.join('')}</div>` : ''}
     <div class="chars" style="margin-top:8px"><div>${tt('ds.blocVu.profil', { x: esc(a.prof || '?') })}</div><div>${tt('ds.blocVu.caractere', { x2: esc(carTxt(a.car) || '?'), x3: '' })}${fiable ? '' : FS_COM.sig('loupe', tt('ds.blocVu.a_verifier'))}</div><div>${tt('ds.blocVu.pied_faible', { x4: ob.piedVu ? `${J.pf} / 5` : '?' })}<span>${tt('ds.blocVu.pied_fort', { x5: ob.piedVu ? FS_COM.pied(J.fort) : '?' })}</span></div><div>${tt('ds.blocVu.ambition', { ambTxt: ambTxt(ob.amb) })}</div></div>`;
 }
-const valeur = J => Math.max(0.03, 0.091 * Math.exp((J.niv + (J.age < 22 ? Math.min(6, (J.pot - J.niv) / 2) : 0) - 50) / 6) * (J.age < 22 ? 1.3 : J.age >= 31 ? 0.45 : J.age >= 28 ? 0.75 : 1));
+const valeur = J => FS_COM.valeur(J.niv, J.age, J.pot), coteDe = J => FS_COM.cote(J.niv, J.age, J.pot, gauss); // ce que vaut un joueur, ce que le marché en demande : mêmes calculs que le recruteur
 // 08/12 nuit : le salaire suit la valeur du joueur, comme dans la réalité : ~13 % de son prix par an pour un joueur cher,
 // un peu plus pour un petit joueur de D3 (qui doit quand même vivre). Plus de calage sur 58 % des revenus du club.
 const kSalDe = (raw, rev) => raw > 0 ? clamp(rev * (0.5 + rnd() * 0.06) / raw, 0.35, 6) : 1;
@@ -363,7 +299,7 @@ function nouvellePartie(club, monde) {
   G = { club, moi: FS_COM.monNom(), D, T0, step: 0, phase: 'debut', pres: 55, vest: 60, supp: 55, rel: 60, budget: D.env, env: D.env, rev: D.rev,
     profil: pick(Object.keys(PRES)), obj: D.obj, objH: D.obj, prio: 'resultats', objPoids: 1, objs: [], modele: D.modele, coach: null, coachNew: true, renvois: 0, staff: {}, acad: 0, acadN: 1, centre: [], chantier: false, chantierFait: false,
     squad: [], vendus: [], pretes: [], recherches: [], rapports: [], offres: [], verdicts: [], refuses: [], events: [], journal: [], resultats: [], coh: 0.975, journee: 0, amort: 0, ventesPV: 0, interessement: [],
-    stage: null, pourquoi: null, lastPourquoi: null, onze: [], forceStart: 0, valStart: 0, promesse: null, signes: [], achats: 0, saison: 1, cale: 0, calV: 1 };
+    stage: null, pourquoi: null, lastPourquoi: null, onze: [], forceStart: 0, valStart: 0, promesse: null, signes: [], achats: 0, saison: 1, cale: 0, calV: 2 };
   calDS();
   chargerReseau();
   // l'effectif
@@ -673,7 +609,7 @@ function titulaireA(p) { const js = G.squad.filter(J => J.poste === p && !J.pret
 function duMonde(q) {
   const J = genJ({ lg: q.lg, nat: q.nk, poste: q.poste, age: q.age, niv: q.niv, pot: Math.max(q.pot, q.niv) });
   Object.assign(J, { prenom: q.prenom, nom: q.nomF, club: q.club, postes2: q.postes2, mid: q.mid }); if (q.ph) J.ph = q.ph;
-  J.cote = valeur(J); J.demande = J.cote * (1.1 + rnd() * 0.35); J.salD = G.kSal * salBrut(J) * (1 + rnd() * 0.3);
+  J.cote = coteDe(J); J.demande = J.cote * (1.1 + rnd() * 0.35); J.salD = G.kSal * salBrut(J) * (1 + rnd() * 0.3);
   return J;
 }
 function genCandidat(rech, s, zoneForcee) {
@@ -691,7 +627,7 @@ function genCandidat(rech, s, zoneForcee) {
   const J = genJ({ lg, nat: natsOk && natsOk.length ? pick(natsOk) : undefined, poste: orig, age, niv: niv + (rech.nivB || 0), pot: pr === 'jeune' ? T0 + gauss() * 7 : undefined, style: rech.style && orig === rech.poste && rnd() < 0.75 ? rech.style : undefined });
   if (orig !== rech.poste && !FS_COM.p2J(J).includes(rech.poste)) J.postes2 = [rech.poste, ...J.postes2].slice(0, 3);
   J.club = pick(LIGUES[lg].clubs.filter(c => c !== G.club.nom));
-  J.cote = valeur(J); J.demande = J.cote * (1.1 + rnd() * 0.35); J.salD = G.kSal * salBrut(J) * (1 + rnd() * 0.3);
+  J.cote = coteDe(J); J.demande = J.cote * (1.1 + rnd() * 0.35); J.salD = G.kSal * salBrut(J) * (1 + rnd() * 0.3);
   return J;
 }
 function estimer(s, J) {
@@ -743,9 +679,9 @@ function genListe(r, n, libres) {
     { const st = FS_COM.stats(J, LIGUES[J.lg].niv, rnd, gauss); J.dataStats = st.txt; J.dataT = st.tuiles; }
     // 09/12 : des joueurs libres (sans club : une simple prime à la signature, un salaire plus haut) et en fin de contrat (prix cassé)
     const x = libres ? rnd() * 0.28 : rnd();
-    if (x < 0.14 && J.age >= 24) { J.libre = true; J.joker = true; J.club = tt('ds.libre.club'); J.demande = Math.max(0.02, J.cote * 0.08); J.salD *= 1.25; }
-    else if (x < 0.28) { J.finC = true; J.demande *= 0.45; }
-    if (libres && !J.libre && !J.finC) { J.finC = true; J.demande *= 0.45; }
+    if (x < 0.14 && J.age >= 24) { J.libre = true; J.joker = true; J.club = tt('ds.libre.club'); J.demande = Math.max(0.03, J.cote * FS_COM.PRIME_LIBRE); J.salD *= 1.25; }
+    else if (x < 0.28) { J.finC = true; J.demande *= FS_COM.FIN_CONTRAT; }
+    if (libres && !J.libre && !J.finC) { J.finC = true; J.demande *= FS_COM.FIN_CONTRAT; }
     out.push(J);
   }
   return out;
@@ -765,18 +701,25 @@ function rapportDe(s, J, rech, origine) {
 /* ---------- transferts ---------- */
 // l'argent promis dans les offres déjà envoyées (réponse la semaine suivante) n'est plus disponible pour une autre offre
 // un accord trouvé mercato fermé : le joueur est d'accord, le transfert devient officiel à l'ouverture du prochain mercato
-const prochainMercato = () => G.step < HIVER0 ? tt('ds.prochainMercato.janvier') : tt('ds.prochainMercato.cet_ete');
-const engageOffres = sauf => G.rapports.filter(r => (r.etat === 'offre' || r.etat === 'accord') && r !== sauf && r.offre).reduce((s, r) => s + r.offre.montant / (r.offre.pay || 1), 0);
+const prochainMercato = () => { const n = STEPS.findIndex((x, i) => i >= G.step && x.t === 'sem'); if (n < 0) return tt('ds.prochainMercato.cet_ete'); const f = FS_MONDE.fenetres(LIGUES[G.D.lg].pays, G.calV)[STEPS[n].hiver ? 1 : 0]; return STEPS[n].hiver && f.de < 215 ? tt('ds.prochainMercato.janvier') : tt('ds.prochainMercato.le', { d: f.debut }); };
+const engageOffres = sauf => G.rapports.filter(r => (r.etat === 'offre' || r.etat === 'accord') && r !== sauf && r.offre && !r.offre.pre).reduce((s, r) => s + r.offre.montant / (r.offre.pay || 1), 0);
 // 09/12 : un petit déficit est permis (5 % des revenus) ; le président le fait remarquer
 const deficitMax = () => 0.05 * ratio().rev;
 const dispoT = sauf => G.budget + deficitMax() - engageOffres(sauf);
 // 14/12 : un déficit qui tombe d'un coup (renvoi de l'entraîneur, indemnités) : le président réagit tout de suite ;
 // au-delà du déficit toléré, les achats sont gelés (dispoT < 0) jusqu'à une vente ; le reste est retiré du budget de l'été suivant
+// 25/12 : la promesse de vendre est suivie : à la fermeture du prochain mercato, le président regarde si quelqu'un est parti
+const promettreVente = () => ({ l: tt('ds.deficit.vendre'), s: tt('ds.deficit.vendre_s'), f: () => { P('pres', 2); G.promVente = { n: G.vendus.length, step: G.step }; return tt('ds.deficit.vendre_f'); } });
+function jugerVente(ferme) {
+  const V = G.promVente; if (!V || (V.step === ferme && G.vendus.length <= V.n)) return; // promis à la toute dernière semaine : on attend le mercato suivant
+  G.promVente = null; const ok = G.vendus.length > V.n;
+  bougerPres(ok ? 4 : -12); log(tt(ok ? 'ds.log.vente_tenue' : 'ds.log.vente_trahie'), ok ? 'pos' : 'neg');
+}
 function alerteDeficit(cause, o = {}) {
   if (G.budget >= 0) return;
   const trop = G.budget < -deficitMax(), v = { mv: mv(-G.budget), max: mv(deficitMax()), ...o };
   ev(trop ? tt('cal.def.titre_gel') : tt('ds.deficit.titre'), [tt('ds.CLIMAT.president'), tt(trop ? 'cal.def.dit_gel' : 'cal.def.dit_' + cause, v)], tt(trop ? 'cal.def.texte_gel' : 'ds.deficit.texte'), [
-    { l: tt('ds.deficit.vendre'), s: tt('ds.deficit.vendre_s'), f: () => { P('pres', 2); return tt('ds.deficit.vendre_f'); } },
+    promettreVente(),
     { l: tt('ds.deficit.assumer'), s: tt(trop ? 'cal.def.assumer_gel_s' : 'ds.deficit.assumer_s'), f: () => { P('pres', trop ? -10 : -6); return tt('ds.deficit.assumer_f'); } }]);
   G.deficitS = G.saison;
 }
@@ -787,8 +730,10 @@ const prixMot = (x, sauf) => { const c = prixCls(x, sauf); return c === 'neg' ? 
 // le salaire proposé : facteur du salaire demandé (0,8 / 0,9 / 1 / 1,2) ; anciennes parties : true = +20 %
 const salF = x => x === true ? 1.2 : !x ? 1 : +x;
 function coutApres(J, montant, o) { const rt = ratio(); return (rt.sal + J.salD * salF(o.sal) + G.amort + montant / o.ans) / rt.rev; }
+// 25/12 : à partir de janvier, un joueur en fin de contrat peut signer tout de suite et arriver libre l'été (off.pre) : on ne paie que la prime
+const apresJanvier = () => STEPS[G.step].mois >= 6, primeLibre = J => Math.max(0.03, J.cote * FS_COM.PRIME_LIBRE);
 function proba(rp, off) {
-  const J = rp.J, r = off.montant / J.demande;
+  const J = rp.J, r = off.montant / (off.pre ? primeLibre(J) : J.demande);
   let p = 0.25 + (r - 0.85) * 1.8 + (G.club.prestige - 0.5) * 0.5 + (off.promesse ? 0.12 : 0) + (off.ans >= 5 ? 0.05 : 0) + (salF(off.sal) >= 1 ? (salF(off.sal) - 1) * 0.5 : (salF(off.sal) - 1) * 1.3) + (off.pay === 3 ? -0.06 : 0) + (off.bonus ? 0.07 : 0) - (J.conc ? 0.12 : 0);
   return clamp(p, 0.05, 0.95);
 }
@@ -796,7 +741,7 @@ function proba(rp, off) {
 // une offre trop basse reçoit une contre-offre, jusqu'à 3 allers-retours. L'entretien reste un avantage (on sait d'avance).
 const envieJ = J => (J.amb || 0) >= 68 || J.age <= 23 ? 'temps' : J.age >= 29 ? 'duree' : 'salaire';
 function contreOffre(rp, off) {
-  const c = { ...off }, e = envieJ(rp.J), px = agDe(rp).prix;
+  const c = { ...off }, e = envieJ(rp.J), px = off.pre ? primeLibre(rp.J) : agDe(rp).prix;
   if (e === 'temps') c.promesse = true; else if (e === 'duree') c.ans = 5; else c.sal = Math.max(salF(c.sal), 1.2);
   for (const m of [0.8, 0.9, 1, 1.1, 1.2].filter(m => m >= c.montant / px - 1e-9)) { c.montant = px * m; c.m = m; if (proba(rp, c) >= 0.72) break; }
   if (proba(rp, c) < 0.72) c.bonus = true;
@@ -805,8 +750,8 @@ function contreOffre(rp, off) {
 // l'historique des transferts de la saison : arrivées, départs, prêts, avec les montants
 function mvt(o) { G.mvts = G.mvts || []; G.mvts.push({ step: G.step, ...o }); }
 function signer(J, montant, ans, promesse, salBonus) {
-  mvt({ s: 'in', J, club: J.joker ? 'libre' : (J.club || ''), m: montant });
-  J.club = G.club.nom; J.contrat = ans; J.sal = J.salD * salF(salBonus); J.nouveau = true; J.recrueS = G.saison || 1; J.nivArr = J.niv; J.arrJ = G.resultats.length; J.saisons = []; J.integre = false; J.biaisStaff = gauss() * 1.5;
+  mvt({ s: 'in', J, club: J.joker || J.libre ? 'libre' : (J.club || ''), m: montant });
+  J.finC = J.libre = false; J.club = G.club.nom; J.contrat = ans; J.sal = J.salD * salF(salBonus); J.nouveau = true; J.recrueS = G.saison || 1; J.nivArr = J.niv; J.arrJ = G.resultats.length; J.saisons = []; J.integre = false; J.biaisStaff = gauss() * 1.5;
   J.prix = montant; J.val0 = valeur(J); J.arrive = G.step; J.moral = 70; J.min = 0; J.niv0 = J.niv; J.premAvis = gauss() * 3;
   J.integ = clamp(32 + (J.nat === LIGUES[G.D.lg].pays ? 14 : 0) + (J.lg === G.D.lg ? 6 : 0) + ({ Leader: 6, Joyeux: 8, Professionnel: 5, Caractériel: -8, Discret: -3 }[J.car] || 0) + gauss() * 6, 5, 80);
   if (promesse) J.promis = true;
@@ -840,6 +785,13 @@ function vendre(J, montant, interess, acheteur) {
   if (G.profil === 'comptable') { G.pres = clamp(G.pres + 4, 0, 100); }
   affaireAgent(nomAgent(J)); composer();
 }
+// 25/12 : qui peut vouloir ce joueur : un club de n'importe quel championnat, dont le mercato est ouvert, à son niveau, et qui a de quoi le payer
+function acheteurPour(J) {
+  const jour = jourDS(G.step) - 4, n = Math.max(J.niv, J.age <= 22 ? J.pot - 6 : 0), v = valeur(J);
+  const ok = k => MONDE.LIGUES[k] && !k.startsWith('res-') && MONDE.ouvert(LIGUES[k].pays, clamp(jour, 0, MONDE.FIN_J));
+  if (G.monde) { const m = n - (G.cale || 0), L = G.monde.clubs.filter(c => c.E && !c.B && c.nom !== G.club.nom && ok(c.lg) && c.t >= m - 5 && c.t <= m + 9 && c.rev * 0.35 >= v); if (L.length) return pick(L).nom; }
+  const D = Object.keys(LIGUES).filter(k => ok(k) && Math.abs(LIGUES[k].niv - n) <= 12); return D.length ? pick(LIGUES[pick(D)].clubs.filter(c => c !== G.club.nom)) : null;
+}
 function genOffres() {
   if (!STEPS[G.step] || STEPS[G.step].t !== 'sem') return;
   const cands = G.squad.filter(J => !J.pret && !J.nouveau);
@@ -849,8 +801,7 @@ function genOffres() {
     if (!pool.length) return;
     const J = pick(pool.filter(x => x.enVente).length && rnd() < 0.6 ? pool.filter(x => x.enVente) : pool);
     if (G.offres.some(o => o.J === J)) continue;
-    const plus = LIGUES[pick(Object.keys(LIGUES).filter(k => LIGUES[k].niv >= LIGUES[G.D.lg].niv))];
-    const acheteur = pick(plus.clubs.filter(c => c !== G.club.nom));
+    const acheteur = acheteurPour(J); if (!acheteur) continue;
     G.offres.push({ id: ++UID, J, club: acheteur, montant: valeur(J) * (J.enVente ? 0.8 + rnd() * 0.4 : 0.95 + rnd() * 0.6), relance: false });
   }
 }
@@ -873,7 +824,7 @@ function tickMois(mois) {
       const jeu = J.pret ? 1 : G.onze.some(o => o.J === J) ? 1 : 0.5;
       const ent = 1 + (C.q - 3) * 0.12 + (G.chantierFait ? 0.15 : 0) + (J.acad && J.age <= 21 ? acadEnt() : 0);
       d = (J.pot - J.niv) * 0.045 * jeu * ent * (0.85 + (J.amb == null ? 50 : J.amb) / 333);
-    } else if (J.age >= 30) d = -0.18;
+    } else if (J.age >= 29) d = -MONDE.declinAn(J.age) / 10; // dix mois de saison
     setNiv(J, J.niv + d);
   }
   // salaires des cadres qu'on oublie, promesses
@@ -904,7 +855,6 @@ function verdictRecrue(J) {
   G.verdicts.push({ J, lignes, step: G.step });
 }
 const moisDepuis = st => STEPS[G.step].mois - STEPS[st].mois;
-const WK = STEPS.reduce((a, x, i) => { a.push(i ? a[i - 1] + (STEPS[i - 1].t === 'mois' ? 4 : 1) : 0); return a; }, []);
 const semDepuis = J => J.arrive == null ? 99 : WK[Math.min(G.step, WK.length - 1)] - WK[J.arrive];
 /* ce que le DS sait du niveau d'un joueur : tout de suite pour l'effectif, peu à peu pour une recrue */
 function niveauConnu(J) {
@@ -981,7 +931,7 @@ function budgetsHtml() {
   return `<div class="panel"><div class="row between"><b>${tt('ds.budgetsHtml.budget_transferts')}<span class="tag gray">${tt('ds.budgetsHtml.pour_saison')}</span></div>
       <div class="grid2" style="margin:8px 0"><div class="metric"><b style="font-size:20px">${mv(dep)}</b><span>${tt('ds.budgetsHtml.engage')}</span></div><div class="metric"><b style="font-size:20px;color:${G.budget < 0 ? 'var(--coral)' : 'var(--green)'}">${G.budget < 0 ? '−' + mv(-G.budget) : mv(G.budget)}</b><span>${tt('ds.budgetsHtml.restant')}</span></div></div>
       ${barre(dep, Math.max(dep, G.env0 != null ? G.env0 : G.env, 0.01))}
-      ${G.budget < 0 ? `<p class="mini ${G.budget < -deficitMax() ? 'neg' : 'amb'}" style="margin:6px 0 0">${tt(G.budget < -deficitMax() ? 'cal.def.gel_info' : 'cal.def.tolere_info', { mv: mv(-G.budget), max: mv(deficitMax()) })}</p>` : ''}
+      ${G.budget < 0 ? `<p class="mini ${G.budget < -deficitMax() ? 'neg' : 'amb'}" style="margin:6px 0 0">${tt(G.budget < -deficitMax() ? 'cal.def.gel_info' : 'cal.def.tolere_info', { mv: mv(-G.budget), max: mv(deficitMax()) })}</p>` : ''}${G.promVente ? `<p class="mini amb" style="margin:6px 0 0">${tt('ds.deficit.promis')}</p>` : ''}
       </div>
     <div class="panel"><div class="row between"><b>${tt('ds.budgetsHtml.budget_salaires')}<span class="tag gray">${tt('ds.budgetsHtml.chaque_annee')}</span></div>
       <div class="grid2" style="margin:8px 0"><div class="metric"><b style="font-size:20px">${mv(b.used)}</b><span>${tt('ds.budgetsHtml.engage_par_an')}</span></div><div class="metric"><b style="font-size:20px;color:${b.reste < 0 ? 'var(--coral)' : 'var(--green)'}">${b.reste < 0 ? '−' + mv(-b.reste) : mv(b.reste)}</b><span>${tt('ds.budgetsHtml.restant_sur', { mv: mv(b.plaf) })}</span></div></div>
@@ -1060,8 +1010,6 @@ function placeTxt(x, poste, exclu) {
 }
 
 /* ================= écrans ================= */
-const $ = id => document.getElementById(id);
-const on = (sel, fn) => document.querySelectorAll(sel).forEach(b => b.onclick = ev => { ev.stopPropagation(); fn(b.dataset, b); });
 let TAB = 'jour', VUE = null;
 function teinterHaut(bl) { const t = $('top'); t.classList.toggle('club', !!bl); if (bl) { t.style.setProperty('--k1', bl[1]); t.style.setProperty('--k2', bl[2]); } }
 let CADRE_CLE = '';
@@ -1072,7 +1020,7 @@ function cadre(o) {
   ph.classList.toggle('nonav', !o.nav);
   const bl = G ? BLASON[G.club.id] : null;
   teinterHaut(bl);
-  $('top').innerHTML = FS_COM.haut({ back: !!o.back, saison: G ? (G.saison || 1) + (G.s0 || 0) : 0, budget: G && G.phase === 'jeu' ? mv(Math.max(0, G.budget)) : null, titre: tt('ds.innerHTML_titre.budget_transferts') });
+  $('top').innerHTML = FS_COM.haut({ back: !!o.back, saison: G ? (G.saison || 1) + (G.s0 || 0) : 0, budget: G && G.phase === 'jeu' ? (G.budget < 0 ? `<span class="neg">${mv(G.budget)}</span>` : mv(G.budget)) : null, titre: tt('ds.innerHTML_titre.budget_transferts') });
   if (o.back) $('bk').onclick = o.back;
   // même écran redessiné (un choix, une option) : on garde la position dans la page ; autre écran : en haut
   const m0 = $('main'), y = m0.scrollTop, cle = (/<h1[^>]*>([\s\S]*?)<\/h1>/.exec(o.html) || [0, ''])[1] + '|' + TAB + '|' + (o.cle || '');
@@ -1622,7 +1570,7 @@ function ongletRecrut() {
 }
 function carteRapport(rp) {
   const J = rp.J, a = rp.avis[0], s = G.scouts[a.sid];
-  const et = { neuf: rp.garde ? `<span class="tag gold">${tt('ds.et_neuf.revoir_mercato')}</span>` : '', accord: `<span class="tag">${tt('ds.et_accord.accord_signe', { prochainMercato: prochainMercato() })}</span>`, offre: `<span class="tag gold">${tt('ds.et_offre.offre_envoyee')}</span>`, avis: `<span class="tag gray">${tt('ds.et_avis.autre_avis_demande')}</span>`, signe: `<span class="tag">${tt('ds.et_signe.signe')}</span>`, refuse: `<span class="tag gray">${tt('commun.VUES_statTag.ecarte')}</span>`, perdu: `<span class="tag red">${tt('ds.et_perdu.perdu')}</span>` }[rp.etat];
+  const et = { neuf: rp.garde ? `<span class="tag gold">${tt('ds.et_neuf.revoir_mercato')}</span>` : '', accord: `<span class="tag">${tt('ds.et_accord.accord_signe', { prochainMercato: rp.offre && rp.offre.pre ? tt('ds.pre.quand') : prochainMercato() })}</span>`, offre: `<span class="tag gold">${tt('ds.et_offre.offre_envoyee')}</span>`, avis: `<span class="tag gray">${tt('ds.et_avis.autre_avis_demande')}</span>`, signe: `<span class="tag">${tt('ds.et_signe.signe')}</span>`, refuse: `<span class="tag gray">${tt('commun.VUES_statTag.ecarte')}</span>`, perdu: `<span class="tag red">${tt('ds.et_perdu.perdu')}</span>` }[rp.etat];
   const moy = avg(rp.avis.map(x => x.est)), n = rp.avis.length;
   return `<details class="acc ${rp.etat === 'neuf' ? 'hot' : ''}"><summary>${FS_COM.carteJoueur(J, { el: 'span', cl: 'nu', nom: esc(nomc(J)), meta: tt('commun.cartePiste_meta.ans', { age: J.age, club: esc(J.club) }), sous: et ? `<span class="labels" style="margin-top:3px">${et}</span>` : '', ligne: `${pal(moy)}<span class="dt">${n > 1 ? tt('ds.carteRapport_ligne.moyenne_avis', { n }) : tt('ds.un_avis')}</span>` })}</summary><div class="in"><span class="meta">${rp.etat === 'signe' ? tt('ds.carteRapport.signe_pour', { mv: mv(rp.offre.montant) }) : ['neuf', 'avis', 'offre'].includes(rp.etat) ? prixBadge(agDe(rp).prix, tt('ds.prix'), rp.etat === 'offre' ? rp : undefined) : tt('ds.carteRapport.cote', { mv: mv(J.cote) })}</span><span class="meta">${(rc => rc ? `${tt('ds.carteRapport.demande', { demTxt: esc(demTxt(rc)) })} ` : '')(G.recherches.find(x => x.id === rp.rech))}${rp.origine === 'reseau' ? `<b class="pos">${tt('ds.carteRapport.hors_liste_reseau', { x: esc(G.scouts[rp.sid].nom.split(' ')[0]) })}` : rp.origine === 'demande' ? tt('ds.carteRapport.nom_as_demande') : tt('ds.carteRapport.liste_data')}</span><span class="meta">${rp.avis.map(x => `${esc(G.scouts[x.sid].nom.split(' ')[0])} : <b>${estTxt(x)}</b>`).join(' · ')} · ${esc(a.reco)}</span><span class="labels" style="margin-top:4px">${(obsDe(a, J), remontees(a)).filter(r => r.ti !== 1).slice(0, 2).concat(remontees(a).filter(r => r.ti === 0).slice(0, 1)).filter((r, i, t) => t.indexOf(r) === i).map(tagR).join(' ')}${a.ob.tr ? ' ' + tagTrait(a.ob.tr, false) : ''}</span><button class="btn sm" data-rp="${rp.id}" style="margin-top:8px;align-self:flex-start">${tt('ds.carteRapport.ouvrir_rapport')}</button></div></details>`;
 }
@@ -1973,7 +1921,7 @@ function ficheContact(id) {
   const kn = enJeu().filter(J => connaitDS(c, J) && !appele(c, J)), sem = G.appelStep === G.step;
   const props = (G.propDS || []).filter(J => J.propS === G.saison && J.propDe === c.id);
   const tu = (G.tuy || {})[c.id];
-  modal(`<button class="mx" id="mx" aria-label="${tt('commun.debug_innerHTML.fermer')}">×</button>${FS_COM.pageContact(c, { tuyau: tu, occupe: sem, occupeAvis: sem, suivis: kn, cle: J => J.id, props, carte: J => `data-j="${J.id}"`, agent: c.type === 'agent' ? FS_AGENTS.pageHtml(G, c.nom, { nats: NATS, cal: G.cale || 0, val: (niv, age) => valeur({ niv, age, pot: niv + (age < 22 ? 6 : 0) }), suivis: clientsDS(c.nom) }) : '' })}`);
+  modal(`<button class="mx" id="mx" aria-label="${tt('commun.debug_innerHTML.fermer')}">×</button>${FS_COM.pageContact(c, { tuyau: tu, occupe: sem, occupeAvis: sem, suivis: kn, cle: J => J.id, props, carte: J => `data-j="${J.id}"`, agent: c.type === 'agent' ? FS_AGENTS.pageHtml(G, c.nom, { nats: NATS, cal: G.cale || 0, val: FS_COM.valeur, suivis: clientsDS(c.nom) }) : '' })}`);
   $('mx').onclick = fermer;
   on('#ov [data-tel]', d => appelDS(c, trouverJ(+d.tel)));
   if (tu) $('tuyok').onclick = () => appelTuyauDS(c);
@@ -2075,8 +2023,9 @@ function ficheRapport(id) {
   const rp = G.rapports.find(r => r.id === id), J = rp.J, ouvert = STEPS[G.step].t === 'sem';
   const o = rp.offreDraft || { m: 1, ans: 4, promesse: false, sal: false };
   const draw = () => {
-    const ag = agDe(rp), montant = ag.prix * o.m, off = { montant, ans: o.ans, promesse: o.promesse, sal: o.sal, pay: o.pay || 1, bonus: !!o.bonus }, cash = montant / (o.pay || 1);
-    const p = proba(rp, off), dispo = dispoT(rp), trop = cash > dispo + 1e-6, eng = engageOffres(rp);
+    const peutPre = J.finC && apresJanvier(), pre = peutPre && (!ouvert || !!o.pre), quand = pre ? tt('ds.pre.quand') : prochainMercato();
+    const ag = pre ? { ...agDe(rp), prix: primeLibre(J) } : agDe(rp), montant = ag.prix * o.m, off = { pre, montant, ans: o.ans, promesse: o.promesse, sal: o.sal, pay: o.pay || 1, bonus: !!o.bonus }, cash = montant / (o.pay || 1);
+    const p = proba(rp, off), dispo = dispoT(rp), trop = !pre && cash > dispo + 1e-6, eng = engageOffres(rp);
     const qi = quotaInfo(), hq = qi && horsUE(J, qi.pays), bloqueQ = hq && qi.n >= qi.q;
     // la façon la moins chère de le payer cette saison : offre basse, en trois fois
     const minCash = ag.prix * 0.8 / 3;
@@ -2087,7 +2036,8 @@ function ficheRapport(id) {
       const sel = (id, lab, ic, L, v) => `<label class="ngf"><span class="ic">${FS_COM.picto(ic, 30)}</span><span class="grow"><span class="ngl">${lab}</span><select id="${id}" aria-label="${lab}">${L.map(([k, t]) => `<option value="${k}" ${String(k) === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select></span></label>`;
       const pos = Math.round(clamp(p, 0.03, 0.97) * 100);
       modal(`<div class="supt"><span><h1>${tt('ds.ficheRapport_draw.negociation')}</h1><span class="sw"></span></span></div>${ent}
-        ${ouvert ? '' : `<p class="mini amb" style="margin:0 2px 8px">${tt('ds.ficheRapport_draw.mercato_ferme_si_joueur', { prochainMercato: prochainMercato() })}</p>`}
+        ${ouvert && peutPre ? `<div class="seg c2" style="margin:0 0 8px"><button class="${pre ? '' : 'on'}" data-pre="0">${tt('ds.pre.maintenant', { mv: mv(agDe(rp).prix).replace(' ', ' ') })}</button><button class="${pre ? 'on' : ''}" data-pre="1">${tt('ds.pre.ete', { mv: mv(primeLibre(J)).replace(' ', ' ') })}</button></div>` : ''}
+        ${ouvert ? '' : `<p class="mini amb" style="margin:0 2px 8px">${tt('ds.ficheRapport_draw.mercato_ferme_si_joueur', { prochainMercato: quand })}</p>`}
         ${hq ? `<p class="mini ${bloqueQ ? 'neg' : ''}" style="margin:0 2px 8px">${tt(bloqueQ ? 'ds.quota.atteint' : 'ds.quota.info', qi)}</p>` : ''}
         ${(() => { const e = envieJ(J), ct = rp.contre; return `<div class="panel ngdem"><b>${tt('ds.nego.il_demande')}</b><p class="mini" style="margin:4px 0 0">${tt('ds.nego.demande_' + e)}</p>${ct ? `<div class="ngct"><b>${tt('ds.nego.contre', { n: rp.tours || 1 })}</b><p class="mini" style="margin:4px 0 6px">${tt('ds.nego.contre_det', { mv: mv(ct.montant), mv2: mv(J.salD * salF(ct.sal)), ans: ct.ans })}${ct.promesse ? ' · ' + tt('ds.nego.titulaire') : ''}${ct.bonus ? ' · ' + tt('ds.nego.bonus') : ''}</p><button class="btn sm" id="acc" ${ct.montant / (ct.pay || 1) > dispo + 1e-6 || bloqueQ ? 'disabled' : ''}>${tt('ds.nego.accepter_contre')}</button></div>` : ''}${rp.tours >= 3 ? `<p class="mini amb" style="margin:6px 0 0">${tt('ds.nego.derniere')}</p>` : ''}</div>`; })()}
         <div class="ngbox"><div class="ngfs">
@@ -2108,6 +2058,7 @@ function ficheRapport(id) {
       $('ngs').onchange = ev => { o.sal = +ev.target.value; draw(); };
       $('nga').onchange = ev => { o.ans = +ev.target.value; draw(); };
       on('[data-pm]', () => { o.promesse = !o.promesse; draw(); });
+      on('[data-pre]', d => { o.pre = d.pre === '1'; rp.contre = null; draw(); });
       on('[data-pay]', d => { o.pay = +d.pay; draw(); });
       on('[data-bo]', d => { o.bonus = d.bo === '1'; draw(); });
       const envoyer = x => { rp.etat = 'offre'; rp.offre = x; rp.garde = false; rp.contre = null; o.vue = null; fermer(); hub(); };
@@ -2128,7 +2079,7 @@ function ficheRapport(id) {
       ${rp.avis.length > 1 ? `<p class="mini">${Math.abs(rp.avis[0].est - rp.avis[1].est) > 5 ? tt('ds.ficheRapport_draw.deux_scouts_sont_accord') : tt('ds.ficheRapport_draw.deux_scouts_disent_peu')}</p>` : ''}
       ${blocPoste(J.poste, J, avg(rp.avis.map(a => a.est)))}
       ${['neuf', 'accord', 'offre', 'avis'].includes(rp.etat) ? connBtn(J) : ''}
-      ${rp.etat === 'neuf' ? `<div class="dsliens">${autres.length ? `<button class="link" id="av">${tt('ds.ficheRapport_draw.demander_autre_avis')}</button>` : ''}<button class="link" id="gd">${rp.garde ? tt('ds.ficheRapport_draw.retirer_revoir') : tt('ds.hm.garder')}</button></div>${FS_COM.rapSeg((FS_COM.rapDe(G.rappels, 'r' + J.id) || {}).m)}` : `<p class="mini" style="margin-top:10px">${{ accord: tt('ds.draw_accord.accord_trouve_signera_ouverture', { prochainMercato: prochainMercato() }), offre: ouvert ? tt('ds.draw_offre.offre_envoyee_reponse_semaine') : tt('ds.draw_offre.proposition_accord_envoyee_reponse'), avis: tt('ds.draw_avis.autre_avis_demande_reponse'), signe: tt('ds.draw_signe.signe'), refuse: tt('ds.draw_refuse.as_ecarte_joueur_sauras'), perdu: tt('ds.draw_perdu.choisi_autre_club') }[rp.etat]}</p>`}
+      ${rp.etat === 'neuf' ? `<div class="dsliens">${autres.length ? `<button class="link" id="av">${tt('ds.ficheRapport_draw.demander_autre_avis')}</button>` : ''}<button class="link" id="gd">${rp.garde ? tt('ds.ficheRapport_draw.retirer_revoir') : tt('ds.hm.garder')}</button></div>${FS_COM.rapSeg((FS_COM.rapDe(G.rappels, 'r' + J.id) || {}).m)}` : `<p class="mini" style="margin-top:10px">${{ accord: tt('ds.draw_accord.accord_trouve_signera_ouverture', { prochainMercato: rp.offre && rp.offre.pre ? tt('ds.pre.quand') : prochainMercato() }), offre: ouvert ? tt('ds.draw_offre.offre_envoyee_reponse_semaine') : tt('ds.draw_offre.proposition_accord_envoyee_reponse'), avis: tt('ds.draw_avis.autre_avis_demande_reponse'), signe: tt('ds.draw_signe.signe'), refuse: tt('ds.draw_refuse.as_ecarte_joueur_sauras'), perdu: tt('ds.draw_perdu.choisi_autre_club') }[rp.etat]}</p>`}
       <div class="stick"><div class="row ngbt">
         ${rp.etat === 'neuf' ? `<button class="btn sec" id="rf">${tt('commun.VUES.ecarter')}</button><button class="btn" id="ng">${ouvert ? tt('ds.ficheRapport_draw.negocier') : tt('ds.ficheRapport_draw.chercher_accord')}</button>` : `<button class="btn sec" id="ok">${tt('commun.debug_innerHTML.fermer')}</button>`}</div></div>`);
     $('mx').onclick = fermer;
@@ -2237,6 +2188,7 @@ function ficheMonde(lg0) {
     ${FS_COM.legendeZones(Z)}</div>
     ${fin ? '' : `<div class="sh"><h2 class="h2" style="font-size:20px">${tt('club.buteurs_titre')}</h2></div>${FS_COM.buteursHtml(G.monde, lg, { nous: G.club.nom, nom: (k, j) => { const s = String(k); if (s[0] === 'd') { const J = G.squad.find(x => x.id === +s.slice(1)); return J ? J.nom : null; } return j ? nomMonde(j[0], j[5]) : null; }, club: k => String(k)[0] === 'd' ? G.club.nom : null })}`}
     ${hist.length ? `<div class="sh"><h2 class="h2" style="font-size:20px">${tt('ds.ficheMonde.palmares')}</h2></div><div class="panel lines">${hist.slice(0, 10).map(b => `<div class="e"><span class="d">${esc(b.lab)}</span><span class="x">${esc(b.champions[lg])}<small>${b.montees.filter(x => x.vers === L.nom).map(x => '↑ ' + esc(x.nom)).concat(b.descentes.filter(x => x.de === L.nom).map(x => '↓ ' + esc(x.nom))).join(' · ')}</small></span></div>`).join('')}</div>` : ''}
+    ${(G.monde.transfertsH || []).length ? `<div class="sh"><h2 class="h2" style="font-size:20px">${tt('ds.ficheMonde.gros_transferts_hiver')}</h2></div><div class="panel lines">${G.monde.transfertsH.slice(0, 8).map(ligneTransfert).join('')}</div>` : ''}
     ${G.monde.transferts.length ? `<div class="sh"><h2 class="h2" style="font-size:20px">${tt('ds.ficheMonde.gros_transferts_ete')}</h2></div><div class="panel lines">${G.monde.transferts.slice(0, 8).map(ligneTransfert).join('')}</div>` : ''}
     <div class="stick"><button class="btn" id="ok">${tt('commun.debug_innerHTML.fermer')}</button></div>`);
   $('ok').onclick = fermer;
@@ -2643,21 +2595,21 @@ function avancer() {
   // 1. nos offres d'achat reçoivent leur réponse
   for (const rp of G.rapports.filter(r => r.etat === 'offre')) {
     const p = rp.offre.accepte ? 0.93 : proba(rp, rp.offre);
-    if (rp.offre.montant / (rp.offre.pay || 1) > G.budget + deficitMax() + 1e-6) { rp.etat = 'neuf'; log(tt('ds.log.budget_insuffisant_pour', { a: nomc(rp.J) }), 'neg'); continue; }
+    if (!rp.offre.pre && rp.offre.montant / (rp.offre.pay || 1) > G.budget + deficitMax() + 1e-6) { rp.etat = 'neuf'; log(tt('ds.log.budget_insuffisant_pour', { a: nomc(rp.J) }), 'neg'); continue; }
     const oui = rnd() < p;
-    if (oui && st.t !== 'sem') { rp.etat = 'accord'; log(tt('ds.log.accord_trouve', { a: nomc(rp.J), b: mv(rp.offre.montant), c: prochainMercato() }), 'pos'); continue; }
+    if (oui && (st.t !== 'sem' || rp.offre.pre)) { rp.etat = 'accord'; log(tt('ds.log.accord_trouve', { a: nomc(rp.J), b: mv(rp.offre.montant), c: rp.offre.pre ? tt('ds.pre.quand') : prochainMercato() }), 'pos'); continue; }
     if (oui) { rp.etat = 'signe'; rp.J.avis = rp.avis; signer(rp.J, rp.offre.montant, rp.offre.ans, rp.offre.promesse, rp.offre.sal); contratSigne(rp.J, rp.offre); log(tt('ds.log.signe', { nom: nomc(rp.J), mv: mv(rp.offre.montant), x: (rp.offre.pay === 3 ? tt('ds.avancer.payes_trois_fois') : '') + (rp.offre.bonus ? tt('ds.avancer.plus_bonus') : '') }), 'pos'); }
     else { rp.etat = 'perdu'; log(tt('ds.log.a_choisi_un_autre_club', { a: nomc(rp.J) }), 'neg'); }
   }
   if (G.budget < 0 && G.deficitS !== G.saison) { G.deficitS = G.saison; ev(tt('ds.deficit.titre'), [tt('ds.CLIMAT.president'), tt('ds.deficit.dit', { mv: mv(-G.budget) })], tt('ds.deficit.texte'), [
-    { l: tt('ds.deficit.vendre'), s: tt('ds.deficit.vendre_s'), f: () => { P('pres', 2); return tt('ds.deficit.vendre_f'); } },
+    promettreVente(),
     { l: tt('ds.deficit.assumer'), s: tt('ds.deficit.assumer_s'), f: () => { P('pres', -6); return tt('ds.deficit.assumer_f'); } }]); }
   // 2. les deuxièmes avis
   for (const rp of G.rapports.filter(r => r.etat === 'avis')) { rp.avis.push(estimer(G.scouts[rp.second], rp.J)); rp.etat = 'neuf'; }
   // 3. les matchs
   composer();
   for (let i = 0, n = jDe(G.step); i < n; i++) { jouerJournee(); if (G.journee % 2 === 0) composer(); }
-  if (G.monde) MONDE.jouer(G.monde, G.journee / G.nbJ, G.D.lg);
+  if (G.monde) MONDE.jouer(G.monde, G.journee / G.nbJ, G.D.lg, G.club.nom);
   bougerInteg(st.t === 'mois' ? 3 : 1);
   // 4. le mois qui se termine
   jouerCoupesDS();
@@ -2686,9 +2638,9 @@ function avancer() {
   G.force = null;
   const nouveaux = G.journal.filter(n => n.step === G.step);
   G.step++;
-  // le mercato d'hiver ouvre : les accords trouvés pendant la saison deviennent officiels
-  if (STEPS[G.step] && STEPS[G.step].hiver && !STEPS[G.step - 1].hiver) {
-    for (const rp of G.rapports.filter(r => r.etat === 'accord')) {
+  // un mercato ouvre : les accords trouvés avant deviennent officiels
+  if (STEPS[G.step] && STEPS[G.step].t === 'sem' && STEPS[G.step - 1].t !== 'sem') {
+    for (const rp of G.rapports.filter(r => r.etat === 'accord' && !r.offre.pre)) {
       const cash = rp.offre.montant / (rp.offre.pay || 1);
       if (rnd() < 0.06) { rp.etat = 'perdu'; log(tt('ds.log.rompt_votre_accord', { a: nomc(rp.J) }), 'neg'); continue; }
       if (cash > G.budget + 1e-6) { rp.etat = 'neuf'; log(tt('ds.log.annule_il_ne_te_reste', { a: nomc(rp.J) }), 'neg'); continue; }
@@ -2702,6 +2654,7 @@ function avancer() {
   if (st.t === 'sem' && STEPS[G.step].t !== 'sem') { // fin du mercato
     G.rapports.filter(r => r.etat === 'neuf').forEach(r => { r.etat = 'neuf'; });
     G.squad.forEach(J => J.enVente = false);
+    jugerVente(G.step);
   }
   const pq = st.j ? pourquoi(G.resultats.length - debutJ) : null;
   if (pq) G.lastPourquoi = pq;
@@ -2821,7 +2774,7 @@ function evenements(st) {
   if (i === 2 && G.profil === 'vitrine') {
     const poste = pick(['AD', 'AG', 'BU', 'MOC', 'MD', 'MG']);
     const J = genJ({ lg: G.D.lg, poste, age: 31, niv: G.T0 + 1 + gauss() * 2 }); J.club = pick(LIGUES[G.D.lg].clubs.filter(c => c !== G.club.nom));
-    J.cote = valeur(J) * 2.2; J.demande = J.cote; J.salD = G.kSal * salBrut(J) * 2.2;
+    J.cote = coteDe(J) * 2.2; J.demande = J.cote; J.salD = G.kSal * salBrut(J) * 2.2;
     const prix = Math.min(J.demande, G.budget * 0.6);
     ev(tt('ds.evenements.president_veut_nom'), [tt('ds.CLIMAT.president'), tt('ds.log.tout_le_monde_le_conna_t', { a: nomc(J) })],
       tt('ds.evenements.31_ans_star_championnat', { nomc: esc(nomc(J)), x: NOMPOSTE[poste], mv: mv(prix), mv2: mv(J.salD) }), [
@@ -3163,7 +3116,7 @@ function bilan() {
   if (G.carriere && window.FS_CARR) {
     const r = G.resultats.length ? rang() : G.obj, delta = (G.obj - r) * 4 + (G.pres - 50) / 4;
     $('foot').innerHTML = `<button class="btn" id="cof">${tt('carr.mes_offres')}</button>`;
-    $('cof').onclick = () => FS_CARR.finSaison({ role: 'ds', monde: G.monde, club: G.club.nom, div: G.club.div, lg: G.club.lg, gain: delta, bilanMonde: G.mondeBilan, bilan: FS_COM.bilanCarriere(G.pres), continuer: pres < 25 || horsMonde ? null : () => { document.body.classList.add('ds'); saisonSuivante(); } });
+    $('cof').onclick = () => FS_CARR.finSaison({ role: 'ds', monde: G.monde, club: G.club.nom, div: G.club.div, lg: G.club.lg, gain: delta, bilanMonde: G.mondeBilan, bilan: FS_COM.bilanCarriere(G.pres), adieu: () => adieuDS(pres < 25), continuer: pres < 25 || horsMonde ? null : () => { document.body.classList.add('ds'); saisonSuivante(); } });
   }
   on('[data-centre]', () => ficheCentre());
   on('[data-monde]', () => ficheMonde());
@@ -3241,8 +3194,9 @@ function saisonSuivante() {
   Object.assign(G, { saison: (G.saison || 1) + 1, step: 0, phase: 'debut', journee: 0, resultats: [], onze: [], force: null, signes: [], vendus: [], refuses: [], verdicts: [], offres: [], accordsEte: G.rapports.filter(r => r.etat === 'accord'), rapports: [],
     recherches: [], mvts: [], journal: [], events: [], objs: [], objJuge: false, objState: null, prioP: null, prono: null, pourquoi: null, lastPourquoi: null, onzeAvant: null, dernierMot: null,
     discours: 0, discoursCrise: null, discoursSprint: 0, discoursBravo: 0, evVente: null, evSupp: false, evStar: false, evReval: false, evPresse: false, evPrep: false, tournoi3: 0, tournoi8: 0,
-    effortHiver: false, promesse: null, promesseCoach: false, renvois: 0, coachNew: false, achats: 0, ventesPV: 0, pousse: 0, fatigue: 0, appelStep: null, chantier: false, mondeBilan: null, inter: I,
+    promVente: G.promVente ? { n: 0, step: -1 } : null, effortHiver: false, promesse: null, promesseCoach: false, renvois: 0, coachNew: false, achats: 0, ventesPV: 0, pousse: 0, fatigue: 0, appelStep: null, chantier: false, mondeBilan: null, inter: I,
     coh: (G.coh + 0.975) / 2 - 0.004 * (I.departs.length + I.retraites.length) });
+  G.calV = 2; calDS();
   G.scouts.forEach(s => { s.cibles = []; });
   G.valStart = G.squad.reduce((s, J) => s + valeur(J), 0);
   president();
@@ -3250,6 +3204,8 @@ function saisonSuivante() {
 // les accords trouvés au printemps : les joueurs signent à l'ouverture du mercato d'été
 function signerAccordsEte() {
   const L = G.accordsEte || []; G.accordsEte = [];
+  for (const rp of L) { rp.J.age++; if (rp.offre.pre) { rp.J.libre = true; rp.J.finC = false; delete rp.offre.pre; } } // un an de plus ; en fin de contrat, il est libre depuis juillet
+  if (STEPS[G.step].t !== 'sem') { G.rapports.push(...L); return; } // au Brésil, le mercato n'ouvre que le 20 juillet : ils attendent l'ouverture
   for (const rp of L) {
     const cash = rp.offre.montant / (rp.offre.pay || 1);
     if (cash > G.budget + 1e-6) { log(tt('ds.log.annule_il_ne_te_reste', { a: nomc(rp.J) }), 'neg'); continue; }
@@ -3290,6 +3246,9 @@ window.FS_DS_CLUB = (nom, o = {}) => { document.body.classList.add('ds');
   if (o.partie) { G = o.partie; calDS(); syncLigues(); chargerReseau(); } else nouvellePartie(clubDS((o.monde && FS_CLUBS.profilMonde(nom, o.monde)) || FS_CLUBS.profil(nom)), o.monde);
   G.carriere = !!o.carriere; president(); sauver(); }; // 20/12 : sauvé tout de suite (l'ancien emplacement vient d'être effacé)
 // 24/12 : le club vu avant de signer. La partie est créée tout de suite mais mise de côté : si on signe, c'est exactement celle-là (o.partie).
+// la page d'au revoir : ce que j'ai fait dans ce club (FS_COM.adieuHtml)
+const adieuDS = vire => ({ nom: G.club.nom, lg: G.D.lg, vire, conf: G.pres, n: [].concat(...(G.archives || []).map(x => x.mvts), G.mvts || []).filter(m => m.s === 'in').length,
+  L: G.squad.concat(G.pretes).filter(J => !J.part && estRecrue(J)).map(J => ({ J, p: J.poste, e: vu(J), a: J.age, v: valeur(J), prix: J.prix || 0 })) });
 const effOffre = () => G.squad.filter(J => !J.part).slice().sort((a, b) => vu(b) - vu(a)).map(J => ({ J, p: J.poste, e: vu(J), v: valeur(J), a: J.age }));
 window.FS_DS_CLUB.apercu = (nom, monde) => {
   const G0 = G;
@@ -3302,5 +3261,5 @@ window.FS_DS_CLUB.apercu = (nom, monde) => {
 };
 window.FS_DS_CLUB.ici = () => ({ L: effOffre(), chiffres: G.coach ? [[tt('ds.CLIMAT.entraineur'), esc(G.coach.nom)]] : [] });
 // outils de capture (seulement avec #capture dans l'adresse) : planches et tests visuels
-if (/capture/.test(location.hash)) window.FS_DS_DBG = { get G() { return G; }, genCoachs, phCoach, jouerJournee: () => { if (!G.onze.length) G.onze = composer(); jouerJournee(); }, steps: () => STEPS, alerteDeficit: (c, o) => alerteDeficit(c, o), deficitMax: () => deficitMax(), ficheContact, appelDS, demJoueursDS, enJeu, connusPar, hub, avancer, ficheRapport, ficheJ, ficheListe, ficheCoach, ficheScout, nouvelleRecherche, bilan, bilanCoach, cadre, modal, fermer, setTab: t => { TAB = t; hub(); }, ouvertureDS: () => ouvertureDS(), repererDS: st => repererDS(st), get HIVER0() { return HIVER0; }, evenements, ecranEvent, choixCoach, budgetEcran, ficheJeune, ficheCentre, jeuneAcad, monterPro, espoirIdx, tickMois, eteCentre, packG, reprendre, saisonSuivante: () => saisonSuivante() };
+if (/capture/.test(location.hash)) window.FS_DS_DBG = { adieu: v => adieuDS(v), get G() { return G; }, genCoachs, phCoach, jouerJournee: () => { if (!G.onze.length) G.onze = composer(); jouerJournee(); }, steps: () => STEPS, alerteDeficit: (c, o) => alerteDeficit(c, o), deficitMax: () => deficitMax(), ficheContact, appelDS, demJoueursDS, enJeu, connusPar, hub, avancer, ficheRapport, ficheJ, ficheListe, ficheCoach, ficheScout, nouvelleRecherche, bilan, bilanCoach, cadre, modal, fermer, setTab: t => { TAB = t; hub(); }, ouvertureDS: () => ouvertureDS(), repererDS: st => repererDS(st), get HIVER0() { return HIVER0; }, evenements, ecranEvent, choixCoach, budgetEcran, ficheJeune, ficheCentre, jeuneAcad, monterPro, espoirIdx, tickMois, eteCentre, packG, reprendre, saisonSuivante: () => saisonSuivante() };
 }

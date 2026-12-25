@@ -19,7 +19,7 @@ test('valeur : un jeune qui peut progresser vaut plus que le même sans avenir',
 test('valeur : jamais nulle, même pour un très petit joueur', () => {
   const { ds, rec } = charger();
   assert.ok(valDS(ds, { niv: 20, age: 35 }) >= 0.03);
-  assert.ok(rec('valeur')({ niveau: 20, age: 35 }) >= 0.05);
+  assert.ok(rec('valeurNette')(20, 35) >= 0.03);
 });
 test('salaire : environ 13 % du prix par an pour un joueur cher, plus pour un petit joueur', () => {
   const { ds } = charger();
@@ -42,14 +42,32 @@ test('salaire proposé : les anciennes parties (oui / non) se lisent encore', ()
 const montant = t => { const s = String(t).replace(/\s/g, ''), x = parseFloat(s.replace(/[^\d,.]/g, '').replace(',', '.')); return /k/.test(s) ? x / 1000 : x; };
 const refusLisible = L => { const { w } = charger(); for (const b of L) for (const k of [1.0001, 1.01, 1.05, 1.5]) { const [prix, limite] = w.FS_COM.mvEcart(b * k, b); assert.ok(montant(prix) > montant(limite), `${b * k} contre ${b} : « ${prix} » / « ${limite} »`); } };
 test('refus « trop cher » : le prix affiché est toujours au-dessus de la limite affichée', () => refusLisible([0.05, 0.1, 0.37, 0.98, 1, 2.44, 9.9, 10, 34.6]));
-test('refus « trop cher » : pareil juste sous le million', { todo: 'on peut lire « 1,0 M€ demandés, limite 1000 k€ »' }, () => refusLisible([0.996, 0.999]));
+test('refus « trop cher » : pareil juste sous le million', () => refusLisible([0.996, 0.999]));
 test('signature (recruteur) : au-dessus du plafond, le club ne signe jamais', () => {
   const { rec } = partieRec();
   const D = { k: {}, sig: { plafond: 1, mise: 0.8 } };
   rec('finirSignature')(D, 1.2);
   assert.equal(D.signe, 'rival'); assert.equal(D.sig.cas, 'cher');
 });
-test('le même joueur a le même prix chez le recruteur et chez le directeur sportif', { todo: 'les deux métiers ne baissent pas le prix au même âge (27 et 30 ans contre 28 et 31)' }, () => {
-  const { ds, rec } = charger();
-  for (const age of [25, 27, 28, 30, 31]) assert.ok(proche(rec('valeurNette')(70, age), ds('valeur')({ niv: 70, age, pot: 70 })), `${age} ans`);
+test('le même joueur a le même prix chez le recruteur et chez le directeur sportif', () => {
+  const { ds, rec, w } = charger();
+  for (const age of [17, 20, 21, 22, 25, 27, 28, 30, 31, 35]) for (const pot of [70, 82]) { const x = rec('valeurNette')(70, age, pot); assert.ok(proche(x, ds('valeur')({ niv: 70, age, pot })) && proche(x, w.FS_MONDE.valeur(70, age, pot)), `${age} ans, potentiel ${pot}`); }
+});
+test('le prix demandé tourne autour de la valeur, à 40 % près au plus, dans les deux métiers', () => {
+  const { w, ds } = partieDS(), v = w.FS_COM.valeur(70, 25, 72); let t = 0;
+  for (let i = 0; i < 400; i++) { const c = w.FS_COM.cote(70, 25, 72, ds('gauss')); assert.ok(c >= v * 0.59 && c <= v * 1.41); t += c / 400; }
+  assert.ok(Math.abs(t / v - 1) < 0.05, `moyenne ${t / v}`);
+});
+test('le niveau deviné depuis un prix est le bon (joueur de 22 ans et plus)', () => {
+  const { w } = charger();
+  for (const age of [22, 27, 28, 30, 31, 34]) assert.ok(proche(w.FS_COM.nivDePrix(w.FS_COM.valeur(70, age, 70), age), 70), `${age} ans`);
+});
+test('un montant négatif se lit avec son signe, jamais « 1000 k€ »', () => {
+  const { mv } = charger().w.FS_COM;
+  assert.match(mv(-0.2), /^−200/); assert.match(mv(-2), /^−2,0/); assert.match(mv(0), /^0/); assert.doesNotMatch(mv(0.996), /1000/);
+});
+test('en fin de contrat : l\'agent du recruteur demande moins, et le joueur est libre une fois le mercato d\'hiver fermé', () => {
+  const { rec, G } = partieRec(), J = { val: 0.45, finC: 1 };
+  assert.ok(proche(rec('coteK')(J), 1)); G.d = 10; assert.equal(rec('prixK')(J), 0.45);
+  G.d = rec('FENETRES')[1].a + 3; assert.ok(proche(rec('prixK')(J), 0.1));
 });
