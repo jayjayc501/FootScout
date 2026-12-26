@@ -1,0 +1,33 @@
+# Essai ponctuel : les APK publiés s'installent-ils sur un vrai système Android ?
+name: test-installation
+on:
+  push:
+    branches: [claude/project-thread-rgj6jm]
+permissions:
+  contents: read
+jobs:
+  installer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 36]
+    steps:
+      - name: Télécharger et vérifier avec les outils d'Android
+        run: |
+          O=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          for n in 48 49 50; do
+            curl -sSfL -o $n.apk https://github.com/${{ github.repository }}/releases/download/apk-$n/ClubMercato.apk
+            echo "== $n"; $O/apksigner verify --verbose $n.apk | grep -v WARNING; $O/zipalign -c -P 16 4 $n.apk && echo "zipalign ok"
+            $O/aapt2 dump badging $n.apk | grep -E "^package|dkVersion|native"
+          done
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          script: for n in 48 49 50; do adb install -r $n.apk && adb shell dumpsys package io.github.jayjayc501.footscout | grep versionName || exit 1; done
