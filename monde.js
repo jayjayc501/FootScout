@@ -293,8 +293,8 @@
   }
 
   /* ---------- créer le monde ---------- */
-  function creer(graine) {
-    const W = { v: 1, r: (graine | 0) || 1, uid: 0, annee: 2026, clubs: [], hist: [], transferts: [], saisons: {} };
+  function creer(graine, hem) {
+    const W = { v: 1, r: (graine | 0) || 1, uid: 0, annee: 2026, clubs: [], hist: [], transferts: [], saisons: {}, g: hem === 'S' ? 'S' : 'N', gr: { N: { an: 2026, jj: 0 }, S: { an: 2026, jj: 0 } } };
     for (const lg of ORDRE) {
       const L = LIGUES[lg];
       L.clubs.forEach(([nom, rev, B], i) => {
@@ -307,6 +307,7 @@
     }
     for (const lg of ORDRE) nouvelleSaisonLigue(W, lg);
     coupesSaison(W, null); W.compl = 3;
+    rattraper(W);
     return W;
   }
 
@@ -326,7 +327,6 @@
     const cs = clubsDe(W, lg);
     if (W.st) W.st[lg] = {};
     for (const c of cs) { delete c.fa; delete c.fj; } // tout le monde revient reposé
-    W.jj = 0;
     W.saisons[lg] = { j: 0, nbJ: (cs.length - 1 + cs.length % 2) * 2, t: cs.map(c => ({ nom: c.nom, pts: 0, j: 0, bp: 0, bc: 0, g: 0, n: 0, p: 0 })) };
   }
   const poisson = (W, l) => { const L = Math.exp(-l); let k = 0, p = 1; do { k++; p *= alea(W); } while (p > L); return k - 1; };
@@ -385,25 +385,55 @@
       A.j++; B.j++; A.bp += ga; A.bc += gb; B.bp += gb; B.bc += ga;
       if (ga > gb) { A.pts += 3; A.g++; B.p++; } else if (ga < gb) { B.pts += 3; B.g++; A.p++; } else { A.pts++; B.pts++; A.n++; B.n++; }
       // 15/12 : les matchs du club suivi (celui du recruteur) sont gardés : score, adversaire, journée
-      if (W.suivi && (A.nom === W.suivi || B.nom === W.suivi)) { const dom = A.nom === W.suivi; W.resN = (W.resN || 0) + 1; const e = dom ? 0 : 1; (W.res = W.res || []).push({ n: W.resN, an: W.annee, lg, j: S.j + 1, dom, adv: dom ? B.nom : A.nom, bp: dom ? ga : gb, bc: dom ? gb : ga, pos: dom ? R.pos : 100 - R.pos, ti: [R.tirs[e], R.tirs[1 - e]], L: R.J[e] ? R.J[e].map(x => [x.k, x.n == null ? null : x.n, x.b, x.pd, x.in, x.out == null ? 90 : x.out]) : null }); if (W.res.length > 60) W.res.shift(); }
+      if (W.suivi && (A.nom === W.suivi || B.nom === W.suivi)) { const dom = A.nom === W.suivi; W.resN = (W.resN || 0) + 1; const e = dom ? 0 : 1; (W.res = W.res || []).push({ n: W.resN, an: anG(W, grLg(W, lg)), lg, j: S.j + 1, dom, adv: dom ? B.nom : A.nom, bp: dom ? ga : gb, bc: dom ? gb : ga, pos: dom ? R.pos : 100 - R.pos, ti: [R.tirs[e], R.tirs[1 - e]], L: R.J[e] ? R.J[e].map(x => [x.k, x.n == null ? null : x.n, x.b, x.pd, x.in, x.out == null ? 90 : x.out]) : null }); if (W.res.length > 60) W.res.shift(); }
     }
     S.j++;
   }
+  /* ---------- 25/12 : deux calendriers ----------
+     Groupe N (Europe, Japon) : la saison va de juillet à la mi-mai. Groupe S (Brésil, Argentine) : de janvier à la mi-novembre, comme en vrai.
+     Chaque groupe a son année et son avancement (W.gr[g] = { an, jj }, jj : jours depuis le début de SA saison). W.g : le groupe du club du
+     joueur ; W.annee est toujours l'année de ce groupe. L'autre groupe suit la même date (rattraper) et finit ses saisons tout seul. */
+  const SUD = ['br', 'ar'], GAP = 340, SEM = 181; // GAP : le jour où l'on tourne la page d'une saison ; SEM : du 1er janvier au 1er juillet
+  const grPays = pays => SUD.includes(pays) ? 'S' : 'N';
+  // W.uni : une saison commencée avant le 25/12 au Brésil ou en Argentine se finit avec tout le monde dans le même calendrier
+  const grLg = (W, lg) => W.uni ? 'N' : grPays((LIGUES[String(lg).replace(/^res-/, '')] || {}).pays);
+  const grC = (W, C) => W.uni ? 'N' : C.type === 'nat' ? grPays(C.pays) : C.zone === 'sa' ? 'S' : 'N';
+  const ordreG = (W, g) => ORDRE.filter(lg => grLg(W, lg) === g);
+  const anG = (W, g) => W.gr && W.gr[g] ? W.gr[g].an : W.annee;
+  // la date (jours depuis le 1er juillet 2026) d'un jour de la saison d'un groupe, et l'inverse
+  const debutG = (g, an) => 365 * (an - 2026) - (g === 'S' ? SEM : 0);
+  const labG = (g, an) => g === 'S' ? String(an) : `${an}-${String((an + 1) % 100).padStart(2, '0')}`;
+  // l'autre groupe avance jusqu'à la date du nôtre
+  function rattraper(W, nous) {
+    if (W.uni) return;
+    const g = W.g, o = g === 'S' ? 'N' : 'S', t = debutG(g, W.gr[g].an) + W.gr[g].jj;
+    avancerG(W, o, t, nous);
+  }
+  function avancerG(W, g, t, nous) {
+    while (t - debutG(g, W.gr[g].an) >= GAP) finG(W, g, { ailleurs: true, club: nous });
+    const j = t - debutG(g, W.gr[g].an); if (j > W.gr[g].jj) jouerG(W, g, Math.min(FIN_J, j), null, nous);
+  }
   // jouer toutes les divisions jusqu'à une part de la saison (0 à 1), sauf celle que le joueur joue lui-même
   function jouer(W, part, sauf, nous) {
-    completer(W);
+    completer(W, nous);
+    jouerG(W, W.g, clamp(part, 0, 1) * FIN_J, sauf, nous);
+    rattraper(W, nous);
+    delete W.cache;
+  }
+  // un groupe avance jusqu'au jour fin de sa saison
+  function jouerG(W, g, fin, sauf, nous) {
     // semaine par semaine : championnats et coupes se suivent dans l'ordre (la fatigue d'un match compte pour le suivant)
-    const fin = clamp(part, 0, 1) * FIN_J;
-    let d = Math.min(W.jj || 0, fin);
+    const E = W.gr[g], L = ordreG(W, g), pays_ = PAYS.map(x => x[0]).filter(p => W.uni || grPays(p) === g);
+    let d = Math.min(E.jj || 0, fin);
     do {
       d = Math.min(fin, d + 7);
-      for (const lg of ORDRE) { if (lg === sauf) continue; const S = W.saisons[lg], cible_ = Math.round(d / FIN_J * S.nbJ); while (S.j < cible_) jouerJournee(W, lg); }
-      jouerCoupes(W, d, { attendre: true });
-      // 25/12 : le mercato d'hiver des autres clubs, pays par pays, quand sa fenêtre se ferme
-      for (const [pays] of PAYS) { const H = W.hiv = W.hiv && W.hiv.an === W.annee ? W.hiv : { an: W.annee, ok: {} }; if (!H.ok[pays] && CAL[pays] && d >= CAL[pays].hiver[1]) { H.ok[pays] = 1; marche(W, null, W.annee, { pays, nous }); } }
+      for (const lg of L) { if (lg === sauf) continue; const S = W.saisons[lg], cible_ = Math.round(d / FIN_J * S.nbJ); while (S.j < cible_) jouerJournee(W, lg); }
+      jouerCoupes(W, d, { attendre: true }, g);
+      // 25/12 : le mercato de mi-saison des autres clubs, pays par pays, quand sa fenêtre se ferme
+      const H = W.hiv = W.hiv && W.hiv.an ? { ok: {} } : W.hiv || { ok: {} };
+      for (const pays of pays_) if (H.ok[pays] !== E.an && CAL[pays] && d >= fenetres(pays, W.uni ? 2 : 0)[1].a) { H.ok[pays] = E.an; marche(W, null, E.an, { pays, nous }); }
     } while (d < fin);
-    W.jj = Math.max(W.jj || 0, fin);
-    delete W.cache;
+    E.jj = Math.max(E.jj || 0, fin);
   }
   const trier = t => [...t].sort((a, b) => b.pts - a.pts || (b.bp - b.bc) - (a.bp - a.bc) || b.bp - a.bp || a.nom.localeCompare(b.nom));
   const classement = (W, lg) => trier(W.saisons[lg].t);
@@ -416,10 +446,39 @@
 
   /* ---------- fin de saison : montées, descentes, argent, joueurs, marché ---------- */
   function finSaison(W, opts = {}) {
-    jouer(W, 1, null);
-    jouerCoupes(W, 999, null); // ce qui reste (un match du joueur jamais joué) : le moteur du monde tranche
+    completer(W, opts.nous && opts.nous.nom);
+    const nous = opts.nous && opts.nous.nom || W.suivi || W.nous, uni = W.uni;
+    jouerG(W, W.g, FIN_J, null, nous); rattraper(W, nous);
+    const bilan = finG(W, W.g, opts);
+    if (uni) { // au Brésil ou en Argentine, la saison suivante commence en janvier ; l'Europe l'attend en juillet
+      delete W.uni; W.g = 'S'; W.gr.S = { an: W.gr.N.an, jj: 0 };
+    }
+    W.annee = W.gr[W.g].an;
+    rattraper(W, nous);
+    // les champions des pays qui ne finissent pas en même temps : leur dernière saison terminée
+    const der = W.der || {};
+    for (const lg of ORDRE) if (!bilan.champions[lg] && der[lg]) bilan.champions[lg] = der[lg];
+    delete W.cache;
+    return bilan;
+  }
+  // le club du joueur change de continent : le monde avance jusqu'au début de la prochaine saison de ce groupe
+  function installer(W, nom) {
+    completer(W);
+    const c = club(W, nom), g = c && !W.uni ? grLg(W, c.lg) : W.g; if (g === W.g) return W;
+    const de = W.g, t0 = debutG(de, W.gr[de].an) + W.gr[de].jj;
+    avancerG(W, g, t0);
+    if (W.gr[g].jj > 0) finG(W, g, { ailleurs: true });
+    W.g = g; W.annee = W.gr[g].an; rattraper(W);
+    delete W.cache;
+    return W;
+  }
+  // la fin de saison d'un groupe ; opts.ailleurs : ce n'est pas celui du joueur (opts.club : son club, que le marché ne touche pas)
+  function finG(W, g, opts = {}) {
+    const ORDRE = ordreG(W, g), aNous = !opts.ailleurs, DE = W.clubs.filter(c => grLg(W, c.lg) === g);
+    jouerG(W, g, FIN_J, null, opts.club);
+    jouerCoupes(W, 999, null, g); // ce qui reste (un match du joueur jamais joué) : le moteur du monde tranche
 
-    const an = W.annee, bilan = { annee: an, lab: `${an}-${String((an + 1) % 100).padStart(2, '0')}`, champions: {}, montees: [], descentes: [], barrages: [], classements: {} };
+    const an = W.gr[g].an, bilan = { annee: an, lab: labG(W.uni ? 'N' : g, an), g, champions: {}, montees: [], descentes: [], barrages: [], classements: {} };
     const tables = {};
     for (const lg of ORDRE) { tables[lg] = classement(W, lg); bilan.champions[lg] = tables[lg][0].nom; bilan.classements[lg] = tables[lg].map(x => [x.nom, x.pts, x.bp - x.bc]); }
     // 17/12 (lot B) : le mérite de la saison = la place obtenue contre la place que promettait la force de l'effectif (rayonnement)
@@ -465,7 +524,7 @@
       if (vers.startsWith('res-')) { c.E = null; c.t = 0; }
     }
     // l'argent : les droits de la division et le classement ; on garde une bonne part de l'an passé (contrats, public, parachute)
-    for (const c of W.clubs) {
+    for (const c of DE) {
       if (c.lg.startsWith('res-')) { const lg0 = c.lg.slice(4); c.rev = r1(c.rev * 0.75 + revenuDe(c, lg0, 1, 2) * 0.6 * 0.25); c.f = r1(c.f * 0.75 + Math.min(LIGUES[lg0].niv - 2, cible(c.rev, lg0) - 3) * 0.25 + gauss(W) * 0.8); continue; }
       const T = tables[c.lg] || [], rg = T.findIndex(x => x.nom === c.nom) + 1 || Math.ceil((LIGUES[c.lg].clubs.length || 18) * 0.7);
       // tout en bas, l'argent de l'étage du dessus fond vite (pas de droits télé)
@@ -478,24 +537,25 @@
       c.b = r1(clamp(nb, c.b0 * 0.6, c.b0 * 2)); c.mer = 0;
       c.t = r1(cible(c.rev, c.lg));
     }
-    vieillir(W, bilan);
-    marche(W, bilan, an);
+    vieillir(W, bilan, DE);
+    marche(W, bilan, an, aNous ? null : { g, nous: opts.club });
     for (const c of W.clubs) if (c.E) c.f = force(c);
     if (opts.nous) { const c = club(W, opts.nous.nom); if (c && opts.nous.f) c.f = r1(opts.nous.f); }
     W.hist.push(bilan); if (W.hist.length > 30) W.hist.shift();
-    bilan.coupes = W.coupes.L.map(C => ({ id: C.id, nom: C.nom, v: C.v || null }));
-    W.annee++;
+    bilan.coupes = W.coupes.L.filter(C => grC(W, C) === g).map(C => ({ id: C.id, nom: C.nom, v: C.v || null }));
+    Object.assign(W.der = W.der || {}, bilan.champions);
+    W.gr[g] = { an: an + 1, jj: 0 };
     for (const lg of ORDRE) nouvelleSaisonLigue(W, lg);
-    coupesSaison(W, tables);
+    coupesSaison(W, tables, g);
     delete W.cache;
     return bilan;
   }
   const nomDiv = k => k.startsWith('res-') ? (typeof tt === 'function' ? tt('monde.sous', { x: LIGUES[k.slice(4)].nom }) : LIGUES[k.slice(4)].nom) : LIGUES[k].nom;
 
   // un an de plus pour tout le monde : les jeunes progressent vers leur potentiel, les anciens déclinent, certains arrêtent
-  function vieillir(W, bilan) {
+  function vieillir(W, bilan, clubs) {
     let retraites = 0;
-    for (const c of W.clubs) {
+    for (const c of clubs) {
       if (!c.E) continue;
       const nats = LIGUES[c.lg].nats, garde = [];
       for (const j of c.E) {
@@ -527,13 +587,15 @@
   const valeur = (niv, age, pot) => Math.max(0.03, 0.091 * Math.exp((niv + (age < 22 ? Math.min(6, (pot - niv) / 2) : 0) - 50) / 6) * (age < 22 ? 1.3 : age >= 31 ? 0.45 : age >= 28 ? 0.75 : 1));
 
   // le marché : les clubs en dessous de ce que leur argent permet achètent chez les clubs plus modestes
-  // hiv (25/12) : le mercato d'hiver des clubs d'un pays ; un renfort au plus, un club sur trois, notre club (hiv.nous) n'y touche pas
+  // hiv (25/12) : le mercato de mi-saison des clubs d'un pays (hiv.pays ; un renfort au plus, un club sur trois), ou celui d'avant-saison d'un autre
+  // groupe (hiv.g) ; notre club (hiv.nous), en pleine saison, n'y touche pas
   function marche(W, bilan, an, hiv) {
     const actifs = W.clubs.filter(c => c.E && !c.B).sort((a, b) => b.rev - a.rev);
     const lst = [];
     for (const c of actifs) {
-      if (hiv && (LIGUES[c.lg].pays !== hiv.pays || c.nom === hiv.nous || alea(W) > 0.35)) continue;
-      for (let k = 0; k < (hiv ? 1 : 3); k++) {
+      if (grLg(W, c.lg) !== (hiv ? hiv.g || grLg(W, c.lg) : W.g)) continue;
+      if (hiv && (c.nom === hiv.nous || (hiv.pays && (LIGUES[c.lg].pays !== hiv.pays || alea(W) > 0.35)))) continue;
+      for (let k = 0; k < (hiv && hiv.pays ? 1 : 3); k++) {
         c.f = force(c);
         const besoin = c.t - c.f + gauss(W) * 0.8;
         if (besoin < 0.6) break;
@@ -572,13 +634,14 @@
      France, Angleterre, Espagne, Italie 1er septembre ; Pays-Bas 2 ; Belgique 3 ; Portugal 4 ; Japon 16 septembre ; Brésil 20 juillet - 11 septembre ;
      Argentine 31 juillet. L'hiver : France, Allemagne, Angleterre, Portugal 1er janvier - 1er février ; Italie 2 janvier - 1er février ; Espagne 2 janvier -
      2 février ; Pays-Bas 4 janvier - 2 février ; Brésil 4 janvier - 2 mars ; Japon 1er février - 3 mars. Pas encore publié : l'hiver de la Belgique
-     (2 février supposé) et celui de l'Argentine (27 janvier, comme en 2026). L'été qui a ouvert en juin commence avec la saison du jeu. */
+     (2 février supposé) et celui de l'Argentine (27 janvier, comme en 2026). L'été qui a ouvert en juin commence avec la saison du jeu.
+     Au Brésil et en Argentine la saison commence en janvier : leurs jours comptent depuis le 1er janvier, et leur première fenêtre (« ete ») est celle de janvier. */
   const FIN_J = 322;
   const CAL = {
     fr: { ete: [0, 63], hiver: [184, 216] }, de: { ete: [0, 62], hiver: [184, 216] },
     en: { ete: [0, 63], hiver: [184, 216] }, es: { ete: [0, 63], hiver: [185, 217] }, it: { ete: [0, 63], hiver: [185, 216] }, pt: { ete: [0, 66], hiver: [184, 216] },
     nl: { ete: [0, 64], hiver: [187, 217] }, be: { ete: [0, 65], hiver: [184, 217] },
-    br: { ete: [19, 73], hiver: [187, 245] }, ar: { ete: [0, 31], hiver: [184, 211] }, jp: { ete: [0, 78], hiver: [215, 246] }
+    br: { ete: [3, 61], hiver: [200, 254] }, ar: { ete: [0, 27], hiver: [181, 212] }, jp: { ete: [0, 78], hiver: [215, 246] }
   };
   // les dates d'avant le 25/12 : une saison déjà commencée la finit avec elles (G.calV = 1)
   const CAL1 = {
@@ -587,12 +650,20 @@
     nl: { ete: [0, 64], hiver: [184, 217] }, be: { ete: [0, 70], hiver: [184, 217] },
     br: { ete: [19, 73], hiver: [188, 270] }, ar: { ete: [0, 35], hiver: [184, 245] }, jp: { ete: [0, 56], hiver: [184, 262] }
   };
+  // au Brésil et en Argentine, une saison commencée avec l'ancien calendrier (juillet-mai, G.calV = 2)
+  const CAL2 = { br: { ete: [19, 73], hiver: [187, 245] }, ar: { ete: [0, 31], hiver: [184, 211] } };
   // un jour du jeu → sa date (« 31 août ») ; MOIS_J = premier jour de chaque mois depuis juillet
   const MOIS_J = [0, 31, 62, 92, 123, 153, 184, 215, 243, 274, 304, 335], MOIS_N = ['juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre', 'janvier', 'février', 'mars', 'avril', 'mai', 'juin'];
-  const dateJ = j => { let m = 0; while (m < 11 && MOIS_J[m + 1] <= j) m++; const d = j - MOIS_J[m] + 1; return `${d === 1 ? '1er' : d} ${MOIS_N[m]}`; };
+  const MOIS_JS = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]; // les mêmes depuis janvier (Brésil, Argentine)
+  const moisJ = sud => sud ? MOIS_JS : MOIS_J;
+  const dateJ = (j, sud) => { const T = moisJ(sud); let m = 0; while (m < 11 && T[m + 1] <= j) m++; const d = Math.floor(j) - T[m] + 1; return `${d === 1 ? '1er' : d} ${MOIS_N[(m + (sud ? 6 : 0)) % 12]}`; };
+  // la saison de ce pays va-t-elle de janvier à novembre ? (v = G.calV : une saison commencée avant garde l'ancien calendrier)
+  const sud = (pays, v) => grPays(pays) === 'S' && !(v < 3);
   // les deux fenêtres d'un pays, avec la date du dernier jour ouvert
-  const fenetres = (pays, v) => { const T = v === 1 ? CAL1 : CAL, C = T[pays] || T.fr; return [{ k: 'ete', de: C.ete[0], a: C.ete[1], fin: dateJ(C.ete[1] - 1), debut: dateJ(C.ete[0]) }, { k: 'hiver', de: C.hiver[0], a: C.hiver[1], fin: dateJ(C.hiver[1] - 1), debut: dateJ(C.hiver[0]) }]; };
-  const ouvert = (pays, j) => fenetres(pays).find(f => j >= f.de && j < f.a) || null;
+  const fenetres = (pays, v) => { const T = v === 1 ? CAL1 : v === 2 && CAL2[pays] ? CAL2 : CAL, C = T[pays] || T.fr, s = sud(pays, v || 3); return [{ k: 'ete', de: C.ete[0], a: C.ete[1], fin: dateJ(C.ete[1] - 1, s), debut: dateJ(C.ete[0], s) }, { k: 'hiver', de: C.hiver[0], a: C.hiver[1], fin: dateJ(C.hiver[1] - 1, s), debut: dateJ(C.hiver[0], s) }]; };
+  // le mercato d'un pays est-il ouvert à cette date ? j : un jour de NOTRE saison (sud0 : la nôtre commence en janvier)
+  const ouvert = (pays, j, sud0) => { const s = sud(pays), k = s === !!sud0 ? j : (j + (s ? 181 : 184)) % 365; return ouvertLoc(pays, k); };
+  const ouvertLoc = (pays, j) => fenetres(pays).find(f => j >= f.de && j < f.a) || null;
 
   // coupes nationales, places en coupe continentale (championnat), quota d'étrangers ; type 'ue' = hors UE, 'etr' = non-nationaux
   const PAYS_C = {
@@ -670,10 +741,11 @@
     return { id, nom: D.nom, type: 'cont', zone: D.zone, k: D.k, tours, i: 0, K, table: noms.map(nom => ({ nom, pts: 0, j: 0, bp: 0, bc: 0 })), en: [] };
   }
   // qui va en coupe continentale : les premiers du championnat (et le vainqueur de la coupe en 2e compétition)
-  function qualifies(W, tables) {
+  function qualifies(W, tables, g) {
     const Q = {};
     for (const id in CONT) Q[id] = [];
     for (const [pays, P] of Object.entries(PAYS_C)) {
+      if (g && !W.uni && grPays(pays) !== g) continue;
       const top = topDe(pays), T = tables ? tables[top].map(x => x.nom) : LIGUES[top].clubs.map(c => c[0]);
       const ids = Object.keys(CONT).filter(id => CONT[id].zone === P.zone);
       let r = 0; const pris = new Set();
@@ -684,10 +756,10 @@
     return Q;
   }
   // les coupes de la saison qui commence
-  function coupesSaison(W, tables) {
-    const Q = qualifies(W, tables), L = [];
-    for (const pays of Object.keys(PAYS_C)) { const c = coupeNat(W, pays); if (c) L.push(c); }
-    for (const id in CONT) { const c = coupeCont(W, id, Q[id]); if (c) L.push(c); }
+  function coupesSaison(W, tables, g) {
+    const Q = qualifies(W, tables, g), L = g && !W.uni && W.coupes ? W.coupes.L.filter(C => grC(W, C) !== g) : [], fait = x => g && !W.uni && x !== g;
+    for (const pays of Object.keys(PAYS_C)) { if (fait(grPays(pays))) continue; const c = coupeNat(W, pays); if (c) L.push(c); }
+    for (const id in CONT) { if (fait(CONT[id].zone === 'sa' ? 'S' : 'N')) continue; const c = coupeCont(W, id, Q[id]); if (c) L.push(c); }
     W.coupes = { an: W.annee, L };
   }
   // jouer un tour : les matchs du club du joueur (W.nous) passent par le jeu lui-même (o.joue), sinon le moteur du monde
@@ -713,7 +785,7 @@
     C.i++;
     if (C.i >= C.tours.length) { // finale jouée
       const f = T.m[0], v = vainqueurM(f);
-      C.v = v; W.palm = W.palm || {}; (W.palm[C.id] = W.palm[C.id] || []).push({ an: `${W.annee}-${String((W.annee + 1) % 100).padStart(2, '0')}`, v, f: v === f.a ? f.b : f.a });
+      C.v = v; W.palm = W.palm || {}; (W.palm[C.id] = W.palm[C.id] || []).push({ an: labG(W.uni ? 'N' : grC(W, C), anG(W, grC(W, C))), v, f: v === f.a ? f.b : f.a });
       if (W.palm[C.id].length > 30) W.palm[C.id].shift();
       const c = club(W, v); if (c) { c.rev = r1(c.rev * (C.type === 'cont' ? 1 + 0.05 * C.k : 1.03)); c.mer = (c.mer || 0) + (C.type === 'cont' ? 0.3 : 0.15); }
       return;
@@ -726,9 +798,10 @@
     N.m = (T.ph ? (() => { const s = restants, m = []; for (let i = 0; i < s.length / 2; i++) m.push([s[i], s[s.length - 1 - i]]); return m; })() : tirage(W, restants)).map(([a, b]) => ({ a, b }));
   }
   // avancer toutes les coupes jusqu'au jour j ; o.joue(m, C, T) joue les matchs du club du joueur
-  function jouerCoupes(W, j, o) {
+  function jouerCoupes(W, j, o, g = W.g) {
     completer(W);
     for (const C of W.coupes.L) {
+      if (grC(W, C) !== g) continue;
       while (C.i < C.tours.length && C.tours[C.i].j <= j && C.tours[C.i].m) {
         const T = C.tours[C.i];
         if (!jouerTour(W, C, T, o)) break;
@@ -754,7 +827,12 @@
   // les matchs de coupe d'un club entre deux jours (pour le calendrier du recruteur et du DS)
   const matchsCoupe = (W, nom, j0, j1) => { completer(W); return W.coupes.L.flatMap(C => C.tours.filter(T => T.j >= j0 && T.j < j1 && T.m).flatMap(T => T.m.filter(m => m.a === nom || m.b === nom).map(m => ({ C, T, m })))); };
   // une sauvegarde d'avant : on ajoute les championnats manquants (Brésil, Argentine, Japon) et les coupes de la saison
-  function completer(W) {
+  function completer(W, nous) {
+    if (!W.gr) { // une partie d'avant les deux calendriers : chacun reprend où il en est ; un club brésilien ou argentin finit sa saison à l'ancienne
+      const n = club(W, nous || W.suivi || W.nous || ''), S = n && grPays((LIGUES[n.lg.replace(/^res-/, '')] || {}).pays) === 'S';
+      W.g = 'N'; W.gr = { N: { an: W.annee, jj: W.jj || 0 }, S: { an: W.annee, jj: W.jj || 0 } }; delete W.jj;
+      if (S) W.uni = 1;
+    }
     if (W.compl === 3 && W.coupes) return W;
     for (const lg of ORDRE) {
       if (W.saisons[lg]) continue;
@@ -765,7 +843,7 @@
       // rattraper les journées déjà jouées ailleurs
       const S0 = W.saisons[ORDRE[0]], part = S0 && S0.nbJ ? S0.j / S0.nbJ : 0, S = W.saisons[lg]; while (S.j < Math.round(part * S.nbJ)) jouerJournee(W, lg);
     }
-    if (!W.coupes || W.coupes.an !== W.annee) { coupesSaison(W, null); }
+    if (!W.coupes) coupesSaison(W, null);
     W.compl = 3;
     return W;
   }
@@ -785,9 +863,11 @@
   const B0 = ORDRE.flatMap(lg => LIGUES[lg].clubs.map(([, rev], i) => tailleDe(rev, lg, i + 1, LIGUES[lg].clubs.length)));
   const BMIN = Math.min(...B0), BMAX = Math.max(...B0);
   const rayon = c => c ? Math.round(clamp(100 * Math.log(Math.max(c.b, BMIN) / BMIN) / Math.log(BMAX / BMIN), 1, 100)) : null;
-  const annee = W => `${W.annee}-${String((W.annee + 1) % 100).padStart(2, '0')}`;
+  const annee = W => labG(W.g || 'N', W.annee);
+  // la saison en cours d'un championnat (« 2026-27 », ou « 2027 » au Brésil et en Argentine)
+  const anneeLg = (W, lg) => { const g = grLg(W, lg); return labG(g, anG(W, g)); };
 
-  const M = { declinAn, valeur, MOT, hooks, equipe, matchN, apresMatch, jourJ, styleClub, buteurs, noterStats, LIGUES, ORDRE, PAYS, groupes, zones, FIN_J, CAL, CAL1, MOIS_J, fenetres, ouvert, dateJ, PAYS_C, UE, COTONOU, etranger, topDe, CONT, jouerCoupes, parcours, matchsCoupe, completer, tableTriee, forceDe, creer, clubsDe, club, jouer, jouerJournee, classement, imposer, finSaison, etat, annee, cible: (rev, lg) => cible(rev, lg), rayon, valeur, nomDiv, calendrier };
+  const M = { declinAn, valeur, MOT, hooks, equipe, matchN, apresMatch, jourJ, styleClub, buteurs, noterStats, LIGUES, ORDRE, PAYS, groupes, zones, FIN_J, CAL, CAL1, MOIS_J, fenetres, ouvert, dateJ, moisJ, sud, SUD, labG, grPays, grC, installer, PAYS_C, UE, COTONOU, etranger, topDe, CONT, jouerCoupes, parcours, matchsCoupe, completer, tableTriee, forceDe, creer, clubsDe, club, jouer, jouerJournee, classement, imposer, finSaison, etat, annee, anneeLg, cible: (rev, lg) => cible(rev, lg), rayon, valeur, nomDiv, calendrier };
   racine.FS_MONDE = M;
   if (typeof module !== 'undefined' && module.exports) module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);

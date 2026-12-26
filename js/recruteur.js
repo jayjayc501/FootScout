@@ -14,20 +14,23 @@ const EXIGS = [
 
 /* ---------- le temps : 46 semaines, de S1 (début juillet) à S46 (mi-mai) ----------
    On ne joue jour par jour que les deux mercatos ; le reste de la saison passe en accéléré, avec un résumé. */
-const TREVES = [11, 15, 20, 38];
+const TREVES_N = [11, 15, 20, 38], TREVES_S = [12, 23, 36, 41], TREVES = TREVES_N.slice(); // les semaines sans championnat (équipes nationales)
 const FIN = 46 * 7; // lundi de S47, mi-mai : bilan
 let FENETRES = [{ nom: tt('scout.FENETRES_nom.mercato_ete'), de: 0, a: 63 }, { nom: tt('scout.FENETRES_nom.mercato_hiver'), de: 182, a: 210 }];
 const fenetre = d => FENETRES.find(f => d >= f.de && d < f.a);
 // 14/12 : chaque championnat a ses dates de mercato (monde.js), comptées depuis le 1er juillet. Le jour 0 du recruteur est le lundi le plus proche du 6 juillet :
 // 25/12 : recalculé chaque saison, pour que les dates et les jours de la semaine restent justes quand les saisons s'enchaînent (52 ou 53 semaines)
-const jour0 = s => { const l = (new Date(2025 + s, 6, 6).getDay() + 6) % 7; return l <= 3 ? 6 - l : 13 - l; }; // le quantième de juillet
+// 25/12 : au Brésil et en Argentine, la saison commence en janvier : le jour 0 est le lundi le plus proche du 6 janvier
+const sudS = () => !!(window.FS_MONDE && G && G.club && G.calV && FS_MONDE.sud(G.club.pays, G.calV)), mois0 = () => sudS() ? 0 : 6;
+const jour0 = s => { const l = (new Date(2025 + s, mois0(), 6).getDay() + 6) % 7; return l <= 3 ? 6 - l : 13 - l; }; // le quantième de juillet (ou de janvier)
 const joff = () => jour0(G && G.saison || 1) - 1;
-const longS = (s = G.saison || 1) => Math.round((new Date(2026 + s, 6, jour0(s + 1)) - new Date(2025 + s, 6, jour0(s))) / 864e5); // jours entre deux débuts de saison
+const longS = (s = G.saison || 1) => Math.round((new Date(2026 + s, mois0(), jour0(s + 1)) - new Date(2025 + s, mois0(), jour0(s))) / 864e5); // jours entre deux débuts de saison
 const jourCarr = () => { let n = G.d; for (let s = 1; s < G.saison; s++) n += longS(s); return n; }; // jours depuis le début de la carrière
 function fixerFenetres() {
+  const sud = window.FS_SUD = sudS(); TREVES.splice(0, 9, ...(sud ? TREVES_S : TREVES_N));
   const M = window.FS_MONDE, pays = G && G.club && G.club.pays;
   if (!M || !pays || !G.calV) { FENETRES = [{ nom: tt('scout.FENETRES_nom.mercato_ete'), de: 0, a: 63 }, { nom: tt('scout.FENETRES_nom.mercato_hiver'), de: 182, a: 210 }]; return; }
-  const J0 = joff(), bis = j => j >= 243 && new Date(2026 + (G.saison || 1), 1, 29).getMonth() === 1 ? 1 : 0; // le 29 février
+  const J0 = joff(), bis = j => j >= (sud ? 60 : 243) && new Date((sud ? 2025 : 2026) + (G.saison || 1), 1, 29).getMonth() === 1 ? 1 : 0; // le 29 février
   FENETRES = M.fenetres(pays, G.calV).map((f, i) => ({ nom: tt(i ? 'scout.FENETRES_nom.mercato_hiver' : 'scout.FENETRES_nom.mercato_ete'), de: Math.max(0, f.de - J0), a: f.a - J0 + bis(f.a), fin: f.fin, debut: f.debut }));
 }
 const HIV = () => FENETRES[1].de;
@@ -157,9 +160,15 @@ function coupeDe(club, d) {
   const dom = x.m.a === club;
   return { dom, adv: dom ? x.m.b : x.m.a, comp: `${x.C.nom} · ${x.T.nom}`, gros: x.C.type === 'cont' || x.T.n <= 8 };
 }
+// 25/12 : un championnat de l'autre calendrier a ses vacances pendant notre saison (mi-mai à juillet en Europe, mi-novembre à janvier au Brésil)
+function vacances(lg, d) {
+  const M = window.FS_MONDE, L = M && M.LIGUES[lg]; if (!L || !G || !G.calV) return false;
+  const nous = sudS(), eux = M.grPays(L.pays) === 'S'; if (nous === eux || (eux && !(G.calV >= 3))) return false;
+  return (d + joff() + (eux ? 181 : 184)) % 365 >= M.FIN_J;
+}
 function matchDe(J, d) {
   const s = sem(d), jd = d % 7;
-  if (d >= FIN) return null;
+  if (d >= FIN || vacances(J.lg, d)) return null;
   const L = LIGUES[J.lg], mk = (dom, ext, adv, jour, comp, gros) => jour !== jd ? null : { id: d, d, dom, ext, adv, comp, gros, cout: DIST[J.dist][1], lieu: DIST[J.dist][0], jours: 1 };
   const cp = J.club && coupeDe(J.club, d);
   if (cp) return mk(cp.dom ? J.club : cp.adv, cp.dom ? cp.adv : J.club, cp.adv, jd, cp.comp, cp.gros);
@@ -1624,7 +1633,7 @@ const IC = {
 const icon = (id, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[id] || IC.info}</svg>`;
 // la saison commence le lundi 6 juillet
 const MOIS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(tt.mois);
-const dateDe = d => new Date(2025 + (G && G.saison || 1), 6, jour0(G && G.saison || 1) + d);
+const dateDe = d => new Date(2025 + (G && G.saison || 1), mois0(), jour0(G && G.saison || 1) + d);
 const jourLong = d => { const x = dateDe(d); return tt.dateL(JL[d % 7], x.getDate(), MOIS[x.getMonth()]); };
 const jourCourt = jourLong; // 18/12 : les jours s'écrivent en entier partout (« mardi 13 juillet »)
 const zoneTxt = c => c.feed.map(f => LIGUES[f[0]].nom).filter((x, i, a) => a.indexOf(x) === i).join(', ');
@@ -1788,8 +1797,11 @@ const aller = (n, arg) => { PILE.push([ECR, ARG, $('main').scrollTop]); ecran(n,
 const retour = () => { const p = PILE.pop(); if (p) ecran(p[0], p[1], true, p[2]); else ecran('aujourdhui'); };
 const refaire = () => ecran(ECR, ARG, true);
 // outils de capture d'écran (seulement avec #capture dans l'adresse) : servent aux planches et aux tests
-if (/capture/.test(location.hash)) window.FS_SCOUT_DBG = { adieu: v => adieuScout(v), ficheSecrete, parleLangue, clubVend: () => clubVend(), get G() { return G; }, hiv: () => HIV(), fenetres: () => FENETRES, get S() { return S; }, DS, ALLP, get VUES() { return VUES; }, aller, ecran, sauter: (...a) => sauter(...a), suite: () => suite(), suivrePerso: (u, s) => suivrePerso(u, s), mesSuivis: () => mesSuivis(), rumeursScout: () => rumeursScout(), arriveeRecrue: J => arriveeRecrue(J), rapportAuto: D => rapportAuto(D), transmettre: D => transmettre(D), mesRecrues: () => mesRecrues(), forceScout: () => forceScout(), objectifSaison: () => objectifSaison(), nouvelleSaison: () => nouvelleSaison(), changerCoach: r => changerCoach(r), joueursClub: () => joueursClub(), get ECR() { return ECR; } };
+if (/capture/.test(location.hash)) window.FS_SCOUT_DBG = { surprise: () => surpriseScout(true), adieu: v => adieuScout(v), ficheSecrete, parleLangue, clubVend: () => clubVend(), get G() { return G; }, hiv: () => HIV(), fenetres: () => FENETRES, get S() { return S; }, DS, ALLP, get VUES() { return VUES; }, aller, ecran, sauter: (...a) => sauter(...a), suite: () => suite(), suivrePerso: (u, s) => suivrePerso(u, s), mesSuivis: () => mesSuivis(), rumeursScout: () => rumeursScout(), arriveeRecrue: J => arriveeRecrue(J), rapportAuto: D => rapportAuto(D), transmettre: D => transmettre(D), mesRecrues: () => mesRecrues(), forceScout: () => forceScout(), objectifSaison: () => objectifSaison(), nouvelleSaison: () => nouvelleSaison(), changerCoach: r => changerCoach(r), joueursClub: () => joueursClub(), get ECR() { return ECR; } };
 // le jour suivant : nouvelles demandes, verdicts à six mois, fin de saison
+// 25/12 : un club d'un autre calendrier appelle en pleine saison (js/carriere.js, le même code que le directeur sportif)
+const surpriseScout = force => !!(G.carriere && window.FS_CARR) && FS_CARR.offreSurprise({ role: 'scout', G, jour: G.d + joff(), alea: rnd, force, div: G.club.div, bilan: FS_COM.bilanCarriere(G.conf), adieu: () => adieuScout(false),
+  retour: () => { $('phone').classList.remove('nonav'); $('nav').hidden = false; suite(); } });
 function suite() {
   if (G.monde) objectifSaison();
   mondeAvance();
@@ -1814,6 +1826,7 @@ function suite() {
   if (six) return ecran('six', six);
   const nw = G.dossiers.find(newsDue);
   if (nw) return ecran('nouvelles', nw);
+  if (surpriseScout()) return;
   const db = debutsDus();
   if (db) { for (const x of db.L) G.recA[x.J.uid].deb = db.r.n; return ecran('debuts', db); }
   ecran('aujourdhui');
@@ -3463,7 +3476,7 @@ function nouvelleSaison() {
   G.anciens.push(...G.dossiers.filter(D => !gardes.includes(D))); G.sigAnciens.push(...G.sig.map(x => ({ ...x, saison: G.saison })));
   const depart = departCoach();
   appliquerMonde();
-  G.saison++; G.calV = 2; fixerFenetres(); G.d = 0; G.euros = 0; G.dossiers = gardes; G.fait = {}; G.sig = []; G.carr = 0; G.sigFait = 0; G.sigL = []; G.acc = {}; G.accVu = {}; G.flash = []; G.majEff = [];
+  G.saison++; G.calV = 3; fixerFenetres(); G.d = 0; G.euros = 0; G.dossiers = gardes; G.fait = {}; G.sig = []; G.carr = 0; G.sigFait = 0; G.sigL = []; G.acc = {}; G.accVu = {}; G.flash = []; G.majEff = [];
   for (const D of gardes) for (const u of D.actifs) ALLP[u].age++;
   // l'effectif bouge un peu ; un titulaire s'en va
   for (const p of POSTES) { const [T, Rr] = G.eff[p]; G.eff[p] = [R(T + gauss() * 1.2), R(Rr + gauss() * 1.2)]; if (G.eff[p][1] >= G.eff[p][0]) G.eff[p][1] = G.eff[p][0] - 2; }
@@ -3493,7 +3506,7 @@ function ficheClassement(lg0) {
   const fin = G.mondeBilan && G.mondeBilan.classements[lg];
   const T = fin ? fin.map(([nom, pts, d]) => ({ nom, pts, j: (fin.length - 1) * 2, bp: d, bc: 0 })) : FM().classement(W, lg), n = T.length;
   const Z = FS_COM.zonesDe(lg, n), zone = i => Z[i] ? 'z-' + Z[i] : '';
-  $('ov').innerHTML = `<div class="ov" id="clov"><div class="modal"><p class="kick" style="margin:0">${tt('scout.ficheClassement_innerHTM.saison', { x: esc(G.mondeBilan ? G.mondeBilan.lab : FM().annee(W)) })}</p><h2 style="margin-top:2px">${esc(L.nom)}</h2>
+  $('ov').innerHTML = `<div class="ov" id="clov"><div class="modal"><p class="kick" style="margin:0">${tt('scout.ficheClassement_innerHTM.saison', { x: esc(fin ? G.mondeBilan.lab : FM().anneeLg(W, lg)) })}</p><h2 style="margin-top:2px">${esc(L.nom)}</h2>
     <div class="row wrap" style="gap:6px;margin:6px 0 6px">${FM().PAYS.map(([p, nm]) => `<button class="chip" data-lgc="${FM().ORDRE.find(k => FM().LIGUES[k].pays === p)}" style="min-height:34px;padding:4px 10px;font-size:13px;${p === L.pays ? 'background:var(--green);color:#102a1f' : ''}">${esc(nm)}</button>`).join('')}</div>
     <div class="row wrap" style="gap:6px;margin:0 0 10px">${FM().ORDRE.filter(k => FM().LIGUES[k].pays === L.pays).map(k => `<button class="chip" data-lgc="${k}" style="min-height:34px;padding:4px 10px;font-size:13px;${k === lg ? 'background:var(--amber,#e9b44c);color:#102a1f' : ''}">${esc(FM().LIGUES[k].nom)}</button>`).join('')}</div>
     <div class="panel scroll"><table><tr><th>#</th><th>${tt('commun.th_club')}</th><th class="n">${tt('commun.th_j')}</th><th class="n">${tt('commun.ficheClassement_innerHTM.diff')}</th><th class="n">${tt('commun.ficheClassement_innerHTM.pts')}</th></tr>
@@ -3790,17 +3803,18 @@ function resumeAccelere(ph, fin) {
 }
 function remplirD(D, t) { const s = S; S = D; const r = remplir(t); S = s; return r; }
 function commencer(club, monde, apercu) {
+  if (monde && window.FS_MONDE) FS_MONDE.installer(monde, club.nom); // un club de l'autre calendrier : le monde avance jusqu'au début de sa saison
   HAS.graine = ((Date.now() ^ (Math.random() * 1e9)) >>> 0) % 2147483646 + 1;
   // une nouvelle partie (ex. carrière : nouveau club) repart de zéro : sinon les dossiers de l'ancienne partie (mêmes numéros) bloquent les nouvelles demandes
   for (const c of Object.keys(ALLP)) delete ALLP[c];
   for (const c of Object.keys(DS)) delete DS[c];
   CARRIERE.length = 0; M = null; PILE.length = 0;
   // 19/12 : carrière, nouveau club : on garde le monde de la partie (et donc la saison en cours : 2029-30 = saison 4)
-  G = { club, moi: FS_COM.monNom(), saison: monde && monde.annee > 2026 ? monde.annee - 2025 : 1, d: 0, euros: 0, conf: 50, c0: 50, rep: 5, dossiers: [], anciens: [], fait: {}, hist: [], eff: {}, sig: [], sigAnciens: [], cred: {}, flash: [], acc: {}, revues: {}, calV: 2 };
+  G = { club, moi: FS_COM.monNom(), saison: monde && monde.annee > 2026 ? monde.annee - 2025 : 1, d: 0, euros: 0, conf: 50, c0: 50, rep: 5, dossiers: [], anciens: [], fait: {}, hist: [], eff: {}, sig: [], sigAnciens: [], cred: {}, flash: [], acc: {}, revues: {}, calV: 3 };
   if (!club.pays && window.FS_CLUBS) { const pr = FS_CLUBS.profil(club.nom); if (pr) club.pays = pr.pays; }
   fixerFenetres();
   // le même monde que le directeur sportif : ton club joue sa vraie division, avec montées et descentes
-  G.monde = monde || (window.FS_MONDE ? window.FS_MONDE.creer(1 + HAS.graine % 2147483640) : null);
+  G.monde = monde || (window.FS_MONDE ? window.FS_MONDE.creer(1 + HAS.graine % 2147483640, club.pays && FS_MONDE.grPays(club.pays)) : null);
   G.lgC = G.monde && window.FS_MONDE.club(G.monde, club.nom) ? window.FS_MONDE.club(G.monde, club.nom).lg : null;
   if (monde) { for (const k in LIGUES) if (FM().LIGUES[k]) LIGUES[k].clubs = FM().clubsDe(G.monde, k).filter(c => !c.B).map(c => c.nom); for (const k in CAL) delete CAL[k]; }
   G.sys = FS_MATCH.sysDe(club.nom); coachClub();
@@ -4025,9 +4039,9 @@ const adieuScout = vire => { const R0 = mesRecrues(), ici = R0.filter(x => !(G.p
   L: ici.map(x => { const a = x.J.age + G.saison - x.s, e = nivRecrue(x); return { J: x.J, p: x.J.poste, e, a, v: valeurNette(e, a, x.J.pot), prix: x.prix || 0 }; }) }; };
 const effOffre = () => joueursClub().map(y => ({ J: y.J, p: y.p, e: y.niv, v: valClub(y), a: ageClub(y) })).sort((a, b) => b.e - a.e);
 window.FS_SCOUT_CLUB.apercu = (nom, monde) => {
-  const avant = rangerPartie();
+  const avant = rangerPartie(), sud0 = window.FS_SUD;
   try { commencer(clubScout((monde && FS_CLUBS.profilMonde(nom, monde)) || FS_CLUBS.profil(nom)), monde, true); const L = effOffre(); return { partie: rangerPartie(), L, chiffres: [[tt('carr.of.systeme'), sysClub()]] }; }
-  finally { poserPartie(avant); }
+  finally { poserPartie(avant); window.FS_SUD = sud0; }
 };
 window.FS_SCOUT_CLUB.ici = () => ({ L: effOffre(), chiffres: [[tt('carr.of.systeme'), sysClub()]] });
 }

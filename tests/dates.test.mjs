@@ -16,13 +16,14 @@ test('chaque pays du jeu a ses deux mercatos, dans l\'ordre et dans la saison', 
 });
 test('ouvert le premier et le dernier jour, fermé la veille et le lendemain', () => {
   const { w } = charger(), M = w.FS_MONDE;
-  for (const p of pays(w)) for (const f of M.fenetres(p)) {
-    assert.ok(M.ouvert(p, f.de) && M.ouvert(p, f.a - 1), p); assert.equal(M.ouvert(p, f.a), null, p); assert.equal(M.ouvert(p, f.de - 1), null, p);
+  for (const p of pays(w)) for (const f of M.fenetres(p)) { const s = M.sud(p);
+    assert.ok(M.ouvert(p, f.de, s) && M.ouvert(p, f.a - 1, s), p); assert.equal(M.ouvert(p, f.a, s), null, p); assert.equal(M.ouvert(p, f.de - 1, s), null, p);
   }
 });
 test('un jour de la saison donne la bonne date', () => {
   const { dateJ } = charger().w.FS_MONDE;
-  assert.deepEqual([0, 30, 31, 61, 62, 184, 215].map(dateJ), ['1er juillet', '31 juillet', '1er août', '31 août', '1er septembre', '1er janvier', '1er février']);
+  assert.deepEqual([0, 30, 31, 61, 62, 184, 215].map(j => dateJ(j)), ['1er juillet', '31 juillet', '1er août', '31 août', '1er septembre', '1er janvier', '1er février']);
+  assert.deepEqual([0, 30, 31, 59, 181, 321].map(j => dateJ(j, true)), ['1er janvier', '31 janvier', '1er février', '1er mars', '1er juillet', '18 novembre']);
 });
 test('recruteur : la date de fermeture affichée est bien le dernier jour ouvert (saison 1)', () => {
   const { w } = charger();
@@ -52,6 +53,7 @@ test('directeur sportif : une saison commencée avec les anciennes dates garde s
   const { ds, G } = partieDS(); G.calV = 1; ds('calDS')(); assert.equal(ds('STEPS').filter(x => x.t === 'sem').length, 9 + 5);
   delete G.calV; ds('calDS')(); assert.equal(ds('STEPS').filter(x => x.t === 'sem').length, 8 + 4);
 });
-test('directeur sportif : au Brésil, pas d\'achat avant l\'ouverture du 20 juillet', () => {
-  const { w } = charger(), { ds } = partieDS(clubDe(w, 'br')); assert.equal(ds('STEPS')[0].t, 'mois');
+test('directeur sportif : au Brésil, la saison commence par le mercato de janvier et finit en novembre ; une saison d\'avant garde l\'ancien calendrier', () => {
+  const { w } = charger(), { ds, G } = partieDS(clubDe(w, 'br')), S = ds('STEPS'); assert.equal(S[0].t, 'sem'); assert.equal(S[S.length - 1].court, 'novembre'); assert.equal(S.find(x => x.t === 'mois').court, 'mars');
+  G.calV = 2; ds('calDS')(); assert.equal(ds('STEPS')[0].t, 'mois'); assert.equal(ds('STEPS')[0].court, 'juillet');
 });

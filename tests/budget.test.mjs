@@ -1,7 +1,7 @@
 // Le budget des transferts, le déficit toléré, les salaires, l'enveloppe du recruteur
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { partieDS, partieRec, proche } from './charger.mjs';
+import { charger, partieDS, partieRec, proche } from './charger.mjs';
 
 const joueur = ds => { const J = ds('genJ')({ lg: 'L2', poste: 'MC', age: 25, niv: 64 }); J.demande = 1; J.salD = 0.2; return J; };
 
@@ -73,4 +73,12 @@ test('fin de contrat : dès janvier, il peut signer pour l\'été ; seule la pri
   // l'été suivant : il arrive, libre, un an de plus
   G.accordsEte = [rp]; G.step = 0; const age = J.age, b = G.budget; ds('signerAccordsEte')();
   assert.ok(G.squad.includes(J)); assert.equal(J.age, age + 1); assert.ok(proche(G.budget, b - 0.2)); assert.equal(G.mvts[G.mvts.length - 1].club, 'libre'); assert.ok(!J.libre && !J.finC);
+});
+
+test('petit club aux joueurs chers : les salaires restent à la portée du club', () => {
+  const { ds } = charger();
+  for (const parRevenu of [0.5, 1, 2, 4]) { // salaires « de marché » de l'effectif, par rapport aux revenus du club
+    const part = parRevenu * ds('kSalDe')(parRevenu * 0.8, 0.8);
+    assert.ok(part >= 0.49 && part <= 0.57, `${Math.round(part * 100)} % des revenus`);
+  }
 });

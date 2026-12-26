@@ -280,7 +280,7 @@
      o = { nom, lg, div: [celle de l'arrivée, celle d'aujourd'hui], de, a (années), saisons, trophees, vire, conf, n (recrues signées), L: [{ J, p, e, v, a, prix }] : celles qui restent } */
   const tonAdieu = o => o.vire ? 'vire' : o.conf < 40 ? 'froid' : o.trophees || (o.saisons >= 3 && o.conf >= 70) ? 'legende' : 'bien';
   const adieuHtml = o => { const ton = tonAdieu(o), M = tt('adieu.mot.' + ton).split('|'), LG = (window.FS_MONDE.LIGUES || {})[o.lg] || {}, L = o.L.slice().sort((a, b) => (b.v - b.prix) - (a.v - a.prix)), b = L[0], reste = L.slice(1).sort((x, y) => y.v - x.v).slice(0, 3);
-    return `<div class="adh${ton === 'vire' ? ' vire' : ''}" style="background-image:linear-gradient(180deg,rgba(6,20,20,.15),rgba(6,20,20,.94)),url(decors/${stadeDe(o.lg)}.webp)">${FS_CLUBS.ecusson(o.nom, 74)}<h1>${tt(ton === 'vire' ? 'adieu.vire' : 'adieu.titre', { club: esc(FS_CLUBS.court ? FS_CLUBS.court(o.nom) : o.nom) })}</h1><small>${o.de}–${o.a} · ${o.div[0] && o.div[0] !== o.div[1] ? esc(o.div[0]) + ' → ' : ''}${esc(o.div[1] || LG.nom || '')} ${drapeau(LG.pays)}</small></div>
+    return `<div class="adh${ton === 'vire' ? ' vire' : ''}" style="background-image:linear-gradient(180deg,rgba(6,20,20,.15),rgba(6,20,20,.94)),url(decors/${stadeDe(o.lg)}.webp)">${FS_CLUBS.ecusson(o.nom, 74)}<h1>${tt(ton === 'vire' ? 'adieu.vire' : 'adieu.titre', { club: esc(FS_CLUBS.court ? FS_CLUBS.court(o.nom) : o.nom) })}</h1><small>${o.de === o.a ? o.a : o.de + '–' + o.a} · ${o.div[0] && o.div[0] !== o.div[1] ? esc(o.div[0]) + ' → ' : ''}${esc(o.div[1] || LG.nom || '')} ${drapeau(LG.pays)}</small></div>
     <div class="ofpk adk">${[['adieu.saisons', o.saisons], ['adieu.recrues', o.n], ['adieu.trophees', o.trophees]].map(([k, v]) => `<div class="cmc"><small>${tt(k)}</small><b>${v}</b></div>`).join('')}</div>
     <div class="besoin"><small>${tt('ds.CLIMAT.president')}</small>«&nbsp;${esc(M[(o.saisons * 7 + o.nom.length + o.a) % M.length])}&nbsp;»</div>
     ${b ? `<h2 class="cmsh">${tt('adieu.meilleure')}</h2>${carteJoueur({ ...b.J, club: o.nom, age: b.a }, { el: 'div', est: [b.e, b.e], prix: null, profil: null, tuiles: false })}<div class="cmc avap adp"><span>${tt('adieu.paye')}<b>${b.prix ? mv(b.prix) : tt('adieu.libre')}</b></span><i aria-hidden="true">→</i><span>${tt('adieu.vaut')}<b class="${b.v >= b.prix ? 'pos' : 'neg'}">${mv(b.v)}</b></span></div>` : ''}
@@ -409,7 +409,7 @@
     const adv = m => m.a === nom ? m.b : m.a;
     return M.parcours(W, nom).filter(p => !filtre || filtre(p.C)).map(p => `<button class="cmc cupc" data-coupe="${esc(p.C.id)}"><span class="cuph"><b>${esc(p.C.nom)}</b>${coupeStatut(p)}</span>
       ${p.joues.slice(-3).map(x => `<span class="e"><span class="d">${esc(tourCourt(x.T.nom))}</span><span class="x">${esc(window.FS_CLUBS && FS_CLUBS.court ? FS_CLUBS.court(adv(x.m)) : adv(x.m))}</span>${scoreM(x.m, nom)}</span>`).join('')}
-      ${p.prochain ? `<span class="e nxt"><span class="d">${esc(tourCourt(p.prochain.T.nom))}</span><span class="x">${esc(adv(p.prochain.m))}</span><span class="dl">${esc(M.dateJ(p.prochain.T.j))}</span></span>` : !p.joues.length && !p.elimine ? `<span class="e nxt"><span class="x">${tt('cal.entre_plus_tard')}</span></span>` : ''}</button>`).join('');
+      ${p.prochain ? `<span class="e nxt"><span class="d">${esc(tourCourt(p.prochain.T.nom))}</span><span class="x">${esc(adv(p.prochain.m))}</span><span class="dl">${esc(M.dateJ(p.prochain.T.j, M.grC(W, p.C) === 'S'))}</span></span>` : !p.joues.length && !p.elimine ? `<span class="e nxt"><span class="x">${tt('cal.entre_plus_tard')}</span></span>` : ''}</button>`).join('');
   }
   // une coupe : sa phase de ligue (classement), ses tours à élimination directe (les derniers), son palmarès
   function coupeHtml(W, id, nom) {
@@ -423,9 +423,9 @@
     const palm = ((W.palm || {})[id] || []).slice().reverse().slice(0, 8);
     return `<p class="kick" style="margin:0">${esc(C.type === 'cont' ? tt('cal.coupe_cont') : tt('cal.coupe_nat'))}</p><h2 style="margin-top:2px">${esc(C.nom)}</h2>
       ${C.v ? `<p class="mini">${tt('cal.vainqueur', { v: esc(C.v) })}</p>` : ''}
-      ${ko.map(T => `<div class="sh"><h2 class="h2" style="font-size:18px">${esc(tourLong(T.nom))}</h2><span class="mini">${esc(M.dateJ(T.j))}</span></div><div class="panel lines cupm">${T.m.map(mm).join('')}</div>`).join('')}
+      ${ko.map(T => `<div class="sh"><h2 class="h2" style="font-size:18px">${esc(tourLong(T.nom))}</h2><span class="mini">${esc(M.dateJ(T.j, M.grC(W, C) === 'S'))}</span></div><div class="panel lines cupm">${T.m.map(mm).join('')}</div>`).join('')}
       ${ph ? `<div class="sh"><h2 class="h2" style="font-size:18px">${tt('cal.phase_ligue')}</h2></div><div class="panel scroll"><table><tr><th>#</th><th>${tt('commun.th_club')}</th><th class="n">${tt('commun.th_j')}</th><th class="n">${tt('commun.ficheClassement_innerHTM.pts')}</th></tr>${ph.map((t, i) => `<tr style="${t.nom === nom ? 'color:var(--green);font-weight:800' : ''}"><td class="${i < C.K ? 'pos' : ''}">${i + 1}</td><td>${esc(t.nom)}</td><td class="n">${t.j}</td><td class="n"><b>${t.pts}</b></td></tr>`).join('')}</table></div><p class="mini" style="margin-top:6px">${tt('cal.phase_qualif', { k: C.K })}</p>` : ''}
-      ${!ko.length && !ph ? `<p class="mini">${tt('cal.pas_commence', { d: esc(M.dateJ(C.tours[0].j)) })}</p>` : ''}
+      ${!ko.length && !ph ? `<p class="mini">${tt('cal.pas_commence', { d: esc(M.dateJ(C.tours[0].j, M.grC(W, C) === 'S')) })}</p>` : ''}
       ${palm.length ? `<div class="sh"><h2 class="h2" style="font-size:18px">${tt('ds.ficheMonde.palmares')}</h2></div><div class="panel lines">${palm.map(x => `<div class="e"><span class="d">${esc(x.an)}</span><span class="x"><b>${esc(x.v)}</b> <small>${tt('cal.contre', { f: esc(x.f) })}</small></span></div>`).join('')}</div>` : ''}`;
   }
   // toutes les coupes du monde de la saison, par pays et par zone : pour suivre (et ouvrir) n'importe laquelle

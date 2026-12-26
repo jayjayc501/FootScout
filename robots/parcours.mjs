@@ -743,6 +743,40 @@ async function precontratDS() {
   await ctx.close();
 }
 
+/* ---------- 25/12 : la saison de janvier à novembre (Brésil, Argentine), et l'offre surprise d'un autre continent en pleine saison ---------- */
+async function deuxCalendriers() {
+  const P = 'saison de janvier à novembre et offre surprise';
+  for (const role of ['scout', 'ds']) for (const club of ['Santos', 'SM Caen']) {
+    const { ctx, page, erreurs } = await nouvellePage(71), sud = club === 'Santos', qui = `${role} ${sud ? 'au Brésil' : 'en France'}`;
+    const partir = () => page.evaluate(([r, c]) => { window.FS_SAVE.nouveau(r); localStorage.setItem('cm-carriere', JSON.stringify({ nom: 'Alex', nat: 'fr', pays: 'fr', rep: 45, pid: window.FS_SAVE.idPartie(), migre: 1, poste: { role: r, nom: c }, hist: [] })); window[r === 'ds' ? 'FS_DS_CLUB' : 'FS_SCOUT_CLUB'](c, { carriere: true }); }, [role, club]);
+    await partir(); await page.waitForTimeout(150);
+    // au milieu de la saison : juin au Brésil, décembre en France
+    const placer = () => page.evaluate(([r, s]) => { const D = r === 'ds' ? window.FS_DS_DBG : window.FS_SCOUT_DBG, G = D.G, M = window.FS_MONDE; delete G.surp;
+      if (r === 'ds') { G.phase = 'saison'; G.step = D.steps().findIndex(x => x.mois === 5); if (!G.coach) { G.coach = G.coachs[0]; } } else { G.d = s ? 140 : 155; G.accVu = { 1: 1, 2: 1, 3: 1 }; }
+      M.jouer(G.monde, (s ? 145 : 160) / M.FIN_J, r === 'ds' ? G.D.lg : null, G.club.nom); return { fait: D.surprise(), an: G.monde.annee }; }, [role, sud]);
+    const p = await placer(); await page.waitForTimeout(150);
+    const e = await page.evaluate(() => ({ non: !!document.querySelector('#ofno'), oui: !!document.querySelector('#ofsi'), large: document.documentElement.scrollWidth > innerWidth, txt: document.body.innerText }));
+    if (!p.fait || !e.non || !e.oui) { pb(P, `${qui} : l'offre surprise ne s'ouvre pas (${JSON.stringify(p)})`); await ctx.close(); continue; }
+    if (e.large || /undefined|NaN|carr\.surp/.test(e.txt)) pb(P, `${qui} : offre surprise mal remplie`);
+    if (process.env.CAP_SURP) await page.screenshot({ path: `${process.env.CAP_SURP}-${role}-${sud ? 'br' : 'fr'}.png` });
+    // refuser : la saison continue, dans le même club
+    await page.click('#ofno'); await page.waitForTimeout(150);
+    const n = await page.evaluate(r => { const G = (r === 'ds' ? window.FS_DS_DBG : window.FS_SCOUT_DBG).G; return { club: G.club.nom, ouvert: !!document.querySelector('#ofno'), an: G.monde.annee, nav: !document.querySelector('#nav').hidden || ['arrivees', 'accelere', 'nouvelles'].includes(window.FS_SCOUT_DBG.ECR), ecr: window.FS_SCOUT_DBG.ECR, txt: document.querySelector('#main').innerText.length, hist: JSON.parse(localStorage.getItem('cm-carriere')).hist.length }; }, role);
+    if (n.club !== club || n.ouvert || n.an !== p.an || !n.nav || n.txt < 40 || n.hist) pb(P, `${qui} : refuser ne ramène pas à la partie (${JSON.stringify(n)})`); else ok(P, `${qui} : refuser, la saison continue`);
+    // signer : au revoir, puis le nouveau club, au début de sa saison, dans le même monde
+    await partir(); await page.waitForTimeout(150); await placer(); await page.waitForTimeout(150);
+    await page.click('#ofsi'); await page.waitForTimeout(150);
+    const adieu = await page.evaluate(() => { const h = document.querySelector('.adh'); return h && h.innerText; });
+    if (!adieu || !/2026/.test(adieu) || /2027/.test(adieu)) { pb(P, `${qui} : page d'au revoir absente ou mauvaises années (${adieu})`); await ctx.close(); continue; }
+    await page.click('#adgo'); await page.waitForTimeout(250);
+    const f = await page.evaluate(() => { const C = JSON.parse(localStorage.getItem('cm-carriere')), D = C.poste.role === 'ds' ? window.FS_DS_DBG : window.FS_SCOUT_DBG, G = D.G, W = G.monde, c = window.FS_MONDE.club(W, G.club.nom); return { club: G.club.nom, poste: C.poste.nom, g: W.g, lab: window.FS_MONDE.annee(W), j: W.saisons[c.lg] ? W.saisons[c.lg].j : 0, hist: C.hist.length }; });
+    const lab = sud ? '2026-27' : '2027';
+    if (f.club !== f.poste || f.club === club || f.g !== (sud ? 'N' : 'S') || f.lab !== lab || f.j !== 0 || f.hist !== 1) pb(P, `${qui} : mauvais départ dans le nouveau club (${JSON.stringify(f)})`); else ok(P, `${qui} : signer, au revoir, puis ${f.club} au début de la saison ${f.lab}`);
+    for (const x of erreurs) pb(P, 'erreur : ' + x);
+    await ctx.close();
+  }
+}
+
 /* ---------- 1c. calendrier par pays (14/12) : fenêtres de mercato, coupes jouées, déficit du DS ---------- */
 async function calendrierPays() {
   const P = 'calendrier par pays';
@@ -751,7 +785,7 @@ async function calendrierPays() {
   await page.click('[data-pays=br]'); await page.waitForTimeout(80); await page.click('[data-lgx=BR]'); await page.waitForTimeout(80);
   await page.evaluate(() => [...document.querySelectorAll('#main [data-club]')].find(x => x.dataset.club === 'Flamengo').click()); await page.waitForTimeout(150);
   const fb = await page.evaluate(() => window.FS_SCOUT_DBG.fenetres().map(f => [f.de, f.a]));
-  if (fb[0][0] !== 14 || fb[1][1] !== 240) pb(P, `recruteur au Brésil : fenêtres ${JSON.stringify(fb)} (attendu été du 20 juillet, hiver jusqu'au 2 mars)`); else ok(P, 'recruteur au Brésil : mercato d\'été du 20 juillet au 11 septembre, d\'hiver jusqu\'au 2 mars');
+  if (fb[0][0] !== 0 || fb[0][1] !== 57 || fb[1][0] !== 196 || fb[1][1] !== 250) pb(P, `recruteur au Brésil : fenêtres ${JSON.stringify(fb)} (attendu : jusqu'au 2 mars, puis du 20 juillet au 11 septembre)`); else ok(P, 'recruteur au Brésil : la saison commence en janvier, mercato jusqu\'au 2 mars, puis du 20 juillet au 11 septembre');
   for (const e of erreurs) pb(P, 'erreur : ' + e);
   await ctx.close();
   ({ ctx, page, erreurs } = await nouvellePage(22));
@@ -916,7 +950,7 @@ async function toucherJoueur() {
   }
 }
 
-for (const f of [toucherJoueur, rapportDecision, monClub, graineNegative, saisonScout, coachScout, barrageScout, horsMercatoScout, calendrierPays, auRevoir, precontratDS, carriere, carriereUneSauvegarde, sauvegarde, boutique, boutiqueGratuite, suivisRumeurs, bureauDS, financesDS, academie, visagesSexe, formationStage, modeReserve, nomEtCompte]) {
+for (const f of [toucherJoueur, rapportDecision, monClub, graineNegative, saisonScout, coachScout, barrageScout, horsMercatoScout, calendrierPays, auRevoir, precontratDS, deuxCalendriers, carriere, carriereUneSauvegarde, sauvegarde, boutique, boutiqueGratuite, suivisRumeurs, bureauDS, financesDS, academie, visagesSexe, formationStage, modeReserve, nomEtCompte]) {
   if (SEULEMENT && !SEULEMENT.includes(f.name)) continue;
   try { await f(); } catch (e) { pb(f.name, 'le parcours a planté : ' + String(e.message || e).split('\n')[0]); }
 }

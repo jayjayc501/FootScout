@@ -339,7 +339,10 @@ async function partie(lg, graine, ds, n) {
 }
 const taches = [];
 for (const lg of LANGUES) { relireTextes(lg); for (let i = 0; i * PAR < N; i++) taches.push([lg, GRAINE * 1000 + i, false, Math.min(PAR, N - i * PAR)]); taches.push([lg, GRAINE * 1000, true, Math.ceil(N / 20)]); }
-await Promise.all([1, 2, 3, 4].map(async () => { for (let t; (t = taches.shift());) await partie(...t); }));
+// une partie dure quelques secondes : au-delà de 5 minutes elle est figée, on le dit (langue, graine) au lieu d'attendre des heures
+const FIGEE = 5 * 60e3, garde = t => { let h; return Promise.race([partie(...t), new Promise((_, non) => { h = setTimeout(() => non(new Error(`partie figée : langue ${t[0]}, graine ${t[1]}${t[2] ? ', appels du directeur sportif' : ''}`)), FIGEE); })]).finally(() => clearTimeout(h)); };
+try { await Promise.all([1, 2, 3, 4].map(async () => { for (let t; (t = taches.shift());) await garde(t); })); }
+catch (e) { console.error(String(e.stack || e)); process.exit(1); }
 await browser.close();
 // la règle « humeur » se juge sur l'ensemble : la même réplique, dite contente et dite fâchée
 for (const [k, v] of stats.tours) if (v.b && v.g) { const [q, i, oui] = k.split('#'); for (const lg of v.b.lg) noter('humeur', `« ${FR['ent.tour_rep.' + q][i]} » → « ${oui ? FR['ent.tour_oui.' + q] : FR['ent.tour_ans.' + q][i]} »`, lg, v.b.ex); const t = [...trouves.values()].pop(); t.n = v.b.n; t.sortes = new Map([...[...v.g.persos].map(p => ['contente si ' + p, '']), ...[...v.b.persos].map(p => ['fâchée si ' + p, ''])]); }
