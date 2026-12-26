@@ -71,10 +71,12 @@ jobs:
         run: node voix.mjs --entretiens 400
 
       - name: Entretiens entiers, joués par milliers (humeur, promesses, hors sujet, répétitions, chaque langue)
+        timeout-minutes: 15
         run: node robots/entretiens.mjs --nombre 2000
 
       - name: Parcours complets (carrière, sauvegarde, boutique, suivis, été/hiver, saisons)
         working-directory: robots
+        timeout-minutes: 20
         run: node parcours.mjs
 
       - name: Faire jouer les robots
