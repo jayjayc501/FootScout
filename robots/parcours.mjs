@@ -321,7 +321,11 @@ async function boutiqueGratuite() {
     else { await debutScout(page); await avancerJusqua(page, P, () => !!document.querySelector('.ajd'), 80, '(Aujourd\'hui)'); }
     await page.click('#nav [data-tab="boutique"]'); await page.waitForTimeout(120);
     const b = await page.$$eval('[data-bq]', L => L.map(x => ({ id: x.dataset.bq, t: x.textContent.trim(), off: x.disabled })));
-    if (b.length !== (role === 'ds' ? 5 : 4) || b.some(x => ['d1', 'd2', 'ds', 'rep'].includes(x.id)) || b.some(x => x.off || x.t !== 'Gratuit')) pb(P, `boutons ${role} : ${JSON.stringify(b)}`); else ok(P, `${role} : ${b.length} boutons « Gratuit » actifs, dont 3 packs, aucun bonus de départ`);
+    // les 3 packs du pays, sauf ceux dont personne ne pourrait signer (places d'étrangers toutes prises)
+    const pks = await page.evaluate(() => { const X = window.FS_BTQ_CTX; return FS_COM.packsPour(X.pays).map(id => ({ id, nom: FS_COM.nomPack(id), ouvert: FS_COM.PACKS[id].some(n => !X.bloque(n)) })); });
+    const attendus = pks.filter(x => x.ouvert).map(x => 'pk-' + x.id), vus = b.map(x => x.id).filter(x => x.startsWith('pk-'));
+    if (pks.length !== 3 || !attendus.length || attendus.join() !== vus.join()) pb(P, `packs ${role} : ${vus.join()} au lieu de ${attendus.join()}`);
+    if (b.length !== (role === 'ds' ? 2 : 1) + attendus.length || b.some(x => ['d1', 'd2', 'ds', 'rep'].includes(x.id)) || b.some(x => x.off || x.t !== 'Gratuit')) pb(P, `boutons ${role} : ${JSON.stringify(b)}`); else ok(P, `${role} : ${b.length} boutons « Gratuit » actifs, dont ${vus.length} pack(s) sur 3, aucun bonus de départ`);
     const lire = () => page.evaluate(r => { const G = (r === 'ds' ? window.FS_DS_DBG : window.FS_SCOUT_DBG).G; return { conf: G.conf, pres: G.pres, budget: G.budget, env: G.env, b: window.FS_CARR.btq() }; }, role);
     const a = await lire();
     if (role === 'ds') {
@@ -335,12 +339,12 @@ async function boutiqueGratuite() {
       if (c.conf !== Math.min(100, a.conf + 10)) pb(P, `confiance ${a.conf} → ${c.conf}`); else ok(P, 'confiance : +10');
     }
     // un pack : ouvert pour la saison, « Voir les joueurs » mène à « Repérer » sur ce pack ; toucher un joueur ouvre sa fiche
-    await prendre(page, 'pk-br');
-    if (!(await page.$('[data-bqv="br"]'))) pb(P, 'pack Brésil pris : pas de « Voir les joueurs »');
+    const pk = pks.find(x => x.ouvert); await prendre(page, 'pk-' + pk.id);
+    if (!(await page.$(`[data-bqv="${pk.id}"]`))) pb(P, `pack ${pk.nom} pris : pas de « Voir les joueurs »`);
     else {
-      await page.click('[data-bqv="br"]'); await page.waitForTimeout(150);
+      await page.click(`[data-bqv="${pk.id}"]`); await page.waitForTimeout(150);
       const v = await page.evaluate(() => { const Z = document.querySelector('#ov .modal') || document.querySelector('#main'); return { t: Z.innerText, n: Z.querySelectorAll('.pcard,.jcard,[data-uid],[data-jk],[data-fj],[data-ouv]').length }; });
-      if (!/Brésil/.test(v.t)) pb(P, 'le pack ne s\'ouvre pas dans « Repérer »'); else ok(P, 'pack Brésil : ses joueurs sont dans « Repérer »');
+      if (!v.t.includes(pk.nom)) pb(P, 'le pack ne s\'ouvre pas dans « Repérer »'); else ok(P, `pack ${pk.nom} : ses joueurs sont dans « Repérer »`);
     }
     // hors partie : les bonus de départ
     await page.evaluate(() => { document.querySelector('#ov').innerHTML = ''; window.FS_CARR.boutique(() => {}); }); await page.waitForTimeout(80);
