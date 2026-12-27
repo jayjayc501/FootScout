@@ -450,6 +450,71 @@
     <div class="pchips rpp">${o.postes.map(([p, nm]) => `<button class="chip ${p === o.po ? 'on' : ''}" data-rpo="${p}" type="button" aria-label="${esc(nm)}">${esc(pc(p))}</button>`).join('')}</div>
     ${o.classement ? `<p style="margin:2px 2px 10px"><button class="link" data-rcl="1" type="button">${picto('classement', 16)} ${tt('com.hm.classement')}</button></p>` : ''}
     ${o.cellules.join('')}`;
+  /* ---------- 27/12 : les packs découverte de la boutique, communs aux deux rôles ----------
+     Trois par pays, selon le pays du club ACTUEL et les vrais courants de transferts (jamais « France » quand on est en Argentine).
+     Un pack = 30 joueurs du niveau du club, 3 par poste, dans « Repérer », jusqu'à la fin de la saison : plus de choix, pas de meilleurs joueurs. */
+  const PACKS = { ouest: ['sn', 'ci', 'ml'], maghreb: ['ma', 'dz', 'tn'], br: ['br'], nigh: ['ng', 'gh'], arur: ['ar', 'uy'], ar: ['ar'], uyco: ['uy', 'co'], ma: ['ma'], uy: ['uy'], jpkr: ['jp', 'kr'], us: ['us'], cvgn: ['cv', 'gn'], co: ['co'], jp: ['jp'], cd: ['cd'], py: ['py'], kr: ['kr'], au: ['au'] };
+  const PACKS_DE = { fr: ['ouest', 'maghreb', 'br'], en: ['br', 'nigh', 'arur'], es: ['ar', 'uyco', 'ma'], it: ['ar', 'br', 'uy'], de: ['jpkr', 'ouest', 'us'], pt: ['br', 'cvgn', 'co'], nl: ['jp', 'ma', 'nigh'], be: ['jp', 'ouest', 'cd'], br: ['ar', 'uy', 'co'], ar: ['uy', 'py', 'co'], jp: ['br', 'kr', 'au'] };
+  const packsPour = pays => PACKS_DE[pays] || [];
+  const nomPack = id => tt('pack.nom.' + id);
+  const packsOuverts = G => (G.packs || []).filter(x => x.s === (G.saison || 1)).map(x => x.id);
+  const ouvrirPack = (G, id) => { if (!packsOuverts(G).includes(id)) (G.packs = (G.packs || []).filter(x => x.s === (G.saison || 1))).push({ id, s: G.saison || 1 }); };
+  // un joueur du pack : sa nationalité, et un championnat à la portée du club. Le pays a ses championnats dans le jeu (Brésil, Argentine, Japon) :
+  // il y joue ; sinon il joue là où ses compatriotes jouent vraiment (LIGUES[k].nats), hors du pays du club
+  function originePack(id, L, pays, niv, rnd) {
+    const au = l => l[Math.floor(rnd() * l.length)], nat = au(PACKS[id]), M = window.FS_MONDE, ok = Object.keys(L).filter(k => M.LIGUES[k] && !k.startsWith('res-') && L[k].clubs.length > 1);
+    let ks = ok.filter(k => M.LIGUES[k].pays === nat); if (!ks.length) ks = ok.filter(k => M.LIGUES[k].pays !== pays && M.LIGUES[k].nats.includes(nat)); if (!ks.length) ks = ok.filter(k => M.LIGUES[k].pays !== pays);
+    const e = k => Math.abs(M.LIGUES[k].niv - niv); ks.sort((a, b) => e(a) - e(b)); return { nat, lg: au(ks.filter(k => e(k) <= Math.max(5, e(ks[0]) + 1))) };
+  }
+  /* ---------- 27/12 : « Mes signatures », commun aux deux rôles ----------
+     G.signa suit toute la carrière (il passe d'un club à l'autre, js/carriere.js) :
+     P = mes passages dans un club { c: club, ro: rôle, de, a: années, f: fini } ; J = mes recrues { t: passage, uid, prenom, nom, poste, nk, ph, x: prix, v: plus haute valeur, e: plus haut niveau, an } */
+  function signaIci(G, o) {
+    const S = G.signa = G.signa || { P: [], J: [] }; let p = S.P[S.P.length - 1];
+    if (!p || p.f) S.P.push(p = { c: o.c, ro: o.ro, de: o.de });
+    p.a = o.a; return S;
+  }
+  function signaPose(S, J, o) {
+    const t = S.P.length - 1; let e = S.J.find(x => x.t === t && x.uid === o.uid);
+    if (!e) S.J.push(e = { t, uid: o.uid, prenom: J.prenom || '', nom: J.nom, poste: J.poste, nk: J.nk || J.nat, x: o.x || 0, v: 0, e: 0, an: o.an });
+    if (J.age && window.FS_PHOTO) { FS_PHOTO(J); if (J.ph) e.ph = J.ph; }
+    if (o.v > e.v) e.v = Math.round(o.v * 1000) / 1000; if (o.e > e.e) e.e = Math.round(o.e * 10) / 10;
+    return e;
+  }
+  const signaFin = S => { if (S && S.P.length) S.P[S.P.length - 1].f = 1; return S; };
+  // la couleur d'une recrue = son plus haut niveau : bronze, argent, or ; plus elle a d'étoiles, plus elle brille, et cinq étoiles or ressort seule
+  const signaCl = e => { const d = decoupe(palier(e.e)); return `sg${METAUX[d.m][0]} sgk${d.k}`; };
+  const annees = (a, b) => b > a ? `${a}-${String(b).slice(2)}` : `${a}`;
+  // o = { G, mv, retour (facultatif), role: { scout, ds }, cle: e → la clé de sa fiche s'il est encore là } ; el = là où la page s'écrit
+  function pageSigna(el, o) {
+    const S = o.G.signa || { P: [], J: [] }, L = S.J.map((e, i) => ({ e, i })), tri = l => l.slice().sort((a, b) => b.e.e - a.e.e || b.e.v - a.e.v);
+    const img = e => `<span class="ava sgi">${iniJ(e)}${e.ph ? window.FS_IMG(e) : ''}</span>`;
+    const tete = (t, n, sous, bk) => `<div class="sgh">${bk ? `<button class="back" data-sgr="1" type="button">${tt('commun.haut.retour')}</button>` : ''}${t}<b class="sgn">${n}</b></div>`;
+    const lier = () => {
+      el.querySelectorAll('[data-sgt]').forEach(b => b.onclick = () => club(+b.dataset.sgt));
+      el.querySelectorAll('[data-sgj]').forEach(b => b.onclick = () => fiche(S.J[+b.dataset.sgj]));
+      el.querySelectorAll('[data-sgr]').forEach(b => b.onclick = () => b.closest('.sgclub') ? liste() : o.retour());
+    };
+    const poser = h => { el.innerHTML = h; el.scrollTop = 0; lier(); };
+    const liste = () => {
+      const best = L.filter(({ e }) => e.v > e.x).sort((a, b) => (b.e.v - b.e.x) - (a.e.v - a.e.x)).slice(0, 3);
+      const P = S.P.map((p, t) => ({ p, t, l: tri(L.filter(x => x.e.t === t)) })).filter(x => x.l.length).reverse();
+      poser(`<div class="sgp">${tete(`<h1 class="grow">${tt('sig.titre')}</h1>`, L.length, '', !!o.retour)}
+        ${!L.length ? `<p class="mini">${tt('sig.vide')}</p>` : ''}
+        ${best.length ? `<h2 class="cmsh">${tt('sig.affaires')}</h2><div class="sgbest">${best.map(({ e, i }) => `<button class="sgj ${signaCl(e)}" data-sgj="${i}" type="button">${img(e)}<span class="sgec">${FS_CLUBS.ecusson(S.P[e.t].c, 26)}</span><span class="sgb"><b>${nomCourt(e)}</b><i>${o.mv(e.x)} → ${o.mv(e.v)}</i></span></button>`).join('')}</div>` : ''}
+        ${P.length ? `<h2 class="cmsh">${tt('sig.par_club')}</h2>` : ''}${P.map(({ p, t, l }) => `<button class="cmc sgc" data-sgt="${t}" type="button">${FS_CLUBS.ecusson(p.c, 42)}<span class="grow"><b>${esc(p.c)}</b><small>${annees(p.de, p.a)}</small><span class="sgr">${l.slice(0, 6).map(({ e }) => `<span class="sgm ${signaCl(e)}">${img(e)}</span>`).join('')}</span></span><b class="sgn">${l.length}</b><span class="chev">›</span></button>`).join('')}</div>`);
+    };
+    const club = t => { const p = S.P[t], l = tri(L.filter(x => x.e.t === t));
+      poser(`<div class="sgp sgclub">${tete(`${FS_CLUBS.ecusson(p.c, 40)}<span class="grow"><h1>${esc(p.c)}</h1><small>${o.role[p.ro]} · ${annees(p.de, p.a)}</small></span>`, l.length, '', true)}
+        <div class="sgmur">${l.map(({ e, i }) => `<button class="sgj ${signaCl(e)}" data-sgj="${i}" type="button">${img(e)}<b>${esc(String(e.nom).split(' ').pop())}</b>${etoiles(e.e, e.e, { taille: 'p' })}</button>`).join('')}</div></div>`); };
+    const fiche = e => { const k = !S.P[e.t].f && o.cle ? o.cle(e) : null, ov = document.getElementById('ov'), li = (a, b, cl = '') => `<p class="sgl"><span>${a}</span><b class="${cl}">${b}</b></p>`;
+      ov.innerHTML = `<div class="ov"><div class="modal sgf"><div class="sgft ${signaCl(e)}">${img(e)}<span><h2>${nomCourt(e)}</h2><small>${pc(e.poste)} · ${esc(S.P[e.t].c)}</small></span></div>
+        ${li(tt('sig.signe'), e.an)}${li(tt('sig.prix'), e.x ? o.mv(e.x) : tt('ds.archives.libre'))}${li(tt('sig.haut'), o.mv(e.v), e.v > e.x ? 'pos' : '')}${li(tt('sig.etoiles'), etoiles(e.e, e.e))}
+        <div class="row ngbt" style="margin-top:14px">${k ? `<button class="btn sec" id="sgv" type="button">${tt('ds.ctxEvent.voir_fiche')}</button>` : ''}<button class="btn" id="sgx" type="button">${tt('commun.debug_innerHTML.fermer')}</button></div></div></div>`;
+      const fermer = () => { ov.innerHTML = ''; }; ov.firstElementChild.onclick = x => { if (x.target === ov.firstElementChild) fermer(); };
+      document.getElementById('sgx').onclick = fermer; if (k) document.getElementById('sgv').onclick = () => { fermer(); ouvrirCle(k); }; };
+    liste();
+  }
   // l'écran d'ouverture du mercato : chaque joueur gardé, encore là (cote d'avant → d'aujourd'hui) ou parti
   const ouvertureHtml = L => `<div class="supt"><span><h1>${tt('com.hm.ouverture')}</h1><span class="sw"></span></span></div>
     ${L.map(x => carteJoueur(x.J, { cl: x.parti ? 'nu' : '', bas: x.parti ? statut(tt('com.hm.parti', { club: esc(x.parti) }), 'rg') : statut(tt('com.hm.cote', { avant: mv(x.avant), apres: mv(x.apres) }), x.apres > x.avant * 1.05 ? 'or' : x.apres < x.avant * 0.95 ? 'gr' : 'ok') })).join('')}`;
@@ -750,7 +815,7 @@
     return L.length ? `<div class="cmc tros">${L.map(([l, n]) => `<div class="tro"><span class="ic">${picto('trophee', 24)}</span><span class="grow"><small>${l}</small><b>${n}</b></span></div>`).join('')}</div>` : ''; };
   // 21/12 : quand on dépense, les deux budgets restent sous les yeux (barre collée en haut de la page), mis à jour à chaque choix
   const barreBudgets = (t, s) => `<div class="bstk" role="status"><span><small>${tt('bud.transferts')}</small><b class="${t < 0 ? 'neg' : ''}">${t < 0 ? '−' + mv(-t) : mv(t)}</b></span><span><small>${tt('bud.marge_sal')}</small><b class="${s < 0 ? 'neg' : ''}">${s < 0 ? '−' + mv(-s) : mv(s)}</b></span></div>`;
-  window.FS_COM = { adieuHtml, tonAdieu, valeur, cote, PRIME_LIBRE, FIN_CONTRAT, nivDePrix, nomCoach, styleNom, titreCoach, attrJ, lienJ, ouvrirCle, depuisHtml, valTag, saisonsHtml, listeTri, ligneFine, pageOffre, totalS, ligneP, POSTES, NOMPOSTE, POIDS, ATTQ, COTE, POSTE2, FORM, SYSTEMES, ORDRE_P, decorBureau, abrClub, btnCompte, monNom, nomPartie, metierNom, champNom, lireNom, pc, pied, barreBudgets, navHtml, nomRival, derbysDe, estDerby, derbyTag, vieClub, humeur, humeurIdx, joueurAnnee, supportersHtml, competHtml, clubHtml, clubTete, tropheesBilan, p2J, postesB, joueA, pageContact, choixPostes, basculerPoste, mv, mvEcart, fete, feteHtml, exploits, repExploits, statsMatchHtml, nomMonde, buteursHtml, zonesDe, barrageHtml, barrageDe, legendeZones, histoire, ambition, objectifClub, rayonDe, blocClub, rapSeg, rapPoser, rapDe, rapDus, rapEvol, rapHtml, appreciation, bilanCarriere, hashF, forme, formeSens, formeFleche, noteMatch, noteTxt, noteCls, carteMatch, classementCourt, objectifDe, objectifPlace, tuyChip, tuyBloc, tuyFil, tuyAppel, tuyTxt, parcoursHtml, coupeHtml, listeCoupesHtml, tourCourt, scoreData, evolGarde, celluleGarde, reperage, ouvertureHtml, noteRel, noteFiab, notesC, visageC, carteContact, enteteContact, telHaut, bulle, posteB, sig, SVG_DIA, jauge15, NIV0, NIVP, iniJ, bilanHaut, faits, drapeau, haut, decor, carteJoueur, enteteJoueur, nomCourt, gabarit, posteB, statut, ROLES, profil, profilData, stats, prix, lignesStats, panelStats, ROLE_VISE, roleTxt, roleTag, palier, decoupe, nomPalier, etoiles, etTexte, etoilesQ, METAUX, PICTOS, picto, equipeHtml, posteHtml, nomTerrain };
+  window.FS_COM = { PACKS, packsPour, nomPack, packsOuverts, ouvrirPack, originePack, signaIci, signaPose, signaFin, pageSigna, adieuHtml, tonAdieu, valeur, cote, PRIME_LIBRE, FIN_CONTRAT, nivDePrix, nomCoach, styleNom, titreCoach, attrJ, lienJ, ouvrirCle, depuisHtml, valTag, saisonsHtml, listeTri, ligneFine, pageOffre, totalS, ligneP, POSTES, NOMPOSTE, POIDS, ATTQ, COTE, POSTE2, FORM, SYSTEMES, ORDRE_P, decorBureau, abrClub, btnCompte, monNom, nomPartie, metierNom, champNom, lireNom, pc, pied, barreBudgets, navHtml, nomRival, derbysDe, estDerby, derbyTag, vieClub, humeur, humeurIdx, joueurAnnee, supportersHtml, competHtml, clubHtml, clubTete, tropheesBilan, p2J, postesB, joueA, pageContact, choixPostes, basculerPoste, mv, mvEcart, fete, feteHtml, exploits, repExploits, statsMatchHtml, nomMonde, buteursHtml, zonesDe, barrageHtml, barrageDe, legendeZones, histoire, ambition, objectifClub, rayonDe, blocClub, rapSeg, rapPoser, rapDe, rapDus, rapEvol, rapHtml, appreciation, bilanCarriere, hashF, forme, formeSens, formeFleche, noteMatch, noteTxt, noteCls, carteMatch, classementCourt, objectifDe, objectifPlace, tuyChip, tuyBloc, tuyFil, tuyAppel, tuyTxt, parcoursHtml, coupeHtml, listeCoupesHtml, tourCourt, scoreData, evolGarde, celluleGarde, reperage, ouvertureHtml, noteRel, noteFiab, notesC, visageC, carteContact, enteteContact, telHaut, bulle, posteB, sig, SVG_DIA, jauge15, NIV0, NIVP, iniJ, bilanHaut, faits, drapeau, haut, decor, carteJoueur, enteteJoueur, nomCourt, gabarit, posteB, statut, ROLES, profil, profilData, stats, prix, lignesStats, panelStats, ROLE_VISE, roleTxt, roleTag, palier, decoupe, nomPalier, etoiles, etTexte, etoilesQ, METAUX, PICTOS, picto, equipeHtml, posteHtml, nomTerrain };
 })();
 
 /* ---------- commun : la base des deux rôles (hasard, qualités, nationalités, championnats, clubs du départ, petits outils) ----------

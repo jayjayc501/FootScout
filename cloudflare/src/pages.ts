@@ -2,6 +2,8 @@
  * 21/12 : deux pages publiques, demandées par Google Play et liées depuis le jeu (Mon compte) :
  * - /confidentialite : la politique de confidentialité (lien web de la fiche Play) ;
  * - /compte/supprimer : supprimer son compte et ses sauvegardes (lien web « suppression du compte » de la fiche Play).
+ * 27/12 : /conditions (conditions générales) et /mentions-legales, liées aussi depuis Mon compte : BROUILLONS tant que l'éditeur
+ * n'est pas renseigné (variables EDITEUR, ADRESSE et CONTACT du Worker) ; les blancs se voient, rien n'est inventé.
  * Fabriquées côté serveur, sans JavaScript, lisibles sur téléphone.
  */
 
@@ -12,11 +14,11 @@ main{max-width:680px;margin:0 auto;padding:24px 18px 48px}h1{font-size:26px;marg
 p,li{color:#cfdcd8}a{color:#92f2bc}.date{color:#8aa39d;font-size:14px;margin:0 0 18px}
 .carte{background:#132a2b;border:1px solid #2f4a4a;border-radius:14px;padding:16px;margin:18px 0}
 .btn{display:inline-block;border:0;border-radius:12px;padding:13px 18px;font:600 16px system-ui,sans-serif;text-decoration:none;cursor:pointer}
-.ok{background:#22704f;color:#fff}.danger{background:#b3261e;color:#fff}.mini{font-size:14px;color:#8aa39d}`;
+.ok{background:#22704f;color:#fff}.danger{background:#b3261e;color:#fff}.mini{font-size:14px;color:#8aa39d}.blanc{color:#f5c54a}`;
 
-function page(titre: string, corps: string, status = 200): Response {
+function page(titre: string, corps: string, status = 200, robots = 'index'): Response {
   return new Response(
-    `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titre)} · Club Mercato</title><meta name="robots" content="index"><style>${STYLE}</style></head><body><main>${corps}<p class="mini" style="margin-top:32px"><a href="/">Club Mercato</a></p></main></body></html>`,
+    `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titre)} · Club Mercato</title><meta name="robots" content="${robots}"><style>${STYLE}</style></head><body><main>${corps}<p class="mini" style="margin-top:32px"><a href="/">Club Mercato</a></p></main></body></html>`,
     { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } },
   );
 }
@@ -50,6 +52,64 @@ export function pageConfidentialite(adresse?: string): Response {
 <p>Tu peux demander à voir, corriger ou effacer tes données, ${contact(adresse)}.</p>
 <h2>Enfants</h2>
 <p>Le jeu ne demande pas l’âge et ne vise pas spécialement les enfants de moins de 13 ans.</p>`,
+  );
+}
+
+/** Qui édite le jeu : trois variables du Worker, à renseigner avant la sortie. */
+export interface Editeur {
+  nom?: string;
+  adresse?: string;
+  contact?: string;
+}
+const blanc = (v: string | undefined, quoi: string) => (v ? esc(v) : `<span class="blanc">[${quoi} : à compléter]</span>`);
+const legale = (titre: string, e: Editeur, corps: string) => {
+  const brouillon = !e.nom || !e.adresse || !e.contact;
+  return page(titre, `<h1>${titre}</h1><p class="date">Club Mercato · version du 27 décembre 2026</p>${brouillon ? '<p class="carte"><b>Brouillon.</b> Ce texte n’est pas encore définitif.</p>' : ''}${corps}`, 200, brouillon ? 'noindex' : 'index');
+};
+
+export function pageMentions(e: Editeur): Response {
+  return legale(
+    'Mentions légales',
+    e,
+    `<h2>Éditeur du jeu</h2>
+<p>${blanc(e.nom, 'nom et statut de l’éditeur')}<br>${blanc(e.adresse, 'adresse')}<br>${blanc(e.contact, 'e-mail de contact')}</p>
+<p>Directeur de la publication : ${blanc(e.nom, 'nom')}.</p>
+<h2>Hébergement</h2>
+<p>Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis (<a href="https://www.cloudflare.com">cloudflare.com</a>).</p>
+<h2>Clubs, championnats et joueurs</h2>
+<p>Club Mercato est un jeu indépendant. Il n’est ni affilié à un club, une ligue ou une fédération, ni approuvé par eux. Les noms cités appartiennent à leurs propriétaires. Les écussons sont des dessins propres au jeu. Les joueurs, leurs visages et leurs histoires sont imaginaires.</p>
+<h2>Données personnelles</h2>
+<p>Voir la <a href="/confidentialite">politique de confidentialité</a>.</p>`,
+  );
+}
+
+export function pageConditions(e: Editeur): Response {
+  return legale(
+    'Conditions générales',
+    e,
+    `<p>Ces conditions s’appliquent quand tu joues à Club Mercato et quand tu prends un bonus dans la boutique du jeu.</p>
+<h2>1. Le vendeur</h2>
+<p>${blanc(e.nom, 'nom et statut de l’éditeur')}, ${blanc(e.adresse, 'adresse')}, ${blanc(e.contact, 'e-mail de contact')}. Voir les <a href="/mentions-legales">mentions légales</a>.</p>
+<h2>2. Le jeu</h2>
+<p>Le jeu est gratuit en entier. Il se joue seul, sans abonnement. Un compte Google peut être demandé : il sert à retrouver tes parties sur un autre appareil.</p>
+<p>Tu as le droit de jouer pour ton usage personnel. Tu ne peux pas copier, revendre ou modifier le jeu, ni perturber son fonctionnement.</p>
+<h2>3. Les bonus</h2>
+<p>Les bonus sont facultatifs. Chacun est décrit dans la boutique avant l’achat. Ils sont à usage unique ou durent un temps de jeu indiqué (par exemple jusqu’à la fin de la saison). Ils n’ont aucune valeur en dehors du jeu : ils ne s’échangent pas contre de l’argent et ne se revendent pas.</p>
+<p>Un bonus utilisé fait partie de la partie où il a été pris : si tu effaces cette partie, il est perdu. Un bonus en réserve est gardé sur l’appareil : il est perdu si les données du jeu y sont effacées.</p>
+<p>Pendant la période d’essai, les bonus sont gratuits.</p>
+<h2>4. Prix et paiement</h2>
+<p>Les prix sont affichés dans la boutique, toutes taxes comprises, avant de confirmer. Le paiement passe par Google Play, selon les conditions de Google. Le jeu ne voit jamais ta carte.</p>
+<p>Si tu es mineur, demande l’accord de tes parents avant tout achat.</p>
+<h2>5. Livraison et droit de rétractation</h2>
+<p>Un bonus est fourni tout de suite après le paiement. Pour un achat à distance, la loi donne en principe 14 jours pour changer d’avis. Pour un contenu numérique fourni tout de suite, ce droit prend fin dès la fourniture, si tu l’as demandée et accepté expressément de renoncer à ce droit.</p>
+<h2>6. Remboursement</h2>
+<p>Les demandes de remboursement se font auprès de Google Play (<a href="https://support.google.com/googleplay/answer/2479637">aide de Google</a>). Si un bonus payé n’arrive pas ou ne marche pas, écris-nous : ${blanc(e.contact, 'e-mail de contact')}. Tes garanties légales de conformité s’appliquent dans tous les cas.</p>
+<h2>7. Disponibilité</h2>
+<p>Le jeu évolue : des règles, des clubs ou des bonus peuvent changer. Une panne ou une maintenance peut le rendre indisponible un moment. Nous faisons au mieux pour garder tes sauvegardes, sans pouvoir garantir qu’aucune ne sera jamais perdue. Rien ici ne limite les droits que la loi te donne.</p>
+<h2>8. Arrêter</h2>
+<p>Tu peux arrêter quand tu veux et <a href="/compte/supprimer">supprimer ton compte</a>.</p>
+<h2>9. Droit et litiges</h2>
+<p>Ces conditions suivent le droit français. Si tu habites dans un autre pays, tu gardes les protections obligatoires de ce pays. En cas de désaccord, écris-nous d’abord. Tu peux ensuite saisir gratuitement un médiateur de la consommation : ${blanc(undefined, 'nom et site du médiateur, si l’éditeur est un professionnel')}.</p>`,
   );
 }
 

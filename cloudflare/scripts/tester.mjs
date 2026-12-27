@@ -152,6 +152,16 @@ await etape('21/12 : politique de confidentialité et page de suppression du com
   assert.equal((await fetch(`${base}/api/compte/supprimer`, { method: 'POST', headers: json })).status, 401);
 });
 
+await etape('27/12 : conditions générales et mentions légales (brouillons, les blancs se voient)', async () => {
+  for (const [url, titre] of [['/conditions', /Conditions générales/], ['/mentions-legales', /Mentions légales/]]) {
+    const r = await fetch(base + url), t = await r.text();
+    assert.equal(r.status, 200);
+    assert.match(t, titre);
+    assert.match(t, /à compléter/);
+    assert.match(t, /noindex/);
+  }
+});
+
 await etape('21/12 : supprimer son compte efface le compte et ses sauvegardes', async () => {
   const r = await fetch(`${base}/api/auth/sign-up/email`, { method: 'POST', headers: json, body: JSON.stringify({ email: 'parti@test.fr', password: 'motdepasse-de-test', name: 'Parti' }) });
   const c = r.headers.getSetCookie().map((x) => x.split(';')[0]).join('; ');

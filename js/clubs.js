@@ -38,23 +38,23 @@
       prestige: Math.min(0.97, Math.max(0.2, Math.log10(rev + 1) / 3)), budget: 0,
       bl: (() => { const k = couleurs(nom); return k ? [ini, k[0], k[1], clair(k[0]) ? '#132126' : '#fff'] : [ini, '#4A5A5C', '#25302F', '#fff']; })(), couleurs: !!couleurs(nom), desc: `${L.nom} (${PAYS_NOM[L.pays]}).` };
   }
-  const tousClubs = () => M.ORDRE.flatMap(k => M.LIGUES[k].clubs.filter(c => c[2] !== 'B').map(c => c[0]));
-  // l'écran de choix : pays, division, club ; ou un club au hasard
+  // l'écran de choix : pays, division, club ; ou un club au hasard. o.ligue (facultatif) : les divisions permises ; o.st : le choix en cours, gardé par l'écran
   function choix(cont, o) {
-    const st = { pays: o.pays || 'fr', lg: o.lg || 'N' };
+    const permis = o.ligue || (() => true), st = o.st || { pays: o.pays || 'fr', lg: o.lg || 'N' }, paysL = M.PAYS.filter(([p]) => M.ORDRE.some(k => M.LIGUES[k].pays === p && permis(k)));
+    if (!paysL.some(p => p[0] === st.pays)) st.pays = paysL[0][0];
     const draw = () => {
-      const divs = M.ORDRE.filter(k => M.LIGUES[k].pays === st.pays);
+      const divs = M.ORDRE.filter(k => M.LIGUES[k].pays === st.pays && permis(k));
       if (!divs.includes(st.lg)) st.lg = divs[divs.length - 1];
       const L = M.LIGUES[st.lg], cs = L.clubs.filter(c => c[2] !== 'B').slice().sort((a, b) => b[1] - a[1]);
       const chip = (attr, on, txt) => `<button class="chip" ${attr} style="min-height:36px;padding:4px 10px;font-size:13px;${on ? 'background:var(--green);color:#102a1f' : ''}">${esc(txt)}</button>`;
       cont.innerHTML = `<button class="btn sec" data-hasard="1" style="width:100%;margin:4px 0 12px">${tt('club.draw_innerHTML.club_hasard')}</button>
-        <div class="row wrap" style="gap:6px;margin-bottom:8px">${M.PAYS.map(([k, nm]) => chip(`data-pays="${k}"`, k === st.pays, nm)).join('')}</div>
+        <div class="row wrap" style="gap:6px;margin-bottom:8px">${paysL.map(([k, nm]) => chip(`data-pays="${k}"`, k === st.pays, nm)).join('')}</div>
         <div class="row wrap" style="gap:6px;margin-bottom:10px">${divs.map(k => chip(`data-lgx="${k}"`, k === st.lg, M.LIGUES[k].nom)).join('')}</div>
         ${cs.map(([nom]) => { const p = profil(nom); return `<button class="tile" data-club="${esc(nom)}">${ecusson(nom, 52)}<span class="grow"><span class="lab">${esc(nom)}</span>${o.meta(p)}</span></button>`; }).join('')}`;
       cont.querySelectorAll('[data-pays]').forEach(b => { b.onclick = () => { st.pays = b.dataset.pays; st.lg = null; draw(); }; });
       cont.querySelectorAll('[data-lgx]').forEach(b => { b.onclick = () => { st.lg = b.dataset.lgx; draw(); }; });
       cont.querySelectorAll('[data-club]').forEach(b => { b.onclick = () => o.choisir(profil(b.dataset.club)); });
-      cont.querySelector('[data-hasard]').onclick = () => { const L = tousClubs(); o.choisir(profil(L[Math.floor(Math.random() * L.length)])); };
+      cont.querySelector('[data-hasard]').onclick = () => { const L = M.ORDRE.filter(permis).flatMap(k => M.LIGUES[k].clubs.filter(c => c[2] !== 'B').map(c => c[0])); o.choisir(profil(L[Math.floor(Math.random() * L.length)])); };
     };
     draw();
   }

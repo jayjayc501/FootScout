@@ -2,9 +2,8 @@
 /* ---------- le choix du rôle ---------- */
 const $ = id => document.getElementById(id);
 const h = s => String(s == null ? '' : s).replace(/[<>&"]/g, '');
-// le logo Club Mercato, en vrai HTML/SVG (le nom ne se traduit pas ; le slogan, si)
-// le logo du dossier Club Mercato (icone/logo-complet.webp : avec « Le jeu du recrutement » ; icone/logo.webp : sans)
-const LOGO = (slogan = tt('accueil.LOGO.jeu_recrutement')) => `<div class="cmlogo${slogan ? '' : ' court'}" role="img" aria-label="${tt('commun.haut.club_mercato')}"><img src="icone/${slogan ? 'logo-complet' : 'logo'}.webp" alt="${tt('commun.haut.club_mercato')}" decoding="async"></div>`;
+// le logo Club Mercato, le même dans toutes les langues, sans slogan (27/12, Jérome)
+const LOGO = () => `<div class="cmlogo" role="img" aria-label="${tt('commun.haut.club_mercato')}"><img src="icone/logo.webp" alt="${tt('commun.haut.club_mercato')}" decoding="async"></div>`;
 const GOOGLE = '<svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.6c0-1.6-.1-3.1-.4-4.6H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.7l7.9-6z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6C6.6 42.6 14.6 48 24 48z"/></svg>';
 // une nouvelle partie : ton nom (Recruteur et DS ; la Carrière et le stage ont le même champ sur leur premier écran)
 function nommer(role, retour) {
@@ -38,7 +37,7 @@ function choixRole(retour) {
   $('phone').classList.add('nonav');
   $('nav').hidden = true; $('nav').innerHTML = '';
   $('top').classList.remove('club');
-  $('top').innerHTML = retour ? `<button class="back" id="bk">${tt('commun.haut.retour')}</button><div class="tmain"><b>${tt('accueil.choixRole_innerHTML.nouvelle_partie')}<span>${tt('commun.haut.club_mercato')}</span></b></div>${FS_COM.btnCompte()}` : `<span class="cmmini">${LOGO('')}</span>${FS_COM.btnCompte()}`;
+  $('top').innerHTML = retour ? `<button class="back" id="bk">${tt('commun.haut.retour')}</button><div class="tmain"><b>${tt('accueil.choixRole_innerHTML.nouvelle_partie')}<span>${tt('commun.haut.club_mercato')}</span></b></div>${FS_COM.btnCompte()}` : `<span class="cmmini">${LOGO()}</span>${FS_COM.btnCompte()}`;
   if (retour) $('bk').onclick = choix;
   $('foot').innerHTML = '';
   $('main').innerHTML = `
@@ -68,28 +67,37 @@ const lireJ = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d;
 const ecrireJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* rien */ } };
 // 09/12 : la boutique est une rubrique à part, ouverte aussi en partie (Bureau), avec ce qui sert au métier en cours
 const BTQ = [
-  { id: 'oeil', ic: 'jumelles', prix: '1,99 €', role: 'scout' }, { id: 'conf', ic: 'president', prix: '0,99 €', role: 'scout' },
+  { id: 'conf', ic: 'president', prix: '0,99 €', role: 'scout' },
   { id: 'budget', ic: 'budget', prix: '1,99 €', role: 'ds' }, { id: 'pres', ic: 'president', prix: '0,99 €', role: 'ds' },
   { id: 'd2', ic: 'fusee', prix: '1,99 €', role: 'carr' }, { id: 'd1', ic: 'trophee', prix: '3,99 €', role: 'carr' },
-  { id: 'rep', ic: 'trophee', prix: '0,99 €', role: 'carr' }
+  { id: 'ds', ic: 'contrat', prix: '1,99 €', role: 'carr' }, { id: 'rep', ic: 'etoile', prix: '0,99 €', role: 'carr' }
 ];
+// 27/12 (Jérome) : la boutique ne montre que ce qui sert là où on en est. En partie, chaque métier donne sa situation :
+// window.FS_BTQ_CTX = { pays, ok: { id: vrai/faux }, packs: [ouverts], bloque(nat) : le quota d'étrangers est plein pour elle, voir(id) }. Hors partie : seulement les départs de carrière.
+const PACK = id => ({ id: 'pk-' + id, pack: id, ic: 'globe', prix: '1,99 €', role: 'pack' });
+const btqDispo = role => {
+  const B = btq(), X = role && window.FS_BTQ_CTX;
+  if (role) return { L: BTQ.filter(x => x.role === role && (!X || X.ok[x.id])), P: X ? FS_COM.packsPour(X.pays).filter(id => !X.bloque || X.packs.includes(id) || FS_COM.PACKS[id].some(n => !X.bloque(n))).map(PACK) : [], C: [] };
+  return { L: [], P: [], C: BTQ.filter(x => x.role === 'carr' && !(x.id === 'd2' && B.d1) && !(x.id === 'rep' && B.rep >= 9)) }; // la D1 prise, la D2 ne sert plus ; au-delà de +90, la réputation non plus
+};
 // 22/12 : TOUT GRATUIT pour tester, même dans l'APK (demande de Jérome). AVANT LE LANCEMENT : passer BTQ_GRATUITE à false,
 // les prix et le paiement Google Play reviennent, et les réserves prises gratuitement sont oubliées (autre clé).
 const BTQ_GRATUITE = true;
 const PAY = () => (BTQ_GRATUITE ? null : PLUG().NativePurchases || null);
-const SKU = id => 'cm_' + id; // identifiants des produits intégrés (consommables) à créer dans la Play Console (cm_oeil, cm_conf…)
+const SKU = id => 'cm_' + String(id).replace(/^pk-.*/, 'pack'); // produits consommables à créer dans la Play Console (cm_conf, cm_budget… ; un seul, cm_pack, pour tous les packs)
 // 22/12 (Jérome) : tous les bonus sont temporaires ou à usage unique : jamais « Activé », on peut en prendre plusieurs.
-// conf, pres, budget : tout de suite dans la partie ; oeil : une saison chacun ; d2, d1, rep : pour la prochaine carrière.
+// conf, pres, budget : tout de suite dans la partie ; pack : jusqu'à la fin de la saison ; d2, d1, ds, rep : pour la prochaine carrière.
 // La réserve = ceux qui attendent d'être utilisés, { id: nombre } ; elle survit au changement de club.
 const BTQ_K = BTQ_GRATUITE ? 'cm-reserve-essai' : 'cm-reserve';
 const btq = () => lireJ(BTQ_K, {});
 const reserver = (id, n) => { const B = btq(); B[id] = Math.max(0, (B[id] || 0) + n); ecrireJ(BTQ_K, B); };
 const prendreReserve = id => { if (!btq()[id]) return false; reserver(id, -1); return true; };
-// une carrière démarre : elle utilise un départ (D1 avant D2) et les réputations comptées dans son départ
-const consommerDepart = C => { if (!prendreReserve('d1')) prendreReserve('d2'); if (C.repB) reserver('rep', -C.repB); delete C.repB; };
+// une carrière démarre : elle utilise un départ (D1 avant D2), un départ en directeur sportif et les réputations comptées dans son départ
+const consommerDepart = C => { if (!prendreReserve('d1')) prendreReserve('d2'); prendreReserve('ds'); if (C.repB) reserver('rep', -C.repB); delete C.repB; };
 // la réputation de départ d'une carrière (créée à la main ou après le stage), avec les bonus de la boutique
 // (100 au plus : les réputations qui ne serviraient à rien restent en réserve ; C.repB = combien celle-ci en utilise)
 function departCarriere(C, base) {
+  C.base = base; // gardée : un bonus pris juste après, sur l'écran des offres, refait le calcul
   const B = btq(), b = Math.max(base, B.d1 ? 55 : B.d2 ? 30 : 0);
   C.repB = Math.min(B.rep || 0, Math.ceil((100 - b) / 10)); C.rep = Math.min(100, b + 10 * C.repB); return C;
 }
@@ -123,10 +131,11 @@ function genOffres(C, garde, ici, alea) {
   const ePoste = C.poste ? nivClub(C.poste.nom) : null;
   const cible = Math.max(repNiv(C.rep), C.monte && ePoste != null ? ePoste : 0);
   const B = btq(), div = garde || C.poste || C.hist.length ? 0 : B.d1 ? 1 : B.d2 ? 2 : C.repB ? 0 : 3; // premières offres seulement : D3, sauf bonus de la boutique (22/12, Jérome : le stage menait à la D2)
+  const dsD = B.ds && !garde && !C.poste && !C.hist.length; // bonus « Démarrer directeur sportif » : toutes les premières offres
   const O = [];
   if (garde) O.push({ ...garde, reste: true });
   const pris = new Set(O.map(o => o.nom));
-  const ajoute = (paysL, cb, role, dv = div) => { const L = clubsVers(paysL, cb, pris, dv); if (!L.length) return; const c = L[Math.floor(rnd() * L.length)]; pris.add(c.nom); O.push({ role, nom: c.nom, lg: c.lg }); };
+  const ajoute = (paysL, cb, role, dv = div) => { const L = clubsVers(paysL, cb, pris, dv); if (!L.length) return; const c = L[Math.floor(rnd() * L.length)]; pris.add(c.nom); O.push({ role: dsD ? 'ds' : role, nom: c.nom, lg: c.lg }); };
   // 21/12 : au sortir du stage de recruteur, trois à cinq clubs, tous de pays différents (postes de recruteur)
   if (C.stage) { const L = MO().PAYS.map(p => p[0]).filter(x => MO().ORDRE.some(k => MO().LIGUES[k].pays === x)); for (let i = L.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } const n = 3 + (rnd() < 0.5 ? 1 : 0) + (rnd() < 0.25 ? 1 : 0); for (const x of L) { if (O.length >= n) break; ajoute([x], cible, 'scout'); } return O; }
   // 23/12 (retours de Jérome) : entre 3 et 5 offres (rester compris), plus nombreuses quand on est connu ; l'étranger n'attend plus une grosse
@@ -172,7 +181,7 @@ function carrPerso(retour) {
       <div class="row wrap" style="gap:6px">${MO().PAYS.map(([k, n]) => `<button class="chip ${k === C.nat ? 'on' : ''}" data-nat="${k}">${FS_COM.drapeau(k)} ${h(n)}</button>`).join('')}</div>
       <div class="sh"><h2 class="h2">${tt('carr.pays')}</h2></div>
       <div class="row wrap" style="gap:6px">${MO().PAYS.map(([k, n]) => `<button class="chip ${k === C.pays ? 'on' : ''}" data-py="${k}">${FS_COM.drapeau(k)} ${h(n)}</button>`).join('')}</div>
-      <button class="ghostlink" id="btq2">${FS_COM.picto('budget', 18)} ${tt('btq.titre')}</button>`;
+      ${btqBandeau()}`;
     $('foot').innerHTML = `<button class="btn" id="cgo">${tt('carr.voir_offres')}</button>`;
     $('cnom').oninput = e => { C.nom = e.target.value; };
     document.querySelectorAll('[data-nat]').forEach(b => b.onclick = () => { C.nat = b.dataset.nat; draw(); });
@@ -191,6 +200,9 @@ function carrPerso(retour) {
 function offres(C, garde, retour, adieu, surp) {
   const ici0 = garde ? garde.lg : (C.poste && ((MONDE_O && FS_CLUBS.profilMonde ? FS_CLUBS.profilMonde(C.poste.nom, MONDE_O) : FS_CLUBS.profil(C.poste.nom)) || {}).lg) || null;
   const O = surp ? [surp.o] : genOffres(C, garde, ici0);
+  const debut = !C.poste && !C.hist.length && !surp && !garde;
+  // 27/12 (Jérome) : avec « Démarrer en D1 / D2 », on choisit soi-même son club dans cette division, au lieu d'attendre des offres
+  const B0 = btq(), divC = debut ? (B0.d1 ? 1 : B0.d2 ? 2 : 0) : 0, stC = { pays: C.pays };
   const RL = { scout: tt('accueil.choixRole_innerHTML.recruteur'), ds: tt('accueil.choixRole_innerHTML.directeur_sportif') };
   // 12/12 : chaque offre est une scène (appel, dîner, lettre…), avec une image selon le niveau du club, une phrase et 3 chiffres
   const nivDe = lg => (MO().LIGUES[lg] || {}).niv || 55;
@@ -204,8 +216,8 @@ function offres(C, garde, retour, adieu, surp) {
   const phrase = o => hasard(tt(`carr.q.${o.reste ? 'reste' : o.role}`).split('|'));
   const kv = (o, I) => [I[4], I[1], I[0]].map(([k, v]) => `<span><small>${k}</small><b>${v}</b></span>`).join('');
   const liste = `<div class="ofhero" style="background-image:linear-gradient(90deg,rgba(6,20,20,.96) 32%,rgba(6,20,20,.25)),url(decors/scene-president.webp)"><span class="grow"><b><span data-brut>${h(C.nom)}</span> ${FS_COM.drapeau(C.nat)}</b><span class="mini">${C.hist.length ? tt('carr.saisons', { n: C.hist.length }) : tt('carr.debut')}</span><span class="ofrep"><i style="width:${Math.round(C.rep)}%"></i></span><span class="mini">${tt('carr.rep', { n: Math.round(C.rep) })}</span></span></div>
-    <h1 class="hd">${hasard(tt(C.hist.length ? 'carr.titres' : 'carr.titres_debut').split('|'))}</h1>
-    ${O.map((o, i) => { const p = (MONDE_O && FS_CLUBS.profilMonde ? FS_CLUBS.profilMonde(o.nom, MONDE_O) : FS_CLUBS.profil(o.nom)) || {}, I = infoOffre(o, p), k = (FS_CLUBS.couleurs && FS_CLUBS.couleurs(o.nom)) || ['#4A5A5C', '#25302F'], lgx = MO().LIGUES[o.lg];
+    <h1 class="hd">${hasard(tt(divC ? 'commun.VUES_innerHTML.choisis_club' : C.hist.length ? 'carr.titres' : 'carr.titres_debut').split('|'))}</h1>${debut ? btqBandeau() : ''}
+    ${divC ? '<div id="choixClub"></div>' : O.map((o, i) => { const p = (MONDE_O && FS_CLUBS.profilMonde ? FS_CLUBS.profilMonde(o.nom, MONDE_O) : FS_CLUBS.profil(o.nom)) || {}, I = infoOffre(o, p), k = (FS_CLUBS.couleurs && FS_CLUBS.couleurs(o.nom)) || ['#4A5A5C', '#25302F'], lgx = MO().LIGUES[o.lg];
       return `<button class="offre2 ${o.reste ? 'reste' : ''}" data-of="${i}" style="--k:${k[0]}">${o.reste ? `<span class="ofrib">${tt('carr.ton_club')}</span>` : ''}<span class="ofimg" style="background-image:url(decors/${img(o)}.webp)"><span class="ofhow">${tt('carr.sc.' + scenes[i])}</span><span class="ofec">${FS_CLUBS.ecusson(o.nom, 54)}</span></span>
         <span class="ofbody"><span class="ofnom">${h(o.nom)}</span><span class="ofmet ${o.role}">${o.role === 'ds' ? RL.ds : RL.scout}</span><span class="mini">${h(lgx.nom)} ${FS_COM.drapeau(lgx.pays)} ${ecart(o)}</span></span>
         <span class="ofq">«&nbsp;${h(phrase(o))}&nbsp;»</span><span class="ofkv">${kv(o, I)}</span></button>`; }).join('')}
@@ -217,6 +229,11 @@ function offres(C, garde, retour, adieu, surp) {
     $('top').innerHTML = `${retour ? `<button class="back" id="bk">${tt('commun.haut.retour')}</button>` : ''}<div class="tmain"><b>${tt('carr.carte')}</b></div>${FS_COM.btnCompte()}`;
     if (retour) $('bk').onclick = retour;
     $('main').innerHTML = liste; $('foot').innerHTML = ''; $('main').scrollTop = haut;
+    if (divC) FS_CLUBS.choix($('choixClub'), { st: stC, ligue: lg => rangDiv(lg) === divC && !lg.startsWith('res-'), meta: p => `<span class="meta">${tt('commun.VUES_meta.titulaires', { div: h(p.div), etoiles: FS_COM.etoiles(p.T0, null, { taille: 'p' }) })}</span>`,
+      choisir: p => { haut = $('main').scrollTop; O[0] = { role: B0.ds ? 'ds' : 'scout', nom: p.nom, lg: p.lg }; VUS[0] = null; voir(0); } });
+    $('main').scrollTop = haut;
+    // un bonus pris ici change les offres ; rien pris : les mêmes offres (on ne les retire pas au sort en ouvrant la boutique)
+    if ($('btq2')) $('btq2').onclick = () => { const av = JSON.stringify(btq()); boutique(() => { if (JSON.stringify(btq()) === av) return montrer(); if (C.base != null) departCarriere(C, C.base); offres(C, garde, retour, adieu, surp); }); };
     document.querySelectorAll('[data-of]').forEach(b => b.onclick = () => { haut = $('main').scrollTop; voir(+b.dataset.of); });
   };
   const voir = i => {
@@ -252,6 +269,8 @@ function offres(C, garde, retour, adieu, surp) {
     const S = window.FS_SAVE, ancien = C.slot;
     if (!C.pid) C.pid = (ancien && S.pidDe(ancien)) || S.idPartie();
     if (!C.poste && !C.hist.length) consommerDepart(C);
+    // mes signatures suivent toute la carrière : l'ancien club les passe au nouveau
+    const signa = C.poste ? (C.poste.role === 'ds' ? window.FS_DS_CLUB : window.FS_SCOUT_CLUB).signa() : null;
     C.poste = { role: o.role, nom: o.nom }; if (C.stage) { delete C.stage; FS_FORM.oublier(); }
     C.slot = S.nouveau(o.role, C.pid);
     ecrireC(C);
@@ -259,7 +278,7 @@ function offres(C, garde, retour, adieu, surp) {
     // juste après avoir accepté l'offre faisait perdre la partie
     if (ancien && ancien !== C.slot) { C.aEffacer = ancien; ecrireC(C); }
     // 19/12 : le nouveau club vit dans le MÊME monde (montées, descentes, saisons écoulées) : sinon tout repartait en saison 1
-    (o.role === 'ds' ? window.FS_DS_CLUB : window.FS_SCOUT_CLUB)(o.nom, { carriere: true, partie: v.partie });
+    (o.role === 'ds' ? window.FS_DS_CLUB : window.FS_SCOUT_CLUB)(o.nom, { carriere: true, partie: v.partie, signa });
   };
   if (surp) voir(0); else montrer();
 }
@@ -313,23 +332,24 @@ const LIGUES_OK = lg => !!MO().LIGUES[lg];
 let PRIX = null, FAIT = { id: '', n: 0, t: 0 }, BTQ_MSG = '';
 function chargerPrix() {
   const P = PAY(); if (!P || PRIX) return Promise.resolve(PRIX);
-  return P.getProducts({ productIdentifiers: BTQ.map(x => SKU(x.id)), productType: 'inapp' })
+  return P.getProducts({ productIdentifiers: BTQ.map(x => SKU(x.id)).concat('cm_pack'), productType: 'inapp' })
     .then(r => { PRIX = {}; (r && r.products || []).forEach(p => { PRIX[String(p.identifier).replace(/^cm_/, '')] = p.priceString; }); return PRIX; }, () => (PRIX = {}));
 }
 function btqHtml(role) {
   const B = btq(), pay = !!PAY();
-  // hors partie (accueil) : seulement les bonus de carrière, il n'y a encore ni club ni président à qui appliquer les autres
-  const L = role ? BTQ.filter(x => x.role === role) : [], C = BTQ.filter(x => x.role === 'carr');
+  const { L, P, C } = btqDispo(role), X = role && window.FS_BTQ_CTX, prixDe = x => PRIX && PRIX[x.pack ? 'pack' : x.id];
+  const nom = x => x.pack ? FS_COM.nomPack(x.pack) : tt('btq.' + x.id), sous = x => x.pack ? tt('pack.sous') : tt('btq.' + x.id + '_sous');
   const carte = x => {
-    const dispo = !pay || !PRIX || !!PRIX[x.id], frais = FAIT.id === x.id && Date.now() - FAIT.t < 4000;
+    const dispo = !pay || !PRIX || !!prixDe(x), ouvert = x.pack && X && X.packs.includes(x.pack), frais = FAIT.id === x.id && Date.now() - FAIT.t < 4000;
     // sous le texte : ce qu'on vient de prendre, sinon ce qui attend (réserve), sinon le prix barré de l'essai
-    const etat = x.id === 'oeil' && window.FS_OEIL && window.FS_OEIL() ? tt(B.oeil ? 'btq.saison_plus' : 'btq.saison', { n: B.oeil }) : B[x.id] ? tt('btq.reserve', { n: B[x.id] }) : frais ? tt('btq.fait') + (FAIT.n > 1 ? ` ×${FAIT.n}` : '') : '';
-    return `<div class="btqc"><span class="btqic">${FS_COM.picto(x.ic, 28)}</span><b>${tt('btq.' + x.id)}</b><span class="mini">${tt('btq.' + x.id + '_sous')}</span>${etat ? `<span class="btqe" role="status">${etat}</span>` : pay ? '' : `<s class="mini">${x.prix}</s>`}<button class="btn sm gold" data-bq="${x.id}" ${dispo ? '' : 'disabled'}>${pay ? (PRIX ? PRIX[x.id] || '' : '…') : tt('btq.obtenir')}</button></div>`;
+    const etat = ouvert ? tt('btq.saison') : B[x.id] ? tt('btq.reserve', { n: B[x.id] }) : frais ? tt('btq.fait') + (FAIT.n > 1 ? ` ×${FAIT.n}` : '') : '';
+    return `<div class="btqc"><span class="btqic">${FS_COM.picto(x.ic, 28)}</span><b>${nom(x)}</b><span class="mini">${sous(x)}</span>${etat ? `<span class="btqe" role="status">${etat}</span>` : pay ? '' : `<s class="mini">${x.prix}</s>`}${ouvert ? `<button class="btn sm sec" data-bqv="${x.pack}">${tt('pack.voir')}</button>` : `<button class="btn sm gold" data-bq="${x.id}" ${dispo ? '' : 'disabled'}>${pay ? (PRIX ? prixDe(x) || '' : '…') : tt('btq.obtenir')}</button>`}</div>`;
   };
   const metier = role === 'ds' ? tt('accueil.choixRole_innerHTML.directeur_sportif') : tt('accueil.choixRole_innerHTML.recruteur');
   return `<div class="btqh">${FS_COM.decor('scene-boutique', { h: 120 })}<div class="btqhx"><h1 class="hd">${tt('btq.titre')}</h1>${pay ? '' : `<span class="tag gold">${tt('btq.essai')}</span>`}</div></div>
     ${L.length ? `<h2 class="cmsh">${metier}</h2><div class="btqg">${L.map(carte).join('')}</div>` : ''}
-    <h2 class="cmsh">${tt('carr.carte')}</h2><div class="btqg">${C.map(carte).join('')}</div>
+    ${P.length ? `<h2 class="cmsh">${tt('pack.titre')}</h2><div class="btqg">${P.map(carte).join('')}</div>` : ''}
+    ${C.length ? `<h2 class="cmsh">${tt('btq.debut')}</h2><div class="btqg">${C.map(carte).join('')}</div>` : ''}
     ${BTQ_MSG ? `<p class="mini btqmsg" role="status">${BTQ_MSG}</p>` : ''}`;
 }
 // un achat : avec Google Play, une confirmation (nom, prix de Google) puis la feuille de paiement de Google ; sans, c'est offert (essai)
@@ -337,11 +357,11 @@ function acheter(x, fini) {
   const P = PAY();
   const donner = () => {
     FAIT = { id: x.id, n: FAIT.id === x.id && Date.now() - FAIT.t < 4000 ? FAIT.n + 1 : 1, t: Date.now() };
-    if (x.role === 'carr' || x.id === 'oeil') reserver(x.id, 1);
+    if (x.role === 'carr') reserver(x.id, 1);
     fini(true);
   };
   if (!P) return donner();
-  $('ov').innerHTML = `<div class="ov"><div class="modal btqconf"><span class="btqic">${FS_COM.picto(x.ic, 30)}</span><h2>${tt('btq.' + x.id)}</h2><p>${tt('btq.' + x.id + '_sous')}</p><p class="btqprix">${(PRIX && PRIX[x.id]) || ''}</p><div class="row"><button class="btn sec" id="bqn">${tt('commun.confirmerRecommencerScou.annuler')}</button><button class="btn gold" id="bqo">${tt('btq.acheter')}</button></div></div></div>`;
+  $('ov').innerHTML = `<div class="ov"><div class="modal btqconf"><span class="btqic">${FS_COM.picto(x.ic, 30)}</span><h2>${x.pack ? FS_COM.nomPack(x.pack) : tt('btq.' + x.id)}</h2><p>${x.pack ? tt('pack.sous') : tt('btq.' + x.id + '_sous')}</p><p class="btqprix">${(PRIX && PRIX[x.pack ? 'pack' : x.id]) || ''}</p><div class="row"><button class="btn sec" id="bqn">${tt('commun.confirmerRecommencerScou.annuler')}</button><button class="btn gold" id="bqo">${tt('btq.acheter')}</button></div></div></div>`;
   $('bqn').onclick = () => { $('ov').innerHTML = ''; };
   $('bqo').onclick = () => {
     $('ov').innerHTML = '';
@@ -352,11 +372,14 @@ function acheter(x, fini) {
   };
 }
 let BTQ_VU = false;
+// 27/12 (Jérome) : avant la première carrière, la boutique se voit (création du personnage et choix du premier club)
+const btqBandeau = () => `<button class="btqban" id="btq2" type="button"><span class="btqic">${FS_COM.picto('boutique', 26)}</span><span class="grow"><b>${tt('btq.titre')}</b><small>${tt('btq.bandeau')}</small></span><span class="chev">›</span></button>`;
 function brancherBoutique(role, redraw) {
   document.querySelectorAll('[data-bq]').forEach(b => b.onclick = () => {
     BTQ_MSG = '';
-    acheter(BTQ.find(y => y.id === b.dataset.bq), ok => { if (ok && role && window.FS_BTQ_HOOK) window.FS_BTQ_HOOK(b.dataset.bq); redraw(); });
+    acheter(b.dataset.bq.startsWith('pk-') ? PACK(b.dataset.bq.slice(3)) : BTQ.find(y => y.id === b.dataset.bq), ok => { if (ok && role && window.FS_BTQ_HOOK) window.FS_BTQ_HOOK(b.dataset.bq); redraw(); });
   });
+  document.querySelectorAll('[data-bqv]').forEach(b => b.onclick = () => window.FS_BTQ_CTX && window.FS_BTQ_CTX.voir(b.dataset.bqv));
   // dans l'APK : les prix de Google, une fois par lancement
   if (PAY() && !BTQ_VU) { BTQ_VU = true; chargerPrix().then(redraw); }
 }
@@ -397,7 +420,7 @@ function compte() {
       <h2 class="cmsh">${tt('compte.reglages')}</h2>
       <div class="cmc cmlist">${li('clg', 'globe', tt('compte.langue'), '', tt.LANGUES[tt.langue])}${son ? li('cmu', 'note', tt('son.musique'), '', tt(son.musique === 'off' ? 'son.coupee' : `son.style.${son.musique}`)) + li('cst', 'stade', tt('son.bruitages'), '', tt(son.sons ? 'son.oui' : 'son.non')) : ''}</div>
       <h2 class="cmsh">${tt('compte.google')}</h2>
-      <div class="cmc cmlist">${moi ? li('cd', 'porte', tt('accueil.choix_innerHTML.se_deconnecter')) + li('cg', 'google', tt('compte.gerer_google')) : e && e.google ? li('cc', 'google', tt('accueil.connexionObligatoire_inn.se_connecter_avec_google')) : ''}${li('cp', 'cadenas', tt('compte.confidentialite'))}${e && e.admin ? li('ca', 'historique', tt('compte.admin')) : ''}</div>
+      <div class="cmc cmlist">${moi ? li('cd', 'porte', tt('accueil.choix_innerHTML.se_deconnecter')) + li('cg', 'google', tt('compte.gerer_google')) : e && e.google ? li('cc', 'google', tt('accueil.connexionObligatoire_inn.se_connecter_avec_google')) : ''}${li('cp', 'cadenas', tt('compte.confidentialite'))}${li('cgu', 'contrat', tt('compte.conditions'))}${li('cml', 'contrat', tt('compte.mentions'))}${e && e.admin ? li('ca', 'historique', tt('compte.admin')) : ''}</div>
       ${moi ? `<div class="cmc cmlist" style="margin-top:14px">${li('cx', 'poubelle', tt('compte.supprimer'), 'neg')}</div>` : ''}`;
     P.scrollTop = y;
     const go = (id, f) => { if ($(id)) $(id).onclick = f; };
@@ -413,6 +436,8 @@ function compte() {
     go('cc', allerVersGoogle);
     go('ca', () => { location.href = '/admin'; });
     go('cp', () => ouvrirWeb((enLigne() ? location.origin : SITE) + '/confidentialite'));
+    go('cgu', () => ouvrirWeb((enLigne() ? location.origin : SITE) + '/conditions'));
+    go('cml', () => ouvrirWeb((enLigne() ? location.origin : SITE) + '/mentions-legales'));
     go('cx', () => {
       $('ov').innerHTML = `<div class="ov"><div class="modal"><h2>${tt('compte.supprimer_q')}</h2><p>${tt('compte.supprimer_p', { e: h(moi.email || '') })}</p><div class="row"><button class="btn sec" id="xn">${tt('commun.confirmerRecommencerScou.annuler')}</button><button class="btn danger" id="xo">${tt('accueil.onclick_innerHTML.supprimer_2')}</button></div></div></div>`;
       $('xn').onclick = () => { $('ov').innerHTML = ''; };
@@ -439,7 +464,7 @@ function liste(titre, L, actuel, k, fn) {
   $('ov').querySelectorAll(`[data-${k}]`).forEach(b => b.onclick = () => { clore(); if (b.dataset[k] !== actuel) fn(b.dataset[k]); });
 }
 document.addEventListener('click', e => { if (e.target.closest('#cptb')) { e.preventDefault(); e.stopPropagation(); compte(); } }, true);
-window.FS_CARR = { carr, offreSurprise, finSaison, offres, boutique, ongletBoutique, compte, btq, prendreReserve, departCarriere, genOffres };
+window.FS_CARR = { carr, btqDispo, offreSurprise, finSaison, offres, boutique, ongletBoutique, compte, btq, prendreReserve, departCarriere, genOffres };
 // « Mon compte / Mes sauvegardes » : toutes les carrières en cours (plusieurs par métier), à reprendre d'un toucher ; un seul bouton « Nouvelle partie »
 let CHOIX_T = 0;
 // 10/12 : chaque partie a un identifiant unique (pid) qui relie ses sauvegardes, quoi qu'il arrive.
@@ -482,7 +507,7 @@ function choix() {
   const loc = window.FS_SAVE.listeLocale ? window.FS_SAVE.listeLocale() : [];
   // l'accueil s'affiche tout de suite avec les sauvegardes de l'appareil ; le compte en ligne complète ensuite
   if (loc.length) montrer(loc, null);
-  else { document.body.classList.remove('ds'); $('phone').classList.add('nonav'); $('nav').hidden = true; $('foot').innerHTML = ''; $('top').innerHTML = `<span class="cmmini">${LOGO('')}</span>${FS_COM.btnCompte()}`; $('main').innerHTML = `<p class="sub choixk" style="margin-top:30px">${tt('accueil.choix_onclick.chargement')}</p>`; }
+  else { document.body.classList.remove('ds'); $('phone').classList.add('nonav'); $('nav').hidden = true; $('foot').innerHTML = ''; $('top').innerHTML = `<span class="cmmini">${LOGO()}</span>${FS_COM.btnCompte()}`; $('main').innerHTML = `<p class="sub choixk" style="margin-top:30px">${tt('accueil.choix_onclick.chargement')}</p>`; }
   Promise.all([window.FS_SAVE.liste().catch(() => []), window.FS_SAVE.etat ? window.FS_SAVE.etat().catch(() => null) : Promise.resolve(null)]).then(([L, e]) => {
     if (!ici()) return; // l'écran a changé entre-temps
     if (!L.length && !(e && e.connecte)) return nouvellePartie(false);
@@ -493,7 +518,7 @@ function choix() {
     L = unique(L);
     const parts = L.map(pk => ({ n: pk.nom, r: pk.role, m: METIER[pk.role], pk }));
     document.body.classList.remove('ds'); $('phone').classList.add('nonav'); $('nav').hidden = true; $('ov').innerHTML = '';
-    $('top').innerHTML = `<span class="cmmini">${LOGO('')}</span>${FS_COM.btnCompte()}`;
+    $('top').innerHTML = `<span class="cmmini">${LOGO()}</span>${FS_COM.btnCompte()}`;
     $('main').innerHTML = `<p class="kick choixk">${tt('accueil.choix_innerHTML.mon_compte')}</p><h1 class="hd">${tt('accueil.choix_innerHTML.mes_sauvegardes')}</h1>
       ${e && e.connecte ? `<div class="acct"><span class="ava s">${FS_COM.picto('profil', 22)}</span><span class="grow"><b>${h(e.connecte.nom || e.connecte.email)}</b><span class="mini">${h(e.connecte.email || '')}</span></span></div>
         <p class="mini" style="margin:4px 2px 12px">${tt('accueil.choix_innerHTML.sauvegarde_automatique_sur_compte')}</p>` : `<p class="mini" style="margin:0 2px 12px">${tt('accueil.choix_innerHTML.sauvegardes_sur_cet_appareil', { x: e && e.google ? ` ${tt('accueil.choix_innerHTML.encore_connecte')}` : '' })}</p>`}

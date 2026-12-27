@@ -821,7 +821,7 @@ button.cj{cursor:pointer}button.cj:active{transform:scale(.99)}
 .ngj{position:relative;width:100%;height:10px;border-radius:6px;background:linear-gradient(90deg,#E5483E,#F2A93B 45%,#9BE15D 75%,#3CC25A)}
 .ngj i{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;transform:translate(-50%,-50%);background:#C8F56A;border:3px solid #fff;box-shadow:0 0 10px rgba(200,245,106,.8)}
 .ngpos .cjst{white-space:normal;font-size:13px;line-height:1.15}
-.ngopt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}
+.ngopt{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:8px}
 .ngopt button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;font:700 14px var(--cm-ttl);color:var(--ink);border:1.5px solid transparent;background:linear-gradient(180deg,rgba(18,52,50,.9),rgba(6,24,26,.95)) padding-box,var(--v3bd) border-box;text-align:center}
 .ngopt button small{font:500 11.5px var(--cm-txt,inherit);color:var(--muted)}
 .ngopt button.on{background:linear-gradient(180deg,rgba(60,150,90,.6),rgba(14,60,40,.95)) padding-box,linear-gradient(#9BF59E,#3CC25A) border-box}
@@ -1415,3 +1415,17 @@ html:is([lang=es],[lang=pt],[lang=it],[lang=de]) .modal .grid2 .metric b{font-si
 .adp{padding:8px 14px;margin-top:8px}.adp>span{flex-direction:row;align-items:baseline}.adp b{font-size:18px}.adh~.cmsh{margin-top:12px}
 .cjpr.finc{color:#ffd37a;border-color:rgba(245,197,74,.5)}
 @media(max-width:430px){.cj.std.eff .cjn:has(.cjrec){gap:4px}.cj.std.eff .cjn .cjrec{padding:2px 5px;font-size:11px}.cj.std.eff .cjn:has(.cjrec) .efv{padding-right:4px}}
+/* 27/12 : l'avis de l'entraîneur quand un cadre demande à prolonger */
+.evavis{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(18,52,50,.75);border:1px solid var(--line,#2f4a4a)}.evavis small{color:var(--soft);font-weight:700}.evavis .dl{padding:4px 8px}.evavis i{flex-basis:100%;font-style:normal}
+/* 27/12 : la boutique bien visible avant le premier club */
+.btqban{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0;padding:12px 14px;border-radius:16px;text-align:left;color:#FFF6E6;background:linear-gradient(100deg,rgba(160,105,20,.55),rgba(24,60,54,.9));border:1.5px solid #f6c35e}.btqban .btqic{flex:none;margin:0;width:44px;height:44px}.btqban b{display:block;font:700 19px var(--cm-ttl)}.btqban small{font-size:14px;color:#FFE2A8}
+/* 27/12 : « Mes signatures » : la couleur dit le plus haut niveau (bronze, argent, or) ; plus d'étoiles = plus de lumière */
+.sgh{display:flex;align-items:center;gap:12px;margin:2px 0 12px}.sgh h1{margin:0;font:700 26px/1.1 var(--cm-ttl)}.sgh small{color:var(--soft);font-size:14px}.sgn{font:700 26px var(--cm-ttl);color:#FFD976}
+.sgb{--sm:#a8683a;--sl:168,104,58}.sga{--sm:#cfd8dc;--sl:207,216,220}.sgo{--sm:#f5c54a;--sl:245,197,74}
+.sgk0,.sgk1{--sg:0}.sgk2{--sg:.12}.sgk3{--sg:.22}.sgk4{--sg:.34}.sgk5{--sg:.5}
+.sgj{position:relative;padding:0;border:0;background:none;font:inherit;min-width:0;color:var(--ink);text-align:center}.sgi.ava{display:grid;place-items:center;width:100%;height:auto;aspect-ratio:1/.95;border-radius:13px;overflow:hidden;border:2px solid var(--sm);background:#8d9896;box-shadow:0 0 14px rgba(var(--sl),var(--sg));margin:0}.sgi img{width:100%;height:100%;object-fit:cover;object-position:50% 8%;border-radius:0}
+.sgmur{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:14px 8px}.sgmur .sgj>b{display:block;margin:4px 0 1px;font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sgmur .st{display:flex;justify-content:center;gap:0}.sgmur .st .s{width:12px;height:12px}.sgmur .stmm{display:flex;justify-content:center}
+.sgo.sgk5 .sgi.ava{border-width:3px;border-color:#FFE27A;box-shadow:0 0 0 1px #fff3b0,0 0 20px 3px rgba(255,205,70,.75);background:radial-gradient(circle at 50% 30%,#fff0b8,#c98a1c)}.sgo.sgk5>b{color:#FFE27A}
+.sgbest{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}.sgbest .sgi.ava{aspect-ratio:1/1.3}.sgec{position:absolute;left:7px;top:7px}.sgbest .sgb{position:absolute;left:3px;right:3px;bottom:3px;padding:26px 6px 7px;border-radius:0 0 11px 11px;background:linear-gradient(transparent,#04100f 62%);text-align:left}.sgbest .sgb b,.sgbest .sgb i{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sgbest .sgb b{font-size:14.5px}.sgbest .sgb i{font-style:normal;font-size:12px;font-weight:700;color:#FFD976}
+.sgc{display:flex;align-items:center;gap:12px;width:100%;padding:12px;margin:0 0 9px;text-align:left;color:var(--ink)}.sgc b{font-size:18px}.sgc small{margin-left:8px;color:var(--soft);font-size:14px}.sgr{display:flex;gap:5px;margin-top:7px}.sgm .sgi.ava{width:30px;height:30px;border-radius:50%;font-size:10px;aspect-ratio:auto}.sgo.sgk5.sgm .sgi.ava{border-width:2px;box-shadow:0 0 9px 1px rgba(255,205,70,.8)}
+.sgft{display:flex;align-items:center;gap:14px;margin-bottom:12px}.sgft .sgi.ava{flex:none;width:84px;height:92px;aspect-ratio:auto}.sgft h2{margin:0}.sgft small{font-size:15px;color:var(--soft)}.sgl{display:flex;justify-content:space-between;align-items:center;margin:0;padding:11px 2px;border-top:1px solid rgba(255,255,255,.12)}

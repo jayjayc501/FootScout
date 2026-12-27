@@ -321,8 +321,8 @@ async function boutiqueGratuite() {
     else { await debutScout(page); await avancerJusqua(page, P, () => !!document.querySelector('.ajd'), 80, '(Aujourd\'hui)'); }
     await page.click('#nav [data-tab="boutique"]'); await page.waitForTimeout(120);
     const b = await page.$$eval('[data-bq]', L => L.map(x => ({ id: x.dataset.bq, t: x.textContent.trim(), off: x.disabled })));
-    if (b.length !== 5 || b.some(x => x.off || x.t !== 'Gratuit')) pb(P, `boutons ${role} : ${JSON.stringify(b)}`); else ok(P, `${role} : 5 boutons « Gratuit » actifs`);
-    const lire = () => page.evaluate(r => { const G = (r === 'ds' ? window.FS_DS_DBG : window.FS_SCOUT_DBG).G; return { conf: G.conf, pres: G.pres, budget: G.budget, env: G.env, oeil: window.FS_OEIL && window.FS_OEIL(), b: window.FS_CARR.btq() }; }, role);
+    if (b.length !== (role === 'ds' ? 5 : 4) || b.some(x => ['d1', 'd2', 'ds', 'rep'].includes(x.id)) || b.some(x => x.off || x.t !== 'Gratuit')) pb(P, `boutons ${role} : ${JSON.stringify(b)}`); else ok(P, `${role} : ${b.length} boutons « Gratuit » actifs, dont 3 packs, aucun bonus de départ`);
+    const lire = () => page.evaluate(r => { const G = (r === 'ds' ? window.FS_DS_DBG : window.FS_SCOUT_DBG).G; return { conf: G.conf, pres: G.pres, budget: G.budget, env: G.env, b: window.FS_CARR.btq() }; }, role);
     const a = await lire();
     if (role === 'ds') {
       await prendre(page, 'pres'); await prendre(page, 'budget'); const c = await lire();
@@ -331,22 +331,29 @@ async function boutiqueGratuite() {
       await prendre(page, 'budget'); const d = await lire();
       if (Math.abs(d.budget - a.budget - a.env * 0.3) > 1e-6) pb(P, `2e budget : ${a.budget} → ${d.budget}`); else ok(P, 'budget pris deux fois : +30 %');
     } else {
-      await prendre(page, 'conf'); await prendre(page, 'oeil'); const c = await lire();
+      await prendre(page, 'conf'); const c = await lire();
       if (c.conf !== Math.min(100, a.conf + 10)) pb(P, `confiance ${a.conf} → ${c.conf}`); else ok(P, 'confiance : +10');
-      await prendre(page, 'oeil'); await prendre(page, 'conf'); const d = await lire();
-      if (!c.oeil || c.b.oeil || d.b.oeil !== 1 || d.conf !== Math.min(100, a.conf + 20)) pb(P, `œil ou confiance pris deux fois : ${JSON.stringify([c, d])}`); else ok(P, 'œil d\'expert : cette saison, le 2e en réserve ; confiance prise deux fois');
-      const e = await page.evaluate(() => { const D = window.FS_SCOUT_DBG, G = D.G, s = G.saison; G.saison++; const avant = window.FS_OEIL(); D.ecran('aujourdhui'); const r = [avant, window.FS_OEIL(), window.FS_CARR.btq().oeil]; G.saison = s; G.oeilS = s; D.ecran('boutique'); return r; });
-      if (JSON.stringify(e) !== '[false,true,0]') pb(P, `œil à la saison suivante : ${JSON.stringify(e)}`); else ok(P, 'œil d\'expert : fini à la saison suivante, la réserve prend la suite');
     }
-    for (const id of ['d2', 'd1', 'rep']) await prendre(page, id);
+    // un pack : ouvert pour la saison, « Voir les joueurs » mène à « Repérer » sur ce pack ; toucher un joueur ouvre sa fiche
+    await prendre(page, 'pk-br');
+    if (!(await page.$('[data-bqv="br"]'))) pb(P, 'pack Brésil pris : pas de « Voir les joueurs »');
+    else {
+      await page.click('[data-bqv="br"]'); await page.waitForTimeout(150);
+      const v = await page.evaluate(() => { const Z = document.querySelector('#ov .modal') || document.querySelector('#main'); return { t: Z.innerText, n: Z.querySelectorAll('.pcard,.jcard,[data-uid],[data-jk],[data-fj],[data-ouv]').length }; });
+      if (!/Brésil/.test(v.t)) pb(P, 'le pack ne s\'ouvre pas dans « Repérer »'); else ok(P, 'pack Brésil : ses joueurs sont dans « Repérer »');
+    }
+    // hors partie : les bonus de départ
+    await page.evaluate(() => { document.querySelector('#ov').innerHTML = ''; window.FS_CARR.boutique(() => {}); }); await page.waitForTimeout(80);
+    for (const id of ['d2', 'd1', 'ds', 'rep']) await prendre(page, id);
     const r = await page.evaluate(() => ({ paye: window.__paye, b: window.FS_CARR.btq(), dep: window.FS_CARR.departCarriere({}, 10).rep }));
-    if (r.paye || r.b.d2 !== 1 || r.b.d1 !== 1 || r.b.rep !== 1 || r.dep !== 65) pb(P, `bonus de carrière : ${JSON.stringify(r)}`); else ok(P, 'carrière : D1, D2 et réputation en réserve, aucun paiement demandé');
+    if (r.paye || r.b.d2 !== 1 || r.b.d1 !== 1 || r.b.rep !== 1 || r.b.ds !== 1 || r.dep !== 65) pb(P, `bonus de carrière : ${JSON.stringify(r)}`); else ok(P, 'carrière : D1, D2 et réputation en réserve, aucun paiement demandé');
     // les premières offres : dans la bonne division, à la création comme après le stage
     for (const [bonus, haut] of [['d1', 0], ['d2', 1], ['aucun', 2]]) for (const stage of [0, 1]) for (const pays of ['en', 'fr', 'ar', 'jp']) {
       const lg = await page.evaluate(([bonus, stage, pays]) => {
         localStorage.setItem('cm-reserve-essai', JSON.stringify(bonus === 'aucun' ? {} : { [bonus]: 2, rep: 1 }));
         window.FS_CARR.offres(window.FS_CARR.departCarriere({ nom: 'R', nat: 'fr', ph: 'staff-1', pays, hist: [], ...(stage ? { stage: 1 } : {}) }, stage ? 45 : 10), null, null);
-        const M = window.FS_MONDE, noms = [...document.querySelectorAll('#main [data-of] .ofnom')].map(x => x.textContent);
+        const M = window.FS_MONDE, noms = bonus === 'aucun' ? [...document.querySelectorAll('#main [data-of] .ofnom')].map(x => x.textContent) : [...document.querySelectorAll('#choixClub [data-club]')].map(x => x.dataset.club);
+        if (!document.querySelector('#btq2')) return ['pas de boutique'];
         const rang = k => { let n = 0; for (let l = M.LIGUES[k]; l && l.haut; l = M.LIGUES[l.haut]) n++; return n; };
         return noms.map(t => { const k = M.ORDRE.find(k => M.LIGUES[k].clubs.some(c => c[0] === t)); return k ? rang(k) : -1; });
       }, [bonus, stage, pays]);
@@ -357,8 +364,8 @@ async function boutiqueGratuite() {
   }
   // accepter la première offre utilise UN départ et la réputation, pas toute la réserve
   { const { ctx, page } = await nouvellePage(43);
-    const r = await page.evaluate(() => { localStorage.setItem('cm-reserve-essai', JSON.stringify({ d1: 2, rep: 40 })); const C = window.FS_CARR.departCarriere({ nom: 'R', nat: 'fr', ph: 'staff-1', pays: 'fr', hist: [] }, 10), dep = C.rep; window.FS_CARR.offres(C, null, null); document.querySelector('#main [data-of]').click(); document.querySelector('#ofsi').click(); return { ...window.FS_CARR.btq(), dep }; });
-    if (r.d1 !== 1 || r.dep !== 100 || r.rep !== 35) pb(P, `réserve après la première offre : ${JSON.stringify(r)}`); else ok(P, 'première offre acceptée : un départ utilisé ; réputation 100 au plus, le reste en réserve');
+    const r = await page.evaluate(() => { localStorage.setItem('cm-reserve-essai', JSON.stringify({ d1: 2, rep: 40, ds: 1 })); const C = window.FS_CARR.departCarriere({ nom: 'R', nat: 'fr', ph: 'staff-1', pays: 'fr', hist: [] }, 10), dep = C.rep; window.FS_CARR.offres(C, null, null); document.querySelector('#choixClub [data-club]').click(); document.querySelector('#ofsi').click(); return { ...window.FS_CARR.btq(), dep, role: window.FS_CARR.carr().poste.role }; });
+    if (r.d1 !== 1 || r.ds || r.role !== 'ds' || r.dep !== 100 || r.rep !== 35) pb(P, `réserve après la première offre : ${JSON.stringify(r)}`); else ok(P, 'première offre acceptée : un départ utilisé ; réputation 100 au plus, le reste en réserve');
     await ctx.close(); }
 }
 /* ---------- 4. boutique : un onglet de la barre du bas (recruteur et DS) ; Mon compte depuis le Bureau ---------- */
@@ -372,8 +379,8 @@ async function boutique() {
     else {
       await page.click('#nav [data-tab="boutique"]'); await page.waitForTimeout(120);
       const n = await page.$$eval('[data-bq]', x => x.length);
-      if (n < 4) pb(P, `boutique vide (${n} articles)`);
-      const id = role === 'ds' ? 'budget' : 'oeil';
+      if (n < 2) pb(P, `boutique vide (${n} articles)`);
+      const id = role === 'ds' ? 'budget' : 'conf';
       await page.click(`[data-bq="${id}"]`); await page.waitForTimeout(80);
       const r = await page.evaluate(k => ({ on: !!(document.querySelector(`[data-bq="${k}"]`).closest('.btqc').querySelector('.btqe') && !document.querySelector(`[data-bq="${k}"]`).disabled), nav: !document.querySelector('#nav').hidden, actif: (document.querySelector('#nav button.on') || {}).dataset?.tab }), id);
       if (!r.on) pb(P, `l'achat d'essai « ${id} » n'est pas confirmé, ou ne peut pas être repris`);
