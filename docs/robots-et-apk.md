@@ -45,7 +45,8 @@ Il lit les bulles, le visage et la jauge, et retrouve la clé de chaque phrase :
 
 - **Ce qu'il signale** : même réplique dite contente ou fâchée, jauge qui chute sans raison visible, promesse sans suite, réponse hors sujet,
   contradiction, annonce non tenue, bilan faux, répétition, question reposée, entretien bloqué, description dans une bulle, tu / vous,
-  texte manquant ou resté en français.
+  texte manquant ou resté en français. Pour chaque langue, il compare aussi la traduction au français : même « tu » / « vous »
+  (« você » en portugais, politesse です / ます du joueur et du recruteur en japonais), même « oui » / « non », rien de latin en japonais.
 - **Problèmes connus** : `robots/entretiens-connus.txt`. Seul un problème absent de cette liste fait échouer le robot.
   Après une correction : `node robots/entretiens.mjs --nombre 4000 --maj-connus`, et vérifier que la liste raccourcit.
 - **Relire le sens** : `--couples` écrit chaque question avec ses réponses possibles (`robots/couples-<langue>.md`), à relire une fois par langue.

@@ -70,6 +70,7 @@ const REGLES = {
   vide: 'Pas de réponse, réponse vide ou entretien bloqué',
   bulle: 'Description (« un regard vers la porte ») mise dans la bulle de la personne, comme si elle la disait',
   adresse: 'Mauvais « tu » / « vous »',
+  sens: 'Traduction qui répond le contraire du français (« oui » devenu « non »)',
   langue: 'Texte manquant, resté en français ou mal rempli'
 };
 
@@ -311,10 +312,31 @@ function relireDS(lg, E, graine) {
 }
 
 /* ---------- les textes d'une langue, sans jouer ---------- */
+// tu / vous : la traduction doit garder le ton du français. En portugais du Brésil on dit toujours « você » ; en anglais il n'y a rien à vérifier ;
+// en japonais, le joueur et le recruteur qui interroge un adulte restent polis (です / ます) d'une phrase à l'autre.
+const mots = (r, f = 'iu') => new RegExp(`(?<!\\p{L})(?:${r})(?!\\p{L})`, f);
+const TU = { fr: /(?<!\p{L})(?:(?:tu|toi|te|ton|ta|tes)(?!\p{L})|t['’])/iu, es: mots('tú|te|ti|tu|tus|contigo|tuyo|tuya'), it: mots('tu|ti|te|tuo|tua|tuoi|tue'), de: mots('du|dich|dir|dein|deine|deinen|deinem|deiner|deines'), pt: mots('tu|teu|tua|teus|tuas|contigo') };
+const VOUS = { fr: mots('vous|votre|vos'), es: mots('usted|ustedes'), it: mots('Lei|voi|vostro|vostra|vostri|vostre', 'u'), de: /(?<=[\p{L},–;:] )(?:Sie|Ihnen|Ihr|Ihre|Ihren|Ihrem|Ihrer)(?!\p{L})/u };
+const cite = s => String(s).replace(/«[^»]*»|“[^”]*”|„[^“]*“|「[^」]*」|"[^"]*"/g, ' '); // ce qu'on cite garde le ton de celui qui l'a dit
+const POLI = /です|ます|ませ|でし|ました|ましょう|ください|ございます/, FAMILIER = /(?:[だよねさいたるうくすむぶぐつぬ])[。！]|(?<!は|が|を|に|とは)？/;
+const JA_POLI = /^(?:ent\.(?:r\.joueur|acc_ans(?:_froid)?\.joueur|tour_(?:ans|oui)\.joueur|plus\.k|q\.(?!joueur)|acc\.(?!joueur|_)|tour_rep\.(?!joueur))|scout\.(?:REP2_k|SECRETS_txt\.j_|t_deprime\.honnetement|t_ok\.me_sens|t_doute\.mois|t_confiance\.ai_jamais))/;
+const OUI = { fr: ['oui', 'non'], en: ['yes|yeah', 'no'], es: ['sí', 'no'], pt: ['sim', 'não'], it: ['sì', 'no'], de: ['ja', 'nein'], ja: ['はい|ええ|うん', 'いいえ|いや'] };
+const reponse = (lg, x) => (OUI[lg] || []).findIndex(m => (lg === 'ja' ? new RegExp(`^(?:${m})[、。！]`) : new RegExp(`^(?:${m})(?!\\p{L})\\s?[.,!…]`, 'iu')).test(x));
+function relireTon(lg, k, a, b) {
+  [].concat(a).forEach((fr, i) => { const x = [].concat(b)[i]; if (x == null) return;
+    const ex = { lg, qui: 'textes', txt: [`${k} : ${fr}`, String(x)] }, f = cite(fr), t = cite(x), r = reponse('fr', fr), s = reponse(lg, x);
+    if (r >= 0 && s >= 0 && r !== s) noter('sens', `${lg} : ${k}, réponse ${i + 1}`, lg, ex);
+    if (lg === 'pt' && TU.pt.test(t)) noter('adresse', `pt : ${k}, « tu » au lieu de « você »`, lg, ex);
+    if (VOUS[lg] && TU.fr.test(f) && !VOUS.fr.test(f) && VOUS[lg].test(t) && !TU[lg].test(t)) noter('adresse', `${lg} : ${k}, « vous » alors que le français tutoie`, lg, ex);
+    if (VOUS[lg] && VOUS.fr.test(f) && !TU.fr.test(f) && TU[lg].test(t)) noter('adresse', `${lg} : ${k}, « tu » alors que le français vouvoie`, lg, ex);
+    if (lg === 'ja' && JA_POLI.test(k) && !POLI.test(t) && FAMILIER.test(t.replace(/^(?:はい|いいえ)。/, ''))) noter('adresse', `ja : ${k}, phrase familière alors que la personne parle poliment ailleurs`, lg, ex);
+    if (lg === 'ja' && /[«»]|[A-Za-zÀ-ÿ]{4,}/.test(String(x).replace(new RegExp(VAR, 'g'), ''))) noter('langue', `ja : ${k}, mot ou guillemets non japonais`, lg, ex); });
+}
 function relireTextes(lg) {
   for (const k of Object.keys(FR)) { if (!/^(ent|ds\.res)\.|^scout\.(REP2_|ESQUIVE_|reponse|r_a|r_info|t_|T_|SECRETS|PERS_q|PROFILS|questionsDossier|EXIGS|TRAITQ|VUES_poser)/.test(k)) continue;
     const a = FR[k], b = T[lg][k], ex = { lg, qui: 'textes', txt: [`${k} : ${JSON.stringify(b)}`] };
     if (b == null) { noter('langue', `${lg} : manque ${k}`, lg, ex); continue; }
+    if (lg !== 'fr') relireTon(lg, k, a, b);
     if (Array.isArray(a) !== Array.isArray(b) || (Array.isArray(a) && a.length !== b.length)) noter('langue', `${lg} : ${k} n'a pas le même nombre de phrases qu'en français (les réponses se décalent)`, lg, ex);
     if (lg !== 'fr') [].concat(b).forEach((x, i) => { if (x === [].concat(a)[i] && String(x).replace(new RegExp(VAR, 'g'), '').split(/\s+/).filter(m => /\p{L}{2}/u.test(m)).length >= 3) noter('langue', `${lg} : ${k} identique au français`, lg, ex); });
     if (/^ent\.(r|tour_ans|tour_rep)\./.test(k) && new Set(b).size !== b.length) noter('langue', `${lg} : ${k}, deux réponses identiques`, lg, ex); }
