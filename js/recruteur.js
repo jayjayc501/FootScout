@@ -2,7 +2,7 @@
 // tout ce qui est commun aux deux rôles vient de js/commun.js ; le hasard, les championnats et les clubs : une copie par rôle
 const HAS = FS_COM.hasard(), { rnd, gauss, pick, shuffle } = HAS;
 const { R, esc, FAST, VN, VA, clamp, ATT, AN, FAM, w, chanceVu, niveau, NATS, BLASON, $, virg, eur, ini, on, POSTES, NOMPOSTE, POIDS, ATTQ, COTE, POSTE2, mv } = FS_COM; // commun aux deux rôles (js/commun.js)
-const EXP = 2; const bruit = () => Math.max(4, 12 - 1.5 * EXP) * (oeilOn() ? 0.7 : 1); // expérience 2 : bruit 9 (œil d'expert de la boutique : −30 % pendant une saison)
+const EXP = 2; const bruit = () => Math.max(4, 12 - 1.5 * EXP); // expérience 2 : bruit 9
 const LIGUES = FS_COM.liguesDepart(), CLUBS = FS_COM.clubsDepart(); // les vrais clubs de la saison ; remis à jour quand le monde bouge
 const EXK = ['scout.EXIGS.temps_jeu', 'scout.EXIGS.club_proche_siens', 'scout.EXIGS.vrai_projet_jeu', 'scout.EXIGS.bon_salaire'];
 const EXIGS = [
@@ -61,7 +61,7 @@ const valeurNette = FS_COM.valeur; // ce que vaut un joueur : même calcul que l
 function genJoueur(o) {
   const Q = o.qui; if (Q) o = { ...o, lg: Q.lg, poste: o.poste, age: Q.age, voisin: 0 };
   // 18/12 : quota d'étrangers plein → plus aucun joueur hors quota proposé (sinon tout le travail est perdu à la signature)
-  const L = LIGUES[o.lg], natsOk = quotaPlein() ? L.nats.filter(k => !estEtr({ nk: k })) : L.nats, nk = Q ? Q.nk : pick(natsOk.length ? natsOk : L.nats), N = NATS[nk], age = o.age,
+  const L = LIGUES[o.lg], natsOk = quotaPlein() ? L.nats.filter(k => !estEtr({ nk: k })) : L.nats, nk = Q ? Q.nk : o.nat || pick(natsOk.length ? natsOk : L.nats), N = NATS[nk], age = o.age,
     // 23/12 : quand on cherche un poste (o.voisin), une fois sur cinq c'est un joueur d'un autre poste qui sait aussi jouer là
     poste = Q ? Q.poste : o.voisin && rnd() < 0.2 ? pick(FS_MATCH.versP(o.poste)) || o.poste : o.poste;
   const [prenom, nomF] = Q ? [Q.prenom, Q.nomF] : FS_NOM_LIBRE(N, pick, G.nomsVus = G.nomsVus || {});
@@ -275,8 +275,11 @@ function joueursAdv(club) {
 }
 // le repérage libre : les meilleurs joueurs d'un championnat de ma zone, par poste (renouvelés à chaque demi-saison)
 const liguesZone = () => [...new Set([lgDuClub(), ...G.club.feed.map(f => f[0])].filter(lg => lg && LIGUES[lg]))];
+const paysClub = () => (LIGUES[G.lgC] || LIGUES[lgDuClub()] || {}).pays;
 function joueursRep(lg, po) {
-  G.rep2 = G.rep2 || {}; const k = `${G.saison}:${phaseSaison(G.d)}:${lg}:${po}`;
+  G.rep2 = G.rep2 || {}; const pk = /^pk:(.+)/.exec(lg), k = pk ? `${G.saison}:${lg}:${po}` : `${G.saison}:${phaseSaison(G.d)}:${lg}:${po}`;
+  // un pack découverte : 3 joueurs par poste, du niveau du club, les mêmes toute la saison
+  if (pk && !G.rep2[k]) G.rep2[k] = Array.from({ length: 3 }, () => { const T = G.eff[po][0], O = FS_COM.originePack(pk[1], LIGUES, G.club.pays || paysClub(), T, rnd); return genJoueur({ ...O, poste: po, age: 18 + Math.floor(rnd() * 13), cible: T + 1 + gauss() * 5 }).uid; });
   if (!G.rep2[k]) G.rep2[k] = Array.from({ length: 4 }, () => genJoueur({ lg, poste: po, age: 18 + Math.floor(rnd() * 14), cible: LIGUES[lg].niv + 3 + gauss() * 5 }).uid);
   return G.rep2[k].filter(u => ALLP[u]).sort((a, b) => FS_COM.scoreData(ALLP[b]) - FS_COM.scoreData(ALLP[a]));
 }
@@ -1665,7 +1668,7 @@ const roleD = D => FS_COM.roleTag(D.dem.type), posteRole = D => `${posteNom(D)} 
 let ECR = 'accueil', ARG = null, M = null, PILE = [];
 const CARRIERE = [];
 const IMMERSIF = ['barrage', 'debuts', 'accelere', 'ouverture', 'revue', 'nego', 'accueil', 'arrivees', 'avantMatch', 'match', 'visite', 'entretien', 'rapport', 'decision', 'nouvelles', 'six', 'finSaison', 'verite', 'bilan', 'pistes'];
-const TABDE = { boutique: 'boutique', coupes: 'club', recrue: 'club', club: 'club', bureau: 'bureau', suivis: 'bureau', memoire: 'bureau', archive: 'bureau', carriere: 'bureau', classements: 'club', tempsForts: 'club', aujourdhui: 'aujourdhui', reperer: 'aujourdhui', actions: 'aujourdhui', contacts: 'aujourdhui', demandes: 'demandes', demande: 'demandes', comparer: 'demandes', fiche: 'demandes', vivier: 'demandes', rendus: 'demandes', mesSuivis: 'demandes', reseau: 'reseau', info: 'reseau', contactJ: 'reseau', contactG: 'reseau', appel: 'reseau' };
+const TABDE = { boutique: 'boutique', coupes: 'club', recrue: 'club', club: 'club', bureau: 'bureau', suivis: 'bureau', signatures: 'bureau', memoire: 'bureau', archive: 'bureau', carriere: 'bureau', classements: 'club', tempsForts: 'club', aujourdhui: 'aujourdhui', reperer: 'aujourdhui', actions: 'aujourdhui', contacts: 'aujourdhui', demandes: 'demandes', demande: 'demandes', comparer: 'demandes', fiche: 'demandes', vivier: 'demandes', rendus: 'demandes', mesSuivis: 'demandes', reseau: 'reseau', info: 'reseau', contactJ: 'reseau', contactG: 'reseau', appel: 'reseau' };
 // barre du bas (décision de Jérome, 08/12) : Aujourd'hui (page d'arrivée, à gauche) · Rapports · Réseau · Bureau (la carrière)
 const ONGLETS = [['aujourdhui', tt('scout.ONGLETS.aujourd_hui'), 'calendrier'], ['demandes', tt('scout.ONGLETS.rapports'), 'rapport'], ['club', tt('club.onglet'), 'terrain'], ['reseau', tt('scout.ONGLETS.reseau'), 'reseau'], ['bureau', tt('commun.ONGLETS.bureau'), 'bureau']];
 
@@ -1679,8 +1682,21 @@ function specScout() {
   ajoute('SCENES', SCENES); ajoute('SECRETS', SECRETS); ajoute('PERS', PERS); ajoute('PROFILS', PROFILS); ajoute('EXIGS', EXIGS);
   return { m, k };
 }
+// 27/12 : « Mes signatures » (FS_COM.pageSigna) : chaque recrue, son prix, sa plus haute valeur et son plus haut niveau
+function majSigna() {
+  const R0 = mesRecrues(), P = Object.keys(G.partis || {}).map(u => ({ ...recrueDe(+u), dep: G.partis[u] })).filter(x => x.J), an = G.monde ? G.monde.annee : 2025 + G.saison, L = R0.concat(P);
+  const S = FS_COM.signaIci(G, { c: G.club.nom, ro: 'scout', de: an - G.saison + Math.min(G.saison, ...L.map(x => x.s)), a: an + (window.FS_SUD ? 0 : 1) }), t = S.P.length - 1;
+  for (const x of L) {
+    const J = x.J, fin = Math.max(0, (x.dep ? x.dep.saison : G.saison) - x.s), deja = S.J.some(e => e.t === t && e.uid === J.uid);
+    if (x.dep && deja && S.J.find(e => e.t === t && e.uid === J.uid).fini) continue;
+    // une partie d'avant cette page : on refait ses années une fois ; ensuite, seulement celle en cours
+    for (let a = deja ? fin : 0; a <= fin; a++) { const e = a ? niveauApres(J, a) : J.niveau; FS_COM.signaPose(S, J, { uid: J.uid, x: x.prix, an: an - G.saison + x.s, e, v: Math.max(valeurNette(e, J.age + a, J.pot), x.dep && a === fin ? x.dep.prix || 0 : 0) }); }
+    if (x.dep) S.J.find(e => e.t === t && e.uid === J.uid).fini = 1;
+  }
+}
 function sauverScout() {
   if (!G || !window.FS_SAVE || !POSE.includes(ECR)) return;
+  try { majSigna(); } catch (e) { console.warn('signatures', e); }
   let txt;
   const W = G.monde;
   try { G.monde = null; G.mondeS = W ? JSON.stringify(W) : null; txt = JSON.stringify({ v: SAVE_SC, langue: tt.langue, uid: UID, seed: HAS.graine, ecr: ECR, d: window.FS_SAVE.pack({ G, S, ALLP, DS, CARRIERE }, specScout().m) }); }
@@ -1763,7 +1779,7 @@ function barre() {
   const top = $('top');
  top.classList.toggle('club', ECR !== 'accueil' && !!BLASON[G && G.club && G.club.id]);
   if (ECR !== 'accueil' && BLASON[G.club.id]) { top.style.setProperty('--k1', BLASON[G.club.id][1]); top.style.setProperty('--k2', BLASON[G.club.id][2]); }
-  if (ECR === 'accueil') top.innerHTML = `<span class="cmmini">${window.FS_LOGO ? window.FS_LOGO('') : tt('commun.haut.club_mercato')}</span><button class="back" data-role-choice="1" style="margin-left:auto">${tt('commun.haut.retour')}</button>${FS_COM.btnCompte()}`;
+  if (ECR === 'accueil') top.innerHTML = `<span class="cmmini">${window.FS_LOGO ? window.FS_LOGO() : tt('commun.haut.club_mercato')}</span><button class="back" data-role-choice="1" style="margin-left:auto">${tt('commun.haut.retour')}</button>${FS_COM.btnCompte()}`;
   else {
     const bl = BLASON[G.club.id] || ['FS', '#2f6b55', '#183a31'], s = sem(G.d), rest = Math.max(0, G.club.budget - G.euros);
     top.innerHTML = FS_COM.haut({ back: PILE.length, saison: G.saison, });
@@ -2131,13 +2147,15 @@ function carteResume(titre, txt, bons, mauvais) { return `<div class="cmc mtres"
 /* ---------- les écrans ---------- */
 // 21/12 : ce qu'un bonus de la boutique change tout de suite dans la partie du recruteur
 // œil d'expert : un par saison ; ceux en réserve prennent la suite tout seuls à la saison d'après
-const oeilOn = () => !!(G && G.oeilS === G.saison);
-const oeilSaison = () => { if (!oeilOn() && window.FS_CARR && window.FS_CARR.prendreReserve('oeil')) { G.oeilS = G.saison; sauverScout(); } };
-window.FS_OEIL = oeilOn;
-const btqHook = () => { window.FS_BTQ_HOOK = id => { if (id === 'oeil') oeilSaison(); if (id === 'conf') { G.conf = clamp(G.conf + 10, 0, 100); sauverScout(); } }; };
+const btqHook = () => { window.FS_BTQ_HOOK = id => { if (id === 'conf') { G.conf = clamp(G.conf + 10, 0, 100); sauverScout(); } if (id.startsWith('pk-')) { FS_COM.ouvrirPack(G, id.slice(3)); sauverScout(); } }; };
 const VUES = {
   // 21/12 : l'onglet Boutique (le même que le directeur sportif : FS_CARR.ongletBoutique)
-  boutique() { btqHook(); window.FS_CARR.ongletBoutique('scout', refaire); },
+  boutique() {
+    btqHook();
+    window.FS_BTQ_CTX = { pays: paysClub(), packs: FS_COM.packsOuverts(G), ok: { conf: G.conf < 90 }, bloque: n => quotaPlein() && estEtr({ nk: n }), voir: id => { (VUES.reperer.st = VUES.reperer.st || {}).lg = 'pk:' + id; aller('reperer'); } };
+    window.FS_CARR.ongletBoutique('scout', refaire);
+  },
+  signatures() { majSigna(); FS_COM.pageSigna($('main'), { G, mv, retour: () => aller('bureau'), role: { scout: tt('accueil.choixRole_innerHTML.recruteur'), ds: tt('accueil.choixRole_innerHTML.directeur_sportif') }, cle: e => ALLP[e.uid] && recrueDe(e.uid) ? 'u' + e.uid : null }); },
   accueil() {
     $('main').innerHTML = `${H1(tt('scout.VUES_innerHTML.nouvelle_carriere'), tt('commun.VUES_innerHTML.choisis_club'), tt('scout.VUES_innerHTML.deux_saisons_pour_faire'))}
     <div id="choixClub"></div>
@@ -2177,6 +2195,7 @@ const VUES = {
     <h2 class="cmsh">${tt('scout.VUES_innerHTML.mon_activite')}</h2>
     <div class="cmc cmlist" style="padding:2px 0">
       <button class="cmli" data-go="suivis"><span class="ic">${FS_COM.picto('effectif', 28)}</span><span class="grow">${tt('scout.VUES_innerHTML.joueurs_suivis', { suivis })}</span><span class="chev">›</span></button>
+      <button class="cmli" data-go="signatures"><span class="ic">${FS_COM.picto('contrat', 28)}</span><span class="grow">${tt('sig.titre')}</span><span class="chev">›</span></button>
       <button class="cmli" data-go="memoire"><span class="ic">${FS_COM.picto('trophee', 28)}</span><span class="grow">${tt('scout.VUES_innerHTML.reussites_regrets')}</span><span class="chev">›</span></button>
       <button class="cmli" data-go="carriere"><span class="ic">${FS_COM.picto('historique', 28)}</span><span class="grow">${tt('commun.VUES_innerHTML.ma_carriere')}</span><span class="chev">›</span></button>
       ${G.monde ? `<button class="cmli" data-go="coupes"><span class="ic">${FS_COM.picto('trophee', 28)}</span><span class="grow">${tt('cal.coupes')}</span><span class="chev">›</span></button>` : ''}
@@ -2188,7 +2207,6 @@ const VUES = {
     if (OUTILS) $('dbg').onclick = debug;
   },
   aujourdhui() {
-    oeilSaison();
     if ((G.deCote || []).length) G.deCote.slice().forEach(u => suivrePerso(u, true));
     // un jour qui commence passe d'abord par les nouvelles demandes et les verdicts
     if (G.d >= FIN || (!fenetre(G.d) && !(G.accVu || {})[phaseSaison(G.d)]) || G.dossiers.some(D => D.statut === 'nouveau' || (D.statut === 'ouvert' && !D.vuArr) || (D.statut === 'rendu' && !D.attendu && !D.six && G.d >= D.rapD + 182) || newsDue(D)) || reponseDue()) return suite();
@@ -2962,9 +2980,9 @@ ${r.reco === 'non' ? '' : `        <div class="rsec"><h3>${tt('scout.VUES_carte.
   },
   // 14/12 : repérer librement dans ma zone (même écran que le DS : FS_COM.reperage)
   reperer() {
-    const st = VUES.reperer.st = VUES.reperer.st || {}, LZ = liguesZone();
+    const st = VUES.reperer.st = VUES.reperer.st || {}, LZ = liguesZone().concat(FS_COM.packsOuverts(G).map(x => 'pk:' + x));
     const lg = LZ.includes(st.lg) ? st.lg : LZ[0], po = st.po || 'BU', L = joueursRep(lg, po);
-    $('main').innerHTML = FS_COM.reperage({ ligues: LZ.map(k => [k, LIGUES[k].nom]), lg, postes: POSTES.map(p => [p, cap(NOMPOSTE[p])]), po, classement: !!(G.monde && FM().LIGUES[lg] && G.monde.saisons[lg]),
+    $('main').innerHTML = FS_COM.reperage({ ligues: LZ.map(k => [k, LIGUES[k] ? LIGUES[k].nom : FS_COM.nomPack(k.slice(3))]), lg, postes: POSTES.map(p => [p, cap(NOMPOSTE[p])]), po, classement: !!(G.monde && FM().LIGUES[lg] && G.monde.saisons[lg]),
       cellules: L.map(u => FS_COM.celluleGarde(FS_COM.carteJoueur(ALLP[u], estPerso(u) ? { attrs: `data-fg="${u}"`, chev: 1 } : {}), `data-gd="${u}"`, estPerso(u), tt('scout.hm.garder'), tt('scout.hm.garde'))) });
     on('[data-rlg]', x => { st.lg = x.rlg; refaire(); });
     on('[data-rpo]', x => { st.po = x.rpo; refaire(); });
@@ -4024,7 +4042,7 @@ window.FS_SCOUT = () => { document.body.classList.remove('ds'); ecran('accueil')
 function repCarriere() { const C = G.carriere && window.FS_CARR && FS_CARR.carr(); if (C && C.rep != null) G.rep = G.repB = Math.round(C.rep); }
 window.FS_SCOUT_CLUB = (nom, o = {}) => { document.body.classList.remove('ds');
   if (o.partie) { poserPartie(o.partie); suite(); } else commencer(clubScout((o.monde && FS_CLUBS.profilMonde(nom, o.monde)) || FS_CLUBS.profil(nom)), o.monde);
-  G.carriere = !!o.carriere; repCarriere(); sauverScout(); }; // 20/12 : sauvé tout de suite (l'ancien emplacement vient d'être effacé)
+  G.carriere = !!o.carriere; if (o.signa) G.signa = o.signa; repCarriere(); sauverScout(); }; // 20/12 : sauvé tout de suite (l'ancien emplacement vient d'être effacé)
 // 24/12 : le club vu avant de signer. La partie est créée tout de suite mais mise de côté : si on signe, c'est exactement celle-là (o.partie).
 const rangerPartie = () => ({ G, S, M, PILE: PILE.slice(), P: { ...ALLP }, D: { ...DS }, C: CARRIERE.slice() });
 function poserPartie(x) {
@@ -4043,5 +4061,6 @@ window.FS_SCOUT_CLUB.apercu = (nom, monde) => {
   try { commencer(clubScout((monde && FS_CLUBS.profilMonde(nom, monde)) || FS_CLUBS.profil(nom)), monde, true); const L = effOffre(); return { partie: rangerPartie(), L, chiffres: [[tt('carr.of.systeme'), sysClub()]] }; }
   finally { poserPartie(avant); window.FS_SUD = sud0; }
 };
+window.FS_SCOUT_CLUB.signa = () => { if (!G) return null; majSigna(); return FS_COM.signaFin(G.signa); };
 window.FS_SCOUT_CLUB.ici = () => ({ L: effOffre(), chiffres: [[tt('carr.of.systeme'), sysClub()]] });
 }

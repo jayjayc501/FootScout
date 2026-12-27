@@ -7,7 +7,7 @@
  */
 import { creerConnexion, gererConnexion, lireSession, methodesActives, type Connexion } from 'app-modules/connexion/serveur';
 import { pageAdmin } from './admin.ts';
-import { pageConfidentialite, pageSupprimer, effacerCompte } from './pages.ts';
+import { pageConditions, pageConfidentialite, pageMentions, pageSupprimer, effacerCompte } from './pages.ts';
 
 export type Env = {
   DB: D1Database;
@@ -19,6 +19,9 @@ export type Env = {
   ADMINS?: string;
   /** « 1 » : connexion e-mail + mot de passe, pour les tests automatiques seulement. */
   MODE_TEST?: string;
+  /** Qui édite le jeu et où (mentions légales, conditions générales) : à renseigner avant la sortie ; vides = brouillon. */
+  EDITEUR?: string;
+  ADRESSE?: string;
   /** Adresse de contact affichée sur la politique de confidentialité (variable facultative). */
   CONTACT?: string;
 };
@@ -211,6 +214,9 @@ export default {
 
     // Le jeu lui-même : fichiers statiques, sans toucher à la base.
     if (pathname === '/confidentialite') return pageConfidentialite(env.CONTACT);
+    const editeur = { nom: env.EDITEUR, adresse: env.ADRESSE, contact: env.CONTACT };
+    if (pathname === '/conditions') return pageConditions(editeur);
+    if (pathname === '/mentions-legales') return pageMentions(editeur);
     if (!pathname.startsWith('/api/') && !pathname.startsWith('/admin') && !pathname.startsWith('/connexion/') && !pathname.startsWith('/test-connexion') && pathname !== '/compte/supprimer') {
       return env.ASSETS.fetch(requete);
     }

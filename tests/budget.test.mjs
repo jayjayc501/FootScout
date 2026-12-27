@@ -10,7 +10,7 @@ test('un achat retire son prix du budget, une seule fois', () => {
   ds('signer')(joueur(ds), 0.8, 4, false, 1);
   assert.ok(proche(G.budget, avant - 0.8)); assert.equal(G.squad.length, n + 1);
 });
-test('paiement en trois fois : un tiers tout de suite, le reste en deux échéances', () => {
+test('paiement en trois fois (offres des parties d\'avant, il n\'est plus proposé) : un tiers tout de suite, le reste en deux échéances', () => {
   const { ds, G } = partieDS(), avant = G.budget, J = joueur(ds);
   const d0 = G.dette || 0;
   ds('signer')(J, 0.9, 4, false, 1); ds('contratSigne')(J, { montant: 0.9, pay: 3 });
