@@ -82,3 +82,13 @@ test('petit club aux joueurs chers : les salaires restent à la portée du club'
     assert.ok(part >= 0.49 && part <= 0.57, `${Math.round(part * 100)} % des revenus`);
   }
 });
+test('bonus des 10 matchs : versé au joueur une seule fois, à son 10e match ; il aide à le convaincre', () => {
+  const { ds, G } = partieDS(), J = joueur(ds); G.coach = ds('genCoachs')()[0];
+  ds('signer')(J, 1, 4, false, 1); ds('contratSigne')(J, { montant: 1, bonus: true });
+  assert.ok(proche(J.bonus, 0.1));
+  const paye = min => { J.min = min; J.inj = 0; const avant = G.budget; ds('tickMois')(5); J.inj = 0; return avant - G.budget; };
+  assert.ok(proche(paye(9), 0), '9 matchs : rien'); assert.ok(proche(paye(10), 0.1), '10 matchs : versé'); assert.ok(proche(paye(11), 0), 'une seule fois');
+  assert.equal(G.journal.filter(x => x.t.includes('son bonus de')).length, 1); assert.ok(!G.journal.some(x => x.t.includes('ancien club')));
+  const rp = { J: joueur(ds) }, off = { montant: 0.9, ans: 4, sal: 1 };
+  assert.ok(proche(ds('proba')(rp, { ...off, bonus: true }) - ds('proba')(rp, off), 0.07));
+});
