@@ -70,7 +70,8 @@ const REGLES = {
   vide: 'Pas de réponse, réponse vide ou entretien bloqué',
   bulle: 'Description (« un regard vers la porte ») mise dans la bulle de la personne, comme si elle la disait',
   adresse: 'Mauvais « tu » / « vous »',
-  sens: 'Traduction qui répond le contraire du français (« oui » devenu « non »)',
+  sens: 'Traduction qui dit autre chose que le français (« oui » devenu « non », faux ami)',
+  accord: 'Réplique au masculin (« je suis venu ») dite aussi par une sœur, une mère ou une agente',
   langue: 'Texte manquant, resté en français ou mal rempli'
 };
 
@@ -322,10 +323,22 @@ const POLI = /です|ます|ませ|でし|ました|ましょう|ください|�
 const JA_POLI = /^(?:ent\.(?:r\.joueur|acc_ans(?:_froid)?\.joueur|tour_(?:ans|oui)\.joueur|plus\.k|q\.(?!joueur)|acc\.(?!joueur|_)|tour_rep\.(?!joueur))|scout\.(?:REP2_k|SECRETS_txt\.j_|t_deprime\.honnetement|t_ok\.me_sens|t_doute\.mois|t_confiance\.ai_jamais))/;
 const OUI = { fr: ['oui', 'non'], en: ['yes|yeah', 'no'], es: ['sí', 'no'], pt: ['sim', 'não'], it: ['sì', 'no'], de: ['ja', 'nein'], ja: ['はい|ええ|うん', 'いいえ|いや'] };
 const reponse = (lg, x) => (OUI[lg] || []).findIndex(m => (lg === 'ja' ? new RegExp(`^(?:${m})[、。！]`) : new RegExp(`^(?:${m})(?!\\p{L})\\s?[.,!…]`, 'iu')).test(x));
+// faux amis : [langue, mot français, traduction qui dit autre chose, ce qu'elle veut dire]. Trouvés en relisant tous les entretiens le 28/12 ; en ajouter un dès qu'on en voit un.
+const FAUX_AMIS = [
+  ['it', mots('anciens'), mots('anziani'), 'personnes âgées'], ['it', mots('regrettes?'), mots('rimpiang\\p{L}*'), 'avoir la nostalgie'], ['it', mots('terrible'), mots('terribile'), 'affreux'], ['it', mots('gestes'), mots('gesti'), 'signes de la main'],
+  ['es', mots('réguli(?:er|ère)'), mots('regular'), 'moyen, sans plus'], ['es', mots('gestes'), mots('gestos'), 'signes, grimaces'], ['es', mots('nerfs'), mots('sus nervios'), 'le trac'],
+  ['pt', mots('réguli(?:er|ère)'), mots('regular'), 'moyen, sans plus'], ['pt', mots('moral'), mots('a moral'), 'la morale (le moral : « o moral »)'], ['pt', mots('terrible'), mots('terrível'), 'affreux'],
+  ['de', mots('terrible'), mots('(?:furchtbar|schrecklich)\\p{L}*'), 'affreux'], ['de', mots('fantômes?'), mots('Geist(?:er)?'), 'un esprit'],
+  ['en', mots('anciens'), mots('ancients?|elders?'), 'vieillards'], ['en', mots('sympathique'), mots('sympathetic'), 'compatissant'],
+];
+// une réplique dite par un homme ou par une femme (frère ou sœur, père ou mère, agent ou agente) n'accorde rien au masculin avec « je »
+const MIXTE = /@fratrie$|^ent\.(?:acc_ans(?:_froid)?|tour|tour_ans|tour_oui)\.(?:famille|agent)\.[^@]+$|^scout\.SECRETS_txt\.(?:a_|vais_etre)/;
+const MASCULIN = { fr: /(?<!\p{L})je (?:me )?(?:suis|vais être|serai) (?:très |bien )?(?:franc|venu|allé|content|sûr|prêt|rassuré|inquiet|heureux|fatigué|habitué)(?!\p{L})/iu, es: /(?<!\p{L})(?:estoy|soy|seré|quedo|voy a ser) (?!\p{L}*(?:ndo|solo|como)(?!\p{L}))\p{L}{3,}o(?!\p{L})/iu, pt: /(?<!\p{L})(?:(?:estou|sou|serei|fico|vou ser) (?!\p{L}*(?:ndo|como)(?!\p{L}))\p{L}{3,}o|obrigado)(?!\p{L})/iu, it: /(?<!\p{L})(?:sono (?:venuto|andato|stato|sicuro|contento|pronto|tranquillo|stanco)|(?:sto|sarò|mi sento) (?!\p{L}*ndo(?!\p{L}))\p{L}{3,}o)(?!\p{L})/iu };
 function relireTon(lg, k, a, b) {
   [].concat(a).forEach((fr, i) => { const x = [].concat(b)[i]; if (x == null) return;
     const ex = { lg, qui: 'textes', txt: [`${k} : ${fr}`, String(x)] }, f = cite(fr), t = cite(x), r = reponse('fr', fr), s = reponse(lg, x);
     if (r >= 0 && s >= 0 && r !== s) noter('sens', `${lg} : ${k}, réponse ${i + 1}`, lg, ex);
+    for (const [l, mf, mt, dit] of FAUX_AMIS) if (l === lg && mf.test(fr) && mt.test(String(x))) noter('sens', `${lg} : ${k}, faux ami (ici : « ${dit} »)`, lg, ex);
     if (lg === 'pt' && TU.pt.test(t)) noter('adresse', `pt : ${k}, « tu » au lieu de « você »`, lg, ex);
     if (VOUS[lg] && TU.fr.test(f) && !VOUS.fr.test(f) && VOUS[lg].test(t) && !TU[lg].test(t)) noter('adresse', `${lg} : ${k}, « vous » alors que le français tutoie`, lg, ex);
     if (VOUS[lg] && VOUS.fr.test(f) && !TU.fr.test(f) && TU[lg].test(t)) noter('adresse', `${lg} : ${k}, « tu » alors que le français vouvoie`, lg, ex);
@@ -337,6 +350,7 @@ function relireTextes(lg) {
     const a = FR[k], b = T[lg][k], ex = { lg, qui: 'textes', txt: [`${k} : ${JSON.stringify(b)}`] };
     if (b == null) { noter('langue', `${lg} : manque ${k}`, lg, ex); continue; }
     if (lg !== 'fr') relireTon(lg, k, a, b);
+    if (MASCULIN[lg] && MIXTE.test(k)) [].concat(b).forEach((x, i) => { if (MASCULIN[lg].test(cite(x))) noter('accord', `${lg} : ${k}, réplique ${i + 1} au masculin, dite aussi par une femme`, lg, ex); });
     if (Array.isArray(a) !== Array.isArray(b) || (Array.isArray(a) && a.length !== b.length)) noter('langue', `${lg} : ${k} n'a pas le même nombre de phrases qu'en français (les réponses se décalent)`, lg, ex);
     if (lg !== 'fr') [].concat(b).forEach((x, i) => { if (x === [].concat(a)[i] && String(x).replace(new RegExp(VAR, 'g'), '').split(/\s+/).filter(m => /\p{L}{2}/u.test(m)).length >= 3) noter('langue', `${lg} : ${k} identique au français`, lg, ex); });
     if (/^ent\.(r|tour_ans|tour_rep)\./.test(k) && new Set(b).size !== b.length) noter('langue', `${lg} : ${k}, deux réponses identiques`, lg, ex); }

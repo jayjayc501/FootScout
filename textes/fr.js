@@ -3159,7 +3159,7 @@ window.FS_TEXTES.fr = {
  ],
  "scout.REP2_p.fait_quelques_amis_ca@fratrie": [
   "Il s'est fait quelques amis, ça va.",
-  "Ça va mieux depuis que je suis venu passer quelques semaines."
+  "Ça va mieux depuis que je passe quelques semaines avec lui."
  ],
  "scout.REP2_p.fait_quelques_amis_ca@mere": [
   "Il s'est fait quelques amis, ça va.",
@@ -3422,7 +3422,7 @@ window.FS_TEXTES.fr = {
  "scout.SCENES_acc.match_bascule_sur_but": "Le match bascule sur ce but juste avant la pause, non ?",
  "scout.SCENES_acc.match_samedi_as_vecu": "Ton match de samedi, tu l'as vécu comment ?",
  "scout.SCENES_acc.parlons_franchement_aimerait_lui": "Parlons franchement : on aimerait lui proposer un contrat.",
- "scout.SCENES_acc.pense_quoi_match_monsieur": "Il en pense quoi, de ce match, monsieur ?",
+ "scout.SCENES_acc.pense_quoi_match_monsieur": "Vous en pensez quoi, de ce match, monsieur ?",
  "scout.SCENES_acc.pourquoi_avoir_choisi_jouer": "Pourquoi avoir choisi de jouer à trois derrière ?",
  "scout.SCENES_acc.salut_comment_vas_toi": "Salut ! Comment tu vas, toi ?",
  "scout.SCENES_acc.score_severe_vous_meritiez": "Le score est sévère, vous méritiez mieux ce soir.",
@@ -3518,9 +3518,9 @@ window.FS_TEXTES.fr = {
  "scout.SECRETS_txt.c_projet@coequipier": "Entre nous : il s'ennuie dans notre jeu. Un coach qui croit en lui, et il part demain.",
  "scout.SECRETS_txt.c_projet@formateur": "Entre nous : il a toujours eu besoin qu'on croie en lui. Trouvez-lui ce coach-là, il signera.",
  "scout.SECRETS_txt.c_projet@kine": "Entre nous : il me dit qu'il ne se sent pas utile dans l'équipe. Il cherche un coach qui croit en lui.",
- "scout.SECRETS_txt.a_banc": "Je vais être franc : oubliez ce que je dis du salaire. Promettez-lui de jouer, et c'est réglé.",
- "scout.SECRETS_txt.a_siens": "Je vais être franc : ce qu'il veut, c'est se rapprocher des siens. Le reste, je m'en charge.",
- "scout.SECRETS_txt.a_argent": "Je vais être franc : c'est le salaire qui décidera. Tout le reste, c'est de la politesse.",
+ "scout.SECRETS_txt.a_banc": "Je vous le dis franchement : oubliez ce que je dis du salaire. Promettez-lui de jouer, et c'est réglé.",
+ "scout.SECRETS_txt.a_siens": "Je vous le dis franchement : ce qu'il veut, c'est se rapprocher des siens. Le reste, je m'en charge.",
+ "scout.SECRETS_txt.a_argent": "Je vous le dis franchement : c'est le salaire qui décidera. Tout le reste, c'est de la politesse.",
  "scout.SECRETS_info.sait_envie": "Ce qui le fera signer : {x}.",
  "scout.reponse_a.pere_prime_et": "Lui, il veut {x}. Et une prime à la signature, ça aiderait la famille.",
  "scout.reponse_a.pere_prime_et@pere": "Lui, il veut {x}. Moi, je pense aussi à une prime à la signature, pour la famille.",
@@ -3563,7 +3563,7 @@ window.FS_TEXTES.fr = {
  "ent.r.frere.0": ["Pas vraiment. Il vit au jour le jour, il ne se projette pas.", "Un peu. Il aimerait jouer plus haut, mais il ne sait pas trop où.", "Tout le temps. Il a un plan, il sait exactement où il veut aller."],
  "ent.r.frere.1": ["Plus qu'il ne devrait. Je l'ai récupéré à 4 h du matin la semaine dernière.", "De temps en temps, avec les copains. Rien de grave.", "Lui ? Couché à 22 h, même le samedi. On se moque de lui pour ça."],
  "ent.r.kine.0": ["Trop souvent. Il a toujours une petite douleur quelque part.", "Comme les autres, pas plus.", "Presque jamais. Je le vois pour les massages, c'est tout."],
- "ent.r.kine.1": ["Mal. Il traîne des courbatures trois jours après chaque match.", "Normalement.", "Très bien. Le lendemain d'un match, il est déjà prêt à repartir."],
+ "ent.r.kine.1": ["Mal. Il traîne des courbatures trois jours après chaque match.", "Normalement, comme les autres.", "Très bien. Le lendemain d'un match, il est déjà prêt à repartir."],
  "ent.r.mere.0": ["Pas en ce moment. Il ne mange presque plus, il est soucieux.", "Ça dépend des semaines, comme tous les jeunes.", "Comme un ogre ! Et il dort comme un bébé, ça me rassure."],
  "ent.r.mere.1": ["Presque plus. Depuis qu'il est loin, il nous oublie un peu.", "Une fois par semaine, le dimanche soir.", "Tous les jours ! Même après les matchs, il m'envoie un message."],
  "ent.r.pere.0": ["Oui, c'est moi qui décide. Je veux ce qu'il y a de mieux pour la famille.", "On en parle ensemble, et l'agent fait le reste.", "Non, je reste à ma place. Je suis son père, pas son manager."],
@@ -3596,7 +3596,7 @@ window.FS_TEXTES.fr = {
  "scout.SECRETS_txt.sur_porte_mere_avoue@mere": "{{rival}} nous a reçus. Ils promettent beaucoup.",
  "scout.SECRETS_txt.sur_porte_mere_avoue@pere": "{{rival}} nous a reçus. Ils promettent beaucoup.",
  "scout.SECRETS_txt.te_raccompagnant_glisse_entre": "Entre nous, {{club}} doit vendre avant l'hiver. Ils accepteront moins.",
- "scout.SECRETS_txt.vais_etre_franc_votre": "Je vais être franc : votre projet me plaît plus que celui de {{rival}}. Je pousserai {{prenom}} chez vous.",
+ "scout.SECRETS_txt.vais_etre_franc_votre": "Je vous le dis franchement : votre projet me plaît plus que celui de {{rival}}. Je pousserai {{prenom}} chez vous.",
  "scout.SECRETS_txt.veut_reste_serieux_si": "Ce qu'on veut, c'est qu'il reste sérieux. Si votre club l'encadre bien, on dira oui.",
  "scout.SECRETS_txt.veut_reste_serieux_si@epouse": "Ce qu'on veut, c'est de la stabilité. Si votre club nous aide à nous installer, on dira oui.",
  "scout.SECRETS_txt.veut_reste_serieux_si@fratrie": "Les parents veulent qu'il soit bien encadré. Si c'est le cas chez vous, ils diront oui.",
