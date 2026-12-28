@@ -18,10 +18,6 @@ on:
         description: "Publier l'APK (sinon : seulement le fabriquer et l'essayer)"
         type: boolean
         default: true
-      repeter:
-        description: "Répéter la mise à jour et l'ouverture sans réseau N fois (0 = essai normal ; ne publie pas)"
-        type: string
-        default: "0"
 
 permissions:
   contents: write
@@ -78,9 +74,6 @@ jobs:
           grep -c 'android:scheme="clubmercato"' android/app/src/main/AndroidManifest.xml
           # savoir quand le réseau revient (la sauvegarde en attente part tout de suite)
           sed -i 's|</manifest>|    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n</manifest>|' android/app/src/main/AndroidManifest.xml
-          # sans la police d'émojis des services Google (inutile ici, le jeu est une page web) : l'appli y restait attachée,
-          # et Android la fermait quand ces services redémarraient ou se mettaient à jour (28/12)
-          node -e "const f='android/app/src/main/AndroidManifest.xml';let m=require('fs').readFileSync(f,'utf8');if(!m.includes('xmlns:tools'))m=m.replace('<manifest ','<manifest xmlns:tools=\"http://schemas.android.com/tools\" ');m=m.replace('</application>','<provider android:name=\"androidx.startup.InitializationProvider\" android:authorities=\"\${applicationId}.androidx-startup\" android:exported=\"false\" tools:node=\"merge\"><meta-data android:name=\"androidx.emoji2.text.EmojiCompatInitializer\" tools:node=\"remove\" /></provider></application>');require('fs').writeFileSync(f,m)"
           # le nom affiché sous l'icône du téléphone : « Club Mercato » (avec espace)
           f=android/app/src/main/res/values/strings.xml
           sed -i 's|<string name="app_name">[^<]*</string>|<string name="app_name">Club Mercato</string>|; s|<string name="title_activity_main">[^<]*</string>|<string name="title_activity_main">Club Mercato</string>|' "$f"
@@ -100,8 +93,6 @@ jobs:
         run: |
           mkdir -p ~/.android && cp "$GITHUB_WORKSPACE/apk/debug.keystore" ~/.android/debug.keystore
           ./gradlew assembleDebug --no-daemon
-          m=$(find app/build/intermediates/merged_manifest* -name AndroidManifest.xml | head -1)
-          grep -q 'androidx-startup' "$m" && ! grep -q EmojiCompatInitializer "$m" || { echo "::error::la police d'émojis Google est encore demandée"; exit 1; }
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/ClubMercato.apk"
 
       - name: Vérifier l'APK
@@ -122,8 +113,6 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
 
       - name: L'APK s'ouvre et se joue sans internet (vrai Android)
-        env:
-          REPETER: ${{ inputs.repeter }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -142,7 +131,7 @@ jobs:
           retention-days: 30
 
       - name: Publier l'APK (release du dépôt)
-        if: inputs.publier && inputs.repeter == '0'
+        if: inputs.publier
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

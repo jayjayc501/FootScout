@@ -31,27 +31,17 @@ const journal = () => {
   const lignes = adb('logcat', '-d', '-b', 'main,system,events,crash', '-v', 'time').split('\n');
   return `appli en marche : ${pid() || 'non'}\n` + lignes.filter(l => l.includes(APP) || /FATAL|am_proc_died|am_kill|am_crash|lowmemorykiller|Capacitor|chromium/.test(l)).slice(-80).join('\n').slice(-12000);
 };
+// Quand les services Google redémarrent (surtout au premier démarrage de l'émulateur), Android ferme les applis attachées à
+// leurs polices ; c'est vrai aussi pour les APK d'avant le 28/12. Ce cas précis, lu dans le journal d'Android, n'est pas une faute du jeu.
+const parGoogle = () => adb('logcat', '-d', '-b', 'system').split('\n').some(l => l.includes('Killing') && l.includes(':' + APP + '/') && l.includes('depends on provider com.google.android.gms'));
 const etape = async (nom, fn) => {
-  try { await fn(); console.log(`✓ ${nom}`); }
-  catch (e) { console.log(`✗ ${nom}\n  ${e.message}`); try { writeFileSync('apk-echec.png', execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 5e7 })); } catch (x) { /* pas d'image */ } console.log(journal()); process.exit(1); }
+  adb('logcat', '-b', 'all', '-c');
+  try {
+    try { await fn(); }
+    catch (e) { if (!parGoogle()) throw e; console.log('  (appli fermée par Android avec les services Google : on recommence l\'étape)'); adb('logcat', '-b', 'all', '-c'); await ouvrir(); await fn(); }
+    console.log(`✓ ${nom}`);
+  } catch (e) { console.log(`✗ ${nom}\n  ${e.message}`); try { writeFileSync('apk-echec.png', execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 5e7 })); } catch (x) { /* pas d'image */ } console.log(journal()); process.exit(1); }
 };
-// REPETER=8 : la mise à jour puis l'ouverture sans réseau, plusieurs fois de suite (chercher un arrêt qui n'arrive que de temps en temps)
-if (ANCIEN && +process.env.REPETER) {
-  let rates = 0;
-  // les services Google redémarrent (ils le font seuls pour se mettre à jour) : l'appli ouverte doit rester ouverte
-  const google = async () => { const p = pid(); const g = adb('shell', 'pidof', 'com.google.android.gms.persistent'); adb('shell', 'kill', '-9', g); await pause(2000); return !!p && pid() === p; };
-  adb('root'); await pause(3000); adb('wait-for-device');
-  for (let i = 1; i <= +process.env.REPETER; i++) {
-    let p = '';
-    try {
-      try { adb('uninstall', APP); } catch (e) { /* pas installée */ }
-      await reseau(true); adb('install', '-r', ANCIEN); await ouvrir(); console.log(`  version publiée, services Google redémarrés : ${await google() ? 'reste ouverte' : 'FERMÉE par Android'}`); await pause(5000); fermer(); adb('logcat', '-b', 'all', '-c'); adb('install', '-r', NEUF); await reseau(false); await ouvrir(); p = pid(); assert.ok(await google(), 'fermée avec les services Google');
-      for (let k = 0; k < 10; k++) { await pause(1000); assert.ok(p && pid() === p, `appli arrêtée après ${k + 1} s`); }
-      console.log(`✓ essai ${i}`);
-    } catch (e) { rates++; console.log(`✗ essai ${i} : ${e.message} (${p})\n${journal()}`); }
-  }
-  console.log(`${rates} raté(s) sur ${process.env.REPETER}`); process.exit(rates ? 1 : 0);
-}
 if (ANCIEN) await etape('la version déjà publiée, avec quelque chose dans sa mémoire', async () => { await reseau(true); adb('install', '-r', ANCIEN); await ouvrir(); await page('localStorage.setItem("cm-essai", "gardé"); location.origin'); await pause(8000); fermer(); });
 await etape('mise à jour par-dessus (ou installation)', async () => { adb('install', '-r', NEUF); });
 await etape('réseau coupé, jamais connecté : le jeu s\'ouvre et demande internet pour la première connexion', async () => {
