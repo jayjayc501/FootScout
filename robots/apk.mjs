@@ -25,10 +25,30 @@ async function page(expression) {
   } finally { ws.close(); }
 }
 const ouvrir = async () => { fermer(); await pause(1000); adb('shell', 'am', 'start', '-n', APP + '/.MainActivity'); await jusqua(() => page('document.readyState === "complete" && !!window.FS_SAVE && document.querySelector("#main").innerText.trim().length + document.querySelectorAll("#foot button").length > 0'), 'le jeu ouvert', 90000); await pause(2500); };
+// en cas d'échec : ce qu'Android dit de l'appli (arrêtée par qui, plantage), puis la fin du journal
+const pid = () => { try { return adb('shell', 'pidof', APP); } catch (e) { return ''; } };
+const journal = () => {
+  const lignes = adb('logcat', '-d', '-b', 'main,system,events,crash', '-v', 'time').split('\n');
+  return `appli en marche : ${pid() || 'non'}\n` + lignes.filter(l => l.includes(APP) || /FATAL|am_proc_died|am_kill|am_crash|lowmemorykiller|Capacitor|chromium/.test(l)).slice(-80).join('\n').slice(-12000);
+};
 const etape = async (nom, fn) => {
   try { await fn(); console.log(`✓ ${nom}`); }
-  catch (e) { console.log(`✗ ${nom}\n  ${e.message}`); try { writeFileSync('apk-echec.png', execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 5e7 })); } catch (x) { /* pas d'image */ } console.log(adb('logcat', '-d', '-t', '150', '*:W').slice(-6000)); process.exit(1); }
+  catch (e) { console.log(`✗ ${nom}\n  ${e.message}`); try { writeFileSync('apk-echec.png', execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 5e7 })); } catch (x) { /* pas d'image */ } console.log(journal()); process.exit(1); }
 };
+// REPETER=8 : la mise à jour puis l'ouverture sans réseau, plusieurs fois de suite (chercher un arrêt qui n'arrive que de temps en temps)
+if (ANCIEN && +process.env.REPETER) {
+  let rates = 0;
+  for (let i = 1; i <= +process.env.REPETER; i++) {
+    let p = '';
+    try {
+      try { adb('uninstall', APP); } catch (e) { /* pas installée */ }
+      await reseau(true); adb('install', '-r', ANCIEN); await ouvrir(); fermer(); adb('logcat', '-b', 'all', '-c'); adb('install', '-r', NEUF); await reseau(false); await ouvrir(); p = pid();
+      for (let k = 0; k < 10; k++) { await pause(1000); assert.ok(p && pid() === p, `appli arrêtée après ${k + 1} s`); }
+      console.log(`✓ essai ${i}`);
+    } catch (e) { rates++; console.log(`✗ essai ${i} : ${e.message} (${p})\n${journal()}`); }
+  }
+  console.log(`${rates} raté(s) sur ${process.env.REPETER}`); process.exit(rates ? 1 : 0);
+}
 if (ANCIEN) await etape('la version déjà publiée, avec quelque chose dans sa mémoire', async () => { await reseau(true); adb('install', '-r', ANCIEN); await ouvrir(); await page('localStorage.setItem("cm-essai", "gardé"); location.origin'); await pause(8000); fermer(); });
 await etape('mise à jour par-dessus (ou installation)', async () => { adb('install', '-r', NEUF); });
 await etape('réseau coupé, jamais connecté : le jeu s\'ouvre et demande internet pour la première connexion', async () => {

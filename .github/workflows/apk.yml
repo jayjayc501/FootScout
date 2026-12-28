@@ -18,6 +18,10 @@ on:
         description: "Publier l'APK (sinon : seulement le fabriquer et l'essayer)"
         type: boolean
         default: true
+      repeter:
+        description: "Répéter la mise à jour et l'ouverture sans réseau N fois (0 = essai normal ; ne publie pas)"
+        type: string
+        default: "0"
 
 permissions:
   contents: write
@@ -113,6 +117,8 @@ jobs:
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
 
       - name: L'APK s'ouvre et se joue sans internet (vrai Android)
+        env:
+          REPETER: ${{ inputs.repeter }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -131,7 +137,7 @@ jobs:
           retention-days: 30
 
       - name: Publier l'APK (release du dépôt)
-        if: inputs.publier
+        if: inputs.publier && inputs.repeter == '0'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
