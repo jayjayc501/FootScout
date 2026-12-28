@@ -19,9 +19,10 @@ const ROLE = {
   'transitions.js': 'Transitions douces entre écrans (les deux rôles).',
   'son.js': "Musique d'ambiance et sons (window.FS_SON), commun aux deux rôles : style de musique ou coupée, bruitages, ambiance de stade en supervision ; réglages dans Mon compte (carriere.js). Fichiers dans son/.",
   'noms.js': "Les noms propres dans la langue choisie (window.FS_PROPRES) : clubs, joueurs, championnats, dates, guillemets, %, posés à l'AFFICHAGE (listes : textes/noms-<langue>.js). Le jeu garde les noms d'origine. [data-brut] = jamais touché.",
+  'serveur.js': "Le lien avec le serveur (window.FS_SRV) : appels /api (fetch sur le site, CapacitorHttp dans l'appli qui contient le jeu), compte gardé pour jouer sans internet, stockage des parties sur l'appareil (IndexedDB), journal hors ligne. La sauvegarde elle-même (envoi au retour du réseau, deux appareils) : FS_SAVE dans js/ds.js.",
   'retraduire.js': "Une partie reprise dans une autre langue (window.FS_RETRAD) : les textes déjà écrits dans la sauvegarde sont retrouvés dans textes/ et réécrits."
 };
-const ORDRE = ['moteur.js', 'textes.js', 'noms.js', 'retraduire.js', 'clubs.js', 'portraits.js', 'histoire.js', 'commun.js', 'son.js', 'recruteur.js', 'ds.js', 'carriere.js', 'transitions.js'];
+const ORDRE = ['moteur.js', 'textes.js', 'noms.js', 'retraduire.js', 'clubs.js', 'portraits.js', 'histoire.js', 'commun.js', 'son.js', 'serveur.js', 'recruteur.js', 'ds.js', 'carriere.js', 'transitions.js'];
 const coupe = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
 let md = `# Carte du code de Club Mercato
 

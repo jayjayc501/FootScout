@@ -20,7 +20,7 @@ function duree(s: number): string {
 const pluriel = (n: number, un: string, des: string) => `${n} ${n > 1 ? des : un}`;
 
 type Compte = { id: string; name: string; email: string; createdAt: string };
-type Ligne = { userId: string; type: string; debut: number; fin: number; secondes: number; nom: string | null; club: string | null; plateforme: string | null };
+type Ligne = { userId: string; type: string; debut: number; fin: number; secondes: number; nom: string | null; club: string | null; plateforme: string | null; cle: string | null };
 
 function partie(l: Ligne): string {
   if (l.nom === 'stage') return 'stage de recruteur';
@@ -37,7 +37,7 @@ export async function pageAdmin(db: D1Database, email: string, params: URLSearch
   const [comptes, joursJournal, toutesLignes, erreurs] = await Promise.all([
     tous<Compte>('select "id", "name", "email", "createdAt" from "user" order by "name" collate nocase'),
     tous<{ jour: string; userId: string }>('select distinct "jour", "userId" from "journal"'),
-    tous<Ligne>('select "userId", "type", "debut", "fin", "secondes", "nom", "club", "plateforme" from "journal" where "jour" = ?', jour),
+    tous<Ligne>('select "userId", "type", "debut", "fin", "secondes", "nom", "club", "plateforme", "cle" from "journal" where "jour" = ?', jour),
     tous<{ at: number; message: string; ecran: string }>('select "at", "message", "ecran" from "erreur" order by "at" desc limit 30'),
   ]);
 
@@ -66,7 +66,7 @@ export async function pageAdmin(db: D1Database, email: string, params: URLSearch
     else if (l.type === 'partie') e(l.debut, '<b>Partie lancée</b>', partie(l));
     else if (l.type === 'jeu') {
       const enCours = maintenant - l.fin < 2 * 60_000 && !lignes.some((x) => x.type === 'jeu' && x.userId === l.userId && x.fin > l.fin);
-      e(l.fin, `<b>${enCours ? 'Joue en ce moment' : 'A joué'} · ${duree(l.secondes)}</b>`, `${partie(l)} · ${deA}`);
+      e(l.fin, `<b>${enCours ? 'Joue en ce moment' : 'A joué'} · ${duree(l.secondes)}</b>`, `${partie(l)} · ${deA}${l.cle?.startsWith('hors:') ? ' · sans internet' : ''}`);
     } else if (l.type === 'ancien') e(l.fin, '<b>A joué</b> · temps non mesuré', `${partie(l)} · sauvegardes ${deA}`);
   }
   evenements.sort((a, b) => b.t - a.t);

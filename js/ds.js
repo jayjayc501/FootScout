@@ -2307,20 +2307,8 @@ const FS_SAVE = (() => {
   const pidDe = nom => { const r = RX.exec(nom || ''); return r ? (r[2] ? r[2].slice(1) : nom) : null; };
   const nouveau = (role, pid) => joue(slots[role] = role + '-' + (pid || idPartie()));
   const choisir = (role, nom) => { if (roleDe(nom) === role) joue(slots[role] = nom); };
-  // serveur Cloudflare du jeu (s'il existe à cette adresse) : connexion Google facultative, sauvegarde en ligne, statistiques.
-  // Sur GitHub Pages, dans l'APK ou en fichier local, /api/etat n'existe pas : rien ne change, tout reste sur l'appareil.
-  let etat0 = null;
-  const etat = (frais) => (!frais && etat0) || (etat0 = (async () => {
-    try {
-      if (!/^https?:$/.test(location.protocol)) return null;
-      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 5000);
-      const r = await fetch('/api/etat', { credentials: 'same-origin', cache: 'no-store', signal: ctl.signal });
-      clearTimeout(t);
-      if (!r.ok) return null;
-      const d = await r.json();
-      return d && d.serveur ? d : null;
-    } catch (e) { return null; }
-  })());
+  // serveur Cloudflare du jeu (js/serveur.js) : connexion Google, sauvegarde en ligne, statistiques. Sans réseau, tout reste sur l'appareil et part ensuite.
+  const SRV = window.FS_SRV, etat = SRV.etat;
   const appareil = () => {
     try {
       let a = localStorage.getItem('footscout-appareil');
@@ -2328,7 +2316,7 @@ const FS_SAVE = (() => {
       return a;
     } catch (e) { return null; }
   };
-  const envoyer = (adr, corps) => fetch(adr, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corps), keepalive: true }).catch(() => null);
+  const envoyer = (adr, corps) => SRV.appel(adr, { methode: 'POST', corps, garder: true }).catch(() => null);
   // 28/12 : signe de présence pour le journal de l'admin (joueurs connectés seulement) : au départ, à chaque changement de partie, puis chaque minute.
   // On ne compte que le temps devant l'écran : page visible, et un geste dans les 5 dernières minutes.
   let ouverte = null, secondes = 0, tic = Date.now(), geste = tic, envoi = Promise.resolve();
@@ -2340,15 +2328,15 @@ const FS_SAVE = (() => {
     compter();
     const s = Math.round(secondes), nom = ouverte; secondes = 0;
     envoi = envoi.then(async () => {
-      const e = await etat(); if (!e || !e.connecte) return;
+      const e = await SRV.qui(); if (!e || !e.connecte) return;
       let club = null; try { club = JSON.parse(localStorage.getItem('footscout-' + nom + '-meta')).club; } catch (x) { /* pas encore sauvegardée */ }
-      const r = await envoyer('/api/presence', { secondes: s, nom, club, plateforme: window.Capacitor ? 'apk' : 'web' });
-      if (!r) secondes += s; // hors ligne : au prochain signe
+      const r = !e.horsLigne && await envoyer('/api/presence', { secondes: s, nom, club, plateforme: window.Capacitor ? 'apk' : 'web' });
+      if (!r && (s || nom)) SRV.noter(s, nom, club); // sans internet : gardé sur l'appareil, envoyé au retour du réseau
     }).catch(() => null);
   }
   // la partie ouverte : « scout-xxxx », « ds-xxxx », « stage », ou null (accueil)
   function joue(nom) { nom = nom || null; if (nom !== ouverte) { presence(); ouverte = nom; presence(); } return nom; }
-  etat().then(e => {
+  SRV.qui().then(e => {
     if (!e || !e.connecte) return;
     presence();
     for (const g of ['pointerdown', 'keydown', 'wheel', 'touchmove']) addEventListener(g, () => { compter(); geste = Date.now(); }, { passive: true, capture: true });
@@ -2367,46 +2355,125 @@ const FS_SAVE = (() => {
     const e = await etat(); if (!e) return;
     envoyer('/api/erreur', { appareil: appareil(), message: String(message || '').slice(0, 400), ecran: ((document.querySelector('#main .hd') || {}).textContent || '').slice(0, 200), version: window.Capacitor ? 'apk' : 'web' });
   }
-  async function ecrireSrv(nom, pk) {
-    const e = await etat(); if (!e || !e.connecte) return;
+  // ---- la partie en ligne. Pour chaque partie, « footscout-<nom>-srv » dit où elle en est : { u: compte, b: version connue du serveur,
+  // t: versions envoyées sans réponse, c: version du serveur qui contredit la nôtre (jouée aussi sur un autre appareil : on demandera laquelle garder) }
+  const suiviDe = nom => SRV.lireJ('footscout-' + nom + '-srv', {}), suivre = (nom, R) => SRV.ecrireJ('footscout-' + nom + '-srv', R);
+  const metaDe = nom => SRV.lireJ('footscout-' + nom + '-meta', null);
+  async function ecrireSrv(nom, pk, force) {
+    const e = await etat(); if (!e || !e.connecte) return false;
+    const u = e.connecte.email; let R = suiviDe(nom);
+    if ((R.u && R.u !== u) || (R.c && !force)) return false; // la partie d'un autre compte, ou un choix à faire d'abord
     const { z, s } = await gz(pk.s);
-    await fetch('/api/partie/' + nom, { method: 'PUT', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ at: pk.at, club: pk.club || null, lab: pk.lab || null, z, s }) });
+    let base = nom === 'reseau' ? null : force ? R.c : R.b;
+    for (let essai = 0; essai < 2; essai++) {
+      const avant = R.t || [];
+      suivre(nom, R = { ...R, u, t: avant.concat(pk.at).slice(-30) });
+      const r = await SRV.appel('/api/partie/' + nom, { methode: 'PUT', delai: 60000, corps: { at: pk.at, club: pk.club || null, lab: pk.lab || null, z, s, ...(base ? { base } : {}) } });
+      if (r.ok) { suivre(nom, { u, b: pk.at }); return true; }
+      if (r.status !== 409) return false;
+      const d = await r.json().catch(() => null), la = d && d.plusRecente; if (!la) return false;
+      if (base && avant.includes(la)) { base = R.b = la; continue; } // c'est notre envoi précédent, dont la réponse s'était perdue
+      suivre(nom, base ? { ...R, c: la } : { ...R, r: pk.at }); return false; // r : version refusée (plus ancienne), ne pas la renvoyer
+    }
+    return false;
   }
   async function lireSrv(nom) {
     const e = await etat(); if (!e || !e.connecte) return null;
-    const r = await fetch('/api/partie/' + nom, { credentials: 'same-origin', cache: 'no-store' });
+    const r = await SRV.appel('/api/partie/' + nom);
     if (!r.ok) return null;
     const { partie: p } = await r.json();
     return p ? { at: p.at, club: p.club, lab: p.lab, s: await ungz(p.z, p.s), srv: 1 } : null;
   }
-  async function ecrireDb(nom, pk) {
-    try { await ecrireSrv(nom, pk); } catch (e) { console.warn('sauvegarde sur le serveur impossible', e); }
+  // ---- la partie sur l'appareil : le contenu dans localStorage (écrit tout de suite, même si l'appli est fermée) ET sur le disque (IndexedDB) ;
+  // localStorage ne garde que la partie en cours : il est trop petit pour en tenir plus de quatre
+  const K = nom => 'footscout-' + nom + '-partie';
+  function poser(nom, pk) {
+    const autres = () => { for (const k of Object.keys(localStorage)) { const r = /^footscout-(.+)-partie$/.exec(k), m = r && r[1] !== nom && r[1] !== 'reseau' && metaDe(r[1]); if (m && m.d === m.at) localStorage.removeItem(k); } };
+    const meta = JSON.stringify({ at: pk.at, club: pk.club, lab: pk.lab, carr: pk.carr || 0, pid: pidDe(nom) });
+    try {
+      autres();
+      try { localStorage.setItem('footscout-' + nom + '-meta', meta); } catch (e) { localStorage.removeItem(K(nom)); localStorage.setItem('footscout-' + nom + '-meta', meta); }
+      const t = JSON.stringify({ at: pk.at, s: pk.s, club: pk.club, lab: pk.lab, carr: pk.carr });
+      try { localStorage.setItem(K(nom), t); } catch (e) { localStorage.removeItem(K(nom)); } // plein : la copie du disque suffit
+    } catch (e) { /* pas de stockage local ici */ }
+    return SRV.disque.ecrire(nom, { at: pk.at, s: pk.s, club: pk.club, lab: pk.lab, carr: pk.carr }).then(ok => { const m = ok && metaDe(nom); if (m && m.at === pk.at) SRV.ecrireJ('footscout-' + nom + '-meta', { ...m, d: pk.at }); return ok; });
+  }
+  async function contenu(nom) {
+    const a = SRV.lireJ(K(nom), null), m = metaDe(nom);
+    if (a && a.s && (!m || a.at >= m.at)) return a;
+    const b = await SRV.disque.lire(nom);
+    return a && a.s && (!b || a.at >= b.at) ? a : b;
+  }
+  // une écriture en ligne à la fois par partie, seule la plus récente en attente
+  function enFile(nom, pk, force) {
+    const f = file[nom] || (file[nom] = { en: null, suiv: null });
+    f.suiv = { pk, force: !!(force || (f.suiv && f.suiv.force)) };
+    if (f.en) return f.en;
+    return f.en = (async () => {
+      while (f.suiv) { const x = f.suiv; f.suiv = null; try { await ecrireDb(nom, x.pk, x.force); } catch (e) { console.warn('sauvegarde en ligne impossible', e && e.code); } }
+      f.en = null;
+    })();
+  }
+  // ---- les parties effacées sans réseau : l'ordre part au retour d'internet (sinon elles reviendraient)
+  const SUPPR = 'cm-supprimees', supprimees = () => SRV.lireJ(SUPPR, []), majSuppr = L => SRV.ecrireJ(SUPPR, L.length ? L : null);
+  async function supprimerSrv(nom) {
+    const e = await etat(); if (!e || !e.connecte) return;
+    const r = await SRV.appel('/api/partie/' + nom, { methode: 'DELETE' });
+    if (r.ok) majSuppr(supprimees().filter(x => x.nom !== nom || x.u !== e.connecte.email));
+  }
+  // ---- au retour du réseau : tout ce qui attend sur l'appareil part en ligne ; l'appli rapporte aussi les parties du compte, pour les jouer sans internet
+  const aEnvoyer = (x, u) => { const R = suiviDe(x.nom); return R.u === u && !R.c && R.b !== x.at && R.r !== x.at; };
+  let sync0 = null;
+  const synchro = () => sync0 || (sync0 = (async () => {
+    const e = await etat(); if (!e || !e.connecte) return;
+    const u = e.connecte.email;
+    for (const x of supprimees()) if (x.u === u) await supprimerSrv(x.nom);
+    for (const x of listeLocale()) if (aEnvoyer(x, u) && !(file[x.nom] && file[x.nom].en)) { const pk = await contenu(x.nom); if (pk) await enFile(x.nom, pk); }
+    await SRV.envoyerJournal(u);
+    if (!SRV.APPLI) return;
+    const r = await SRV.appel('/api/parties'), L = r.ok ? (await r.json()).parties || [] : [], perdues = supprimees();
+    for (const p of L.slice(0, 10)) {
+      const m = metaDe(p.nom), R = suiviDe(p.nom);
+      if (!roleDe(p.nom) || p.nom === ouverte || (m && (m.at === p.at || R.b !== m.at)) || perdues.some(x => x.nom === p.nom)) continue;
+      const pk = await lireSrv(p.nom), m2 = metaDe(p.nom);
+      if (pk && p.nom !== ouverte && (m2 && m2.at) === (m && m.at)) { await poser(p.nom, { ...pk, carr: (m && m.carr) || 0 }); if ((metaDe(p.nom) || {}).d) localStorage.removeItem(K(p.nom)); suivre(p.nom, { u, b: pk.at }); }
+    }
+  })().catch(e => console.warn('synchronisation', e && e.message)).finally(() => { sync0 = null; }));
+  const enAttente = () => { const s = SRV.souvenir(); return !!s && (supprimees().some(x => x.u === s.email) || SRV.lireJ('cm-journal', []).length > 0 || listeLocale().some(x => aEnvoyer(x, s.email))); };
+  async function reveil() {
+    if (SRV.absent || !SRV.possible() || document.visibilityState === 'hidden' || !SRV.souvenir()) return;
+    const e = await etat(); if (!e || !SRV.joignable) await etat(true);
+    if (!e || !SRV.joignable || enAttente()) await synchro();
+  }
+  addEventListener('online', () => setTimeout(reveil, 1000));
+  document.addEventListener('visibilitychange', reveil);
+  setInterval(reveil, 60000);
+  // au lancement : les parties d'avant le 28/12 (seulement dans localStorage) sont copiées sur le disque, puis on synchronise
+  setTimeout(async () => { for (const x of listeLocale()) { const m = metaDe(x.nom), pk = m && m.d !== m.at && SRV.lireJ(K(x.nom), null); if (pk && await SRV.disque.ecrire(x.nom, pk)) { const m2 = metaDe(x.nom); if (m2 && m2.at === pk.at) SRV.ecrireJ('footscout-' + x.nom + '-meta', { ...m2, d: pk.at }); } } synchro(); }, 1500);
+  async function ecrireDb(nom, pk, force) {
+    try { await ecrireSrv(nom, pk, force); } catch (e) { console.warn('sauvegarde sur le serveur impossible', e); }
     const c = await col(); if (!c) return;
     const { z, s: data } = await gz(pk.s);
     const n = Math.max(1, Math.ceil(data.length / PART));
     for (let i = 0; i < n; i++) await c.doc(nom + '-part-' + i).set({ s: data.slice(i * PART, (i + 1) * PART) });
     await c.doc(nom + '-partie').set({ v: V, at: pk.at, n, z, club: pk.club, lab: pk.lab });
   }
-  // pk = { s: texte, club, lab } ; une écriture à la fois, seule la plus récente en attente
+  // pk = { s: texte, club, lab }
   function sauver(nom, pk) {
     nom = cible(nom);
-    pk.at = Date.now(); FS_RETRAD.noter(tt.langue);
-    try { localStorage.setItem('footscout-' + nom + '-partie', JSON.stringify(pk)); localStorage.setItem('footscout-' + nom + '-meta', JSON.stringify({ at: pk.at, club: pk.club, lab: pk.lab, carr: pk.carr || 0, pid: pidDe(nom) })); } catch (e) { /* pas de stockage local ici */ }
+    pk.at = Math.max(Date.now(), ((metaDe(nom) || {}).at || 0) + 1); FS_RETRAD.noter(tt.langue); // toujours plus récente que la précédente, même si l'heure du téléphone a reculé
+    const s = SRV.souvenir(), R = suiviDe(nom); if (s && !R.u) suivre(nom, { ...R, u: s.email });
+    if (supprimees().some(x => x.nom === nom)) majSuppr(supprimees().filter(x => x.nom !== nom));
+    poser(nom, pk);
     stat(nom, pk);
     // 20/12 : carrière qui change de métier : l'ancien emplacement part seulement maintenant, une fois le nouveau sauvé
     try { const C = JSON.parse(localStorage.getItem('cm-carriere') || 'null'); if (C && C.aEffacer && C.slot === nom && C.aEffacer !== nom) { const a = C.aEffacer; delete C.aEffacer; const t = JSON.stringify(C); localStorage.setItem('cm-carriere', t); if (C.pid) localStorage.setItem('cm-carr-' + C.pid, t); effacer(a); } } catch (e) { /* rien à effacer */ }
-    const f = file[nom] || (file[nom] = { en: null, suiv: null });
-    f.suiv = pk;
-    if (f.en) return;
-    f.en = (async () => {
-      while (f.suiv) { const x = f.suiv; f.suiv = null; try { await ecrireDb(nom, x); } catch (e) { console.warn('sauvegarde en ligne impossible', e && e.code); } }
-      f.en = null;
-    })();
+    enFile(nom, pk);
   }
-  async function lire(nom) {
+  // demander(ici, ailleurs) → 'ici' ou 'ailleurs' : la partie a avancé sur deux appareils, le joueur choisit
+  async function lire(nom, demander) {
     nom = cible(nom);
-    let loc = null;
-    try { const t = localStorage.getItem('footscout-' + nom + '-partie'); if (t) loc = JSON.parse(t); } catch (e) { loc = null; }
+    const loc = await contenu(nom); let R = suiviDe(nom);
     let dist = null;
     try {
       const c = await Promise.race([col(), new Promise(r => setTimeout(() => r(null), loc ? 1200 : 10000))]);
@@ -2421,35 +2488,45 @@ const FS_SAVE = (() => {
       }
     } catch (e) { dist = null; }
     let srv = null;
-    try { srv = await Promise.race([lireSrv(nom), new Promise(r => setTimeout(() => r(null), loc ? 1500 : 10000))]); } catch (e) { srv = null; }
-    // la plus récente des trois gagne ; si celle de l'appareil est plus récente que celle du serveur, on l'y envoie
-    const meilleure = [loc, dist, srv].filter(Boolean).sort((a, b) => b.at - a.at)[0] || null;
-    if (meilleure && meilleure !== srv) etat().then(e => { if (e && e.connecte && (!srv || meilleure.at > srv.at)) ecrireSrv(nom, meilleure).catch(() => null); });
+    try { srv = await Promise.race([lireSrv(nom), new Promise(r => setTimeout(() => r(null), loc && !R.c ? 1500 : 10000))]); } catch (e) { srv = null; }
+    // la version de l'appareil et celle du serveur : une seule a avancé → c'est elle ; les deux → le joueur choisit ; sinon la plus récente
+    let choix = null; R = suiviDe(nom);
+    if (loc && srv && srv.at !== loc.at && R.b && nom !== 'reseau') {
+      const ailleurs = srv.at !== R.b && !(R.t || []).includes(srv.at);
+      choix = !ailleurs ? loc : loc.at === R.b ? srv : null;
+      if (!choix && demander) { choix = (await demander(loc, srv)) === 'ici' ? loc : srv; if (choix === loc) suivre(nom, { ...R, c: srv.at }); }
+    }
+    const meilleure = choix || [loc, dist, srv].filter(Boolean).sort((a, b) => b.at - a.at)[0] || null, moi = (SRV.souvenir() || {}).email;
+    if (meilleure && meilleure === srv) { await poser(nom, { ...srv, carr: (metaDe(nom) || {}).carr || 0 }); suivre(nom, { u: moi, b: srv.at }); }
+    else if (meilleure && srv && meilleure.at === srv.at) suivre(nom, { u: moi, b: srv.at });
+    else if (meilleure) enFile(nom, meilleure, choix === loc && !!suiviDe(nom).c);
     return FS_RETRAD.paquet(meilleure); // 22/12 : une partie commencée dans une autre langue reprend dans la langue choisie
   }
   async function effacer(nom) {
     nom = cible(nom);
     const f = file[nom]; if (f) f.suiv = null;
-    try { localStorage.removeItem('footscout-' + nom + '-partie'); localStorage.removeItem('footscout-' + nom + '-meta'); } catch (e) { /* rien */ }
-    try { if (f && f.en) await f.en; const c = await col(); if (c) await c.doc(nom + '-partie').delete(); } catch (e) { /* rien */ }
-    try { const e = await etat(); if (e && e.connecte) await fetch('/api/partie/' + nom, { method: 'DELETE', credentials: 'same-origin' }); } catch (e) { /* rien */ }
+    const s = SRV.souvenir(); if (s && !supprimees().some(x => x.nom === nom && x.u === s.email)) majSuppr(supprimees().concat({ nom, u: s.email }));
+    try { for (const k of ['partie', 'meta', 'srv']) localStorage.removeItem('footscout-' + nom + '-' + k); } catch (e) { /* rien */ }
+    await SRV.disque.effacer(nom);
+    try { if (f && f.en) await f.en; localStorage.removeItem('footscout-' + nom + '-srv'); const c = await col(); if (c) await c.doc(nom + '-partie').delete(); } catch (e) { /* rien */ }
+    try { await supprimerSrv(nom); } catch (e) { /* sans réseau : au retour d'internet */ }
   }
   // toutes les carrières (cet appareil + le compte), sans leur contenu : { nom, role, at, club, lab }, la plus récente d'abord
   // les carrières de cet appareil seulement, tout de suite (sans réseau) : l'écran d'accueil s'affiche sans attendre
   function listeLocale() {
-    const vu = new Map();
+    const vu = [];
     try {
       for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i), r = /^footscout-(.+)-partie$/.exec(k || ''); if (!r || !roleDe(r[1])) continue;
-        let m = null; try { m = JSON.parse(localStorage.getItem('footscout-' + r[1] + '-meta')); } catch (e) { m = null; }
-        if (m) vu.set(r[1], { nom: r[1], role: roleDe(r[1]), pid: pidDe(r[1]), at: m.at, club: m.club, lab: m.lab, carr: m.carr || 0 });
+        const r = /^footscout-(.+)-meta$/.exec(localStorage.key(i) || ''), m = r && roleDe(r[1]) && metaDe(r[1]);
+        if (m) vu.push({ nom: r[1], role: roleDe(r[1]), pid: pidDe(r[1]), at: m.at, club: m.club, lab: m.lab, carr: m.carr || 0 });
       }
     } catch (e) { /* pas de stockage local */ }
-    return [...vu.values()].sort((a, b) => b.at - a.at);
+    return vu.sort((a, b) => b.at - a.at);
   }
   async function liste() {
     const vu = new Map();
     const ajoute = (nom, m) => { if (!m || !roleDe(nom)) return; const x = vu.get(nom); if (!x || m.at > x.at) vu.set(nom, { nom, role: roleDe(nom), pid: pidDe(nom), at: m.at, club: m.club, lab: m.lab, carr: m.carr || (x && x.carr) || 0 }); };
+    for (const x of listeLocale()) ajoute(x.nom, x);
     try {
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i), r = /^footscout-(.+)-partie$/.exec(k || ''); if (!r || !roleDe(r[1])) continue;
@@ -2461,8 +2538,8 @@ const FS_SAVE = (() => {
     try {
       const e = await etat();
       if (e && e.connecte) {
-        const r = await Promise.race([fetch('/api/parties', { credentials: 'same-origin', cache: 'no-store' }), new Promise(ok => setTimeout(() => ok(null), 10000))]);
-        if (r && r.ok) for (const p of ((await r.json()).parties || [])) ajoute(p.nom, p);
+        const r = await Promise.race([SRV.appel('/api/parties'), new Promise(ok => setTimeout(() => ok(null), 10000))]);
+        if (r && r.ok) { const perdues = supprimees(); for (const p of ((await r.json()).parties || [])) if (!perdues.some(x => x.nom === p.nom)) ajoute(p.nom, p); }
       }
     } catch (e) { /* hors ligne : celles de l'appareil suffisent */ }
     // l'ancienne base de l'artifact (prototype) ne connaît que « scout » et « ds »
@@ -2470,8 +2547,8 @@ const FS_SAVE = (() => {
     return [...vu.values()].sort((a, b) => b.at - a.at);
   }
   async function deconnecter() {
-    try { await fetch('/api/auth/sign-out', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}' }); } catch (e) { /* rien */ }
-    etat0 = null;
+    await Promise.race([synchro(), new Promise(ok => setTimeout(ok, 8000))]); // rien ne doit rester en attente sur l'appareil
+    try { const r = await SRV.appel('/api/auth/sign-out', { methode: 'POST', corps: {} }); if (r.ok) SRV.oublier(); } catch (e) { /* rien */ }
   }
   const quand = at => new Date(at).toLocaleString(tt.loc, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
   // migration (sauvegardes de cet appareil) : contenu brut d'une partie, et déplacement vers un autre emplacement
@@ -2481,10 +2558,10 @@ const FS_SAVE = (() => {
     let pk = null; try { pk = JSON.parse(brut(de)); } catch (e) { pk = null; }
     if (!pk) return;
     const at = pk.at; sauver(vers, pk);
-    try { pk.at = at; localStorage.setItem('footscout-' + vers + '-partie', JSON.stringify(pk)); const m = JSON.parse(localStorage.getItem('footscout-' + vers + '-meta')); m.at = at; localStorage.setItem('footscout-' + vers + '-meta', JSON.stringify(m)); } catch (e) { /* rien */ }
+    try { pk.at = at; poser(vers, pk); } catch (e) { /* rien */ }
     effacer(de);
   }
-  return { joue, pack, unpack, sauver, lire, effacer, liste, listeLocale, slot, nouveau, choisir, quand, etat, erreur, deconnecter, idPartie, pidDe, roleDe, brut, deplacer };
+  return { joue, pack, unpack, sauver, lire, effacer, liste, listeLocale, slot, nouveau, choisir, quand, etat, qui: SRV.qui, synchro, enAttente, erreur, deconnecter, idPartie, pidDe, roleDe, brut, deplacer };
 })();
 window.FS_SAVE = FS_SAVE;
 // si le prototype plante, on le dit à l'écran au lieu de rester bloqué sans rien voir

@@ -36,7 +36,7 @@ export function pageConfidentialite(adresse?: string): Response {
 <ul>
 <li><b>Ton compte Google</b> : ton nom, ton adresse e-mail et ta photo de profil, donnés par Google quand tu te connectes. Ils servent à retrouver tes parties et à tenir le journal décrit ci-dessous.</li>
 <li><b>Tes sauvegardes</b> : l’état de tes parties (club, saison, joueurs suivis…), pour les reprendre sur un autre appareil.</li>
-<li><b>Un journal d’utilisation, lié à ton compte</b> : la date de création du compte, tes connexions, les parties que tu lances, celles que tu joues (métier et club) et le temps passé dans le jeu. L’éditeur du jeu, et lui seul, peut le lire avec ton nom et ton adresse e-mail. Il sert à savoir si le jeu plaît et comment il est utilisé.</li>
+<li><b>Un journal d’utilisation, lié à ton compte</b> : la date de création du compte, tes connexions, les parties que tu lances, celles que tu joues (métier et club) et le temps passé dans le jeu (joué sans internet, il est envoyé au retour du réseau). L’éditeur du jeu, et lui seul, peut le lire avec ton nom et ton adresse e-mail. Il sert à savoir si le jeu plaît et comment il est utilisé.</li>
 <li><b>Des statistiques de jeu</b> : un numéro tiré au hasard sur l’appareil, ton compte si tu es connecté, le jour, le métier joué, le club, l’avancement, le pays de connexion et le type d’appareil (site ou appli). Elles servent à voir où le jeu bloque.</li>
 <li><b>Les erreurs</b> : le message d’une erreur du jeu et l’écran où elle est arrivée, pour la corriger.</li>
 <li><b>Tes achats</b> : quand tu achètes un bonus dans l’appli, le paiement passe par Google Play ; le jeu ne voit jamais ta carte ni tes coordonnées bancaires.</li>
