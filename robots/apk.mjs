@@ -38,11 +38,14 @@ const etape = async (nom, fn) => {
 // REPETER=8 : la mise à jour puis l'ouverture sans réseau, plusieurs fois de suite (chercher un arrêt qui n'arrive que de temps en temps)
 if (ANCIEN && +process.env.REPETER) {
   let rates = 0;
+  // les services Google redémarrent (ils le font seuls pour se mettre à jour) : l'appli ouverte doit rester ouverte
+  const google = async () => { const p = pid(); const g = adb('shell', 'pidof', 'com.google.android.gms.persistent'); adb('shell', 'kill', '-9', g); await pause(2000); return !!p && pid() === p; };
+  adb('root'); await pause(3000); adb('wait-for-device');
   for (let i = 1; i <= +process.env.REPETER; i++) {
     let p = '';
     try {
       try { adb('uninstall', APP); } catch (e) { /* pas installée */ }
-      await reseau(true); adb('install', '-r', ANCIEN); await ouvrir(); fermer(); adb('logcat', '-b', 'all', '-c'); adb('install', '-r', NEUF); await reseau(false); await ouvrir(); p = pid();
+      await reseau(true); adb('install', '-r', ANCIEN); await ouvrir(); console.log(`  version publiée, services Google redémarrés : ${await google() ? 'reste ouverte' : 'FERMÉE par Android'}`); await pause(5000); fermer(); adb('logcat', '-b', 'all', '-c'); adb('install', '-r', NEUF); await reseau(false); await ouvrir(); p = pid(); assert.ok(await google(), 'fermée avec les services Google');
       for (let k = 0; k < 10; k++) { await pause(1000); assert.ok(p && pid() === p, `appli arrêtée après ${k + 1} s`); }
       console.log(`✓ essai ${i}`);
     } catch (e) { rates++; console.log(`✗ essai ${i} : ${e.message} (${p})\n${journal()}`); }
