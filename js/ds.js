@@ -2398,6 +2398,19 @@ const FS_SAVE = (() => {
     } catch (e) { /* pas de stockage local ici */ }
     return SRV.disque.ecrire(nom, { at: pk.at, s: pk.s, club: pk.club, lab: pk.lab, carr: pk.carr }).then(ok => { const m = ok && metaDe(nom); if (m && m.at === pk.at) SRV.ecrireJ('footscout-' + nom + '-meta', { ...m, d: pk.at }); return ok; });
   }
+  // la carrière (parcours, réputation, clubs) voyage avec la partie, dans « cmc » : sinon, sur un autre appareil, la fin de saison ne la trouverait pas
+  const avecCarriere = (nom, pk) => {
+    if (!pk.carr) return;
+    const pid = pidDe(nom), c0 = SRV.lireJ('cm-carriere', null), C = c0 && c0.pid === pid ? { ...c0 } : SRV.lireJ('cm-carr-' + pid, null); if (!C) return;
+    delete C.aEffacer; pk.s = pk.s.replace(/}$/, () => ',"cmc":' + JSON.stringify(C) + '}');
+  };
+  // une version venue du compte : posée sur l'appareil, avec sa carrière
+  async function recevoir(nom, pk, u) {
+    let C = null; try { C = JSON.parse(pk.s).cmc || null; } catch (e) { C = null; }
+    const pid = pidDe(nom), c0 = SRV.lireJ('cm-carriere', null);
+    if (C) { SRV.ecrireJ('cm-carr-' + pid, C); if (c0 && c0.pid === pid) SRV.ecrireJ('cm-carriere', C); }
+    await poser(nom, { ...pk, carr: C ? 1 : (metaDe(nom) || {}).carr || 0 }); suivre(nom, { u, b: pk.at });
+  }
   async function contenu(nom) {
     const a = SRV.lireJ(K(nom), null), m = metaDe(nom);
     if (a && a.s && (!m || a.at >= m.at)) return a;
@@ -2436,7 +2449,7 @@ const FS_SAVE = (() => {
       const m = metaDe(p.nom), R = suiviDe(p.nom);
       if (!roleDe(p.nom) || p.nom === ouverte || (m && (m.at === p.at || R.b !== m.at)) || perdues.some(x => x.nom === p.nom)) continue;
       const pk = await lireSrv(p.nom), m2 = metaDe(p.nom);
-      if (pk && p.nom !== ouverte && (m2 && m2.at) === (m && m.at)) { await poser(p.nom, { ...pk, carr: (m && m.carr) || 0 }); if ((metaDe(p.nom) || {}).d) localStorage.removeItem(K(p.nom)); suivre(p.nom, { u, b: pk.at }); }
+      if (pk && p.nom !== ouverte && (m2 && m2.at) === (m && m.at)) { await recevoir(p.nom, pk, u); if ((metaDe(p.nom) || {}).d) localStorage.removeItem(K(p.nom)); }
     }
   })().catch(e => console.warn('synchronisation', e && e.message)).finally(() => { sync0 = null; }));
   const enAttente = () => { const s = SRV.souvenir(); return !!s && (supprimees().some(x => x.u === s.email) || SRV.lireJ('cm-journal', []).length > 0 || listeLocale().some(x => aEnvoyer(x, s.email))); };
@@ -2464,7 +2477,7 @@ const FS_SAVE = (() => {
     pk.at = Math.max(Date.now(), ((metaDe(nom) || {}).at || 0) + 1); FS_RETRAD.noter(tt.langue); // toujours plus récente que la précédente, même si l'heure du téléphone a reculé
     const s = SRV.souvenir(), R = suiviDe(nom); if (s && !R.u) suivre(nom, { ...R, u: s.email });
     if (supprimees().some(x => x.nom === nom)) majSuppr(supprimees().filter(x => x.nom !== nom));
-    poser(nom, pk);
+    avecCarriere(nom, pk); poser(nom, pk);
     stat(nom, pk);
     // 20/12 : carrière qui change de métier : l'ancien emplacement part seulement maintenant, une fois le nouveau sauvé
     try { const C = JSON.parse(localStorage.getItem('cm-carriere') || 'null'); if (C && C.aEffacer && C.slot === nom && C.aEffacer !== nom) { const a = C.aEffacer; delete C.aEffacer; const t = JSON.stringify(C); localStorage.setItem('cm-carriere', t); if (C.pid) localStorage.setItem('cm-carr-' + C.pid, t); effacer(a); } } catch (e) { /* rien à effacer */ }
@@ -2497,7 +2510,7 @@ const FS_SAVE = (() => {
       if (!choix && demander) { choix = (await demander(loc, srv)) === 'ici' ? loc : srv; if (choix === loc) suivre(nom, { ...R, c: srv.at }); }
     }
     const meilleure = choix || [loc, dist, srv].filter(Boolean).sort((a, b) => b.at - a.at)[0] || null, moi = (SRV.souvenir() || {}).email;
-    if (meilleure && meilleure === srv) { await poser(nom, { ...srv, carr: (metaDe(nom) || {}).carr || 0 }); suivre(nom, { u: moi, b: srv.at }); }
+    if (meilleure && meilleure === srv) await recevoir(nom, srv, moi);
     else if (meilleure && srv && meilleure.at === srv.at) suivre(nom, { u: moi, b: srv.at });
     else if (meilleure) enFile(nom, meilleure, choix === loc && !!suiviDe(nom).c);
     return FS_RETRAD.paquet(meilleure); // 22/12 : une partie commencée dans une autre langue reprend dans la langue choisie

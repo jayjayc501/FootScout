@@ -133,6 +133,12 @@ await etape('une partie supprimée sans internet ne revient pas', async () => {
 await etape('un appareil sans la partie ouverte prend la version plus récente du compte', async () => {
   await A.reprendre(partie); await A.partieOuverte(); const at = await A.jouer(partie); await A.revenir(); await B.ouvrir(); await jusqua(async () => (await B.meta(partie)).at >= at, 'la version de A sur B');
 });
+await etape('une carrière commencée sur un téléphone garde son parcours sur l\'autre', async () => {
+  const n = await A.page.evaluate(() => { const S = window.FS_SAVE, pid = S.idPartie(); S.nouveau('scout', pid); localStorage.setItem('cm-carriere', JSON.stringify({ nom: 'Alex', nat: 'fr', pays: 'fr', rep: 42, hist: [], migre: 1, pid, slot: 'scout-' + pid, poste: { role: 'scout', nom: 'Le Mans FC' } })); window.FS_SCOUT_CLUB('Le Mans FC', { carriere: true }); return 'scout-' + pid; });
+  await A.jouer(n); await A.revenir(); await jusqua(async () => await atEnLigne(A, n) === (await A.meta(n)).at, 'la carrière en ligne');
+  await B.ouvrir(); await jusqua(async () => (await B.noms()).includes(n), 'la carrière sur B'); B.reseau = false; await B.ouvrir(); await B.reprendre(n); await B.partieOuverte();
+  assert.deepEqual(await B.page.evaluate(() => { const C = window.FS_CARR.carr(); return [C.nom, C.rep]; }), ['Alex', 42]); await B.revenir();
+});
 await etape('se déconnecter : l\'appli demande de nouveau la connexion', async () => {
   await B.page.evaluate(() => window.FS_SAVE.deconnecter()); assert.equal(await B.page.evaluate(() => window.FS_SRV.souvenir()), null); await B.ouvrir(); await jusqua(() => B.page.$('#cnx'), 'la connexion');
 });

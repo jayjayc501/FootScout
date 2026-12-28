@@ -37,7 +37,8 @@ await etape('réseau coupé, jamais connecté : le jeu s\'ouvre et demande inter
   if (ANCIEN) assert.equal(await page('localStorage.getItem("cm-essai")'), 'gardé', 'la mise à jour a perdu la mémoire du jeu');
 });
 await etape('réseau coupé, déjà connecté : une partie se lance, avec ses images et ses sons', async () => {
-  await page('localStorage.setItem("cm-compte", JSON.stringify({ nom: "Essai", email: "essai@test.fr" })); localStorage.setItem("cm-langue", "fr"); 1'); await ouvrir();
+  await page('localStorage.setItem("cm-compte", JSON.stringify({ nom: "Essai", email: "essai@test.fr" })); localStorage.setItem("cm-langue", "fr"); 1'); await pause(8000); await ouvrir(); // Android écrit la mémoire de la page sur le disque après quelques secondes
+  assert.equal(await page('window.FS_SRV.souvenir().email'), 'essai@test.fr');
   await page('window.FS_SAVE.nouveau("ds"); window.FS_DS_CLUB("Amiens SC"); 1');
   await jusqua(async () => { await page('(() => { const v = e => e && e.offsetParent !== null && !e.disabled; const m = [...document.querySelectorAll("#main button, #main .tile")].filter(e => v(e) && !e.matches(".back,.ghostlink,#cptb")); window.__k = (window.__k || 0) + 1; const b = [...document.querySelectorAll("#ov button")].find(v) || (window.__k % 2 && [...document.querySelectorAll("#foot button")].filter(v).pop()) || m[window.__k % Math.max(1, m.length)]; if (b) b.click(); })()'); return page('window.FS_SAVE.listeLocale().length === 1'); }, 'la première sauvegarde', 180000);
   const r = await page('(async () => { const i = new Image(); i.src = "decors/metier-ds.webp"; await i.decode(); const s = [...performance.getEntriesByType("resource")].filter(x => !x.name.startsWith(location.origin)).length; const f = await fetch("style.css"); return { w: i.naturalWidth, dehors: s, css: f.ok }; })()');
