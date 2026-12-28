@@ -30,13 +30,14 @@ const contact = (adresse?: string) =>
 export function pageConfidentialite(adresse?: string): Response {
   return page(
     'Politique de confidentialité',
-    `<h1>Politique de confidentialité</h1><p class="date">Club Mercato · mise à jour le 21 décembre 2026</p>
+    `<h1>Politique de confidentialité</h1><p class="date">Club Mercato · mise à jour le 28 décembre 2026</p>
 <p>Club Mercato est un jeu de gestion de football. Cette page dit quelles données le jeu garde, pourquoi, et comment les effacer.</p>
 <h2>Ce que le jeu garde</h2>
 <ul>
-<li><b>Ton compte Google</b> : ton nom, ton adresse e-mail et ta photo de profil, donnés par Google quand tu te connectes. Ils servent seulement à retrouver tes parties.</li>
+<li><b>Ton compte Google</b> : ton nom, ton adresse e-mail et ta photo de profil, donnés par Google quand tu te connectes. Ils servent à retrouver tes parties et à tenir le journal décrit ci-dessous.</li>
 <li><b>Tes sauvegardes</b> : l’état de tes parties (club, saison, joueurs suivis…), pour les reprendre sur un autre appareil.</li>
-<li><b>Des statistiques anonymes</b> : un numéro tiré au hasard sur l’appareil, le jour, le métier joué, le club, l’avancement, le pays de connexion et le type d’appareil (site ou appli). Elles servent à savoir si le jeu plaît et où il bloque.</li>
+<li><b>Un journal d’utilisation, lié à ton compte</b> : la date de création du compte, tes connexions, les parties que tu lances, celles que tu joues (métier et club) et le temps passé dans le jeu. L’éditeur du jeu, et lui seul, peut le lire avec ton nom et ton adresse e-mail. Il sert à savoir si le jeu plaît et comment il est utilisé.</li>
+<li><b>Des statistiques de jeu</b> : un numéro tiré au hasard sur l’appareil, ton compte si tu es connecté, le jour, le métier joué, le club, l’avancement, le pays de connexion et le type d’appareil (site ou appli). Elles servent à voir où le jeu bloque.</li>
 <li><b>Les erreurs</b> : le message d’une erreur du jeu et l’écran où elle est arrivée, pour la corriger.</li>
 <li><b>Tes achats</b> : quand tu achètes un bonus dans l’appli, le paiement passe par Google Play ; le jeu ne voit jamais ta carte ni tes coordonnées bancaires.</li>
 </ul>
@@ -45,9 +46,9 @@ export function pageConfidentialite(adresse?: string): Response {
 <h2>Où sont les données</h2>
 <p>Le jeu et ses données sont hébergés par Cloudflare. La connexion passe par Google, et les achats dans l’appli par Google Play. Les échanges sont chiffrés (HTTPS).</p>
 <h2>Combien de temps</h2>
-<p>Ton compte et tes sauvegardes restent tant que tu ne les supprimes pas. Les statistiques anonymes et les erreurs sont gardées au plus deux ans.</p>
+<p>Ton compte et tes sauvegardes restent tant que tu ne les supprimes pas. Le journal d’utilisation est gardé un an. Les statistiques de jeu et les erreurs sont gardées au plus deux ans.</p>
 <h2>Supprimer tes données</h2>
-<p>Dans le jeu : <b>Bureau › Mon compte › Supprimer mon compte</b>. Ou sur cette page : <a href="/compte/supprimer">supprimer mon compte</a>. Ton compte, tes sauvegardes et les statistiques liées à ton compte sont effacés tout de suite et pour de bon.</p>
+<p>Dans le jeu : <b>Bureau › Mon compte › Supprimer mon compte</b>. Ou sur cette page : <a href="/compte/supprimer">supprimer mon compte</a>. Ton compte, tes sauvegardes, ton journal d’utilisation et les statistiques liées à ton compte sont effacés tout de suite et pour de bon.</p>
 <h2>Tes droits</h2>
 <p>Tu peux demander à voir, corriger ou effacer tes données, ${contact(adresse)}.</p>
 <h2>Enfants</h2>
@@ -118,7 +119,7 @@ export function pageSupprimer(o: { connecte: { nom: string; email: string } | nu
     return page('Compte supprimé', `<h1>Compte supprimé</h1><div class="carte"><p>Ton compte et tes sauvegardes ont été effacés.</p></div>`);
   const corps = o.connecte
     ? `<div class="carte"><p><b>${esc(o.connecte.nom)}</b><br><span class="mini">${esc(o.connecte.email)}</span></p>
-<p>Ton compte, toutes tes sauvegardes et les statistiques liées à ton compte seront effacés tout de suite. On ne pourra pas les récupérer.</p>
+<p>Ton compte, toutes tes sauvegardes, ton journal d’utilisation et les statistiques liées à ton compte seront effacés tout de suite. On ne pourra pas les récupérer.</p>
 <form method="post" action="/compte/supprimer"><button class="btn danger" type="submit">Supprimer mon compte</button></form></div>`
     : `<div class="carte"><p>Connecte-toi avec le compte Google utilisé dans le jeu.</p><a class="btn ok" href="/connexion/google?retour=/compte/supprimer">Se connecter avec Google</a></div>`;
   return page(
@@ -128,11 +129,12 @@ export function pageSupprimer(o: { connecte: { nom: string; email: string } | nu
   );
 }
 
-/** Efface un compte et tout ce qui s'y rattache : sauvegardes, statistiques liées, sessions, liens Google, le compte lui-même. */
+/** Efface un compte et tout ce qui s'y rattache : sauvegardes, journal, statistiques liées, sessions, liens Google, le compte lui-même. */
 export async function effacerCompte(db: D1Database, userId: string): Promise<void> {
   await db.batch([
     db.prepare('delete from "partie_morceau" where "userId" = ?').bind(userId),
     db.prepare('delete from "partie" where "userId" = ?').bind(userId),
+    db.prepare('delete from "journal" where "userId" = ?').bind(userId),
     db.prepare('delete from "activite" where "userId" = ?').bind(userId),
     db.prepare('delete from "session" where "userId" = ?').bind(userId),
     db.prepare('delete from "account" where "userId" = ?').bind(userId),

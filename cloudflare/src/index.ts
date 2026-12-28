@@ -3,10 +3,12 @@
  * - sert le jeu (index.html, monde.js, portraits, icône) : dossier public/, fabriqué par `npm run preparer` ;
  * - connexion Google FACULTATIVE, par le module `connexion` d'app-modules (le jeu reste jouable sans compte) ;
  * - sauvegardes en ligne des joueurs connectés (base D1) ;
- * - statistiques anonymes et erreurs vues par les joueurs, lisibles sur /admin (réservé aux adresses de ADMINS).
+ * - journal des joueurs connectés (connexions, parties lancées, temps de jeu) et erreurs, lisibles sur /admin (réservé aux adresses de ADMINS) ;
+ * - statistiques de jeu par appareil (table « activite »).
  */
 import { creerConnexion, gererConnexion, lireSession, methodesActives, type Connexion } from 'app-modules/connexion/serveur';
 import { pageAdmin } from './admin.ts';
+import { jourParis, noterPartie, noterPresence } from './journal.ts';
 import { pageConditions, pageConfidentialite, pageMentions, pageSupprimer, effacerCompte } from './pages.ts';
 
 export type Env = {
@@ -54,11 +56,6 @@ function config(env: Env, origine: string) {
     methodes: { google: { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET } },
     modeTest: env.MODE_TEST === '1',
   };
-}
-
-/** Jour au format AAAA-MM-JJ, heure de Paris. */
-export function jourParis(t = Date.now()): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(t);
 }
 
 const texte = (v: unknown, max: number) => (typeof v === 'string' ? v.slice(0, max) : null);
@@ -155,6 +152,7 @@ async function partie(requete: Request, env: Env, userId: string, nom: string): 
     const s = corps.s;
     const n = Math.max(1, Math.ceil(s.length / MORCEAU));
     const ordres = [
+      ...(actuelle || nom === 'reseau' ? [] : [noterPartie(env.DB, userId, nom, texte(corps.club, 80))]), // avant l'écriture de la partie
       env.DB.prepare('delete from "partie_morceau" where "userId" = ? and "nom" = ?').bind(userId, nom),
       ...Array.from({ length: n }, (_, i) =>
         env.DB.prepare('insert into "partie_morceau" ("userId", "nom", "i", "s") values (?, ?, ?, ?)').bind(
@@ -189,6 +187,20 @@ async function stat(requete: Request, env: Env, userId: string | null): Promise<
   )
     .bind(jourParis(maintenant), appareil, role, userId, texte(c.club, 80), texte(c.lab, 120), pays, texte(c.plateforme, 10) ?? 'web', maintenant, maintenant)
     .run();
+  return json({ ok: true });
+}
+
+/** Signe de présence d'un joueur connecté : le temps passé depuis le dernier signe, et la partie ouverte (ou aucune). */
+async function presence(requete: Request, env: Env, userId: string): Promise<Response> {
+  const c = (await requete.json().catch(() => null)) as Record<string, unknown> | null;
+  const nom = texte(c?.nom, 20);
+  if (!c || typeof c.secondes !== 'number' || !(c.secondes >= 0) || (nom && nom !== 'stage' && (nom === 'reseau' || !NOM_PARTIE.test(nom)))) return json({ ok: false }, 400);
+  await noterPresence(env.DB, userId, {
+    secondes: Math.min(600, Math.round(c.secondes)),
+    nom: nom || null,
+    club: texte(c.club, 80),
+    plateforme: c.plateforme === 'apk' ? 'apk' : 'web',
+  });
   return json({ ok: true });
 }
 
@@ -277,12 +289,16 @@ export default {
     }
 
     if (pathname === '/api/stat' && requete.method === 'POST') return stat(requete, env, moi?.id ?? null);
+    if (pathname === '/api/presence' && requete.method === 'POST') {
+      if (!moi) return json({ erreur: 'pas connecté' }, 401);
+      return presence(requete, env, moi.id);
+    }
     if (pathname === '/api/erreur' && requete.method === 'POST') return erreur(requete, env);
 
     if (pathname === '/admin') {
       if (!moi) return Response.redirect(`${origine}/connexion/google?retour=/admin`, 302);
       if (!estAdmin(env, moi.email)) return new Response('Réservé à l’administrateur du jeu.', { status: 403 });
-      return pageAdmin(env.DB, moi.email);
+      return pageAdmin(env.DB, moi.email, url.searchParams);
     }
 
     return json({ erreur: 'adresse inconnue' }, 404);

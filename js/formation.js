@@ -217,6 +217,7 @@
   let RETOUR = null, PASSER = null;
   const oublier = () => localStorage.removeItem(K);
   function lancer(o = {}) {
+    if (window.FS_SAVE) FS_SAVE.joue('stage'); // journal de l'admin : le stage compte comme du jeu
     RETOUR = o.retour || null; PASSER = o.passer || null;
     S = lire(K); if (!S || (PASSER && S.e !== 'diplome')) S = { e: 'intro', k: 0 };
     if (S.nom) FS_PROPRES.moi(S.nom); (ETAPES[S.e] || ETAPES.intro)();
