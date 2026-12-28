@@ -422,6 +422,7 @@ button.fpp{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:
 .cnxerr{background:#3d2624;border:1px solid var(--coral);border-radius:12px;padding:10px 12px;color:#FFD9D3}
 .gbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:14px;min-height:64px;border-radius:999px;border:0;background:#fff;color:#1f1f1f;font:600 21px Barlow,Roboto,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45)}.gbtn svg{width:28px;height:28px}
 .phone.login .foot{background:none;padding:14px 22px 26px}
+.phone.login .foot:has(.cnxnet){flex-direction:column;align-items:stretch}.cnxnet{margin:0;text-align:center}
 .phone.login .cnx{padding-top:5vh}.phone.login .cmlogo img{width:min(92%,400px)}
 .acct{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}.acct .grow{display:flex;flex-direction:column}
 .savec{display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}

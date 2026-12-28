@@ -415,7 +415,7 @@ function compte() {
     const moi = e && e.connecte, y = P.scrollTop, son = window.FS_SON && FS_SON.reglages();
     const li = (id, ic, lab, cls = '', val = '') => `<button class="cmli ${cls}" id="${id}"><span class="ic">${FS_COM.picto(ic, 26)}</span><span class="grow">${lab}</span>${val ? `<span class="cpv" data-brut>${val}</span>` : ''}<span class="chev">›</span></button>`;
     P.innerHTML = `<div class="cptt"><button class="back" id="cpbk">${tt('commun.haut.retour')}</button><h1 class="hd">${tt('compte.titre')}</h1></div>
-      <div class="acct cpt">${moi && moi.image ? `<img class="ava s" src="${h(moi.image)}" alt="" referrerpolicy="no-referrer">` : `<span class="ava s">${FS_COM.picto('profil', 22)}</span>`}<span class="grow"><b data-brut>${moi ? h(moi.nom || moi.email) : tt('compte.invite')}</b><span class="mini" data-brut>${moi ? h(moi.email || '') + (e.horsLigne ? `<br>${tt('compte.hors_ligne')}` : '') : e === undefined ? tt('accueil.choix_onclick.chargement') : tt('compte.sur_appareil')}</span></span></div>
+      <div class="acct cpt">${moi && moi.image ? `<img class="ava s" src="${h(moi.image)}" alt="" referrerpolicy="no-referrer">` : `<span class="ava s">${FS_COM.picto('profil', 22)}</span>`}<span class="grow"><b data-brut>${moi ? h(moi.nom || moi.email) : tt('compte.invite')}</b><span class="mini" data-brut>${moi ? h(moi.email || '') : e === undefined ? tt('accueil.choix_onclick.chargement') : tt('compte.sur_appareil')}</span></span></div>${e && e.horsLigne ? `<p class="mini" style="margin:6px 2px 0">${tt('compte.hors_ligne')}</p>` : ''}
       <h2 class="cmsh">${tt('compte.partie')}</h2>
       <div class="cmc cmlist">${li('cs', 'historique', tt('accueil.choix_innerHTML.mes_sauvegardes'))}${accueil || !estAdmin(e) ? '' : li('ch', 'porte', tt('compte.accueil'))}</div>
       <h2 class="cmsh">${tt('compte.reglages')}</h2>
@@ -583,10 +583,10 @@ function connexionObligatoire(sansReseau) {
     ${erreur ? `<p class="cnxerr" role="alert">${tt('accueil.connexionObligatoire_inn.connexion_abouti_reessaie')}</p>` : ''}`;
   $('foot').innerHTML = `<button class="gbtn" id="cnx">${GOOGLE}<span>${tt('accueil.connexionObligatoire_inn.se_connecter_avec_google')}</span></button>`;
   // dans l'appli, le jeu s'ouvre sans internet, mais la première connexion en a besoin
-  const sans = () => { if ($('cnx') && !$('main').querySelector('.cnxnet')) $('main').insertAdjacentHTML('beforeend', `<p class="cnxerr cnxnet" role="alert">${tt('compte.premiere_internet')}</p>`); };
+  const sans = () => { if ($('cnx') && !$('foot').querySelector('.cnxnet')) $('foot').insertAdjacentHTML('afterbegin', `<p class="cnxerr cnxnet" role="alert">${tt('compte.premiere_internet')}</p>`); };
   if (sansReseau) sans();
   $('cnx').onclick = !FS_SRV.APPLI ? allerVersGoogle : () => FS_SRV.etat(true).then(e => {
-    const m = $('main').querySelector('.cnxnet'); if (m) m.remove();
+    const m = $('foot').querySelector('.cnxnet'); if (m) m.remove();
     if (!e) sans(); else if (e.connecte) location.href = '/'; else allerVersGoogle();
   });
 }
