@@ -765,7 +765,7 @@ function signer(J, montant, ans, promesse, salBonus) {
   const f = fitJ(J);
   G.rel = clamp(G.rel + (f >= 1 ? 5 : f < -5 ? -6 : 0), 0, 100);
 }
-// bonus payé s'il joue. Le paiement en trois fois n'est plus proposé (27/12) : pay === 3 ne vient plus que d'une offre
+// bonus versé au JOUEUR à son 10e match (28/12, Jérome : pas à son ancien club). Le paiement en trois fois n'est plus proposé (27/12) : pay === 3 ne vient plus que d'une offre
 // déjà envoyée dans une partie commencée avant ; elle reste honorée, et ses échéances (G.echeances) aussi
 // une affaire avec un agent (un joueur acheté ou vendu) : à la deuxième, il entre dans le Réseau
 const affaireAgent = nom => { if (FS_AGENTS.affaire(G, nom)) { log(tt('agt.reseau', { nom }), 'pos'); contactAgent(nom); } };
