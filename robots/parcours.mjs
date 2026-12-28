@@ -414,8 +414,8 @@ async function monClub() {
   if (!(await avancerJusqua(page, P, () => !!document.querySelector('.ajd') && window.FS_SCOUT_DBG.G.dossiers.some(D => D.actifs.length), 120, '(Aujourd\'hui, missions)'))) { await ctx.close(); return; }
   const r = await page.evaluate(() => { const D0 = window.FS_SCOUT_DBG, G = D0.G, f0 = D0.forceScout();
     const D = G.dossiers.find(x => x.actifs.length && !x.dem.perso); D.vuArr = 1; if (!D.vus.length) D.vus.push(D.actifs[0]); D0.rapportAuto(D);
-    D.signe = 'nous'; D.prix = D.k.val; const avant = G.eff[D.k.poste].slice(); D0.arriveeRecrue(D.k);
-    return { f0, f1: D0.forceScout(), avant, apres: G.eff[D.k.poste], niv: D.k.niveau, n: D0.mesRecrues().length, nav: document.querySelectorAll('#nav [data-tab]').length }; });
+    D.signe = 'nous'; D.prix = D.k.val; const p = D0.posteRec(D.k), avant = G.eff[p].slice(); D0.arriveeRecrue(D.k); // 28/12 : le poste où le club le fait jouer, pas toujours le sien
+    return { f0, f1: D0.forceScout(), avant, apres: G.eff[p], niv: D.k.niveau, n: D0.mesRecrues().length, nav: document.querySelectorAll('#nav [data-tab]').length }; });
   if (r.n < 1) pb(P, 'la recrue signée n\'apparaît pas dans « Tes recrues »');
   else if (r.niv > r.avant[1] && r.apres[0] !== r.niv && r.apres[1] !== r.niv) pb(P, `la recrue (niveau ${r.niv}) n'entre pas dans l'effectif (${r.avant} → ${r.apres})`);
   else ok(P, `recrue dans l'effectif (${r.avant} → ${r.apres}), force du club ${r.f0} → ${r.f1}`);
