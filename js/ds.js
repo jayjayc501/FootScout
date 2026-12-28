@@ -2305,8 +2305,8 @@ const FS_SAVE = (() => {
   // L'emplacement d'une partie = « métier-pid » : un changement de club réécrit au même endroit, un changement de métier efface l'autre métier du même pid.
   const idPartie = () => (Date.now().toString(36) + Math.random().toString(36).slice(2, 7)).slice(-12);
   const pidDe = nom => { const r = RX.exec(nom || ''); return r ? (r[2] ? r[2].slice(1) : nom) : null; };
-  const nouveau = (role, pid) => (slots[role] = role + '-' + (pid || idPartie()));
-  const choisir = (role, nom) => { if (roleDe(nom) === role) slots[role] = nom; };
+  const nouveau = (role, pid) => joue(slots[role] = role + '-' + (pid || idPartie()));
+  const choisir = (role, nom) => { if (roleDe(nom) === role) joue(slots[role] = nom); };
   // serveur Cloudflare du jeu (s'il existe à cette adresse) : connexion Google facultative, sauvegarde en ligne, statistiques.
   // Sur GitHub Pages, dans l'APK ou en fichier local, /api/etat n'existe pas : rien ne change, tout reste sur l'appareil.
   let etat0 = null;
@@ -2329,6 +2329,32 @@ const FS_SAVE = (() => {
     } catch (e) { return null; }
   };
   const envoyer = (adr, corps) => fetch(adr, { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corps), keepalive: true }).catch(() => null);
+  // 28/12 : signe de présence pour le journal de l'admin (joueurs connectés seulement) : au départ, à chaque changement de partie, puis chaque minute.
+  // On ne compte que le temps devant l'écran : page visible, et un geste dans les 5 dernières minutes.
+  let ouverte = null, secondes = 0, tic = Date.now(), geste = tic, envoi = Promise.resolve();
+  const compter = () => {
+    const t = Date.now(), d = (t - tic) / 1000; tic = t;
+    if (document.visibilityState !== 'hidden' && t - geste < 300000) secondes += Math.max(0, Math.min(d, 15)); // plus de 15 s sans tic : l'appareil dormait
+  };
+  function presence() {
+    compter();
+    const s = Math.round(secondes), nom = ouverte; secondes = 0;
+    envoi = envoi.then(async () => {
+      const e = await etat(); if (!e || !e.connecte) return;
+      let club = null; try { club = JSON.parse(localStorage.getItem('footscout-' + nom + '-meta')).club; } catch (x) { /* pas encore sauvegardée */ }
+      const r = await envoyer('/api/presence', { secondes: s, nom, club, plateforme: window.Capacitor ? 'apk' : 'web' });
+      if (!r) secondes += s; // hors ligne : au prochain signe
+    }).catch(() => null);
+  }
+  // la partie ouverte : « scout-xxxx », « ds-xxxx », « stage », ou null (accueil)
+  function joue(nom) { nom = nom || null; if (nom !== ouverte) { presence(); ouverte = nom; presence(); } return nom; }
+  etat().then(e => {
+    if (!e || !e.connecte) return;
+    presence();
+    for (const g of ['pointerdown', 'keydown', 'wheel', 'touchmove']) addEventListener(g, () => { compter(); geste = Date.now(); }, { passive: true, capture: true });
+    let n = 0; setInterval(() => { compter(); if (++n % 6 === 0 && secondes >= 1) presence(); }, 10000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { const t = Date.now(); if (t - geste < 300000) secondes += Math.max(0, Math.min((t - tic) / 1000, 15)); tic = t; } else { tic = geste = Date.now(); } presence(); });
+  });
   const dernStat = {};
   async function stat(nom, pk) {
     nom = roleDe(nom); if (!nom) return;
@@ -2458,7 +2484,7 @@ const FS_SAVE = (() => {
     try { pk.at = at; localStorage.setItem('footscout-' + vers + '-partie', JSON.stringify(pk)); const m = JSON.parse(localStorage.getItem('footscout-' + vers + '-meta')); m.at = at; localStorage.setItem('footscout-' + vers + '-meta', JSON.stringify(m)); } catch (e) { /* rien */ }
     effacer(de);
   }
-  return { pack, unpack, sauver, lire, effacer, liste, listeLocale, slot, nouveau, choisir, quand, etat, erreur, deconnecter, idPartie, pidDe, roleDe, brut, deplacer };
+  return { joue, pack, unpack, sauver, lire, effacer, liste, listeLocale, slot, nouveau, choisir, quand, etat, erreur, deconnecter, idPartie, pidDe, roleDe, brut, deplacer };
 })();
 window.FS_SAVE = FS_SAVE;
 // si le prototype plante, on le dit à l'écran au lieu de rester bloqué sans rien voir

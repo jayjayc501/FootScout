@@ -5,8 +5,9 @@ Sur Cloudflare seulement, on gagne :
 
 - **la connexion Google, facultative** : le jeu reste jouable sans compte, la partie reste alors sur l'appareil ;
   connecté, la partie est aussi sauvegardée en ligne et se retrouve sur un autre téléphone ou ordinateur ;
-- **les statistiques** sur `/admin` (réservé aux adresses de `ADMINS`) : joueurs par jour, clubs choisis, pays,
-  dernières parties, erreurs vues par les joueurs. Anonyme : un appareil = un identifiant tiré au hasard.
+- **le journal des joueurs** sur `/admin` (réservé aux adresses de `ADMINS`) : un jour par page, une ligne par événement (compte créé, connexion,
+  partie lancée, partie jouée avec le temps passé), filtre par personne. Table `journal`, écrite par `/api/presence` (signe envoyé chaque minute par
+  `FS_SAVE` dans js/ds.js) et à la première sauvegarde d'une partie ; gardée un an. En bas de page : les erreurs vues par les joueurs.
 
 ## Comment c'est fait
 

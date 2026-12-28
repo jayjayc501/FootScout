@@ -116,6 +116,17 @@ await etape('sauvegarde en ligne : écrire, relire (en morceaux), refuser une pl
   assert.equal((await fetch(`${base}/api/partie/inconnue`, { headers: avec() })).status, 404);
 });
 
+await etape('journal : présence (temps ajouté, bornée au temps écoulé), partie lancée une seule fois', async () => {
+  const p = (corps, h = avec(json)) => fetch(`${base}/api/presence`, { method: 'POST', headers: h, body: JSON.stringify(corps) });
+  assert.equal((await p({ secondes: 0, nom: null }, json)).status, 401);
+  assert.equal((await p({ secondes: 0, nom: 'pirate' })).status, 400);
+  assert.equal((await p({ secondes: 0, nom: null, plateforme: 'web' })).status, 200);
+  assert.equal((await p({ secondes: 300, nom: 'ds-abc123', club: 'FC Nantes', plateforme: 'web' })).status, 200);
+  assert.equal((await p({ secondes: 600, nom: 'ds-abc123', club: 'FC Nantes', plateforme: 'web' })).status, 200);
+  // changement de métier : même identifiant, pas une nouvelle partie
+  assert.equal((await fetch(`${base}/api/partie/scout-abc123`, { method: 'PUT', headers: avec(json), body: JSON.stringify({ at: 5000, club: 'Pau FC', lab: 'x', z: 0, s: 'a' }) })).status, 200);
+});
+
 await etape('effacer une partie en ligne', async () => {
   await fetch(`${base}/api/partie/scout`, { method: 'PUT', headers: avec(json), body: JSON.stringify({ at: 1, z: 0, s: 'a' }) });
   assert.equal((await fetch(`${base}/api/partie/scout`, { method: 'DELETE', headers: avec(json) })).status, 200);
@@ -123,14 +134,23 @@ await etape('effacer une partie en ligne', async () => {
   assert.equal(partie, null);
 });
 
-await etape('page /admin : chiffres, club, erreur', async () => {
+await etape('page /admin : le journal du jour, le filtre par personne, un autre jour, les erreurs', async () => {
   const r = await fetch(`${base}/admin`, { headers: avec() });
   assert.equal(r.status, 200);
   const t = await r.text();
-  assert.match(t, /statistiques/);
-  assert.match(t, /Stade de Reims/);
+  assert.match(t, /Journal des joueurs/);
+  assert.match(t, /Compte créé/);
+  assert.match(t, /Connexion/);
+  assert.match(t, /directeur sportif, FC Nantes/);
+  assert.match(t, /Joue en ce moment · 5 min/);
+  assert.equal(t.match(/<b>Partie lancée<\/b>/g).length, 3, 'ds, ds-abc123, scout ; pas scout-abc123');
+  assert.match(t, /apk@test\.fr<\/small>/);
+  const id = t.match(/<option value="([^"]+)">Apk /)[1];
+  const f = await (await fetch(`${base}/admin?qui=${id}`, { headers: avec() })).text();
+  assert.match(f, /apk@test\.fr<\/small>/);
+  assert.doesNotMatch(f, /admin@test\.fr<\/small>/);
+  assert.match(await (await fetch(`${base}/admin?jour=2026-12-01`, { headers: avec() })).text(), /Rien ce jour-là/);
   assert.match(t, /x is undefined/);
-  assert.match(t, /comptes Google/);
 });
 
 await etape('un compte qui n’est pas admin n’entre pas sur /admin', async () => {

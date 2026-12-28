@@ -31,6 +31,7 @@ function jeuCarriere(retour, parties) {
 }
 // une nouvelle partie : le choix du métier (admin)
 function choixRole(retour) {
+  if (window.FS_SAVE) FS_SAVE.joue(null);
   if (window.FS_SON) FS_SON.ambiance('');
   document.body.classList.remove('ds'); $('phone').classList.remove('login');
   $('ov').innerHTML = '';
@@ -501,6 +502,7 @@ function labSaison(lab) {
 }
 function choix() {
   if (!window.FS_SAVE) return nouvellePartie(false);
+  FS_SAVE.joue(null); // retour à l'accueil : plus de partie ouverte
   const tok = ++CHOIX_T, ici = () => tok === CHOIX_T && $('main').querySelector('.choixk');
   const METIER = { ds: tt('accueil.choixRole_innerHTML.directeur_sportif'), scout: tt('accueil.choixRole_innerHTML.recruteur') };
   try { migrerCarriere(); } catch (e) { console.warn('migration des sauvegardes', e); }
