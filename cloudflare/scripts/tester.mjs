@@ -127,6 +127,31 @@ await etape('journal : présence (temps ajouté, bornée au temps écoulé), par
   assert.equal((await fetch(`${base}/api/partie/scout-abc123`, { method: 'PUT', headers: avec(json), body: JSON.stringify({ at: 5000, club: 'Pau FC', lab: 'x', z: 0, s: 'a' }) })).status, 200);
 });
 
+await etape('28/12 : partie avancée sur deux appareils : refusée si le serveur a bougé, acceptée si on part de sa version', async () => {
+  const put = (corps) => fetch(`${base}/api/partie/ds-deux1`, { method: 'PUT', headers: avec(json), body: JSON.stringify({ z: 0, s: 'a', ...corps }) });
+  assert.equal((await put({ at: 1000 })).status, 200);
+  assert.equal((await put({ at: 2000, base: 1000 })).status, 200);
+  const r = await put({ at: 3000, base: 1000 }); // l'autre appareil, sans internet, ne connaissait que 1000
+  assert.equal(r.status, 409);
+  assert.equal((await r.json()).plusRecente, 2000);
+  assert.equal((await put({ at: 2000, base: 1000 })).status, 200, 'renvoi de la même version (réponse perdue)');
+  assert.equal((await put({ at: 1500, base: 2000 })).status, 200, 'choix du joueur, même si son heure retarde');
+  assert.equal((await fetch(`${base}/api/partie/ds-deux1`, { method: 'DELETE', headers: avec(json) })).status, 200);
+});
+
+await etape('28/12 : journal joué sans internet : écrit à son heure, une seule fois ; le faux est ignoré', async () => {
+  const t = Date.now(), l = { type: 'jeu', nom: 'scout-hors1', club: 'Le Mans', debut: t - 400000, fin: t - 100000, secondes: 9999 };
+  const envoi = (lignes, h = avec(json)) => fetch(`${base}/api/journal`, { method: 'POST', headers: h, body: JSON.stringify({ plateforme: 'apk', lignes }) });
+  assert.equal((await envoi([l], json)).status, 401);
+  assert.equal((await envoi('x')).status, 400);
+  for (let i = 0; i < 2; i++) assert.equal((await envoi([l, { ...l, nom: 'pirate' }, { ...l, debut: t + 9e6, fin: t + 9e6 }, null])).status, 200);
+});
+
+await etape('28/12 : la connexion est prolongée à chaque ouverture (90 jours)', async () => {
+  const r = await fetch(`${base}/api/etat`, { headers: avec() });
+  assert.ok(r.headers.getSetCookie().some((x) => /session_token=.+Max-Age=7776000/.test(x)));
+});
+
 await etape('effacer une partie en ligne', async () => {
   await fetch(`${base}/api/partie/scout`, { method: 'PUT', headers: avec(json), body: JSON.stringify({ at: 1, z: 0, s: 'a' }) });
   assert.equal((await fetch(`${base}/api/partie/scout`, { method: 'DELETE', headers: avec(json) })).status, 200);
@@ -143,7 +168,9 @@ await etape('page /admin : le journal du jour, le filtre par personne, un autre 
   assert.match(t, /Connexion/);
   assert.match(t, /directeur sportif, FC Nantes/);
   assert.match(t, /Joue en ce moment · 5 min/);
-  assert.equal(t.match(/<b>Partie lancée<\/b>/g).length, 3, 'ds, ds-abc123, scout ; pas scout-abc123');
+  assert.equal(t.match(/recruteur, Le Mans · .* · sans internet/g)?.length, 1);
+  assert.match(t, /A joué · 5 min/);
+  assert.equal(t.match(/<b>Partie lancée<\/b>/g).length, 4, 'ds, ds-abc123, ds-deux1, scout ; pas scout-abc123');
   assert.match(t, /apk@test\.fr<\/small>/);
   const id = t.match(/<option value="([^"]+)">Apk /)[1];
   const f = await (await fetch(`${base}/admin?qui=${id}`, { headers: avec() })).text();

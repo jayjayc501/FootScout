@@ -57,10 +57,17 @@ Il lit les bulles, le visage et la jauge, et retrouve la clé de chaque phrase :
 
 ## L'APK Android
 
-Le site tel quel, emballé avec Capacitor et fabriqué par GitHub Actions (pas Expo). Seulement à la demande.
+Le jeu entier dans l'appli (depuis le 28/12), emballé avec Capacitor et fabriqué par GitHub Actions (pas Expo). Seulement à la demande.
+Il se joue **sans internet** : le réseau ne sert qu'à la première connexion Google, à la sauvegarde en ligne et aux achats.
+Une nouveauté du jeu arrive tout de suite sur le site, mais dans l'appli seulement avec un nouvel APK.
+
+- **Le code** : `js/serveur.js` (FS_SRV : appels, compte gardé, stockage IndexedDB, journal hors ligne) et `FS_SAVE` dans `js/ds.js` (envoi au retour du réseau).
+- **Même partie sur deux appareils** : chaque envoi dit de quelle version il part (`base`) ; si les deux ont avancé, le jeu demande laquelle garder.
+- **Testé par** `robots/hors-ligne.mjs` (à chaque PR, workflow cloudflare) et `robots/apk.mjs` (le vrai APK dans un Android, réseau coupé, avant chaque publication ;
+  Run workflow avec « Publier » décoché = seulement fabriquer et essayer).
 
 1. Sur GitHub, onglet **Actions**, à gauche **apk**, puis **Run workflow** (branche `main`), et encore **Run workflow**.
-2. Attendre environ 10 minutes que la ligne passe au vert.
+2. Attendre environ 15 minutes que la ligne passe au vert.
 3. Sur le téléphone Android, ouvrir : https://github.com/jayjayc501/FootScout/releases/latest/download/ClubMercato.apk
 4. Ouvrir le fichier téléchargé. La première fois, Android demande d'autoriser l'installation depuis Chrome : accepter, puis **Installer**.
 

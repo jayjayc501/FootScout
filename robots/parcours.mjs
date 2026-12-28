@@ -213,7 +213,7 @@ async function carriereUneSauvegarde() {
   // 10/12 (Jérome) : chaque partie lancée a un IDENTIFIANT UNIQUE qui relie toutes ses sauvegardes, quoi qu'il arrive
   const P = 'carrière · un identifiant par partie';
   const { ctx, page, erreurs } = await nouvellePage(23);
-  const cles = () => page.evaluate(() => Object.keys(localStorage).map(k => (/^footscout-((scout|ds)(-[a-z0-9]+)?)-partie$/.exec(k) || [])[1]).filter(Boolean).sort());
+  const cles = () => page.evaluate(() => Object.keys(localStorage).map(k => (/^footscout-((scout|ds)(-[a-z0-9]+)?)-meta$/.exec(k) || [])[1]).filter(Boolean).sort());
   const pas = async n => { for (let i = 0; i < n; i++) { await page.evaluate(unPas); await page.waitForTimeout(20); } await page.evaluate(() => { if (document.body.classList.contains('ds')) window.FS_DS_DBG && window.FS_DS_DBG.hub && window.FS_DS_DBG.hub(); else window.FS_SCOUT_DBG.ecran('aujourdhui'); }); await page.waitForTimeout(250); };
   const nouvelleCarriere = async () => {
     await page.evaluate(() => window.FS_CHOIX()); await page.waitForTimeout(150);

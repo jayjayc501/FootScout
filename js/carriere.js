@@ -20,9 +20,9 @@ function nouvellePartie(retour, parties = 0) {
   if (estAdmin()) return choixRole(retour);
   const S = window.FS_SAVE, avant = $('main').firstChild;
   const suite = e => { if ($('main').firstChild !== avant) return; if (estAdmin(e)) choixRole(retour); else jeuCarriere(retour, parties); }; // l'écran a changé entre-temps : on n'y touche pas
-  if (!S || !S.etat) return suite(null);
+  if (!S || !S.qui) return suite(null);
   // une réponse manquée (réseau) est redemandée une fois : sinon l'admin perdrait son choix jusqu'au prochain rechargement
-  S.etat().then(e => e || S.etat(true)).then(suite, () => suite(null));
+  S.etat().then(e => S.qui(!e)).then(suite, () => suite(null));
 }
 // le stage peut être passé quand le diplôme est déjà obtenu (sur cet appareil, ou une partie existe déjà sur le compte)
 function jeuCarriere(retour, parties) {
@@ -415,14 +415,14 @@ function compte() {
     const moi = e && e.connecte, y = P.scrollTop, son = window.FS_SON && FS_SON.reglages();
     const li = (id, ic, lab, cls = '', val = '') => `<button class="cmli ${cls}" id="${id}"><span class="ic">${FS_COM.picto(ic, 26)}</span><span class="grow">${lab}</span>${val ? `<span class="cpv" data-brut>${val}</span>` : ''}<span class="chev">›</span></button>`;
     P.innerHTML = `<div class="cptt"><button class="back" id="cpbk">${tt('commun.haut.retour')}</button><h1 class="hd">${tt('compte.titre')}</h1></div>
-      <div class="acct cpt">${moi && moi.image ? `<img class="ava s" src="${h(moi.image)}" alt="" referrerpolicy="no-referrer">` : `<span class="ava s">${FS_COM.picto('profil', 22)}</span>`}<span class="grow"><b data-brut>${moi ? h(moi.nom || moi.email) : tt('compte.invite')}</b><span class="mini" data-brut>${moi ? h(moi.email || '') : e === undefined ? tt('accueil.choix_onclick.chargement') : tt('compte.sur_appareil')}</span></span></div>
+      <div class="acct cpt">${moi && moi.image ? `<img class="ava s" src="${h(moi.image)}" alt="" referrerpolicy="no-referrer">` : `<span class="ava s">${FS_COM.picto('profil', 22)}</span>`}<span class="grow"><b data-brut>${moi ? h(moi.nom || moi.email) : tt('compte.invite')}</b><span class="mini" data-brut>${moi ? h(moi.email || '') : e === undefined ? tt('accueil.choix_onclick.chargement') : tt('compte.sur_appareil')}</span></span></div>${e && e.horsLigne ? `<p class="mini" style="margin:6px 2px 0">${tt('compte.hors_ligne')}</p>` : ''}
       <h2 class="cmsh">${tt('compte.partie')}</h2>
       <div class="cmc cmlist">${li('cs', 'historique', tt('accueil.choix_innerHTML.mes_sauvegardes'))}${accueil || !estAdmin(e) ? '' : li('ch', 'porte', tt('compte.accueil'))}</div>
       <h2 class="cmsh">${tt('compte.reglages')}</h2>
       <div class="cmc cmlist">${li('clg', 'globe', tt('compte.langue'), '', tt.LANGUES[tt.langue])}${son ? li('cmu', 'note', tt('son.musique'), '', tt(son.musique === 'off' ? 'son.coupee' : `son.style.${son.musique}`)) + li('cst', 'stade', tt('son.bruitages'), '', tt(son.sons ? 'son.oui' : 'son.non')) : ''}</div>
       <h2 class="cmsh">${tt('compte.google')}</h2>
-      <div class="cmc cmlist">${moi ? li('cd', 'porte', tt('accueil.choix_innerHTML.se_deconnecter')) + li('cg', 'google', tt('compte.gerer_google')) : e && e.google ? li('cc', 'google', tt('accueil.connexionObligatoire_inn.se_connecter_avec_google')) : ''}${li('cp', 'cadenas', tt('compte.confidentialite'))}${li('cgu', 'contrat', tt('compte.conditions'))}${li('cml', 'contrat', tt('compte.mentions'))}${e && e.admin ? li('ca', 'historique', tt('compte.admin')) : ''}</div>
-      ${moi ? `<div class="cmc cmlist" style="margin-top:14px">${li('cx', 'poubelle', tt('compte.supprimer'), 'neg')}</div>` : ''}`;
+      <div class="cmc cmlist">${e && e.horsLigne ? '' : moi ? li('cd', 'porte', tt('accueil.choix_innerHTML.se_deconnecter')) + li('cg', 'google', tt('compte.gerer_google')) : e && e.google ? li('cc', 'google', tt('accueil.connexionObligatoire_inn.se_connecter_avec_google')) : ''}${li('cp', 'cadenas', tt('compte.confidentialite'))}${li('cgu', 'contrat', tt('compte.conditions'))}${li('cml', 'contrat', tt('compte.mentions'))}${e && e.admin ? li('ca', 'historique', tt('compte.admin')) : ''}</div>
+      ${moi && !e.horsLigne ? `<div class="cmc cmlist" style="margin-top:14px">${li('cx', 'poubelle', tt('compte.supprimer'), 'neg')}</div>` : ''}`;
     P.scrollTop = y;
     const go = (id, f) => { if ($(id)) $(id).onclick = f; };
     go('cpbk', fermerCompte);
@@ -435,7 +435,7 @@ function compte() {
     go('cd', () => window.FS_SAVE.deconnecter().then(() => location.reload()));
     go('cg', () => ouvrirWeb('https://myaccount.google.com/connections'));
     go('cc', allerVersGoogle);
-    go('ca', () => { location.href = '/admin'; });
+    go('ca', () => { if (FS_SRV.APPLI) ouvrirWeb(SITE + '/admin'); else location.href = '/admin'; });
     go('cp', () => ouvrirWeb((enLigne() ? location.origin : SITE) + '/confidentialite'));
     go('cgu', () => ouvrirWeb((enLigne() ? location.origin : SITE) + '/conditions'));
     go('cml', () => ouvrirWeb((enLigne() ? location.origin : SITE) + '/mentions-legales'));
@@ -444,8 +444,9 @@ function compte() {
       $('xn').onclick = () => { $('ov').innerHTML = ''; };
       $('xo').onclick = () => {
         $('xo').disabled = true;
-        fetch('/api/compte/supprimer', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: '{}' }).then(r => {
+        FS_SRV.appel('/api/compte/supprimer', { methode: 'POST', corps: {} }).then(async r => {
           if (!r.ok) throw new Error(r.status);
+          await FS_SRV.disque.vider();
           // les sauvegardes et la carrière de cet appareil partent aussi
           try { Object.keys(localStorage).filter(k => /^(footscout-|cm-)/.test(k) && k !== BTQ_K).forEach(k => localStorage.removeItem(k)); } catch (e2) { /* rien */ }
           location.href = '/';
@@ -455,7 +456,7 @@ function compte() {
   };
   draw(undefined);
   const S = window.FS_SAVE;
-  (S && S.etat ? S.etat().catch(() => null) : Promise.resolve(null)).then(draw);
+  (S && S.qui ? S.qui().catch(() => null) : Promise.resolve(null)).then(draw);
 }
 // une liste à choix (langue, musique) : une fenêtre qui défile, le choix actuel coché
 function liste(titre, L, actuel, k, fn) {
@@ -510,7 +511,7 @@ function choix() {
   // l'accueil s'affiche tout de suite avec les sauvegardes de l'appareil ; le compte en ligne complète ensuite
   if (loc.length) montrer(loc, null);
   else { document.body.classList.remove('ds'); $('phone').classList.add('nonav'); $('nav').hidden = true; $('foot').innerHTML = ''; $('top').innerHTML = `<span class="cmmini">${LOGO()}</span>${FS_COM.btnCompte()}`; $('main').innerHTML = `<p class="sub choixk" style="margin-top:30px">${tt('accueil.choix_onclick.chargement')}</p>`; }
-  Promise.all([window.FS_SAVE.liste().catch(() => []), window.FS_SAVE.etat ? window.FS_SAVE.etat().catch(() => null) : Promise.resolve(null)]).then(([L, e]) => {
+  Promise.all([window.FS_SAVE.liste().catch(() => []), window.FS_SAVE.qui ? window.FS_SAVE.qui().catch(() => null) : Promise.resolve(null)]).then(([L, e]) => {
     if (!ici()) return; // l'écran a changé entre-temps
     if (!L.length && !(e && e.connecte)) return nouvellePartie(false);
     if (loc.length && !(e && e.connecte) && L.length === loc.length) return; // rien de neuf
@@ -523,7 +524,7 @@ function choix() {
     $('top').innerHTML = `<span class="cmmini">${LOGO()}</span>${FS_COM.btnCompte()}`;
     $('main').innerHTML = `<p class="kick choixk">${tt('accueil.choix_innerHTML.mon_compte')}</p><h1 class="hd">${tt('accueil.choix_innerHTML.mes_sauvegardes')}</h1>
       ${e && e.connecte ? `<div class="acct"><span class="ava s">${FS_COM.picto('profil', 22)}</span><span class="grow"><b>${h(e.connecte.nom || e.connecte.email)}</b><span class="mini">${h(e.connecte.email || '')}</span></span></div>
-        <p class="mini" style="margin:4px 2px 12px">${tt('accueil.choix_innerHTML.sauvegarde_automatique_sur_compte')}</p>` : `<p class="mini" style="margin:0 2px 12px">${tt('accueil.choix_innerHTML.sauvegardes_sur_cet_appareil', { x: e && e.google ? ` ${tt('accueil.choix_innerHTML.encore_connecte')}` : '' })}</p>`}
+        <p class="mini" style="margin:4px 2px 12px">${tt(e.horsLigne ? 'compte.hors_ligne' : 'accueil.choix_innerHTML.sauvegarde_automatique_sur_compte')}</p>` : `<p class="mini" style="margin:0 2px 12px">${tt('accueil.choix_innerHTML.sauvegardes_sur_cet_appareil', { x: e && e.google ? ` ${tt('accueil.choix_innerHTML.encore_connecte')}` : '' })}</p>`}
       ${parts.length ? parts.map(x => `<div class="savec"><button class="savem" data-rep="${x.n}"><span class="ava">${FS_COM.picto(x.r === 'ds' ? 'president' : 'jumelles', 24)}</span><span class="grow"><b>${h(x.pk.club || tt('commun.VUES_innerHTML.ma_carriere'))}</b><span class="mini">${x.m}${labSaison(x.pk.lab) ? ' · ' + h(labSaison(x.pk.lab)) : ''}</span><span class="mini">${tt('accueil.choix_innerHTML.sauvegardee', { h: h(window.FS_SAVE.quand(x.pk.at)) })}</span></span></button><button class="chip ghost xs" data-menu="${x.n}" aria-label="${tt('accueil.choix_innerHTML.options_partie')}">${FS_COM.picto('menu', 20)}</button></div>`).join('')
         : `<div class="panel"><p class="mini" style="margin:0">${tt('accueil.choix_innerHTML.aucune_carriere_cours_lance')}</p></div>`}`;
     $('foot').innerHTML = `<button class="btn" id="np">${tt('accueil.choixRole_innerHTML.nouvelle_partie_2')}</button>`;
@@ -533,7 +534,7 @@ function choix() {
       if (b.dataset.lit) return; b.dataset.lit = '1';
       const x = parts.find(p => p.n === b.dataset.rep);
       b.querySelector('.grow').insertAdjacentHTML('beforeend', `<span class="mini lit">${tt('accueil.choix_onclick.chargement')}</span>`);
-      window.FS_SAVE.lire(x.n).then(pk => {
+      window.FS_SAVE.lire(x.n, deuxVersions).then(pk => {
         const l = b.querySelector('.lit'); if (l) l.remove(); delete b.dataset.lit;
         if (!pk) return illisible(b);
         window.FS_SAVE.choisir(x.r, x.n);
@@ -553,6 +554,14 @@ function choix() {
     });
   }
 }
+// 28/12 : la partie a avancé sur deux appareils (l'un des deux sans internet) : le joueur choisit celle qu'il garde
+function deuxVersions(ici, ailleurs) {
+  return new Promise(ok => {
+    const carte = (v, pk, ic, lab) => `<button class="cmli" data-ver="${v}"><span class="ic">${FS_COM.picto(ic, 26)}</span><span class="grow"><b>${lab}</b><span class="mini" style="display:block">${[h(pk.club || ''), h(labSaison(pk.lab))].filter(Boolean).join(' · ')}</span><span class="mini" style="display:block">${tt('accueil.choix_innerHTML.sauvegardee', { h: h(window.FS_SAVE.quand(pk.at)) })}</span></span><span class="chev">›</span></button>`;
+    $('ov').innerHTML = `<div class="ov"><div class="modal"><h2>${tt('compte.deux_titre')}</h2><p>${tt('compte.deux_texte')}</p><div class="cmc cmlist">${carte('ici', ici, 'telephone', tt('compte.deux_ici'))}${carte('ailleurs', ailleurs, 'globe', tt('compte.deux_ailleurs'))}</div></div></div>`;
+    $('ov').querySelectorAll('[data-ver]').forEach(b => b.onclick = () => { $('ov').innerHTML = ''; ok(b.dataset.ver); });
+  });
+}
 window.FS_CHOIX = choix;
 window.FS_CHOIX_ROLE = () => nouvellePartie(false);
 window.FS_LOGO = LOGO;
@@ -560,7 +569,7 @@ window.FS_CONNEXION = () => connexionObligatoire(); // pour les captures et les 
 document.addEventListener('click', e => { if (e.target.closest('[data-role-choice]')) { e.preventDefault(); choix(); } });
 // Sur le serveur du jeu (Cloudflare), la connexion Google est obligatoire : première page = « Se connecter avec Google ».
 // Sans serveur (GitHub Pages, APK, fichier local), le jeu s'ouvre directement, comme avant.
-function connexionObligatoire() {
+function connexionObligatoire(sansReseau) {
   document.body.classList.remove('ds');
   $('ov').innerHTML = '';
   $('phone').classList.add('nonav', 'login');
@@ -573,32 +582,45 @@ function connexionObligatoire() {
   $('main').innerHTML = `<div class="cnx">${LOGO()}<div class="globe" aria-hidden="true"></div></div>
     ${erreur ? `<p class="cnxerr" role="alert">${tt('accueil.connexionObligatoire_inn.connexion_abouti_reessaie')}</p>` : ''}`;
   $('foot').innerHTML = `<button class="gbtn" id="cnx">${GOOGLE}<span>${tt('accueil.connexionObligatoire_inn.se_connecter_avec_google')}</span></button>`;
-  $('cnx').onclick = allerVersGoogle;
+  // dans l'appli, le jeu s'ouvre sans internet, mais la première connexion en a besoin
+  const sans = () => { if ($('cnx') && !$('foot').querySelector('.cnxnet')) $('foot').insertAdjacentHTML('afterbegin', `<p class="cnxerr cnxnet" role="alert">${tt('compte.premiere_internet')}</p>`); };
+  if (sansReseau) sans();
+  $('cnx').onclick = !FS_SRV.APPLI ? allerVersGoogle : () => FS_SRV.etat(true).then(e => {
+    const m = $('foot').querySelector('.cnxnet'); if (m) m.remove();
+    if (!e) sans(); else if (e.connecte) location.href = '/'; else allerVersGoogle();
+  });
 }
 // APK : Google refuse les connexions dans une appli « WebView ». On ouvre donc Google dans le navigateur du téléphone,
 // qui rend la main à l'appli par clubmercato://connecte?cookie=… ; le jeu pose alors la session (/connexion/appli).
 const PLUG = () => (window.Capacitor && window.Capacitor.Plugins) || {};
 function allerVersGoogle() {
   const { Browser } = PLUG();
-  if (Browser) Browser.open({ url: location.origin + '/connexion/google?appli=1' });
+  if (Browser) Browser.open({ url: (FS_SRV.APPLI ? FS_SRV.SITE : location.origin) + '/connexion/google?appli=1' });
   else location.href = '/connexion/google';
 }
 if (PLUG().App) PLUG().App.addListener('appUrlOpen', ({ url }) => {
   if (!/^clubmercato:/.test(url || '')) return;
   try { if (PLUG().Browser) PLUG().Browser.close(); } catch (e) { /* déjà fermé */ }
   let cookie = null; try { cookie = new URL(url).searchParams.get('cookie'); } catch (e) { cookie = null; }
-  location.href = cookie ? '/connexion/appli?cookie=' + encodeURIComponent(cookie) : '/?connexion=erreur';
+  const erreur = () => { location.href = '/?connexion=erreur'; };
+  if (!cookie) return erreur();
+  const adr = '/connexion/appli?cookie=' + encodeURIComponent(cookie);
+  if (!FS_SRV.APPLI) { location.href = adr; return; }
+  // le jeu est dans l'appli : le téléphone reçoit le cookie, puis on relance le jeu, connecté
+  FS_SRV.appel(adr).then(() => FS_SRV.etat(true)).then(e => { if (e && e.connecte) location.href = '/'; else erreur(); }, erreur);
 });
 // 13/12 : bouton retour d'Android = la flèche ← du jeu ; sans flèche (accueil), on demande avant de quitter
 if (PLUG().App) PLUG().App.addListener('backButton', () => {
   const b = $('lcx') || $('cpbk') || [...document.querySelectorAll('#bk, .back')].find(x => x.offsetParent !== null);
   if (b) b.click(); else if (window.confirm(tt('com.quitter'))) PLUG().App.exitApp();
 });
-if (window.FS_SAVE && window.FS_SAVE.etat && /^https?:$/.test(location.protocol) && !(window.FS_SAVE.listeLocale && window.FS_SAVE.listeLocale().length)) {
+// 28/12 : sans réponse du serveur, le jeu s'ouvre quand même si quelqu'un s'est déjà connecté ici ; dans l'appli, la toute première fois demande internet
+const aConnecter = e => e ? e.google && !e.connecte : !!FS_SRV.APPLI && !FS_SRV.souvenir();
+if (window.FS_SAVE && FS_SRV.possible() && !window.FS_SAVE.listeLocale().length) {
   $('main').innerHTML = `<p class="sub" style="margin-top:30px">${tt('accueil.choix_onclick.chargement')}</p>`;
-  window.FS_SAVE.etat().then(e => { if (e && e.google && !e.connecte) connexionObligatoire(); else choix(); }, () => choix());
+  FS_SRV.etat().then(e => { if (aConnecter(e)) connexionObligatoire(!e); else choix(); }, () => choix());
 } else {
   choix();
-  if (window.FS_SAVE && window.FS_SAVE.etat && /^https?:$/.test(location.protocol)) window.FS_SAVE.etat().then(e => { if (e && e.google && !e.connecte && $('main').querySelector('.choixk')) connexionObligatoire(); }, () => null);
+  if (window.FS_SAVE && FS_SRV.possible()) FS_SRV.etat().then(e => { if (e && aConnecter(e) && $('main').querySelector('.choixk')) connexionObligatoire(); }, () => null);
 }
 }

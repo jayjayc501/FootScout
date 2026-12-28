@@ -6,9 +6,10 @@
  * - journal des joueurs connectés (connexions, parties lancées, temps de jeu) et erreurs, lisibles sur /admin (réservé aux adresses de ADMINS) ;
  * - statistiques de jeu par appareil (table « activite »).
  */
-import { creerConnexion, gererConnexion, lireSession, methodesActives, type Connexion } from 'app-modules/connexion/serveur';
+import { betterAuth } from 'better-auth';
+import { gererConnexion, lireSession, methodesActives, optionsConnexion, type Connexion, type OptionsConnexion } from 'app-modules/connexion/serveur';
 import { pageAdmin } from './admin.ts';
-import { jourParis, noterPartie, noterPresence } from './journal.ts';
+import { jourParis, noterHorsLigne, noterPartie, noterPresence } from './journal.ts';
 import { pageConditions, pageConfidentialite, pageMentions, pageSupprimer, effacerCompte } from './pages.ts';
 
 export type Env = {
@@ -27,6 +28,19 @@ export type Env = {
   /** Adresse de contact affichée sur la politique de confidentialité (variable facultative). */
   CONTACT?: string;
 };
+
+/** 28/12 : la connexion tient 90 jours sans ouvrir le jeu avec internet (une semaine par défaut : trop court pour jouer hors ligne). */
+const DUREE_SESSION = 90 * 86_400;
+const creerConnexion = (o: OptionsConnexion) =>
+  betterAuth({ ...optionsConnexion(o), session: { expiresIn: DUREE_SESSION } }) as unknown as Connexion;
+
+/** À chaque ouverture du jeu, le cookie de session repart pour 90 jours, comme la session dans la base. */
+function prolonger(requete: Request, entetes: Headers): Headers {
+  const securise = new URL(requete.url).protocol === 'https:' ? '; Secure' : '';
+  for (const m of (requete.headers.get('cookie') ?? '').matchAll(/((?:__Secure-)?better-auth\.session_token)=([^;\s]+)/g))
+    entetes.append('set-cookie', `${m[1]}=${m[2]}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${DUREE_SESSION}${securise}`);
+  return entetes;
+}
 
 /** Après la suppression d'un compte : les cookies de session de l'appareil sont effacés aussi. */
 function sansCookies(requete: Request, entetes: Headers): Headers {
@@ -107,7 +121,7 @@ async function sessionAppli(connexion: Connexion, requete: Request, origine: str
   if (!session) return Response.redirect(`${origine}/?connexion=erreur`, 302);
   const securise = origine.startsWith('https:') ? '; Secure' : '';
   const entetes = new Headers({ location: `${origine}/`, 'cache-control': 'no-store' });
-  for (const [n, v] of paires) entetes.append('set-cookie', `${n}=${v}; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800${securise}`);
+  for (const [n, v] of paires) entetes.append('set-cookie', `${n}=${v}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${DUREE_SESSION}${securise}`);
   return new Response(null, { status: 302, headers: entetes });
 }
 
@@ -135,15 +149,18 @@ async function partie(requete: Request, env: Env, userId: string, nom: string): 
   if (requete.method === 'PUT') {
     const longueur = Number(requete.headers.get('content-length') ?? 0);
     if (longueur > TAILLE_MAX) return json({ erreur: 'trop grand' }, 413);
-    const corps = (await requete.json().catch(() => null)) as { at?: unknown; club?: unknown; lab?: unknown; z?: unknown; s?: unknown } | null;
+    // base : la version du serveur que l'appareil connaissait (jeu depuis le 28/12) ; absente : la plus récente gagne
+    const corps = (await requete.json().catch(() => null)) as { at?: unknown; base?: unknown; club?: unknown; lab?: unknown; z?: unknown; s?: unknown } | null;
     if (!corps || typeof corps.s !== 'string' || typeof corps.at !== 'number' || corps.s.length > TAILLE_MAX) {
       return json({ erreur: 'sauvegarde illisible' }, 400);
     }
-    // Un appareil resté en retard n'écrase jamais une partie plus récente jouée ailleurs.
+    // Un appareil resté en retard n'écrase jamais une partie plus récente jouée ailleurs. S'il dit d'où il part (base), on refuse aussi
+    // quand la partie a avancé ailleurs entre-temps, même un peu plus tôt : le joueur choisira laquelle garder.
     const actuelle = await env.DB.prepare('select "at" from "partie" where "userId" = ? and "nom" = ?')
       .bind(userId, nom)
       .first<{ at: number }>();
-    if (actuelle && actuelle.at > corps.at) return json({ ok: false, plusRecente: actuelle.at }, 409);
+    const base = typeof corps.base === 'number' ? corps.base : null;
+    if (actuelle && (base === null ? actuelle.at > corps.at : actuelle.at !== base && actuelle.at !== corps.at)) return json({ ok: false, plusRecente: actuelle.at }, 409);
     if (!actuelle) {
       const nb = await env.DB.prepare('select count(*) as n from "partie" where "userId" = ?').bind(userId).first<{ n: number }>();
       if (nb && nb.n >= PARTIES_MAX) return json({ erreur: 'trop de parties' }, 409);
@@ -248,12 +265,14 @@ export default {
     const moi = session?.utilisateur ?? null;
 
     if (pathname === '/api/etat') {
-      return json({
+      const etat = json({
         serveur: true,
         google,
         connecte: moi ? { nom: moi.name, email: moi.email, image: moi.image ?? null } : null,
         admin: estAdmin(env, moi?.email),
       });
+      if (!moi) return etat;
+      return new Response(etat.body, { headers: prolonger(requete, new Headers(etat.headers)) });
     }
 
     if (requete.method !== 'GET' && !memeOrigine(requete, origine)) return json({ erreur: 'origine' }, 403);
@@ -292,6 +311,14 @@ export default {
     if (pathname === '/api/presence' && requete.method === 'POST') {
       if (!moi) return json({ erreur: 'pas connecté' }, 401);
       return presence(requete, env, moi.id);
+    }
+    // 28/12 : ce qui a été joué sans internet, envoyé au retour du réseau
+    if (pathname === '/api/journal' && requete.method === 'POST') {
+      if (!moi) return json({ erreur: 'pas connecté' }, 401);
+      const c = (await requete.json().catch(() => null)) as { lignes?: unknown; plateforme?: unknown } | null;
+      if (!c || !Array.isArray(c.lignes) || c.lignes.length > 100) return json({ ok: false }, 400);
+      await noterHorsLigne(env.DB, moi.id, c.lignes, c.plateforme === 'apk' ? 'apk' : 'web', (n) => n === 'stage' || (n !== 'reseau' && NOM_PARTIE.test(n)));
+      return json({ ok: true });
     }
     if (pathname === '/api/erreur' && requete.method === 'POST') return erreur(requete, env);
 

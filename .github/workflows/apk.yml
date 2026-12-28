@@ -1,16 +1,23 @@
-# APK Android de ClubMercato : une appli qui ouvre le jeu en ligne (URL_JEU), emballée avec Capacitor, fabriquée sur la machine de GitHub.
+# APK Android de ClubMercato : le jeu ENTIER est dans l'appli (28/12) et se joue sans internet ; emballé avec Capacitor, fabriqué sur la machine de GitHub.
+# Une nouveauté du jeu n'arrive donc dans l'appli qu'avec un nouvel APK (le site, lui, change dès la fusion).
+# Internet sert à la première connexion Google, à la sauvegarde en ligne (js/serveur.js, elle attend le réseau) et aux achats.
 # Seulement à la demande, jamais à chaque fusion : Actions › apk › Run workflow.
 # Pas d'Expo (son offre gratuite limite le nombre de fabrications par mois) : ici, rien d'autre que des minutes d'Actions,
 # gratuites pour un dépôt public.
 # Le résultat est publié comme « release » du dépôt ; le lien fixe vers le dernier APK :
 #   https://github.com/jayjayc501/FootScout/releases/latest/download/ClubMercato.apk
 # Il est signé toujours avec la même clé (apk/debug.keystore, clé d'essai) : un nouvel APK s'installe par-dessus
-# l'ancien. La partie est sauvegardée automatiquement sur le compte Google (connexion obligatoire, internet nécessaire).
-# Compte environ 5 à 10 minutes.
+# l'ancien. La partie reste sur le téléphone et part sur le compte Google dès qu'il y a internet.
+# Avant la publication, l'APK est essayé dans un vrai Android, réseau coupé (robots/apk.mjs). Compte environ 15 minutes.
 name: apk
 
 on:
   workflow_dispatch:
+    inputs:
+      publier:
+        description: "Publier l'APK (sinon : seulement le fabriquer et l'essayer)"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -21,8 +28,9 @@ jobs:
     timeout-minutes: 40
     env:
       APP_ID: io.github.jayjayc501.footscout
-      # l'appli ouvre le jeu en ligne (connexion Google obligatoire, sauvegarde automatique sur le compte)
-      URL_JEU: https://clubmercato.jayjayc501.workers.dev
+      # le jeu est lu dans l'appli, mais sous l'adresse du site : les parties, réglages et la connexion des APK d'avant le 28/12
+      # (qui ouvraient cette adresse en ligne) sont rangés sous ce nom, la mise à jour les garde. Ne pas changer.
+      HOTE_JEU: clubmercato.jayjayc501.workers.dev
     steps:
       - uses: actions/checkout@v4
 
@@ -47,6 +55,10 @@ jobs:
       - name: Préparer l'application (Capacitor)
         run: |
           mkdir -p ../app/www && cp index.html monde.js style.css ../app/www/ && cp -r js textes portraits icone decors polices son ../app/www/
+          rm -rf ../app/www/icone/android-res ../app/www/icone/fabriquer.mjs
+          # dit au jeu qu'il est dans l'appli (js/serveur.js)
+          sed -i 's|<head>|<head>\n<script>window.FS_APPLI = { version: ${{ github.run_number }} };</script>|' ../app/www/index.html
+          grep -q FS_APPLI ../app/www/index.html || { echo "::error::FS_APPLI pas posé"; exit 1; }
           cd ../app
           npm init -y > /dev/null
           npm install --no-audit --no-fund @capacitor/core@9 @capacitor/cli@9 @capacitor/android@9 @capacitor/browser@9 @capacitor/app@9 @capgo/native-purchases@9
@@ -54,12 +66,14 @@ jobs:
           npx cap init "Club Mercato" "$APP_ID" --web-dir www
           # zone sûre : Capacitor donne la vraie hauteur de la barre d'état (heure, icônes) à la page,
           # dans --safe-area-inset-top ; l'en-tête du jeu se place dessous
-          node -e "const f='capacitor.config.json',c=JSON.parse(require('fs').readFileSync(f));c.plugins=Object.assign(c.plugins||{},{SystemBars:{insetsHandling:'css',style:'DARK'}});c.server={url:process.env.URL_JEU};require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
+          node -e "const f='capacitor.config.json',c=JSON.parse(require('fs').readFileSync(f));c.plugins=Object.assign(c.plugins||{},{SystemBars:{insetsHandling:'css',style:'DARK'}});c.server={hostname:process.env.HOTE_JEU,androidScheme:'https'};require('fs').writeFileSync(f,JSON.stringify(c,null,2))"
           cat capacitor.config.json
           npx cap add android
           # retour de la connexion Google : le navigateur du téléphone rouvre l'appli par clubmercato://connecte
           node -e "const f='android/app/src/main/AndroidManifest.xml';let m=require('fs').readFileSync(f,'utf8');const i='<intent-filter><action android:name=\"android.intent.action.VIEW\" /><category android:name=\"android.intent.category.DEFAULT\" /><category android:name=\"android.intent.category.BROWSABLE\" /><data android:scheme=\"clubmercato\" /></intent-filter>';const k=m.indexOf('</intent-filter>');if(k<0)process.exit(1);m=m.slice(0,k+16)+i+m.slice(k+16);require('fs').writeFileSync(f,m)"
           grep -c 'android:scheme="clubmercato"' android/app/src/main/AndroidManifest.xml
+          # savoir quand le réseau revient (la sauvegarde en attente part tout de suite)
+          sed -i 's|</manifest>|    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\n</manifest>|' android/app/src/main/AndroidManifest.xml
           # le nom affiché sous l'icône du téléphone : « Club Mercato » (avec espace)
           f=android/app/src/main/res/values/strings.xml
           sed -i 's|<string name="app_name">[^<]*</string>|<string name="app_name">Club Mercato</string>|; s|<string name="title_activity_main">[^<]*</string>|<string name="title_activity_main">Club Mercato</string>|' "$f"
@@ -88,13 +102,36 @@ jobs:
           [ "$taille" -gt 500000 ] || { echo "::error::Fichier trop petit pour un APK ($taille octets)"; exit 1; }
           unzip -l ClubMercato.apk AndroidManifest.xml > /dev/null || { echo "::error::Ce fichier n'est pas un APK"; exit 1; }
 
+      - name: La version déjà publiée (la mise à jour doit garder les parties)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download --pattern ClubMercato.apk --output ancien.apk || echo "Pas encore de version publiée."
+
+      - name: Accélération de l'émulateur
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+
+      - name: L'APK s'ouvre et se joue sans internet (vrai Android)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: node robots/apk.mjs ClubMercato.apk $([ -f ancien.apk ] && echo ancien.apk)
+
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: ClubMercato-apk
-          path: ClubMercato.apk
+          path: |
+            ClubMercato.apk
+            apk-*.png
           retention-days: 30
 
       - name: Publier l'APK (release du dépôt)
+        if: inputs.publier
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
